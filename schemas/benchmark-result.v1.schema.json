@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/tokensave-dev/tokensave-benchmarks/schemas/benchmark-result.v1.schema.json",
+  "title": "TokenSave Benchmark Result v1",
+  "type": "object",
+  "required": ["manifest", "passed"],
+  "properties": {
+    "manifest": {
+      "type": "object",
+      "required": [
+        "schema",
+        "suite",
+        "timestamp_unix",
+        "timestamp_utc",
+        "build",
+        "hardware",
+        "execution",
+        "cpu_usage_profile",
+        "memory_usage_profile",
+        "cache_state",
+        "warmup_count",
+        "repetition_count",
+        "datasets",
+        "methodology_disclosures"
+      ],
+      "properties": {
+        "schema": { "const": "tokensave-benchmarks/1" },
+        "suite": { "type": "string", "enum": ["retrieval", "mcp", "index"] },
+        "timestamp_unix": { "type": "integer" },
+        "timestamp_utc": { "type": "string" },
+        "bench_repo_commit": { "type": ["string", "null"] },
+        "bench_repo_dirty": { "type": ["boolean", "null"] },
+        "sqlite_version": { "type": ["string", "null"] },
+        "db_schema_version": { "type": ["integer", "null"] },
+        "build": {
+          "type": "object",
+          "required": [
+            "bench_version",
+            "core_version",
+            "mcp_version",
+            "rustc_version",
+            "cargo_lock_sha256",
+            "feature_tier",
+            "build_profile",
+            "opt_level",
+            "db_backend",
+            "db_backend_kind",
+            "extraction_mode"
+          ]
+        },
+        "hardware": {
+          "type": "object",
+          "required": ["os", "arch", "logical_cpus", "total_memory_bytes"]
+        },
+        "execution": {
+          "type": "object",
+          "required": ["mode"],
+          "properties": {
+            "mode": { "enum": ["native", "external"] },
+            "external_binary": { "type": ["string", "null"] },
+            "external_version": { "type": ["string", "null"] },
+            "external_sha256": { "type": ["string", "null"] }
+          }
+        }
+      }
+    },
+    "passed": { "type": "boolean" }
+  }
+}

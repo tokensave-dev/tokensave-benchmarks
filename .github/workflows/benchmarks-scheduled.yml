@@ -1,0 +1,81 @@
+name: Scheduled Comprehensive Benchmarks
+
+on:
+  schedule:
+    # Weekly on Sunday 03:00 UTC
+    - cron: "0 3 * * 0"
+
+permissions:
+  contents: read
+
+jobs:
+  comprehensive:
+    name: Comprehensive Suite & Baseline Regression Check
+    # Use controlled self-hosted runner labels when configured via repository
+    # variables (`vars.BENCHMARK_RUNNER`); fall back to ubuntu-latest for
+    # non-authoritative smoke visibility.
+    runs-on: ${{ vars.BENCHMARK_RUNNER || 'ubuntu-latest' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Build release tokensave-bench (patched libSQL, full tier)
+        run: cargo build --release --bin tokensave-bench --config .cargo/patched-libsql.toml
+
+      - name: Run 4-repo retrieval benchmark (reproducing Dec 6 methodology)
+        run: |
+          mkdir -p artifacts/scheduled
+          RUNS=5 benchmarks/retrieval/run.sh \
+            ./target/release/tokensave-bench \
+            /tmp/tokensave-bench-work \
+            artifacts/scheduled/retrieval-raw
+          python3 benchmarks/retrieval/summarize.py \
+            artifacts/scheduled/retrieval-raw \
+            --website-out artifacts/scheduled/website-retrieval.json \
+            > artifacts/scheduled/retrieval-table.md
+
+      - name: Run database workload suite
+        run: |
+          cargo bench --bench db_workloads --config .cargo/patched-libsql.toml -- \
+            --project src \
+            --iterations 500 \
+            --warmup 50 \
+            --index-runs 3 \
+            --out artifacts/scheduled/db-workloads.json
+
+      - name: Run MCP direct vs round-trip benchmark
+        run: |
+          ./target/release/tokensave-bench mcp \
+            --project src \
+            --name tokensave-benchmarks \
+            --warmup 10 \
+            --iterations 100 \
+            --external-bin ./target/release/tokensave-bench \
+            --out-json artifacts/scheduled/mcp.json \
+            --out-md artifacts/scheduled/mcp.md
+
+      - name: Compare ripgrep retrieval against Dec 6 7.19.1 baseline
+        run: |
+          ./target/release/tokensave-bench retrieval \
+            --project /tmp/tokensave-bench-work/repos/ripgrep \
+            --name ripgrep \
+            --runs 3 \
+            --out-json artifacts/scheduled/retrieval-ripgrep.json \
+            --out-md artifacts/scheduled/retrieval-ripgrep.md
+          ./target/release/tokensave-bench compare \
+            --baseline historical/retrieval/2026-12-06-tokensave-7.19.1/summary.json \
+            --candidate artifacts/scheduled/retrieval-ripgrep.json \
+            --repo ripgrep \
+            --max-latency-regression-pct 25.0 \
+            --max-savings-drop-pp 1.5 \
+            --out-json artifacts/scheduled/baseline-compare-ripgrep.json \
+            --out-md artifacts/scheduled/baseline-compare-ripgrep.md
+
+      - name: Publish benchmark artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: scheduled-benchmarks-${{ github.run_id }}
+          path: artifacts/scheduled/
+          retention-days: 90

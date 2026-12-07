@@ -1,2 +1,113 @@
 # tokensave-benchmarks
-Standalone benchmarking suite for TokenSave, measuring indexing performance, retrieval accuracy, token efficiency, resource consumption and MCP overhead with reproducible results.
+
+Standalone benchmarking repository for [TokenSave](https://github.com/tokensave-dev),
+consuming `tokensave-core` and `tokensave-mcp` directly without depending on
+the production `tokensave` CLI crate.
+
+## Architecture
+
+- **`tokensave-bench`** — standalone Rust runner implementing minimal offline
+  host services (`BenchHostServices`, `BenchServeHost`), strict environment
+  isolation (`IsolatedEnv`), and full reproducibility manifests (`RunManifest`).
+- **Dual execution modes:**
+  1. **Native library mode** — drives `tokensave-core` and `tokensave-mcp` directly
+     in-process (`TokenSave`, `handle_tool_call`, `McpServer` + `ChannelTransport`).
+  2. **External binary mode** — drives the production `tokensave` CLI binary or
+     competitor binaries via `--external-bin` / `TOKENSAVE_BIN`.
+- **Language feature tiers:** `lite`, `medium`, and `full` (default), forwarded
+  directly to `tokensave-core`.
+- **Dual libSQL backends:**
+  - **Published registry backend (default):** `cargo build --release` links
+    crates.io `libsql 0.10.0`.
+  - **Patched vendored backend:** `cargo build --release --config .cargo/patched-libsql.toml`
+    links `vendor/libsql` (`0.10.0` + failed-open handle fix `#704`).
+  - Every benchmark result records `build.db_backend` and `build.db_backend_kind`.
+
+## Quick Start
+
+```bash
+# Build standalone runner (patched libSQL, full language tier)
+cargo build --release --bin tokensave-bench --config .cargo/patched-libsql.toml
+
+# Build with published crates.io libSQL and lite tier
+cargo build --release --bin tokensave-bench --no-default-features --features lite
+
+# Inspect active versions, backend, features, and hardware
+./target/release/tokensave-bench info
+
+# Run retrieval benchmark (native) and export website-compatible JSON
+./target/release/tokensave-bench retrieval \
+  --project /path/to/repo \
+  --name ripgrep \
+  --runs 5 \
+  --out-json target/retrieval.json \
+  --out-md target/retrieval.md \
+  --website-out target/website-retrieval.json
+
+# Compare against the December 6, 2026 TokenSave 7.19.1 baseline
+./target/release/tokensave-bench compare \
+  --baseline historical/retrieval/2026-12-06-tokensave-7.19.1/summary.json \
+  --candidate target/retrieval.json \
+  --repo ripgrep
+
+# Measure direct handler latency vs complete MCP JSON-RPC round-trip latency
+./target/release/tokensave-bench mcp \
+  --project src \
+  --name tokensave-benchmarks \
+  --warmup 10 \
+  --iterations 100 \
+  --external-bin "$(which tokensave)" \
+  --out-json target/mcp.json \
+  --out-md target/mcp.md
+
+# Measure cold full index, warm no-op sync, incremental sync, determinism, and RSS/PSS
+./target/release/tokensave-bench index \
+  --project src \
+  --name tokensave-benchmarks \
+  --runs 3 \
+  --out-json target/index.json \
+  --out-md target/index.md
+```
+
+## Benchmark Suites
+
+| Suite | Location | Mode |
+|---|---|---|
+| Standalone runner (retrieval, MCP, index, compare) | `src/` (`tokensave-bench`) | Native + External |
+| Retrieval multi-repo shell harness + summarizer | `benchmarks/retrieval/` | `tokensave-bench` or `TOKENSAVE_BIN` |
+| Default query dataset | `benchmarks/queries/default.toml` | Shared |
+| Criterion large-repo micro-benchmarks | `benches/large_repos.rs` | Native (`tokensave-core` + `tokensave-mcp`) |
+| Database workload latency harness | `benches/db_workloads/` | Native (`tokensave-core`) |
+| Language detection benchmark | `benches/language_detection.rs` | Native (`tokensave-core`) |
+| Single-file C/C++ extractor micro-bench | `examples/bench_extract.rs` | Native (`tokensave-core`) |
+| Database compatibility & Turso FTS probes | `benchmarks/db-compat/` | Standalone Rust crate |
+| CPU & RAM profile contention harness | `benchmarks/cpu_profiles.py` | External / `tokensave-bench` |
+| MCP startup, idle & footprint probes | `benchmarks/mcp_startup.py`, `benchmarks/mcp_footprint.py` | External / `tokensave-bench` |
+| Resolver precision (LSP oracle) | `scripts/resolver-precision/` | External / `tokensave-bench` |
+| Resource management micro-harnesses | `benchmarks/resource-management/` | Python / Rust |
+| Graphify coexistence & export probes | `scripts/graphify/`, `scripts/graphify_probe.py` | External / `tokensave-bench` |
+| Token-Savior comparison | `benchmarks/run_benchmarks.py` | External / `tokensave-bench` |
+| `tsbench` 96-task agent integration | `benchmarks/tsbench/` | External / `tokensave-bench` |
+| Profiler overhead harness | `scripts/profile-overhead.py` | `db_workloads` binary |
+| End-to-end agent workflow harness | `scripts/agent-bench/` | Claude Code + `TOKENSAVE_BIN` |
+| Immutable historical archive & 7.19.1 baseline | `historical/` (`historical/INDEX.md`) | Read-only reference |
+
+## Running Infrastructure Tests
+
+```bash
+# Rust tests (automatically sandboxed to target/test-home via .cargo/config.toml)
+cargo test --tests
+
+# Python infrastructure tests
+python3 -m unittest discover -s benchmarks/tests -v
+python3 -m unittest discover -s scripts/resolver-precision -v
+python3 -m unittest discover -s scripts -p 'test_*.py' -v
+```
+
+## Documentation
+
+- [`METHODOLOGY.md`](METHODOLOGY.md) — measurement methodology, methodological fixes, and disclosure rules.
+- [`historical/INDEX.md`](historical/INDEX.md) — catalog of immutable historical results and the December 6, 2026 `7.19.1` baseline.
+- [`docs/API-LIMITATIONS.md`](docs/API-LIMITATIONS.md) — upstream `tokensave-core` / `tokensave-mcp` API gaps and proposed minimal changes.
+- [`CONTRIBUTING.md`](CONTRIBUTING.md) — contribution and regression-testing guidelines.
+- [`AGENTS.md`](AGENTS.md) — repository ownership and isolation rules for contributors and AI agents.

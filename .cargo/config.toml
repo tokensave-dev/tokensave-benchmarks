@@ -1,0 +1,14 @@
+# Isolate test processes from the developer's real ~/.tokensave directory.
+# `force = true` is required so Cargo overrides the caller's existing HOME.
+[env]
+HOME = { value = "target/test-home", relative = true, force = true }
+USERPROFILE = { value = "target/test-home", relative = true, force = true }
+XDG_CONFIG_HOME = { value = "target/test-home/xdg-config", relative = true, force = true }
+XDG_CACHE_HOME = { value = "target/test-home/xdg-cache", relative = true, force = true }
+XDG_DATA_HOME = { value = "target/test-home/xdg-data", relative = true, force = true }
+TOKENSAVE_UPDATE_CHECK = { value = "off", force = true }
+TOKENSAVE_TELEMETRY = { value = "off", force = true }
+DO_NOT_TRACK = { value = "1", force = true }
+TOKENSAVE_SKIP_AGENT_MAINTENANCE = { value = "1", force = true }
+TOKENSAVE_AUTO_INIT = { value = "0", force = true }
+TOKENSAVE_REPORT_SAVINGS = { value = "false", force = true }

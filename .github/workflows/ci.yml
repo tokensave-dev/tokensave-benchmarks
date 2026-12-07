@@ -1,0 +1,94 @@
+name: CI & Smoke Benchmarks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify-and-test:
+    name: Build, Test & Smoke (${{ matrix.backend }} / ${{ matrix.tier }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - backend: patched
+            tier: full
+            config_flag: "--config .cargo/patched-libsql.toml"
+            feature_flag: "--features full"
+          - backend: registry
+            tier: lite
+            config_flag: ""
+            feature_flag: "--no-default-features --features lite"
+          - backend: registry
+            tier: medium
+            config_flag: ""
+            feature_flag: "--no-default-features --features medium"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Verify zero dependency on production tokensave CLI crate
+        run: |
+          if cargo tree -p tokensave-benchmarks ${{ matrix.config_flag }} | grep -E '^[├└│ ]+tokensave v'; then
+            echo "ERROR: tokensave-benchmarks must not depend on the tokensave CLI crate"
+            exit 1
+          fi
+
+      - name: Build tokensave-bench (${{ matrix.backend }} / ${{ matrix.tier }})
+        run: cargo build --bin tokensave-bench ${{ matrix.feature_flag }} ${{ matrix.config_flag }}
+
+      - name: Run Rust infrastructure tests
+        run: cargo test --tests ${{ matrix.feature_flag }} ${{ matrix.config_flag }}
+
+      - name: Run Python benchmark infrastructure tests
+        if: matrix.tier == 'full'
+        run: |
+          python3 -m unittest discover -s benchmarks/tests -v
+          python3 -m unittest discover -s scripts/resolver-precision -v
+          python3 -m unittest discover -s scripts -p 'test_*.py' -v
+          python3 -m unittest discover -s scripts/agent-bench -v
+
+      - name: Run PR smoke benchmarks (retrieval, mcp, index)
+        if: matrix.tier == 'full'
+        run: |
+          mkdir -p artifacts/smoke
+          ./target/debug/tokensave-bench info > artifacts/smoke/info.json
+          ./target/debug/tokensave-bench retrieval \
+            --project benchmarks/profile-fixture \
+            --name smoke-fixture \
+            --runs 2 \
+            --out-json artifacts/smoke/retrieval.json \
+            --out-md artifacts/smoke/retrieval.md \
+            --website-out artifacts/smoke/website-retrieval.json
+          ./target/debug/tokensave-bench mcp \
+            --project benchmarks/profile-fixture \
+            --name smoke-fixture \
+            --warmup 2 \
+            --iterations 20 \
+            --out-json artifacts/smoke/mcp.json \
+            --out-md artifacts/smoke/mcp.md
+          ./target/debug/tokensave-bench index \
+            --project benchmarks/profile-fixture \
+            --name smoke-fixture \
+            --runs 2 \
+            --sync-iterations 5 \
+            --out-json artifacts/smoke/index.json \
+            --out-md artifacts/smoke/index.md
+
+      - name: Upload smoke artifacts
+        if: matrix.tier == 'full'
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-benchmarks-${{ matrix.backend }}-${{ matrix.tier }}
+          path: artifacts/smoke/
+          retention-days: 14

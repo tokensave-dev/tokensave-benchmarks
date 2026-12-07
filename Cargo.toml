@@ -1,0 +1,71 @@
+[package]
+name = "tokensave-benchmarks"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.95.0"
+description = "Standalone benchmarking suite for TokenSave consuming tokensave-core and tokensave-mcp directly"
+license = "MIT"
+repository = "https://github.com/tokensave-dev/tokensave-benchmarks"
+readme = "README.md"
+publish = false
+
+[features]
+default = ["full"]
+
+# Language feature tiers forwarded directly to tokensave-core.
+# Lite tier (always compiled): Rust, Go, Java, Scala, TypeScript/JavaScript,
+# Python, C, C++, Kotlin, C#, Swift, Svelte, Astro, Vue.
+lite = ["tokensave-core/lite"]
+medium = ["tokensave-core/medium"]
+full = ["tokensave-core/full"]
+
+[lib]
+name = "tokensave_benchmarks"
+path = "src/lib.rs"
+
+[[bin]]
+name = "tokensave-bench"
+path = "src/main.rs"
+
+[dependencies]
+tokensave-core = { version = "=0.1.5", default-features = false, features = ["clap"] }
+tokensave-mcp = { version = "=0.2.1", features = ["test-transport"] }
+libsql = { version = "0.10.0", default-features = false, features = ["core"] }
+clap = { version = "4.6", features = ["derive"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+toml = "1"
+tokio = { version = "1", features = ["full"] }
+tempfile = "3"
+sha2 = "0.11"
+hex = "0.4"
+sysinfo = { version = "0.32", default-features = false, features = ["system"] }
+
+[dev-dependencies]
+criterion = { version = "0.5", features = ["async_tokio", "html_reports"] }
+regex = "1"
+
+[[bench]]
+name = "language_detection"
+harness = false
+
+[[bench]]
+name = "large_repos"
+harness = false
+
+[[bench]]
+name = "db_workloads"
+path = "benches/db_workloads/main.rs"
+harness = false
+
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.test]
+debug = "line-tables-only"
+incremental = false
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = "symbols"
