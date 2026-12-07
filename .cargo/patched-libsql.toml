@@ -1,0 +1,11 @@
+# Activate the vendored patched libSQL 0.10.0 backend (#367, #704):
+#   cargo build --release --config .cargo/patched-libsql.toml
+#   cargo test --config .cargo/patched-libsql.toml
+#
+# Omit `--config .cargo/patched-libsql.toml` to build against the published
+# crates.io registry libsql 0.10.0 crate.
+[patch.crates-io]
+libsql = { path = "vendor/libsql" }
+
+[env]
+TOKENSAVE_BENCH_LIBSQL_PATCHED = { value = "1", force = true }

@@ -1,0 +1,108 @@
+name: Manual Benchmark Suite
+
+on:
+  workflow_dispatch:
+    inputs:
+      suite:
+        description: "Benchmark suite to run"
+        required: true
+        default: "smoke"
+        type: choice
+        options:
+          - smoke
+          - retrieval
+          - db-workloads
+          - mcp
+          - index
+          - all
+      feature_tier:
+        description: "Language feature tier"
+        required: true
+        default: "full"
+        type: choice
+        options:
+          - lite
+          - medium
+          - full
+      libsql_backend:
+        description: "libSQL backend"
+        required: true
+        default: "patched"
+        type: choice
+        options:
+          - patched
+          - registry
+      runs:
+        description: "Repetitions / index runs"
+        required: true
+        default: "3"
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  run-suite:
+    name: Run ${{ inputs.suite }} (${{ inputs.libsql_backend }} / ${{ inputs.feature_tier }})
+    runs-on: ${{ vars.BENCHMARK_RUNNER || 'ubuntu-latest' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Configure flags
+        id: flags
+        run: |
+          if [ "${{ inputs.libsql_backend }}" = "patched" ]; then
+            echo "config=--config .cargo/patched-libsql.toml" >> "$GITHUB_OUTPUT"
+          else
+            echo "config=" >> "$GITHUB_OUTPUT"
+          fi
+          if [ "${{ inputs.feature_tier }}" = "full" ]; then
+            echo "features=--features full" >> "$GITHUB_OUTPUT"
+          else
+            echo "features=--no-default-features --features ${{ inputs.feature_tier }}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build release tokensave-bench
+        run: cargo build --release --bin tokensave-bench ${{ steps.flags.outputs.features }} ${{ steps.flags.outputs.config }}
+
+      - name: Execute selected benchmark suite
+        run: |
+          mkdir -p artifacts/manual
+          ./target/release/tokensave-bench info > artifacts/manual/info.json
+          SUITE="${{ inputs.suite }}"
+          RUNS="${{ inputs.runs }}"
+
+          if [ "$SUITE" = "smoke" ] || [ "$SUITE" = "all" ]; then
+            ./target/release/tokensave-bench index --project src --name tokensave-benchmarks --runs "$RUNS" \
+              --out-json artifacts/manual/index.json --out-md artifacts/manual/index.md
+          fi
+          if [ "$SUITE" = "retrieval" ] || [ "$SUITE" = "all" ]; then
+            RUNS="$RUNS" benchmarks/retrieval/run.sh ./target/release/tokensave-bench \
+              /tmp/manual-retrieval-work artifacts/manual/retrieval-raw
+            python3 benchmarks/retrieval/summarize.py artifacts/manual/retrieval-raw \
+              --website-out artifacts/manual/website-retrieval.json > artifacts/manual/retrieval.md
+          fi
+          if [ "$SUITE" = "db-workloads" ] || [ "$SUITE" = "all" ]; then
+            cargo bench --bench db_workloads ${{ steps.flags.outputs.features }} ${{ steps.flags.outputs.config }} -- \
+              --project src --iterations 500 --warmup 50 --index-runs "$RUNS" \
+              --out artifacts/manual/db-workloads.json
+          fi
+          if [ "$SUITE" = "mcp" ] || [ "$SUITE" = "all" ]; then
+            ./target/release/tokensave-bench mcp --project src --name tokensave-benchmarks \
+              --warmup 10 --iterations 100 --external-bin ./target/release/tokensave-bench \
+              --out-json artifacts/manual/mcp.json --out-md artifacts/manual/mcp.md
+          fi
+          if [ "$SUITE" = "index" ]; then
+            ./target/release/tokensave-bench index --project src --name tokensave-benchmarks --runs "$RUNS" \
+              --out-json artifacts/manual/index.json --out-md artifacts/manual/index.md
+          fi
+
+      - name: Upload benchmark artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: manual-${{ inputs.suite }}-${{ inputs.libsql_backend }}-${{ inputs.feature_tier }}
+          path: artifacts/manual/
+          retention-days: 90
