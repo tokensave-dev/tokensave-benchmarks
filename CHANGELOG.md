@@ -11,6 +11,10 @@ No benchmark release has been tagged yet. The changes below are on `main`.
 
 ### Changed
 
+- **Rust MCP probes.** Add `tokensave-bench mcp-startup`, `mcp-footprint`, and
+  `mcp-probe` for paired startup and idle measurements, payload and query
+  measurements, and the language tool matrix (Refs #23).
+
 - **Rust corpus runner.** `tokensave-bench corpus` runs the pinned ABAP and Java
   corpora and drives the corpus correctness CI job. It retains schema 3,
   isolated index trials, graph and retrieval checks, and baseline enforcement

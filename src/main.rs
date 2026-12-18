@@ -40,6 +40,15 @@ enum Commands {
     /// Check graph and stdio retrieval correctness on a pinned language corpus.
     Corpus(tokensave_benchmarks::corpus_bench::CorpusArgs),
 
+    /// Measure external MCP startup, schema footprint, and query latency.
+    McpFootprint(tokensave_benchmarks::mcp_footprint::FootprintArgs),
+
+    /// Run the external MCP tool matrix on pinned repositories.
+    McpProbe(tokensave_benchmarks::mcp_probe::ProbeArgs),
+
+    /// Compare external MCP startup, idle resources, and version reindex.
+    McpStartup(tokensave_benchmarks::mcp_startup::StartupArgs),
+
     /// Compare profiling modes in fresh database workload processes.
     ProfileOverhead(tokensave_benchmarks::profile_overhead::ProfileArgs),
 
@@ -321,6 +330,12 @@ fn main() {
 async fn dispatch(cli: Cli) -> Result<bool, String> {
     match cli.command {
         Commands::Corpus(args) => tokensave_benchmarks::corpus_bench::run(args).await,
+        Commands::McpFootprint(args) => {
+            tokensave_benchmarks::mcp_footprint::run(args).await?;
+            Ok(true)
+        }
+        Commands::McpProbe(args) => tokensave_benchmarks::mcp_probe::run(args).await,
+        Commands::McpStartup(args) => tokensave_benchmarks::mcp_startup::run(args).await,
         Commands::ProfileOverhead(args) => {
             tokensave_benchmarks::profile_overhead::run(args).await?;
             Ok(true)

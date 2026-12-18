@@ -1,6 +1,6 @@
 //! Pinned source discovery, graph checks, and external MCP retrieval.
 
-mod graph;
+pub(crate) mod graph;
 mod query;
 #[cfg(test)]
 mod tests;

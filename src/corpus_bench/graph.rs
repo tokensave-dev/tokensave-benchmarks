@@ -34,7 +34,7 @@ pub(super) struct Symbol {
     expected: bool,
 }
 
-pub(super) fn database(project: &Path) -> Result<PathBuf> {
+pub(crate) fn database(project: &Path) -> Result<PathBuf> {
     for base in [project.join(".tokensave/beta"), project.join(".tokensave")] {
         let metadata = base.join("branch-meta.json");
         if metadata.is_file() {
@@ -59,7 +59,7 @@ pub(super) fn database(project: &Path) -> Result<PathBuf> {
     Err(format!("no TokenSave index under {}", project.display()).into())
 }
 
-pub(super) async fn open(path: &Path) -> Result<Connection> {
+pub(crate) async fn open(path: &Path) -> Result<Connection> {
     let db = libsql::Builder::new_local(path)
         .flags(OpenFlags::SQLITE_OPEN_READ_ONLY)
         .build()
