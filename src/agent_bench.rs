@@ -3,6 +3,7 @@
 
 mod footprint;
 mod grader;
+mod skill;
 mod summary;
 mod task;
 mod trace;
@@ -28,6 +29,7 @@ use tokio::task::JoinHandle;
 use crate::isolation::IsolatedEnv;
 use crate::manifest::{BuildInfo, HardwareInfo};
 use crate::process;
+use skill::Skill;
 use task::{Check, Task, TaskId};
 use trace::Trace;
 
@@ -119,6 +121,11 @@ pub struct PlanOptions {
     #[arg(long, value_name = "FILE", conflicts_with = "guided")]
     #[serde(skip)]
     compare_rules: Option<PathBuf>,
+    /// Add an arm with this skill (a `SKILL.md` file) and the TokenSave tools.
+    /// Every arm then has the `Skill` tool, so that only the skill differs.
+    #[arg(long, value_name = "FILE", conflicts_with_all = ["guided", "compare_rules"])]
+    #[serde(skip)]
+    skill: Option<PathBuf>,
     /// Run only these arms, as a comma-separated list of at least two.
     #[arg(long, value_enum, value_delimiter = ',', conflicts_with_all = ["guided", "compare_rules"])]
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -174,6 +181,8 @@ enum Arm {
     /// TokenSave plus the rules text from `--compare-rules`.
     #[value(skip)]
     TokensaveCandidate,
+    /// TokenSave plus the skill from `--skill`.
+    TokensaveSkill,
 }
 
 impl Arm {
@@ -204,6 +213,9 @@ impl PlanOptions {
         if self.guided {
             arms.push(Arm::TokensaveGuided);
         }
+        if self.skill.is_some() {
+            arms.push(Arm::TokensaveSkill);
+        }
         arms
     }
 
@@ -233,6 +245,9 @@ impl PlanOptions {
         if self.arms().len() < 2 {
             return Err("--arms needs at least two different arms".into());
         }
+        if self.skill.is_some() != self.arms().contains(&Arm::TokensaveSkill) {
+            return Err("--skill and the arm tokensave_skill need each other".into());
+        }
         let reserved =
             (u64::from(self.repetitions) * self.arms().len() as u64 + 1) * self.trial_budget();
         if reserved > self.total_budget() {
@@ -248,14 +263,16 @@ impl PlanOptions {
             .enumerate()
             .flat_map(|(position, repetition)| {
                 let mut arms = self.arms();
-                let shift = if self.guided || self.compare_rules.is_some() || self.arms.is_some() {
-                    // Advance by scheduled position, not by repetition ID, so that
-                    // every arm takes each position once per full rotation.
-                    let count = arms.len() as u64;
-                    (self.seed % count + position as u64) % count
-                } else {
-                    (self.seed ^ u64::from(repetition)) & 1
-                };
+                let shift =
+                    if self.arms().len() > 2 || self.compare_rules.is_some() || self.arms.is_some()
+                    {
+                        // Advance by scheduled position, not by repetition ID, so that
+                        // every arm takes each position once per full rotation.
+                        let count = arms.len() as u64;
+                        (self.seed % count + position as u64) % count
+                    } else {
+                        (self.seed ^ u64::from(repetition)) & 1
+                    };
                 arms.rotate_left(shift as usize);
                 arms.into_iter().map(move |arm| Trial { repetition, arm })
             })
@@ -675,6 +692,14 @@ async fn run(mut pilot: Pilot) -> PilotResult<()> {
     let (schedule, reserved) = pilot.plan.schedule()?;
     let task = pilot.task;
     let login = Login::from_env()?;
+    let skill = pilot.plan.skill.as_deref().map(Skill::read).transpose()?;
+    if skill.is_some() && login.bare() {
+        return Err(
+            "--skill needs CLAUDE_CODE_OAUTH_TOKEN, because an API key uses --bare, which \
+                    does not list skills for the model"
+                .into(),
+        );
+    }
     let candidate_rules = pilot
         .plan
         .compare_rules
@@ -782,6 +807,7 @@ async fn run(mut pilot: Pilot) -> PilotResult<()> {
                 "delivery": "--append-system-prompt",
                 "bytes": text.len(), "sha256": hex::encode(Sha256::digest(text)),
             })),
+            "skill": skill.as_ref().map(Skill::manifest),
             "tokensave_footprint": footprint,
             "login": login.variable, "bare": login.bare(),
             "index_condition": "fresh index before each treatment trial",
@@ -802,9 +828,10 @@ async fn run(mut pilot: Pilot) -> PilotResult<()> {
         &preflight_env,
         preflight_checkout.path(),
         &login,
-        false,
-        true,
-        None,
+        Session {
+            preflight: true,
+            ..Default::default()
+        },
     )
     .await?;
     let mut charged = preflight.charge(pilot.plan.trial_budget());
@@ -850,11 +877,18 @@ async fn run(mut pilot: Pilot) -> PilotResult<()> {
             None
         };
         let arm_rules = match trial.arm {
-            Arm::Baseline | Arm::Tokensave => None,
+            Arm::Baseline | Arm::Tokensave | Arm::TokensaveSkill => None,
             Arm::TokensaveGuided => rules.as_deref(),
             Arm::TokensaveCandidate => candidate_rules.as_deref(),
         };
-        let metrics = run_agent(&pilot, &env, cwd, &login, indexed, false, arm_rules).await?;
+        let session = Session {
+            indexed,
+            preflight: false,
+            rules: arm_rules,
+            skills_enabled: skill.is_some(),
+            skill: skill.as_ref().filter(|_| trial.arm == Arm::TokensaveSkill),
+        };
+        let metrics = run_agent(&pilot, &env, cwd, &login, session).await?;
         charged = charged.saturating_add(metrics.charge(pilot.plan.trial_budget()));
         let mut answer_score = None;
         let mut test_score = None;
@@ -1021,10 +1055,15 @@ async fn run_agent(
     env: &IsolatedEnv,
     cwd: &Path,
     login: &Login,
-    indexed: bool,
-    preflight: bool,
-    rules: Option<&str>,
+    session: Session<'_>,
 ) -> PilotResult<Trace> {
+    let Session {
+        indexed,
+        preflight,
+        rules,
+        skills_enabled,
+        skill,
+    } = session;
     let config = env.root().join("mcp.json");
     let servers = if indexed {
         json!({"tokensave": {"type": "stdio", "command": pilot.tokensave, "args": ["serve"], "env": {
@@ -1043,7 +1082,10 @@ async fn run_agent(
     } else {
         pilot.task.prompt
     };
-    let tools = if preflight { "" } else { pilot.task.tools };
+    let mut tools = if preflight { "" } else { pilot.task.tools }.to_owned();
+    if skills_enabled {
+        tools.push_str(",Skill");
+    }
     let budget = format!(
         "{}.{:02}",
         pilot.plan.trial_budget() / 100,
@@ -1065,7 +1107,6 @@ async fn run_agent(
             "--setting-sources",
             "",
             "--no-session-persistence",
-            "--disable-slash-commands",
             "--model",
             pilot.plan.model.id(),
             "--strict-mcp-config",
@@ -1083,11 +1124,24 @@ async fn run_agent(
             "--permission-mode",
             "acceptEdits",
             "--tools",
-            tools,
+            &tools,
             "--allowedTools",
         ])
         .args(ALLOWED_BUILT_IN_TOOLS)
         .args(pilot.task.mcp_allowed);
+    if skills_enabled {
+        // After `--allowedTools`, which takes every following value.
+        command
+            .arg("Skill")
+            .env("CLAUDE_CODE_DISABLE_BUNDLED_SKILLS", "1");
+    } else {
+        command.arg("--disable-slash-commands");
+    }
+    if let Some(skill) = skill {
+        command
+            .arg("--plugin-dir")
+            .arg(skill.write_plugin(env.root())?);
+    }
     if login.bare() {
         command.arg("--bare");
     }
@@ -1133,6 +1187,17 @@ async fn run_agent(
 /// every other path, such as the grader's directory with the held-out tests.
 const ALLOWED_BUILT_IN_TOOLS: [&str; 1] = ["ToolSearch"];
 
+/// What one agent session gets besides the task.
+#[derive(Default)]
+struct Session<'a> {
+    indexed: bool,
+    preflight: bool,
+    rules: Option<&'a str>,
+    /// Offers the `Skill` tool. The same in every arm of a run.
+    skills_enabled: bool,
+    skill: Option<&'a Skill>,
+}
+
 /// Trials by repetition and arm.
 type Records = BTreeMap<u32, BTreeMap<Arm, Record>>;
 
@@ -1177,6 +1242,7 @@ fn report(input: &Path) -> PilotResult<Value> {
         Arm::Tokensave,
         Arm::TokensaveGuided,
         Arm::TokensaveCandidate,
+        Arm::TokensaveSkill,
     ] {
         let (errors, trials): (Vec<_>, Vec<_>) = records
             .values()
@@ -1193,15 +1259,19 @@ fn report(input: &Path) -> PilotResult<Value> {
         for record in &trials {
             *outcomes.entry(&record.outcome).or_insert(0_u64) += 1;
         }
-        summaries.insert(arm, json!({
+        let mut summary = json!({
             "trials": trials.len(), "successes": successes,
             "outcomes": outcomes, "harness_errors": errors.len(),
             "cost_per_success_usd": cost.filter(|_| successes > 0).map(|total| total / successes as f64),
             "tokensave_adoption": trials.iter().filter(|r| r.metrics.tokensave_calls > 0).count(),
-        }));
+        });
+        if arm == Arm::TokensaveSkill {
+            summary["skill"] = trace::skill_use(trials.iter().map(|record| &record.metrics));
+        }
+        summaries.insert(arm, summary);
     }
     let (pairs, paired_summary) = compare(&records, Arm::Baseline, Arm::Tokensave);
-    let mut result = json!({"manifest": manifest, "preflight": preflight, "arms": summaries,
+    let mut result = json!({"manifest": &manifest, "preflight": preflight, "arms": summaries,
         "complete_pairs": pairs, "records": records, "paired_summary": paired_summary});
     if compares_rules {
         // The rules text is the only difference.
@@ -1233,6 +1303,24 @@ fn report(input: &Path) -> PilotResult<Value> {
             }
         }
         result["guided_comparisons"] = comparisons.into();
+    }
+    if manifest["skill"].is_object() {
+        // Against `tokensave`, the skill is the only difference.
+        let mut comparisons = serde_json::Map::new();
+        for (name, reference) in [
+            ("against_tokensave", Arm::Tokensave),
+            ("against_guided", Arm::TokensaveGuided),
+            ("against_baseline", Arm::Baseline),
+        ] {
+            if records.values().any(|arms| arms.contains_key(&reference)) {
+                let (pairs, summary) = compare(&records, reference, Arm::TokensaveSkill);
+                comparisons.insert(
+                    name.into(),
+                    json!({"complete_pairs": pairs, "paired_summary": summary}),
+                );
+            }
+        }
+        result["skill_comparisons"] = comparisons.into();
     }
     Ok(result)
 }
@@ -1403,7 +1491,10 @@ mod tests {
                 "{context}"
             );
             assert_eq!(record.index_ms.is_some(), trial.arm.indexed(), "{context}");
-            assert!(!metrics.has_skills(), "{context}");
+            assert!(
+                manifest["skill"].is_object() || !metrics.has_skills(),
+                "{context}"
+            );
             if let Some(tools) = metrics.native_tools() {
                 assert_eq!(native_tools.get_or_insert(tools), &tools, "{context}");
             }
@@ -1587,6 +1678,7 @@ mod tests {
             task: TaskId::BuildLockPackageFields,
             guided: false,
             compare_rules: None,
+            skill: None,
             arms: None,
             repetitions: 3,
             seed: 948,
@@ -1648,6 +1740,21 @@ mod tests {
         }
         options.compare_rules = None;
         options.total_budget_cents = None;
+        options.skill = Some("SKILL.md".into());
+        options.repetitions = 3;
+        let (schedule, _) = options.schedule().unwrap();
+        let first: std::collections::BTreeSet<_> = schedule
+            .chunks_exact(3)
+            .map(|trials| trials[0].arm)
+            .collect();
+        let arms = [Arm::Baseline, Arm::Tokensave, Arm::TokensaveSkill];
+        assert_eq!(first, arms.into());
+        options.arms = Some(vec![Arm::Baseline, Arm::Tokensave]);
+        assert!(options.schedule().is_err(), "the skill needs its arm");
+        options.skill = None;
+        options.arms = Some(arms.into());
+        assert!(options.schedule().is_err(), "the arm needs a skill");
+        options.arms = None;
         options.trial_budget_cents = Some(10);
         let resolved = options.resolve();
         assert_eq!(resolved.trial_budget_cents, Some(10));
