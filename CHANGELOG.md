@@ -56,7 +56,8 @@ No benchmark release has been tagged yet. The changes below are on `main`.
   `lib_tests` to run the crate's unit tests as well. The grader checks the exact
   count at the pinned revision and records the passing names. A patch must
   fail none and pass every recorded name again, so it cannot drop or ignore an
-  existing test and add another in its place. Added tests are allowed.
+  existing test and add another in its place. Added tests are allowed. The
+  grader requests libtest's named output even when Cargo runs in quiet mode.
 - **Model option for the agent pilot.** `--model sonnet-5-6` runs every call
   with `claude-sonnet-5-6`. The default is still `claude-haiku-4-5-20251001`.
   The plan records the model, and a session that reports a different model

@@ -426,7 +426,10 @@ impl CargoCheckout {
         args: &[&str],
         limit: Duration,
     ) -> PilotResult<CargoOutcome> {
-        self.cargo_test(cargo_args, &["--lib"], args, limit).await
+        // Cargo's quiet mode otherwise suppresses the names the grader reads.
+        let mut args = args.to_vec();
+        args.extend(["--", "--format", "pretty"]);
+        self.cargo_test(cargo_args, &["--lib"], &args, limit).await
     }
 
     async fn cargo_test(
@@ -1471,6 +1474,8 @@ mod tests {
         .unwrap();
         fs::create_dir(root.join("src")).unwrap();
         fs::write(root.join("src/lib.rs"), lib("x", one)).unwrap();
+        fs::create_dir(root.join(".cargo")).unwrap();
+        fs::write(root.join(".cargo/config.toml"), "[term]\nquiet = true\n").unwrap();
         git_args(&env, root, &["init", "-q"]).unwrap();
         let generate = isolated("cargo", &env, root)
             .args(["generate-lockfile", "--offline"])
