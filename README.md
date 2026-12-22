@@ -298,6 +298,20 @@ version is installed. The runner resolves `claude` once and also checks the vers
 that each session reports. A trial from another version is recorded as a
 `harness_error`, which counts against no arm, and the run stops.
 
+[`benchmarks/agent-pilot/RESULTS.md`](benchmarks/agent-pilot/RESULTS.md) lists every
+published run with its outcomes, cost, tokens, turns, time and TokenSave use per arm, and the
+paired comparisons. `results.json` next to it holds the same figures for programs. `agent
+summary` generates both from the trial records:
+
+```bash
+./target/release/tokensave-bench agent summary --runs benchmarks/agent-pilot/runs.json
+```
+
+`runs.json` gives each record file a kind (`main`, `pilot` or `calibration`), an optional note,
+and any repetition that the run's report left out, with the reason. The command fails if a
+record file under `results/` is not listed, and a test fails if the generated files are stale.
+Runs are never pooled, and calibrations are not compared.
+
 When a session fails, the runner prints Claude Code's own message: the result text, the
 result's `errors` list, or stderr, whichever comes first. The record's `failure` holds only the fixed codes: `subtype`,
 `terminal_reason`, `api_error_status`, `api_error_type` and `api_error`, which is Claude

@@ -182,8 +182,8 @@ pub(super) struct Trace {
     output_tokens: Option<u64>,
     cache_read_tokens: Option<u64>,
     cache_creation_tokens: Option<u64>,
-    reported_turns: Option<u64>,
-    native_calls: u64,
+    pub(super) reported_turns: Option<u64>,
+    pub(super) native_calls: u64,
     native_repeats: u64,
     tool_counts: BTreeMap<String, u64>,
     events: Vec<Value>,
@@ -519,7 +519,7 @@ impl Trace {
             .map_or(cap, |cost| (cost * 100.0 - 1e-10).ceil() as u64)
     }
 
-    fn total_input_tokens(&self) -> Option<u64> {
+    pub(super) fn total_input_tokens(&self) -> Option<u64> {
         self.input_tokens?
             .checked_add(self.cache_read_tokens?)?
             .checked_add(self.cache_creation_tokens?)

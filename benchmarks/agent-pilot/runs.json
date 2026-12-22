@@ -1,0 +1,145 @@
+[
+  {
+    "file": "results/2026-12-20-bug-tasks/java-enum-members-calibration.jsonl",
+    "kind": "calibration"
+  },
+  {
+    "file": "results/2026-12-20-bug-tasks/worktree-config-1.jsonl",
+    "kind": "pilot",
+    "exclude": [
+      {
+        "repetition": 4,
+        "reason": "The disk filled up during it, so the compile failures of its two recorded trials cannot be attributed to the patches."
+      }
+    ]
+  },
+  {
+    "file": "results/2026-12-20-bug-tasks/worktree-config-2.jsonl",
+    "kind": "pilot",
+    "note": "Completes the five repetitions of `worktree-config-1`, which a disk error stopped. The run's own report counts the two files together."
+  },
+  {
+    "file": "results/2026-12-20-bug-tasks/worktree-config-calibration.jsonl",
+    "kind": "calibration"
+  },
+  {
+    "file": "results/2026-12-20-guided-rules/trials.jsonl",
+    "kind": "pilot"
+  },
+  {
+    "file": "results/2026-12-20-helix-home-path-callers-20/calibration.jsonl",
+    "kind": "calibration"
+  },
+  {
+    "file": "results/2026-12-20-helix-home-path-callers-20/trials.jsonl",
+    "kind": "main",
+    "note": "TokenSave without the caller fix (tokensave-core#113). Repeated with the fix and an isolated home in `2026-12-21-helix-home-path-callers-isolated-20`."
+  },
+  {
+    "file": "results/2026-12-20-rules-comparison/trials.jsonl",
+    "kind": "pilot"
+  },
+  {
+    "file": "results/2026-12-20-source-reader-callers-20/trials.jsonl",
+    "kind": "main"
+  },
+  {
+    "file": "results/2026-12-20-source-reader-callers/attempt-12-turns.jsonl",
+    "kind": "calibration",
+    "note": "Planned for three pairs and stopped by hand. Both recorded trials failed under a limit of 12 turns, which was then raised to 30."
+  },
+  {
+    "file": "results/2026-12-20-source-reader-callers/calibration-30-turns.jsonl",
+    "kind": "calibration"
+  },
+  {
+    "file": "results/2026-12-20-source-reader-callers/five-pairs.jsonl",
+    "kind": "pilot"
+  },
+  {
+    "file": "results/2026-12-20-undecided-calls-16/trials.jsonl",
+    "kind": "main"
+  },
+  {
+    "file": "results/2026-12-20-undecided-calls/calibration.jsonl",
+    "kind": "calibration"
+  },
+  {
+    "file": "results/2026-12-20-undecided-calls/trials.jsonl",
+    "kind": "pilot"
+  },
+  {
+    "file": "results/2026-12-20/trials.jsonl",
+    "kind": "pilot"
+  },
+  {
+    "file": "results/2026-12-21-helix-home-path-callers-isolated-20/trials.jsonl",
+    "kind": "main"
+  },
+  {
+    "file": "results/2026-12-22-helix-field-impact-20/calibration-2.jsonl",
+    "kind": "calibration"
+  },
+  {
+    "file": "results/2026-12-22-helix-field-impact-20/calibration.jsonl",
+    "kind": "calibration"
+  },
+  {
+    "file": "results/2026-12-22-helix-field-impact-20/trials.jsonl",
+    "kind": "main"
+  },
+  {
+    "file": "results/2026-12-22-helix-home-path-callers-sonnet-20/calibration.jsonl",
+    "kind": "calibration"
+  },
+  {
+    "file": "results/2026-12-22-helix-home-path-callers-sonnet-20/trials.jsonl",
+    "kind": "main"
+  },
+  {
+    "file": "results/2026-12-22-helix-new-tasks-calibration-2/helix-short-hex.jsonl",
+    "kind": "calibration",
+    "note": "Uses the prompt from before #63."
+  },
+  {
+    "file": "results/2026-12-22-helix-new-tasks-calibration-2/helix-undo-branch-test.jsonl",
+    "kind": "calibration"
+  },
+  {
+    "file": "results/2026-12-22-helix-new-tasks-calibration-3/helix-short-hex.jsonl",
+    "kind": "calibration"
+  },
+  {
+    "file": "results/2026-12-22-helix-new-tasks-calibration-3/helix-undo-branch-test.jsonl",
+    "kind": "calibration"
+  },
+  {
+    "file": "results/2026-12-22-helix-new-tasks-calibration/helix-short-hex.jsonl",
+    "kind": "calibration",
+    "note": "Uses the prompt from before #63."
+  },
+  {
+    "file": "results/2026-12-22-helix-new-tasks-calibration/helix-undo-branch-test.jsonl",
+    "kind": "calibration"
+  },
+  {
+    "file": "results/2026-12-22-helix-short-hex-20/trials.jsonl",
+    "kind": "main"
+  },
+  {
+    "file": "results/2026-12-22-helix-short-hex-sonnet-20/calibration.jsonl",
+    "kind": "calibration"
+  },
+  {
+    "file": "results/2026-12-22-helix-short-hex-sonnet-20/trials.jsonl",
+    "kind": "main"
+  },
+  {
+    "file": "results/2026-12-22-ripgrep-calibrations/ripgrep-loop-error-impact.jsonl",
+    "kind": "calibration"
+  },
+  {
+    "file": "results/2026-12-22-ripgrep-calibrations/ripgrep-posix-classes.jsonl",
+    "kind": "calibration"
+  }
+]
