@@ -1,0 +1,2204 @@
+{
+  "manifest": {
+    "schema": "tokensave-agent-pilot/1",
+    "task": "helix-short-hex",
+    "repository": "https://github.com/helix-editor/helix.git",
+    "revision": "0e4677bcafd587e33c6f9db1617a587a40dd5fb6",
+    "snapshot_revision": "defa738f7834876abfa5dc4d91e104de568c9557",
+    "requested_model": "claude-sonnet-5-6",
+    "prompt_sha256": "03c223710248fa48f1d2db86fc694f43d894b2d28f7d1cda070c0bbe00a9f777",
+    "claude_version": "2.1.354 (Claude Code)",
+    "tokensave_version": "tokensave 8.0.0-rc.6",
+    "grader_rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+    "build": {
+      "bench_version": "0.1.0",
+      "core_version": "0.1.9",
+      "mcp_version": "0.2.6",
+      "host_version": "8.0.0",
+      "rustc_version": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+      "cargo_lock_sha256": "b2fbcc722f7d3d8698d82bb7f500fc7e9c3b1abf963b0f374cd8b9eb1a95e299",
+      "feature_tier": "full",
+      "build_profile": "debug",
+      "opt_level": "0",
+      "target": "x86_64-unknown-linux-gnu",
+      "db_backend": "libsql-0.10.0-registry",
+      "db_backend_kind": "registry",
+      "libsql_version": "0.10.0",
+      "extraction_mode": "in-process",
+      "core_source": "registry",
+      "core_revision": "",
+      "mcp_source": "registry",
+      "mcp_revision": ""
+    },
+    "hardware": {
+      "os": "Linux 26.04 Ubuntu",
+      "kernel": "7.0.0-48-generic",
+      "arch": "x86_64",
+      "cpu_brand": "Intel(R) Core(TM) i5-8350U CPU @ 1.70GHz",
+      "logical_cpus": 8,
+      "total_memory_bytes": 32444477440
+    },
+    "plan": {
+      "task": "helix-short-hex",
+      "guided": false,
+      "arms": [
+        "baseline",
+        "tokensave_guided"
+      ],
+      "repetitions": 2,
+      "seed": 948,
+      "trial_budget_cents": 90,
+      "total_budget_cents": 450,
+      "model": "sonnet-5-6"
+    },
+    "reserved_cents": 450,
+    "trials": [
+      {
+        "repetition": 0,
+        "arm": "baseline"
+      },
+      {
+        "repetition": 0,
+        "arm": "tokensave_guided"
+      },
+      {
+        "repetition": 1,
+        "arm": "tokensave_guided"
+      },
+      {
+        "repetition": 1,
+        "arm": "baseline"
+      }
+    ],
+    "guided_rules": {
+      "source": "tokensave install --agent claude",
+      "delivery": "--append-system-prompt",
+      "bytes": 1514,
+      "sha256": "f74f99a797727d17aa222ad1f17bf674923ea8a83295b416e39c5dbe49d1cea3"
+    },
+    "candidate_rules": null,
+    "tokensave_footprint": {
+      "instructions_bytes": 2033,
+      "listed": {
+        "tools": 12,
+        "serialized_bytes": 18800,
+        "model_field_bytes": 17665
+      },
+      "offered": {
+        "tools": 9,
+        "serialized_bytes": 15729,
+        "model_field_bytes": 14773
+      },
+      "always_loaded": {
+        "tools": 3,
+        "serialized_bytes": 5018,
+        "model_field_bytes": 4646
+      },
+      "deferred": {
+        "tools": 6,
+        "serialized_bytes": 10711,
+        "model_field_bytes": 10127
+      },
+      "model_field_bytes_by_tool": {
+        "tokensave_search": 1431,
+        "tokensave_context": 2086,
+        "tokensave_callers": 1129,
+        "tokensave_callees": 2387,
+        "tokensave_impact": 1762,
+        "tokensave_status": 365,
+        "tokensave_files": 1107,
+        "tokensave_body": 1527,
+        "tokensave_read": 2979
+      }
+    },
+    "login": "CLAUDE_CODE_OAUTH_TOKEN",
+    "bare": false,
+    "index_condition": "fresh index before each treatment trial",
+    "max_turns": 40,
+    "timeout_seconds": 900
+  },
+  "preflight": {
+    "preflight_verified": true,
+    "charged_cents": 1
+  },
+  "arms": {
+    "baseline": {
+      "trials": 2,
+      "successes": 2,
+      "outcomes": {
+        "pass": 2
+      },
+      "harness_errors": 0,
+      "cost_per_success_usd": 0.13254135,
+      "tokensave_adoption": 0
+    },
+    "tokensave_guided": {
+      "trials": 2,
+      "successes": 2,
+      "outcomes": {
+        "pass": 2
+      },
+      "harness_errors": 0,
+      "cost_per_success_usd": 0.1473985,
+      "tokensave_adoption": 2
+    }
+  },
+  "complete_pairs": [],
+  "records": {
+    "0": {
+      "baseline": {
+        "trial": {
+          "repetition": 0,
+          "arm": "baseline"
+        },
+        "outcome": "pass",
+        "index_ms": null,
+        "charged_cents": 15,
+        "test_score": {
+          "patched": {
+            "passed": 5,
+            "failed": 0
+          },
+          "failed_held_out": []
+        },
+        "metrics": {
+          "wall_ms": 29414,
+          "exit_ok": true,
+          "timed_out": false,
+          "cost_usd": 0.1342353,
+          "tokensave_calls": 0,
+          "model": "claude-sonnet-5-6",
+          "claude_version": "2.1.354",
+          "success_result": true,
+          "connected": false,
+          "visible_tokensave_tools": 0,
+          "tool_search": true,
+          "input_tokens": 8,
+          "output_tokens": 4699,
+          "cache_read_tokens": 30973,
+          "cache_creation_tokens": 21033,
+          "reported_turns": 12,
+          "native_calls": 6,
+          "native_repeats": 0,
+          "tool_counts": {
+            "Edit": 5,
+            "Grep": 1,
+            "Read": 5
+          },
+          "events": [
+            {
+              "event": "init",
+              "t_ms": 362,
+              "tokensave_connected": false,
+              "visible_tokensave_tools": 0,
+              "tool_search": true
+            },
+            {
+              "event": "assistant",
+              "t_ms": 2172,
+              "context_tokens": 6172
+            },
+            {
+              "event": "tool_call",
+              "t_ms": 2172,
+              "call": 1,
+              "tool": "Grep",
+              "repeated": false,
+              "native_after_tokensave": false
+            },
+            {
+              "event": "tool_result",
+              "call": 1,
+              "t_ms": 2226,
+              "error": false,
+              "text_bytes": 2994,
+              "other_bytes": 0,
+              "structured_bytes": 3145
+            },
+            {
+              "event": "assistant",
+              "t_ms": 3588,
+              "context_tokens": 7830
+            },
+            {
+              "event": "tool_call",
+              "t_ms": 3588,
+              "call": 2,
+              "tool": "Read",
+              "repeated": false,
+              "native_after_tokensave": false
+            },
+            {
+              "event": "tool_result",
+              "call": 2,
+              "t_ms": 3618,
+              "error": false,
+              "text_bytes": 955,
+              "other_bytes": 0,
+              "structured_bytes": 1033
+            },
+            {
+              "event": "tool_call",
+              "t_ms": 4183,
+              "call": 3,
+              "tool": "Read",
+              "repeated": false,
+              "native_after_tokensave": false
+            },
+            {
+              "event": "tool_result",
+              "call": 3,
+              "t_ms": 4215,
+              "error": false,
+              "text_bytes": 1145,
+              "other_bytes": 0,
+              "structured_bytes": 1190
+            },
+            {
+              "event": "tool_call",
+              "t_ms": 4603,
+              "call": 4,
+              "tool": "Read",
+              "repeated": false,
+              "native_after_tokensave": false
+            },
+            {
+              "event": "tool_result",
+              "call": 4,
+              "t_ms": 4634,
+              "error": false,
+              "text_bytes": 1418,
+              "other_bytes": 0,
+              "structured_bytes": 1465
+            },
+            {
+              "event": "tool_call",
+              "t_ms": 5183,
+              "call": 5,
+              "tool": "Read",
+              "repeated": false,
+              "native_after_tokensave": false
+            },
+            {
+              "event": "tool_result",
+              "call": 5,
+              "t_ms": 5212,
+              "error": false,
+              "text_bytes": 14234,
+              "other_bytes": 0,
+              "structured_bytes": 13311
+            },
+            {
+              "event": "tool_call",
+              "t_ms": 5723,
+              "call": 6,
+              "tool": "Read",
+              "repeated": false,
+              "native_after_tokensave": false
+            },
+            {
+              "event": "tool_result",
+              "call": 6,
+              "t_ms": 5733,
+              "error": false,
+              "text_bytes": 2642,
+              "other_bytes": 0,
+              "structured_bytes": 2767
+            },
+            {
+              "event": "assistant",
+              "t_ms": 14997,
+              "context_tokens": 16977
+            },
+            {
+              "event": "tool_call",
+              "t_ms": 16050,
+              "call": 7,
+              "tool": "Edit",
+              "repeated": false,
+              "native_after_tokensave": false
+            },
+            {
+              "event": "tool_result",
+              "call": 7,
+              "t_ms": 16089,
+              "error": false,
+              "text_bytes": 100,
+              "other_bytes": 0,
+              "structured_bytes": 27766
+            },
+            {
+              "event": "tool_call",
+              "t_ms": 18070,
+              "call": 8,
+              "tool": "Edit",
+              "repeated": false,
+              "native_after_tokensave": false
+            },
+            {
+              "event": "tool_result",
+              "call": 8,
+              "t_ms": 18251,
+              "error": false,
+              "text_bytes": 466,
+              "other_bytes": 0,
+              "structured_bytes": 29142
+            },
+            {
+              "event": "tool_call",
+              "t_ms": 19786,
+              "call": 9,
+              "tool": "Edit",
+              "repeated": false,
+              "native_after_tokensave": false
+            },
+            {
+              "event": "tool_result",
+              "call": 9,
+              "t_ms": 19823,
+              "error": false,
+              "text_bytes": 590,
+              "other_bytes": 0,
+              "structured_bytes": 29235
+            },
+            {
+              "event": "tool_call",
+              "t_ms": 21998,
+              "call": 10,
+              "tool": "Edit",
+              "repeated": false,
+              "native_after_tokensave": false
+            },
+            {
+              "event": "tool_result",
+              "call": 10,
+              "t_ms": 22024,
+              "error": false,
+              "text_bytes": 97,
+              "other_bytes": 0,
+              "structured_bytes": 28640
+            },
+            {
+              "event": "tool_call",
+              "t_ms": 23875,
+              "call": 11,
+              "tool": "Edit",
+              "repeated": false,
+              "native_after_tokensave": false
+            },
+            {
+              "event": "tool_result",
+              "call": 11,
+              "t_ms": 23894,
+              "error": false,
+              "text_bytes": 387,
+              "other_bytes": 0,
+              "structured_bytes": 28157
+            },
+            {
+              "event": "assistant",
+              "t_ms": 29399,
+              "context_tokens": 21035
+            },
+            {
+              "event": "result",
+              "t_ms": 29404,
+              "success": true
+            }
+          ]
+        }
+      },
+      "tokensave_guided": {
+        "trial": {
+          "repetition": 0,
+          "arm": "tokensave_guided"
+        },
+        "outcome": "pass",
+        "index_ms": 3735,
+        "charged_cents": 32,
+        "test_score": {
+          "patched": {
+            "passed": 5,
+            "failed": 0
+          },
+          "failed_held_out": []
+        },
+        "metrics": {
+          "wall_ms": 32257,
+          "exit_ok": true,
+          "timed_out": false,
+          "cost_usd": 0.1630884,
+          "tokensave_calls": 4,
+          "model": "claude-sonnet-5-6",
+          "claude_version": "2.1.354",
+          "success_result": true,
+          "connected": true,
+          "visible_tokensave_tools": 9,
+          "tool_search": true,
+          "input_tokens": 10,
+          "output_tokens": 5184,
+          "cache_read_tokens": 62644,
+          "cache_creation_tokens": 26241,
+          "reported_turns": 16,
+          "native_calls": 6,
+          "native_repeats": 0,
+          "tool_counts": {
+            "Edit": 5,
+            "Read": 6,
+            "mcp__tokensave__tokensave_context": 1,
+            "mcp__tokensave__tokensave_search": 3
+          },
+          "events": [
+            {
+              "event": "init",
+              "t_ms": 428,
+              "tokensave_connected": true,
+              "visible_tokensave_tools": 9,
+              "tool_search": true
+            },
+            {
+              "event": "assistant",
+              "t_ms": 2076,
+              "context_tokens": 10082
+            },
+            {
+              "event": "tool_call",
+              "t_ms": 2076,
+              "call": 1,
+              "tool": "mcp__tokensave__tokensave_context",
+              "repeated": false,
+              "native_after_tokensave": false
+            },
+            {
+              "event": "tool_result",
+              "call": 1,
+              "t_ms": 2196,
+              "error": false,
+              "text_bytes": 2449,
+              "other_bytes": 0,
+              "structured_bytes": 2553
+            },
+            {
+              "event": "tool_call",
+              "t_ms": 2330,
+              "call": 2,
+              "tool": "mcp__tokensave__tokensave_search",
+              "repeated": false,
+              "native_after_tokensave": false
+            },
+            {
+              "event": "tool_result",
+              "call": 2,
+              "t_ms": 2396,
+              "error": false,
+              "text_bytes": 973,
+              "other_bytes": 0,
+              "structured_bytes": 1016
+            },
+            {
+              "event": "assistant",
+              "t_ms": 3524,
+              "context_tokens": 11938
+            },
+            {
+              "event": "tool_call",
+              "t_ms": 3524,
+              "call": 3,
+              "tool": "Read",
+              "repeated": false,
+              "native_after_tokensave": true
+            },
+            {
+              "event": "tool_result",
+              "call": 3,
+              "t_ms": 3557,
+              "error": false,
+              "text_bytes": 10765,
+              "other_bytes": 0,
+              "structured_bytes": 10108
+            },
+            {
+              "event": "tool_call",
+              "t_ms": 4144,
+              "call": 4,
+              "tool": "Read",
+              "repeated": false,
+              "native_after_tokensave": true
+            },
+            {
+              "event": "tool_result",
+              "call": 4,
+              "t_ms": 4166,
+              "error": false,
+              "text_bytes": 1407,
+              "other_bytes": 0,
+              "structured_bytes": 1450
+            },
+            {
+              "event": "tool_call",
+              "t_ms": 4505,
+              "call": 5,
+              "tool": "mcp__tokensave__tokensave_search",
+              "repeated": false,
+              "native_after_tokensave": false
+            },
+            {
+              "event": "tool_result",
+              "call": 5,
+              "t_ms": 4584,
+              "error": false,
+              "text_bytes": 1416,
+              "other_bytes": 0,
+              "structured_bytes": 1474
+            },
+            {
+              "event": "tool_call",
+              "t_ms": 4883,
+              "call": 6,
+              "tool": "mcp__tokensave__tokensave_search",
+              "repeated": false,
+              "native_after_tokensave": false
+            },
+            {
+              "event": "tool_result",
+              "call": 6,
+              "t_ms": 4946,
+              "error": false,
+              "text_bytes": 1010,
+              "other_bytes": 0,
+              "structured_bytes": 1055
+            },
+            {
+              "event": "assistant",
+              "t_ms": 6390,
+              "context_tokens": 18454
+            },
+            {
+              "event": "tool_call",
+              "t_ms": 6936,
+              "call": 7,
+              "tool": "Read",
+              "repeated": false,
+              "native_after_tokensave": true
+            },
+            {
+              "event": "tool_result",
+              "call": 7,
+              "t_ms": 6968,
+              "error": false,
+              "text_bytes": 1259,
+              "other_bytes": 0,
+              "structured_bytes": 1325
+            },
+            {
+              "event": "tool_call",
+              "t_ms": 7514,
+              "call": 8,
+              "tool": "Read",
+              "repeated": false,
+              "native_after_tokensave": true
+            },
+            {
+              "event": "tool_result",
+              "call": 8,
+              "t_ms": 7538,
+              "error": false,
+              "text_bytes": 972,
+              "other_bytes": 0,
+              "structured_bytes": 1015
+            },
+            {
+              "event": "tool_call",
+              "t_ms": 7989,
+              "call": 9,
+              "tool": "Read",
+              "repeated": false,
+              "native_after_tokensave": true
+            },
+            {
+              "event": "tool_result",
+              "call": 9,
+              "t_ms": 8021,
+              "error": false,
+              "text_bytes": 1815,
+              "other_bytes": 0,
+              "structured_bytes": 1819
+            },
+            {
+              "event": "tool_call",
+              "t_ms": 8529,
+              "call": 10,
+              "tool": "Read",
+              "repeated": false,
+              "native_after_tokensave": true
+            },
+            {
+              "event": "tool_result",
+              "call": 10,
+              "t_ms": 8545,
+              "error": false,
+              "text_bytes": 2642,
+              "other_bytes": 0,
+              "structured_bytes": 2767
+            },
+            {
+              "event": "assistant",
+              "t_ms": 18298,
+              "context_tokens": 22178
+            },
+            {
+              "event": "tool_call",
+              "t_ms": 19366,
+              "call": 11,
+              "tool": "Edit",
+              "repeated": false,
+              "native_after_tokensave": false
+            },
+            {
+              "event": "tool_result",
+              "call": 11,
+              "t_ms": 19409,
+              "error": false,
+              "text_bytes": 100,
+              "other_bytes": 0,
+              "structured_bytes": 27772
+            },
+            {
+              "event": "tool_call",
+              "t_ms": 21408,
+              "call": 12,
+              "tool": "Edit",
+              "repeated": false,
+              "native_after_tokensave": false
+            },
+            {
+              "event": "tool_result",
+              "call": 12,
+              "t_ms": 21583,
+              "error": false,
+              "text_bytes": 430,
+              "other_bytes": 0,
+              "structured_bytes": 29352
+            },
+            {
+              "event": "tool_call",
+              "t_ms": 23072,
+              "call": 13,
+              "tool": "Edit",
+              "repeated": false,
+              "native_after_tokensave": false
+            },
+            {
+              "event": "tool_result",
+              "call": 13,
+              "t_ms": 23100,
+              "error": false,
+              "text_bytes": 590,
+              "other_bytes": 0,
+              "structured_bytes": 29283
+            },
+            {
+              "event": "tool_call",
+              "t_ms": 25139,
+              "call": 14,
+              "tool": "Edit",
+              "repeated": false,
+              "native_after_tokensave": false
+            },
+            {
+              "event": "tool_result",
+              "call": 14,
+              "t_ms": 25183,
+              "error": false,
+              "text_bytes": 97,
+              "other_bytes": 0,
+              "structured_bytes": 28616
+            },
+            {
+              "event": "tool_call",
+              "t_ms": 26836,
+              "call": 15,
+              "tool": "Edit",
+              "repeated": false,
+              "native_after_tokensave": false
+            },
+            {
+              "event": "tool_result",
+              "call": 15,
+              "t_ms": 26857,
+              "error": false,
+              "text_bytes": 387,
+              "other_bytes": 0,
+              "structured_bytes": 28120
+            },
+            {
+              "event": "assistant",
+              "t_ms": 32225,
+              "context_tokens": 26243
+            },
+            {
+              "event": "result",
+              "t_ms": 32239,
+              "success": true
+            }
+          ]
+        }
+      }
+    },
+    "1": {
+      "baseline": {
+        "trial": {
+          "repetition": 1,
+          "arm": "baseline"
+        },
+        "outcome": "pass",
+        "index_ms": null,
+        "charged_cents": 60,
+        "test_score": {
+          "patched": {
+            "passed": 5,
+            "failed": 0
+          },
+          "failed_held_out": []
+        },
+        "metrics": {
+          "wall_ms": 40252,
+          "exit_ok": true,
+          "timed_out": false,
+          "cost_usd": 0.1308474,
+          "tokensave_calls": 0,
+          "model": "claude-sonnet-5-6",
+          "claude_version": "2.1.354",
+          "success_result": true,
+          "connected": false,
+          "visible_tokensave_tools": 0,
+          "tool_search": true,
+          "input_tokens": 14,
+          "output_tokens": 5840,
+          "cache_read_tokens": 90394,
+          "cache_creation_tokens": 15845,
+          "reported_turns": 15,
+          "native_calls": 7,
+          "native_repeats": 0,
+          "tool_counts": {
+            "Edit": 7,
+            "Grep": 1,
+            "Read": 6
+          },
+          "events": [
+            {
+              "event": "init",
+              "t_ms": 345,
+              "tokensave_connected": false,
+              "visible_tokensave_tools": 0,
+              "tool_search": true
+            },
+            {
+              "event": "assistant",
+              "t_ms": 2145,
+              "context_tokens": 6172
+            },
+            {
+              "event": "tool_call",
+              "t_ms": 2145,
+              "call": 1,
+              "tool": "Grep",
+              "repeated": false,
+              "native_after_tokensave": false
+            },
+            {
+              "event": "tool_result",
+              "call": 1,
+              "t_ms": 2202,
+              "error": false,
+              "text_bytes": 3048,
+              "other_bytes": 0,
+              "structured_bytes": 3199
+            },
+            {
+              "event": "assistant",
+              "t_ms": 3528,
+              "context_tokens": 7869
+            },
+            {
+              "event": "tool_call",
+              "t_ms": 3528,
+              "call": 2,
+              "tool": "Read",
+              "repeated": false,
+              "native_after_tokensave": false
+            },
+            {
+              "event": "tool_result",
+              "call": 2,
+              "t_ms": 3545,
+              "error": false,
+              "text_bytes": 726,
+              "other_bytes": 0,
+              "structured_bytes": 824
+            },
+            {
+              "event": "tool_call",
+              "t_ms": 4109,
+              "call": 3,
+              "tool": "Read",
+              "repeated": false,
+              "native_after_tokensave": false
+            },
+            {
+              "event": "tool_result",
+              "call": 3,
+              "t_ms": 4143,
+              "error": false,
+              "text_bytes": 836,
+              "other_bytes": 0,
+              "structured_bytes": 911
+            },
+            {
+              "event": "tool_call",
+              "t_ms": 4689,
+              "call": 4,
+              "tool": "Read",
+              "repeated": false,
+              "native_after_tokensave": false
+            },
+            {
+              "event": "tool_result",
+              "call": 4,
+              "t_ms": 4712,
+              "error": false,
+              "text_bytes": 1482,
+              "other_bytes": 0,
+              "structured_bytes": 1514
+            },
+            {
+              "event": "tool_call",
+              "t_ms": 5234,
+              "call": 5,
+              "tool": "Read",
+              "repeated": false,
+              "native_after_tokensave": false
+            },
+            {
+              "event": "tool_result",
+              "call": 5,
+              "t_ms": 5265,
+              "error": false,
+              "text_bytes": 9857,
+              "other_bytes": 0,
+              "structured_bytes": 9290
+            },
+            {
+              "event": "tool_call",
+              "t_ms": 5741,
+              "call": 6,
+              "tool": "Read",
+              "repeated": false,
+              "native_after_tokensave": false
+            },
+            {
+              "event": "tool_result",
+              "call": 6,
+              "t_ms": 5770,
+              "error": false,
+              "text_bytes": 2245,
+              "other_bytes": 0,
+              "structured_bytes": 2370
+            },
+            {
+              "event": "assistant",
+              "t_ms": 18028,
+              "context_tokens": 14812
+            },
+            {
+              "event": "tool_call",
+              "t_ms": 18446,
+              "call": 7,
+              "tool": "Read",
+              "repeated": false,
+              "native_after_tokensave": false
+            },
+            {
+              "event": "tool_result",
+              "call": 7,
+              "t_ms": 18481,
+              "error": false,
+              "text_bytes": 358,
+              "other_bytes": 0,
+              "structured_bytes": 490
+            },
+            {
+              "event": "assistant",
+              "t_ms": 19915,
+              "context_tokens": 16716
+            },
+            {
+              "event": "tool_call",
+              "t_ms": 20970,
+              "call": 8,
+              "tool": "Edit",
+              "repeated": false,
+              "native_after_tokensave": false
+            },
+            {
+              "event": "tool_result",
+              "call": 8,
+              "t_ms": 20985,
+              "error": false,
+              "text_bytes": 100,
+              "other_bytes": 0,
+              "structured_bytes": 27766
+            },
+            {
+              "event": "tool_call",
+              "t_ms": 22899,
+              "call": 9,
+              "tool": "Edit",
+              "repeated": false,
+              "native_after_tokensave": false
+            },
+            {
+              "event": "tool_result",
+              "call": 9,
+              "t_ms": 23081,
+              "error": false,
+              "text_bytes": 466,
+              "other_bytes": 0,
+              "structured_bytes": 29128
+            },
+            {
+              "event": "tool_call",
+              "t_ms": 24351,
+              "call": 10,
+              "tool": "Edit",
+              "repeated": false,
+              "native_after_tokensave": false
+            },
+            {
+              "event": "tool_result",
+              "call": 10,
+              "t_ms": 24366,
+              "error": false,
+              "text_bytes": 449,
+              "other_bytes": 0,
+              "structured_bytes": 28650
+            },
+            {
+              "event": "tool_call",
+              "t_ms": 26596,
+              "call": 11,
+              "tool": "Edit",
+              "repeated": false,
+              "native_after_tokensave": false
+            },
+            {
+              "event": "tool_result",
+              "call": 11,
+              "t_ms": 26622,
+              "error": false,
+              "text_bytes": 97,
+              "other_bytes": 0,
+              "structured_bytes": 28774
+            },
+            {
+              "event": "tool_call",
+              "t_ms": 28226,
+              "call": 12,
+              "tool": "Edit",
+              "repeated": false,
+              "native_after_tokensave": false
+            },
+            {
+              "event": "tool_result",
+              "call": 12,
+              "t_ms": 28264,
+              "error": false,
+              "text_bytes": 444,
+              "other_bytes": 0,
+              "structured_bytes": 28286
+            },
+            {
+              "event": "assistant",
+              "t_ms": 31199,
+              "context_tokens": 19434
+            },
+            {
+              "event": "tool_call",
+              "t_ms": 31808,
+              "call": 13,
+              "tool": "Edit",
+              "repeated": false,
+              "native_after_tokensave": false
+            },
+            {
+              "event": "tool_result",
+              "call": 13,
+              "t_ms": 31846,
+              "error": false,
+              "text_bytes": 529,
+              "other_bytes": 0,
+              "structured_bytes": 28093
+            },
+            {
+              "event": "assistant",
+              "t_ms": 35914,
+              "context_tokens": 20175
+            },
+            {
+              "event": "tool_call",
+              "t_ms": 36491,
+              "call": 14,
+              "tool": "Edit",
+              "repeated": false,
+              "native_after_tokensave": false
+            },
+            {
+              "event": "tool_result",
+              "call": 14,
+              "t_ms": 36532,
+              "error": false,
+              "text_bytes": 530,
+              "other_bytes": 0,
+              "structured_bytes": 28088
+            },
+            {
+              "event": "assistant",
+              "t_ms": 40215,
+              "context_tokens": 21075
+            },
+            {
+              "event": "result",
+              "t_ms": 40233,
+              "success": true
+            }
+          ]
+        }
+      },
+      "tokensave_guided": {
+        "trial": {
+          "repetition": 1,
+          "arm": "tokensave_guided"
+        },
+        "outcome": "pass",
+        "index_ms": 3660,
+        "charged_cents": 46,
+        "test_score": {
+          "patched": {
+            "passed": 5,
+            "failed": 0
+          },
+          "failed_held_out": []
+        },
+        "metrics": {
+          "wall_ms": 33393,
+          "exit_ok": true,
+          "timed_out": false,
+          "cost_usd": 0.13170859999999998,
+          "tokensave_calls": 3,
+          "model": "claude-sonnet-5-6",
+          "claude_version": "2.1.354",
+          "success_result": true,
+          "connected": true,
+          "visible_tokensave_tools": 9,
+          "tool_search": true,
+          "input_tokens": 10,
+          "output_tokens": 5135,
+          "cache_read_tokens": 78786,
+          "cache_creation_tokens": 18115,
+          "reported_turns": 15,
+          "native_calls": 5,
+          "native_repeats": 0,
+          "tool_counts": {
+            "Edit": 6,
+            "Read": 5,
+            "mcp__tokensave__tokensave_context": 1,
+            "mcp__tokensave__tokensave_search": 2
+          },
+          "events": [
+            {
+              "event": "init",
+              "t_ms": 483,
+              "tokensave_connected": true,
+              "visible_tokensave_tools": 9,
+              "tool_search": true
+            },
+            {
+              "event": "assistant",
+              "t_ms": 2178,
+              "context_tokens": 10082
+            },
+            {
+              "event": "tool_call",
+              "t_ms": 2178,
+              "call": 1,
+              "tool": "mcp__tokensave__tokensave_context",
+              "repeated": false,
+              "native_after_tokensave": false
+            },
+            {
+              "event": "tool_result",
+              "call": 1,
+              "t_ms": 2283,
+              "error": false,
+              "text_bytes": 4123,
+              "other_bytes": 0,
+              "structured_bytes": 4269
+            },
+            {
+              "event": "tool_call",
+              "t_ms": 2481,
+              "call": 2,
+              "tool": "mcp__tokensave__tokensave_search",
+              "repeated": false,
+              "native_after_tokensave": false
+            },
+            {
+              "event": "tool_result",
+              "call": 2,
+              "t_ms": 2567,
+              "error": false,
+              "text_bytes": 1416,
+              "other_bytes": 0,
+              "structured_bytes": 1474
+            },
+            {
+              "event": "tool_call",
+              "t_ms": 2778,
+              "call": 3,
+              "tool": "mcp__tokensave__tokensave_search",
+              "repeated": false,
+              "native_after_tokensave": false
+            },
+            {
+              "event": "tool_result",
+              "call": 3,
+              "t_ms": 2850,
+              "error": false,
+              "text_bytes": 973,
+              "other_bytes": 0,
+              "structured_bytes": 1016
+            },
+            {
+              "event": "assistant",
+              "t_ms": 4002,
+              "context_tokens": 13335
+            },
+            {
+              "event": "tool_call",
+              "t_ms": 4002,
+              "call": 4,
+              "tool": "Read",
+              "repeated": false,
+              "native_after_tokensave": true
+            },
+            {
+              "event": "tool_result",
+              "call": 4,
+              "t_ms": 4039,
+              "error": false,
+              "text_bytes": 955,
+              "other_bytes": 0,
+              "structured_bytes": 1033
+            },
+            {
+              "event": "tool_call",
+              "t_ms": 4581,
+              "call": 5,
+              "tool": "Read",
+              "repeated": false,
+              "native_after_tokensave": true
+            },
+            {
+              "event": "tool_result",
+              "call": 5,
+              "t_ms": 4593,
+              "error": false,
+              "text_bytes": 1773,
+              "other_bytes": 0,
+              "structured_bytes": 1743
+            },
+            {
+              "event": "tool_call",
+              "t_ms": 5133,
+              "call": 6,
+              "tool": "Read",
+              "repeated": false,
+              "native_after_tokensave": true
+            },
+            {
+              "event": "tool_result",
+              "call": 6,
+              "t_ms": 5163,
+              "error": false,
+              "text_bytes": 1815,
+              "other_bytes": 0,
+              "structured_bytes": 1819
+            },
+            {
+              "event": "tool_call",
+              "t_ms": 5542,
+              "call": 7,
+              "tool": "Read",
+              "repeated": false,
+              "native_after_tokensave": true
+            },
+            {
+              "event": "tool_result",
+              "call": 7,
+              "t_ms": 5573,
+              "error": false,
+              "text_bytes": 11082,
+              "other_bytes": 0,
+              "structured_bytes": 10397
+            },
+            {
+              "event": "tool_call",
+              "t_ms": 6035,
+              "call": 8,
+              "tool": "Read",
+              "repeated": false,
+              "native_after_tokensave": true
+            },
+            {
+              "event": "tool_result",
+              "call": 8,
+              "t_ms": 6065,
+              "error": false,
+              "text_bytes": 2642,
+              "other_bytes": 0,
+              "structured_bytes": 2767
+            },
+            {
+              "event": "assistant",
+              "t_ms": 17534,
+              "context_tokens": 21560
+            },
+            {
+              "event": "tool_call",
+              "t_ms": 18565,
+              "call": 9,
+              "tool": "Edit",
+              "repeated": false,
+              "native_after_tokensave": false
+            },
+            {
+              "event": "tool_result",
+              "call": 9,
+              "t_ms": 18587,
+              "error": false,
+              "text_bytes": 100,
+              "other_bytes": 0,
+              "structured_bytes": 27766
+            },
+            {
+              "event": "tool_call",
+              "t_ms": 20382,
+              "call": 10,
+              "tool": "Edit",
+              "repeated": false,
+              "native_after_tokensave": false
+            },
+            {
+              "event": "tool_result",
+              "call": 10,
+              "t_ms": 20567,
+              "error": false,
+              "text_bytes": 460,
+              "other_bytes": 0,
+              "structured_bytes": 29030
+            },
+            {
+              "event": "tool_call",
+              "t_ms": 21839,
+              "call": 11,
+              "tool": "Edit",
+              "repeated": false,
+              "native_after_tokensave": false
+            },
+            {
+              "event": "tool_result",
+              "call": 11,
+              "t_ms": 21879,
+              "error": false,
+              "text_bytes": 449,
+              "other_bytes": 0,
+              "structured_bytes": 28732
+            },
+            {
+              "event": "tool_call",
+              "t_ms": 23681,
+              "call": 12,
+              "tool": "Edit",
+              "repeated": false,
+              "native_after_tokensave": false
+            },
+            {
+              "event": "tool_result",
+              "call": 12,
+              "t_ms": 23692,
+              "error": false,
+              "text_bytes": 97,
+              "other_bytes": 0,
+              "structured_bytes": 28324
+            },
+            {
+              "event": "tool_call",
+              "t_ms": 25416,
+              "call": 13,
+              "tool": "Edit",
+              "repeated": false,
+              "native_after_tokensave": false
+            },
+            {
+              "event": "tool_result",
+              "call": 13,
+              "t_ms": 25438,
+              "error": false,
+              "text_bytes": 387,
+              "other_bytes": 0,
+              "structured_bytes": 28216
+            },
+            {
+              "event": "assistant",
+              "t_ms": 28901,
+              "context_tokens": 25552
+            },
+            {
+              "event": "tool_call",
+              "t_ms": 30032,
+              "call": 14,
+              "tool": "Edit",
+              "repeated": false,
+              "native_after_tokensave": false
+            },
+            {
+              "event": "tool_result",
+              "call": 14,
+              "t_ms": 30077,
+              "error": false,
+              "text_bytes": 403,
+              "other_bytes": 0,
+              "structured_bytes": 28319
+            },
+            {
+              "event": "assistant",
+              "t_ms": 33339,
+              "context_tokens": 26382
+            },
+            {
+              "event": "result",
+              "t_ms": 33356,
+              "success": true
+            }
+          ]
+        }
+      }
+    }
+  },
+  "paired_summary": {
+    "matched_model_pairs": 0,
+    "excluded_model_pairs": 0,
+    "excluded_treatment_pairs": 0,
+    "excluded_harness_pairs": 0,
+    "metrics": {
+      "cache_creation_tokens": {
+        "samples": 0,
+        "mean": null,
+        "min": null,
+        "max": null
+      },
+      "cache_read_tokens": {
+        "samples": 0,
+        "mean": null,
+        "min": null,
+        "max": null
+      },
+      "cost_usd": {
+        "samples": 0,
+        "mean": null,
+        "min": null,
+        "max": null
+      },
+      "first_call_context_tokens": {
+        "samples": 0,
+        "mean": null,
+        "min": null,
+        "max": null
+      },
+      "input_tokens": {
+        "samples": 0,
+        "mean": null,
+        "min": null,
+        "max": null
+      },
+      "max_call_context_tokens": {
+        "samples": 0,
+        "mean": null,
+        "min": null,
+        "max": null
+      },
+      "model_calls": {
+        "samples": 0,
+        "mean": null,
+        "min": null,
+        "max": null
+      },
+      "native_retrieval_calls": {
+        "samples": 0,
+        "mean": null,
+        "min": null,
+        "max": null
+      },
+      "native_retrieval_repeats": {
+        "samples": 0,
+        "mean": null,
+        "min": null,
+        "max": null
+      },
+      "output_tokens": {
+        "samples": 0,
+        "mean": null,
+        "min": null,
+        "max": null
+      },
+      "reported_turns": {
+        "samples": 0,
+        "mean": null,
+        "min": null,
+        "max": null
+      },
+      "response_max_bytes": {
+        "samples": 0,
+        "mean": null,
+        "min": null,
+        "max": null
+      },
+      "response_total_bytes": {
+        "samples": 0,
+        "mean": null,
+        "min": null,
+        "max": null
+      },
+      "retrieval_calls": {
+        "samples": 0,
+        "mean": null,
+        "min": null,
+        "max": null
+      },
+      "success": {
+        "samples": 0,
+        "mean": null,
+        "min": null,
+        "max": null
+      },
+      "tokensave_calls": {
+        "samples": 0,
+        "mean": null,
+        "min": null,
+        "max": null
+      },
+      "total_input_tokens": {
+        "samples": 0,
+        "mean": null,
+        "min": null,
+        "max": null
+      },
+      "wall_ms": {
+        "samples": 0,
+        "mean": null,
+        "min": null,
+        "max": null
+      }
+    }
+  },
+  "guided_comparisons": {
+    "against_baseline": {
+      "complete_pairs": [
+        {
+          "repetition": 0,
+          "delta": {
+            "success": 0,
+            "wall_ms": 2843,
+            "cost_usd": 0.028853099999999993,
+            "input_tokens": 2,
+            "total_input_tokens": 36881,
+            "output_tokens": 485,
+            "cache_read_tokens": 31671,
+            "cache_creation_tokens": 5208,
+            "native_retrieval_calls": 0,
+            "native_retrieval_repeats": 0,
+            "retrieval_calls": 4,
+            "tokensave_calls": 4,
+            "model_calls": 1,
+            "first_call_context_tokens": 3910,
+            "max_call_context_tokens": 5208,
+            "response_total_bytes": 1284,
+            "response_max_bytes": -3469,
+            "fewer_retrieval_calls_more_input": false,
+            "fewer_retrieval_calls_not_cheaper": false,
+            "reported_turns": 4,
+            "same_reported_model": true
+          },
+          "treatment_mismatch": false,
+          "trajectory": {
+            "baseline": {
+              "assistant_messages": 4,
+              "reported_turns": 12,
+              "tokensave_calls": 0,
+              "native_retrieval_calls": 6,
+              "native_retrieval_repeats": 0,
+              "native_after_tokensave": 0,
+              "tool_errors": 0,
+              "tool_calls_by_name": {
+                "Edit": 5,
+                "Grep": 1,
+                "Read": 5
+              },
+              "tool_search_calls": 0,
+              "failures": {
+                "errors_by_source": {
+                  "native_retrieval": 0,
+                  "other": 0,
+                  "tokensave": 0
+                },
+                "retries_after_error": 0
+              },
+              "context": {
+                "model_calls": 4,
+                "unmeasured_model_calls": 0,
+                "first_call_tokens": 6172,
+                "max_call_tokens": 21035,
+                "mean_call_tokens": 13003.5
+              },
+              "response_sizes": {
+                "results": 11,
+                "unmeasured_results": 0,
+                "total_bytes": 25028,
+                "estimated_tokens_at_4_bytes": 6257,
+                "text_bytes": 25028,
+                "max_bytes": 14234,
+                "mean_bytes": 2275.2727272727275,
+                "p95_bytes": 14234,
+                "structured_copy_bytes": 165851,
+                "structured_copy_results": 11,
+                "calls_without_result": 0,
+                "unmatched_results": 0,
+                "duplicate_results": 0,
+                "by_source": {
+                  "native_retrieval": {
+                    "results": 6,
+                    "unmeasured_results": 0,
+                    "total_bytes": 23388,
+                    "estimated_tokens_at_4_bytes": 5847,
+                    "text_bytes": 23388,
+                    "max_bytes": 14234,
+                    "mean_bytes": 3898.0,
+                    "p95_bytes": 14234,
+                    "structured_copy_bytes": 22911,
+                    "structured_copy_results": 6
+                  },
+                  "other": {
+                    "results": 5,
+                    "unmeasured_results": 0,
+                    "total_bytes": 1640,
+                    "estimated_tokens_at_4_bytes": 410,
+                    "text_bytes": 1640,
+                    "max_bytes": 590,
+                    "mean_bytes": 328.0,
+                    "p95_bytes": 590,
+                    "structured_copy_bytes": 142940,
+                    "structured_copy_results": 5
+                  },
+                  "tokensave": {
+                    "results": 0,
+                    "unmeasured_results": 0,
+                    "total_bytes": 0,
+                    "estimated_tokens_at_4_bytes": 0,
+                    "text_bytes": 0,
+                    "max_bytes": null,
+                    "mean_bytes": null,
+                    "p95_bytes": null,
+                    "structured_copy_bytes": null,
+                    "structured_copy_results": 0
+                  }
+                },
+                "by_tool": {
+                  "Edit": {
+                    "results": 5,
+                    "unmeasured_results": 0,
+                    "total_bytes": 1640,
+                    "estimated_tokens_at_4_bytes": 410,
+                    "text_bytes": 1640,
+                    "max_bytes": 590,
+                    "mean_bytes": 328.0,
+                    "p95_bytes": 590,
+                    "structured_copy_bytes": 142940,
+                    "structured_copy_results": 5
+                  },
+                  "Grep": {
+                    "results": 1,
+                    "unmeasured_results": 0,
+                    "total_bytes": 2994,
+                    "estimated_tokens_at_4_bytes": 749,
+                    "text_bytes": 2994,
+                    "max_bytes": 2994,
+                    "mean_bytes": 2994.0,
+                    "p95_bytes": 2994,
+                    "structured_copy_bytes": 3145,
+                    "structured_copy_results": 1
+                  },
+                  "Read": {
+                    "results": 5,
+                    "unmeasured_results": 0,
+                    "total_bytes": 20394,
+                    "estimated_tokens_at_4_bytes": 5099,
+                    "text_bytes": 20394,
+                    "max_bytes": 14234,
+                    "mean_bytes": 4078.8,
+                    "p95_bytes": 14234,
+                    "structured_copy_bytes": 19766,
+                    "structured_copy_results": 5
+                  }
+                }
+              }
+            },
+            "tokensave_guided": {
+              "assistant_messages": 5,
+              "reported_turns": 16,
+              "tokensave_calls": 4,
+              "native_retrieval_calls": 6,
+              "native_retrieval_repeats": 0,
+              "native_after_tokensave": 6,
+              "tool_errors": 0,
+              "tool_calls_by_name": {
+                "Edit": 5,
+                "Read": 6,
+                "mcp__tokensave__tokensave_context": 1,
+                "mcp__tokensave__tokensave_search": 3
+              },
+              "tool_search_calls": 0,
+              "failures": {
+                "errors_by_source": {
+                  "native_retrieval": 0,
+                  "other": 0,
+                  "tokensave": 0
+                },
+                "retries_after_error": 0
+              },
+              "context": {
+                "model_calls": 5,
+                "unmeasured_model_calls": 0,
+                "first_call_tokens": 10082,
+                "max_call_tokens": 26243,
+                "mean_call_tokens": 17779.0
+              },
+              "response_sizes": {
+                "results": 15,
+                "unmeasured_results": 0,
+                "total_bytes": 26312,
+                "estimated_tokens_at_4_bytes": 6578,
+                "text_bytes": 26312,
+                "max_bytes": 10765,
+                "mean_bytes": 1754.1333333333334,
+                "p95_bytes": 10765,
+                "structured_copy_bytes": 167725,
+                "structured_copy_results": 15,
+                "calls_without_result": 0,
+                "unmatched_results": 0,
+                "duplicate_results": 0,
+                "by_source": {
+                  "native_retrieval": {
+                    "results": 6,
+                    "unmeasured_results": 0,
+                    "total_bytes": 18860,
+                    "estimated_tokens_at_4_bytes": 4715,
+                    "text_bytes": 18860,
+                    "max_bytes": 10765,
+                    "mean_bytes": 3143.3333333333335,
+                    "p95_bytes": 10765,
+                    "structured_copy_bytes": 18484,
+                    "structured_copy_results": 6
+                  },
+                  "other": {
+                    "results": 5,
+                    "unmeasured_results": 0,
+                    "total_bytes": 1604,
+                    "estimated_tokens_at_4_bytes": 401,
+                    "text_bytes": 1604,
+                    "max_bytes": 590,
+                    "mean_bytes": 320.8,
+                    "p95_bytes": 590,
+                    "structured_copy_bytes": 143143,
+                    "structured_copy_results": 5
+                  },
+                  "tokensave": {
+                    "results": 4,
+                    "unmeasured_results": 0,
+                    "total_bytes": 5848,
+                    "estimated_tokens_at_4_bytes": 1462,
+                    "text_bytes": 5848,
+                    "max_bytes": 2449,
+                    "mean_bytes": 1462.0,
+                    "p95_bytes": 2449,
+                    "structured_copy_bytes": 6098,
+                    "structured_copy_results": 4
+                  }
+                },
+                "by_tool": {
+                  "Edit": {
+                    "results": 5,
+                    "unmeasured_results": 0,
+                    "total_bytes": 1604,
+                    "estimated_tokens_at_4_bytes": 401,
+                    "text_bytes": 1604,
+                    "max_bytes": 590,
+                    "mean_bytes": 320.8,
+                    "p95_bytes": 590,
+                    "structured_copy_bytes": 143143,
+                    "structured_copy_results": 5
+                  },
+                  "Read": {
+                    "results": 6,
+                    "unmeasured_results": 0,
+                    "total_bytes": 18860,
+                    "estimated_tokens_at_4_bytes": 4715,
+                    "text_bytes": 18860,
+                    "max_bytes": 10765,
+                    "mean_bytes": 3143.3333333333335,
+                    "p95_bytes": 10765,
+                    "structured_copy_bytes": 18484,
+                    "structured_copy_results": 6
+                  },
+                  "mcp__tokensave__tokensave_context": {
+                    "results": 1,
+                    "unmeasured_results": 0,
+                    "total_bytes": 2449,
+                    "estimated_tokens_at_4_bytes": 613,
+                    "text_bytes": 2449,
+                    "max_bytes": 2449,
+                    "mean_bytes": 2449.0,
+                    "p95_bytes": 2449,
+                    "structured_copy_bytes": 2553,
+                    "structured_copy_results": 1
+                  },
+                  "mcp__tokensave__tokensave_search": {
+                    "results": 3,
+                    "unmeasured_results": 0,
+                    "total_bytes": 3399,
+                    "estimated_tokens_at_4_bytes": 850,
+                    "text_bytes": 3399,
+                    "max_bytes": 1416,
+                    "mean_bytes": 1133.0,
+                    "p95_bytes": 1416,
+                    "structured_copy_bytes": 3545,
+                    "structured_copy_results": 3
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "repetition": 1,
+          "delta": {
+            "success": 0,
+            "wall_ms": -6859,
+            "cost_usd": 0.0008611999999999786,
+            "input_tokens": -4,
+            "total_input_tokens": -9342,
+            "output_tokens": -705,
+            "cache_read_tokens": -11608,
+            "cache_creation_tokens": 2270,
+            "native_retrieval_calls": -2,
+            "native_retrieval_repeats": 0,
+            "retrieval_calls": 1,
+            "tokensave_calls": 3,
+            "model_calls": -2,
+            "first_call_context_tokens": 3910,
+            "max_call_context_tokens": 5307,
+            "response_total_bytes": 5508,
+            "response_max_bytes": 1225,
+            "fewer_retrieval_calls_more_input": false,
+            "fewer_retrieval_calls_not_cheaper": false,
+            "reported_turns": 0,
+            "same_reported_model": true
+          },
+          "treatment_mismatch": false,
+          "trajectory": {
+            "baseline": {
+              "assistant_messages": 7,
+              "reported_turns": 15,
+              "tokensave_calls": 0,
+              "native_retrieval_calls": 7,
+              "native_retrieval_repeats": 0,
+              "native_after_tokensave": 0,
+              "tool_errors": 0,
+              "tool_calls_by_name": {
+                "Edit": 7,
+                "Grep": 1,
+                "Read": 6
+              },
+              "tool_search_calls": 0,
+              "failures": {
+                "errors_by_source": {
+                  "native_retrieval": 0,
+                  "other": 0,
+                  "tokensave": 0
+                },
+                "retries_after_error": 0
+              },
+              "context": {
+                "model_calls": 7,
+                "unmeasured_model_calls": 0,
+                "first_call_tokens": 6172,
+                "max_call_tokens": 21075,
+                "mean_call_tokens": 15179.0
+              },
+              "response_sizes": {
+                "results": 14,
+                "unmeasured_results": 0,
+                "total_bytes": 21167,
+                "estimated_tokens_at_4_bytes": 5292,
+                "text_bytes": 21167,
+                "max_bytes": 9857,
+                "mean_bytes": 1511.9285714285713,
+                "p95_bytes": 9857,
+                "structured_copy_bytes": 217383,
+                "structured_copy_results": 14,
+                "calls_without_result": 0,
+                "unmatched_results": 0,
+                "duplicate_results": 0,
+                "by_source": {
+                  "native_retrieval": {
+                    "results": 7,
+                    "unmeasured_results": 0,
+                    "total_bytes": 18552,
+                    "estimated_tokens_at_4_bytes": 4638,
+                    "text_bytes": 18552,
+                    "max_bytes": 9857,
+                    "mean_bytes": 2650.285714285714,
+                    "p95_bytes": 9857,
+                    "structured_copy_bytes": 18598,
+                    "structured_copy_results": 7
+                  },
+                  "other": {
+                    "results": 7,
+                    "unmeasured_results": 0,
+                    "total_bytes": 2615,
+                    "estimated_tokens_at_4_bytes": 654,
+                    "text_bytes": 2615,
+                    "max_bytes": 530,
+                    "mean_bytes": 373.57142857142856,
+                    "p95_bytes": 530,
+                    "structured_copy_bytes": 198785,
+                    "structured_copy_results": 7
+                  },
+                  "tokensave": {
+                    "results": 0,
+                    "unmeasured_results": 0,
+                    "total_bytes": 0,
+                    "estimated_tokens_at_4_bytes": 0,
+                    "text_bytes": 0,
+                    "max_bytes": null,
+                    "mean_bytes": null,
+                    "p95_bytes": null,
+                    "structured_copy_bytes": null,
+                    "structured_copy_results": 0
+                  }
+                },
+                "by_tool": {
+                  "Edit": {
+                    "results": 7,
+                    "unmeasured_results": 0,
+                    "total_bytes": 2615,
+                    "estimated_tokens_at_4_bytes": 654,
+                    "text_bytes": 2615,
+                    "max_bytes": 530,
+                    "mean_bytes": 373.57142857142856,
+                    "p95_bytes": 530,
+                    "structured_copy_bytes": 198785,
+                    "structured_copy_results": 7
+                  },
+                  "Grep": {
+                    "results": 1,
+                    "unmeasured_results": 0,
+                    "total_bytes": 3048,
+                    "estimated_tokens_at_4_bytes": 762,
+                    "text_bytes": 3048,
+                    "max_bytes": 3048,
+                    "mean_bytes": 3048.0,
+                    "p95_bytes": 3048,
+                    "structured_copy_bytes": 3199,
+                    "structured_copy_results": 1
+                  },
+                  "Read": {
+                    "results": 6,
+                    "unmeasured_results": 0,
+                    "total_bytes": 15504,
+                    "estimated_tokens_at_4_bytes": 3876,
+                    "text_bytes": 15504,
+                    "max_bytes": 9857,
+                    "mean_bytes": 2584.0,
+                    "p95_bytes": 9857,
+                    "structured_copy_bytes": 15399,
+                    "structured_copy_results": 6
+                  }
+                }
+              }
+            },
+            "tokensave_guided": {
+              "assistant_messages": 5,
+              "reported_turns": 15,
+              "tokensave_calls": 3,
+              "native_retrieval_calls": 5,
+              "native_retrieval_repeats": 0,
+              "native_after_tokensave": 5,
+              "tool_errors": 0,
+              "tool_calls_by_name": {
+                "Edit": 6,
+                "Read": 5,
+                "mcp__tokensave__tokensave_context": 1,
+                "mcp__tokensave__tokensave_search": 2
+              },
+              "tool_search_calls": 0,
+              "failures": {
+                "errors_by_source": {
+                  "native_retrieval": 0,
+                  "other": 0,
+                  "tokensave": 0
+                },
+                "retries_after_error": 0
+              },
+              "context": {
+                "model_calls": 5,
+                "unmeasured_model_calls": 0,
+                "first_call_tokens": 10082,
+                "max_call_tokens": 26382,
+                "mean_call_tokens": 19382.2
+              },
+              "response_sizes": {
+                "results": 14,
+                "unmeasured_results": 0,
+                "total_bytes": 26675,
+                "estimated_tokens_at_4_bytes": 6669,
+                "text_bytes": 26675,
+                "max_bytes": 11082,
+                "mean_bytes": 1905.357142857143,
+                "p95_bytes": 11082,
+                "structured_copy_bytes": 194905,
+                "structured_copy_results": 14,
+                "calls_without_result": 0,
+                "unmatched_results": 0,
+                "duplicate_results": 0,
+                "by_source": {
+                  "native_retrieval": {
+                    "results": 5,
+                    "unmeasured_results": 0,
+                    "total_bytes": 18267,
+                    "estimated_tokens_at_4_bytes": 4567,
+                    "text_bytes": 18267,
+                    "max_bytes": 11082,
+                    "mean_bytes": 3653.4,
+                    "p95_bytes": 11082,
+                    "structured_copy_bytes": 17759,
+                    "structured_copy_results": 5
+                  },
+                  "other": {
+                    "results": 6,
+                    "unmeasured_results": 0,
+                    "total_bytes": 1896,
+                    "estimated_tokens_at_4_bytes": 474,
+                    "text_bytes": 1896,
+                    "max_bytes": 460,
+                    "mean_bytes": 316.0,
+                    "p95_bytes": 460,
+                    "structured_copy_bytes": 170387,
+                    "structured_copy_results": 6
+                  },
+                  "tokensave": {
+                    "results": 3,
+                    "unmeasured_results": 0,
+                    "total_bytes": 6512,
+                    "estimated_tokens_at_4_bytes": 1628,
+                    "text_bytes": 6512,
+                    "max_bytes": 4123,
+                    "mean_bytes": 2170.6666666666665,
+                    "p95_bytes": 4123,
+                    "structured_copy_bytes": 6759,
+                    "structured_copy_results": 3
+                  }
+                },
+                "by_tool": {
+                  "Edit": {
+                    "results": 6,
+                    "unmeasured_results": 0,
+                    "total_bytes": 1896,
+                    "estimated_tokens_at_4_bytes": 474,
+                    "text_bytes": 1896,
+                    "max_bytes": 460,
+                    "mean_bytes": 316.0,
+                    "p95_bytes": 460,
+                    "structured_copy_bytes": 170387,
+                    "structured_copy_results": 6
+                  },
+                  "Read": {
+                    "results": 5,
+                    "unmeasured_results": 0,
+                    "total_bytes": 18267,
+                    "estimated_tokens_at_4_bytes": 4567,
+                    "text_bytes": 18267,
+                    "max_bytes": 11082,
+                    "mean_bytes": 3653.4,
+                    "p95_bytes": 11082,
+                    "structured_copy_bytes": 17759,
+                    "structured_copy_results": 5
+                  },
+                  "mcp__tokensave__tokensave_context": {
+                    "results": 1,
+                    "unmeasured_results": 0,
+                    "total_bytes": 4123,
+                    "estimated_tokens_at_4_bytes": 1031,
+                    "text_bytes": 4123,
+                    "max_bytes": 4123,
+                    "mean_bytes": 4123.0,
+                    "p95_bytes": 4123,
+                    "structured_copy_bytes": 4269,
+                    "structured_copy_results": 1
+                  },
+                  "mcp__tokensave__tokensave_search": {
+                    "results": 2,
+                    "unmeasured_results": 0,
+                    "total_bytes": 2389,
+                    "estimated_tokens_at_4_bytes": 598,
+                    "text_bytes": 2389,
+                    "max_bytes": 1416,
+                    "mean_bytes": 1194.5,
+                    "p95_bytes": 1416,
+                    "structured_copy_bytes": 2490,
+                    "structured_copy_results": 2
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
+      "paired_summary": {
+        "matched_model_pairs": 2,
+        "excluded_model_pairs": 0,
+        "excluded_treatment_pairs": 0,
+        "excluded_harness_pairs": 0,
+        "metrics": {
+          "cache_creation_tokens": {
+            "samples": 2,
+            "mean": 3739.0,
+            "min": 2270.0,
+            "max": 5208.0
+          },
+          "cache_read_tokens": {
+            "samples": 2,
+            "mean": 10031.5,
+            "min": -11608.0,
+            "max": 31671.0
+          },
+          "cost_usd": {
+            "samples": 2,
+            "mean": 0.014857149999999986,
+            "min": 0.0008611999999999786,
+            "max": 0.028853099999999993
+          },
+          "first_call_context_tokens": {
+            "samples": 2,
+            "mean": 3910.0,
+            "min": 3910.0,
+            "max": 3910.0
+          },
+          "input_tokens": {
+            "samples": 2,
+            "mean": -1.0,
+            "min": -4.0,
+            "max": 2.0
+          },
+          "max_call_context_tokens": {
+            "samples": 2,
+            "mean": 5257.5,
+            "min": 5208.0,
+            "max": 5307.0
+          },
+          "model_calls": {
+            "samples": 2,
+            "mean": -0.5,
+            "min": -2.0,
+            "max": 1.0
+          },
+          "native_retrieval_calls": {
+            "samples": 2,
+            "mean": -1.0,
+            "min": -2.0,
+            "max": 0.0
+          },
+          "native_retrieval_repeats": {
+            "samples": 2,
+            "mean": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "output_tokens": {
+            "samples": 2,
+            "mean": -110.0,
+            "min": -705.0,
+            "max": 485.0
+          },
+          "reported_turns": {
+            "samples": 2,
+            "mean": 2.0,
+            "min": 0.0,
+            "max": 4.0
+          },
+          "response_max_bytes": {
+            "samples": 2,
+            "mean": -1122.0,
+            "min": -3469.0,
+            "max": 1225.0
+          },
+          "response_total_bytes": {
+            "samples": 2,
+            "mean": 3396.0,
+            "min": 1284.0,
+            "max": 5508.0
+          },
+          "retrieval_calls": {
+            "samples": 2,
+            "mean": 2.5,
+            "min": 1.0,
+            "max": 4.0
+          },
+          "success": {
+            "samples": 2,
+            "mean": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "tokensave_calls": {
+            "samples": 2,
+            "mean": 3.5,
+            "min": 3.0,
+            "max": 4.0
+          },
+          "total_input_tokens": {
+            "samples": 2,
+            "mean": 13769.5,
+            "min": -9342.0,
+            "max": 36881.0
+          },
+          "wall_ms": {
+            "samples": 2,
+            "mean": -2008.0,
+            "min": -6859.0,
+            "max": 2843.0
+          }
+        }
+      }
+    }
+  }
+}
