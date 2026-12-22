@@ -141,5 +141,9 @@
   {
     "file": "results/2026-12-22-ripgrep-calibrations/ripgrep-posix-classes.jsonl",
     "kind": "calibration"
+  },
+  {
+    "file": "results/2026-12-22-ripgrep-loop-error-impact-20/trials.jsonl",
+    "kind": "main"
   }
 ]

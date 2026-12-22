@@ -38,6 +38,7 @@ Ratios are the first arm divided by the second: geometric means of the paired ra
 | `helix-home-path-callers` | Sonnet 5.6 | [2026-12-22-helix-home-path-callers-sonnet-20](results/2026-12-22-helix-home-path-callers-sonnet-20) | Guided vs Baseline | 20 | 20 vs 20 | 1.00 | 1.00 | 0.67 (0.59 to 0.76) | lower | 0.93 (0.84 to 1.04) | 0.75 (0.71 to 0.79) | 1.10 (1.02 to 1.20) |
 | `helix-short-hex` | Haiku 4.5 | [2026-12-22-helix-short-hex-20](results/2026-12-22-helix-short-hex-20) | Guided vs Baseline | 20 | 6 vs 4 | 0.72 | 0.69 | 1.01 (0.88 to 1.17) | no difference shown | 1.17 (0.98 to 1.41) | n/a | n/a |
 | `helix-short-hex` | Sonnet 5.6 | [2026-12-22-helix-short-hex-sonnet-20](results/2026-12-22-helix-short-hex-sonnet-20) | Guided vs Baseline | 20 | 20 vs 20 | 1.00 | 1.00 | 1.10 (1.03 to 1.19) | higher | 1.56 (1.40 to 1.74) | 1.05 (0.97 to 1.14) | 1.25 (1.15 to 1.36) |
+| `ripgrep-loop-error-impact` | Haiku 4.5 | [2026-12-22-ripgrep-loop-error-impact-20](results/2026-12-22-ripgrep-loop-error-impact-20) | Guided vs Baseline | 20 | 16 vs 18 | 0.66 | 0.69 | 1.06 (0.89 to 1.26) | no difference shown | 1.16 (0.89 to 1.52) | 1.08 (0.90 to 1.30) | 1.11 (0.92 to 1.33) |
 
 ### Main runs: outcomes and metrics per arm
 
@@ -59,6 +60,8 @@ Ratios are the first arm divided by the second: geometric means of the paired ra
 | `helix-short-hex` | Haiku 4.5 | [2026-12-22-helix-short-hex-20](results/2026-12-22-helix-short-hex-20) | Guided | 6 of 20 | 14 `check_failed`, 6 `pass` | 12 of 20 | $3.313 | $0.552 | 491,354 | 17.5 | 11.0 | 97.1 |
 | `helix-short-hex` | Sonnet 5.6 | [2026-12-22-helix-short-hex-sonnet-20](results/2026-12-22-helix-short-hex-sonnet-20) | Baseline | 20 of 20 | 20 `pass` | n/a | $2.247 | $0.112 | 53,174 | 13.0 | 7.0 | 32.3 |
 | `helix-short-hex` | Sonnet 5.6 | [2026-12-22-helix-short-hex-sonnet-20](results/2026-12-22-helix-short-hex-sonnet-20) | Guided | 20 of 20 | 20 `pass` | 20 of 20 | $2.483 | $0.124 | 90,803 | 15.0 | 6.0 | 32.9 |
+| `ripgrep-loop-error-impact` | Haiku 4.5 | [2026-12-22-ripgrep-loop-error-impact-20](results/2026-12-22-ripgrep-loop-error-impact-20) | Baseline | 18 of 20 | 18 `pass`, 2 `wrong_answer` | n/a | $2.585 | $0.144 | 357,952 | 18.5 | 17.5 | 63.6 |
+| `ripgrep-loop-error-impact` | Haiku 4.5 | [2026-12-22-ripgrep-loop-error-impact-20](results/2026-12-22-ripgrep-loop-error-impact-20) | Guided | 16 of 20 | 16 `pass`, 4 `wrong_answer` | 12 of 20 | $2.798 | $0.175 | 422,549 | 21.5 | 12.0 | 78.0 |
 
 ## Pilots
 
