@@ -46,8 +46,15 @@ No benchmark release has been tagged yet. The changes below are on `main`.
   repository unrelated to TokenSave: add POSIX character classes to globset's
   bracket expressions, pinned at the parent of ripgrep `109c400`. Six held-out
   tests use only the public API; two pass before the change and the upstream
-  commit passes all six. The change is local to one parser, so a code graph
-  has no obvious advantage (Refs #71, #52).
+  commit passes all six. The grader also runs globset's library unit tests:
+  none may fail, and at least the 307 of the pinned revision must pass. The
+  prompt exempts the new `[:` syntax inside brackets, which replaces some legacy
+  matches, and leaves unknown class names ungraded. The change is local to one
+  parser, so a code graph has no obvious advantage (Refs #71, #52).
+- **Library unit tests in the Cargo grader.** A `CargoTests` task can set
+  `lib_tests` to run the crate's unit tests as well. The grader checks the exact
+  count at the pinned revision, then requires no failures and at least that
+  many passing tests, since a patch may add unit tests to an editable file.
 - **Model option for the agent pilot.** `--model sonnet-5-6` runs every call
   with `claude-sonnet-5-6`. The default is still `claude-haiku-4-5-20251001`.
   The plan records the model, and a session that reports a different model

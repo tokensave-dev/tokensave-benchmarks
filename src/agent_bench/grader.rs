@@ -331,7 +331,7 @@ pub(super) struct TestCounts {
 /// names only from the task's own tests, never from the agent's.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub(super) struct TestScore {
-    /// Held-out and regression tests with the patch applied.
+    /// Held-out, regression and library unit tests with the patch applied.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     patched: Option<TestCounts>,
     /// Held-out tests that failed with the patch applied.
@@ -410,11 +410,35 @@ impl CargoCheckout {
         args: &[&str],
         limit: Duration,
     ) -> PilotResult<CargoOutcome> {
+        let selectors: Vec<&str> = targets
+            .iter()
+            .flat_map(|target| ["--test", target])
+            .collect();
+        self.cargo_test(cargo_args, &selectors, args, limit).await
+    }
+
+    /// Runs `cargo test` on the library unit tests of the selected package.
+    async fn test_lib(
+        &self,
+        cargo_args: &[&str],
+        args: &[&str],
+        limit: Duration,
+    ) -> PilotResult<CargoOutcome> {
+        self.cargo_test(cargo_args, &["--lib"], args, limit).await
+    }
+
+    async fn cargo_test(
+        &self,
+        cargo_args: &[&str],
+        selectors: &[&str],
+        args: &[&str],
+        limit: Duration,
+    ) -> PilotResult<CargoOutcome> {
         let mut command = isolated(&self.cargo, &self.env, self.path());
         command
             .args(["test", "--locked"])
             .args(cargo_args)
-            .args(targets.iter().flat_map(|target| ["--test", target]))
+            .args(selectors)
             .args(args)
             .env("CARGO_TARGET_DIR", self.target.path())
             .env("CARGO_INCREMENTAL", "0")
@@ -509,6 +533,21 @@ impl CargoGrader {
             )
             .into());
         }
+        if let Some(expected) = tests.lib_tests {
+            let counts = grader.lib_counts().await?;
+            if counts
+                != Some(TestCounts {
+                    passed: expected,
+                    failed: 0,
+                })
+            {
+                return Err(format!(
+                    "grader expected {expected} passing library unit tests and none failing \
+                     before the fix, found {counts:?}"
+                )
+                .into());
+            }
+        }
         Ok(grader)
     }
 
@@ -574,13 +613,29 @@ impl CargoGrader {
                 _ => return Ok(("check_failed", None)),
             },
         };
+        let lib = match self.tests.lib_tests {
+            None => None,
+            Some(_) => match self
+                .checkout
+                .test_lib(cargo_args, &args, GRADE_LIMIT)
+                .await?
+            {
+                CargoOutcome::Ran(lib) => Some(lib),
+                _ => return Ok(("check_failed", None)),
+            },
+        };
         let passed = held_out.passed + regression.as_ref().map_or(0, |run| run.passed);
-        let outcome = if passed == self.tests.passes_after {
+        let lib_ok = match (self.tests.lib_tests, lib.as_ref().map(CargoRun::counts)) {
+            (None, _) => true,
+            (Some(floor), Some(Some(counts))) => counts.failed == 0 && counts.passed >= floor,
+            (Some(_), _) => false,
+        };
+        let outcome = if passed == self.tests.passes_after && lib_ok {
             "pass"
         } else {
             "check_failed"
         };
-        let patched = match (held_out.counts(), regression.as_ref().map(CargoRun::counts)) {
+        let mut patched = match (held_out.counts(), regression.as_ref().map(CargoRun::counts)) {
             (Some(counts), None) => Some(counts),
             (Some(held), Some(Some(other))) => Some(TestCounts {
                 passed: held.passed + other.passed,
@@ -588,6 +643,15 @@ impl CargoGrader {
             }),
             _ => None,
         };
+        if let Some(lib) = &lib {
+            patched = match (patched, lib.counts()) {
+                (Some(counts), Some(other)) => Some(TestCounts {
+                    passed: counts.passed + other.passed,
+                    failed: counts.failed + other.failed,
+                }),
+                _ => None,
+            };
+        }
         let failed_held_out = held_out
             .reported
             .then(|| held_out_names(self.tests.held_out, &held_out.failed_names));
@@ -605,7 +669,34 @@ impl CargoGrader {
         let passed = self
             .cargo_test(&["--offline", "--no-fail-fast"], GRADE_LIMIT)
             .await?;
-        Ok(passed == Some(self.tests.passes_before))
+        if passed != Some(self.tests.passes_before) {
+            return Ok(false);
+        }
+        Ok(match self.tests.lib_tests {
+            None => true,
+            Some(expected) => {
+                self.lib_counts().await?
+                    == Some(TestCounts {
+                        passed: expected,
+                        failed: 0,
+                    })
+            }
+        })
+    }
+
+    /// The library unit test counts of the checkout as it stands.
+    async fn lib_counts(&self) -> PilotResult<Option<TestCounts>> {
+        let args = ["--offline", "--no-fail-fast"];
+        Ok(
+            match self
+                .checkout
+                .test_lib(self.tests.cargo_args, &args, GRADE_LIMIT)
+                .await?
+            {
+                CargoOutcome::Ran(run) => run.counts(),
+                CargoOutcome::TimedOut | CargoOutcome::BuildFailed => None,
+            },
+        )
     }
 
     /// The held-out test file, relative to the repository root.
@@ -1201,6 +1292,7 @@ mod tests {
             editable: &["core/src/", "core/tests/"],
             cargo_args: &["-p", "core"],
             regression: &["regression"],
+            lib_tests: None,
             passes_before: 2,
             passes_after: 3,
         }));
@@ -1323,6 +1415,77 @@ mod tests {
             },
             "patch_out_of_scope"
         );
+    }
+
+    /// Library unit tests in an editable file must not fail, and must not
+    /// fall below the count at the pinned revision, but a patch may add some.
+    #[tokio::test]
+    async fn cargo_grader_requires_the_library_unit_tests() {
+        let env = IsolatedEnv::new("balanced").unwrap();
+        let source = TempDir::new().unwrap();
+        let root = source.path();
+        let lib = |double: &str, tests: &str| {
+            format!(
+                "pub fn double(x: u32) -> u32 {{ {double} }}\n\
+                 pub fn half(x: u32) -> u32 {{ x / 2 }}\n\
+                 #[cfg(test)]\nmod tests {{\n{tests}}}\n"
+            )
+        };
+        let one = "#[test] fn half_of_four() { assert_eq!(super::half(4), 2); }\n";
+        fs::write(
+            root.join("Cargo.toml"),
+            "[package]\nname = \"core\"\nversion = \"0.1.0\"\nedition = \"2021\"\n",
+        )
+        .unwrap();
+        fs::create_dir(root.join("src")).unwrap();
+        fs::write(root.join("src/lib.rs"), lib("x", one)).unwrap();
+        git_args(&env, root, &["init", "-q"]).unwrap();
+        let generate = isolated("cargo", &env, root)
+            .args(["generate-lockfile", "--offline"])
+            .status()
+            .unwrap();
+        assert!(generate.success());
+        let revision = super::super::snapshot(&env, root).unwrap();
+        let tests: &'static CargoTests = Box::leak(Box::new(CargoTests {
+            held_out: "#[test]\nfn two() { assert_eq!(core::double(2), 4); }\n",
+            crate_dir: "",
+            editable: &["src/"],
+            cargo_args: &[],
+            regression: &[],
+            lib_tests: Some(1),
+            passes_before: 0,
+            passes_after: 1,
+        }));
+        let grader = CargoGrader::prepare(tests, Path::new("cargo"), root, &revision)
+            .await
+            .unwrap();
+        let grade = |code: String| {
+            let grader = &grader;
+            let env = &env;
+            let revision = &revision;
+            async move {
+                let trial = TempDir::new().unwrap();
+                super::super::checkout(env, trial.path(), root.as_os_str(), revision).unwrap();
+                fs::write(trial.path().join("src/lib.rs"), code).unwrap();
+                grader.grade(trial.path(), env, revision).await.unwrap()
+            }
+        };
+        let added = format!("{one}#[test] fn added() {{}}\n");
+        let (outcome, score) = grade(lib("2 * x", &added)).await;
+        assert_eq!(outcome, "pass");
+        assert_eq!(
+            score.unwrap().patched,
+            Some(TestCounts {
+                passed: 3,
+                failed: 0
+            })
+        );
+        // The held-out test passes, but a unit test now fails.
+        let broken = "#[test] fn half_of_four() { assert_eq!(super::half(4), 3); }\n";
+        assert_eq!(grade(lib("2 * x", broken)).await.0, "check_failed");
+        // Deleting the unit test leaves fewer than the pinned revision had.
+        assert_eq!(grade(lib("2 * x", "")).await.0, "check_failed");
+        assert_eq!(grade(lib("x + 1", one)).await.0, "check_failed");
     }
 
     const HELD: &str = "tests/tokensave_agent_held_out.rs";
