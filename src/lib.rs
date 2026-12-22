@@ -5,6 +5,7 @@ pub mod agent_bench;
 pub mod compat;
 pub mod compare;
 pub mod corpus_bench;
+pub mod edge_probe;
 pub mod host;
 pub mod index_bench;
 pub mod isolation;
