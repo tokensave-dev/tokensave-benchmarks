@@ -362,7 +362,8 @@ An edge passes only if both directions list the other endpoint, with the same
 file and name, as a one-hop `calls` row. Rows marked `reference_only` (an
 unresolved or ambiguous source reference) do not count, and neither do rows
 reached through trait dispatch. Any missing edge, tool error or unexpected
-response fails the run with exit code 1.
+response fails the run with exit code 1. If the build does not index a file that
+an edge names, the probe stops with exit code 2 and names the spec's `requires`.
 
 Without `--source`, the pinned commit is fetched into the scratch directory.
 `--source <clone>` exports from an existing clone after the same SHA check.
@@ -371,8 +372,9 @@ Without `--source`, the pinned commit is fetched into the scratch directory.
 
 The Rattle spec, `benchmarks/edges/rattle-examples.toml`, needs Rattle support
 from tokensave-core#111. Published Core releases do not include it yet. A plain
-build from this repository uses the published `tokensave-core = "=0.1.9"`, and
-the probe fails there, because neither endpoint is indexed.
+build from this repository uses the published `tokensave-core = "=0.1.9"`. The
+probe stops there with exit code 2 and says that the build does not index the
+sample. The full-tier CI job builds Core and MCP from `main` and runs the probe.
 
 Build the runner from a prepared source workspace instead. The preparer links
 Core and MCP as path dependencies, so their version pins do not apply. This

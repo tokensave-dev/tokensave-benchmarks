@@ -212,6 +212,16 @@ jobs:
             --out-json artifacts/smoke/index.json \
             --out-md artifacts/smoke/index.md
 
+      # Rattle needs a newer Core than the published pin, so only this source
+      # build can run the probe.
+      - name: Check the Rattle call edge
+        if: matrix.tier == 'full'
+        run: |
+          ./target/debug/tokensave-bench edge-probe \
+            --spec benchmarks/edges/rattle-examples.toml \
+            --out-json artifacts/smoke/rattle-edge.json \
+            --out-md artifacts/smoke/rattle-edge.md
+
       - name: Upload build provenance and smoke reports
         if: always()
         uses: actions/upload-artifact@v4

@@ -6,6 +6,7 @@
 //! appear in both directions with the qualified endpoints (file and name).
 //! A missing edge, a tool error or an unexpected response shape fails the run.
 
+use std::collections::HashSet;
 use std::mem;
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -28,6 +29,9 @@ pub struct EdgeSpec {
     pub revision: String,
     /// Directory inside the repository used as the project root.
     pub subdir: String,
+    /// What the build needs to index the sample, shown when it cannot.
+    #[serde(default)]
+    pub requires: Option<String>,
     #[serde(rename = "edge")]
     pub edges: Vec<ExpectedEdge>,
 }
@@ -139,6 +143,12 @@ pub async fn run_edge_probe(
     cg.index_all()
         .await
         .map_err(|e| format!("index_all: {e}"))?;
+    let files = cg
+        .get_all_files()
+        .await
+        .map_err(|e| format!("list indexed files: {e}"))?;
+    let indexed: HashSet<&str> = files.iter().map(|file| file.path.as_str()).collect();
+    check_support(spec, &project, &indexed, &build.core_version)?;
     let indexed_nodes = cg.get_all_nodes().await.map(|n| n.len()).unwrap_or(0);
 
     let mut edges = Vec::new();
@@ -158,6 +168,33 @@ pub async fn run_edge_probe(
         edges,
         passed,
     })
+}
+
+/// Fails when the build does not index a file that an edge names. Looking for
+/// the edge would then only report it as missing.
+fn check_support(
+    spec: &EdgeSpec,
+    project: &Path,
+    indexed: &HashSet<&str>,
+    core_version: &str,
+) -> Result<(), String> {
+    for edge in &spec.edges {
+        for endpoint in [&edge.caller, &edge.callee] {
+            let (file, _) = split_endpoint(endpoint)?;
+            if !project.join(file).is_file() {
+                return Err(format!("the pinned sample has no file {file}"));
+            }
+            if !indexed.contains(file) {
+                let mut message =
+                    format!("this build (tokensave-core {core_version}) does not index {file}");
+                if let Some(requires) = &spec.requires {
+                    message.push_str(&format!("; the sample requires {requires}"));
+                }
+                return Err(message);
+            }
+        }
+    }
+    Ok(())
 }
 
 impl EdgeCheck {
@@ -516,6 +553,7 @@ mod tests {
             repository: "https://example.invalid/none.git".into(),
             revision: "3237c1496bb7566637d2bacf51c67d8c984d4e56".into(),
             subdir: "s".into(),
+            requires: None,
             edges: vec![],
         };
         let rt = tokio::runtime::Builder::new_current_thread()
@@ -540,11 +578,46 @@ mod tests {
     }
 
     #[test]
+    fn an_unindexed_sample_is_reported_with_its_requirement() -> std::io::Result<()> {
+        let project = tempfile::tempdir()?;
+        for file in ["a.rt", "b.rt"] {
+            std::fs::write(project.path().join(file), "")?;
+        }
+        let mut spec = EdgeSpec {
+            repository: "r".into(),
+            revision: "3237c1496bb7566637d2bacf51c67d8c984d4e56".into(),
+            subdir: "s".into(),
+            requires: Some("grammar X".into()),
+            edges: vec![ExpectedEdge {
+                caller: "a.rt::f".into(),
+                callee: "b.rt::g".into(),
+            }],
+        };
+        let check = |spec: &EdgeSpec, indexed: &[&str]| {
+            check_support(spec, project.path(), &indexed.iter().copied().collect(), "0.1.9")
+        };
+        assert_eq!(check(&spec, &["a.rt", "b.rt"]), Ok(()));
+        assert_eq!(
+            check(&spec, &["a.rt"]),
+            Err("this build (tokensave-core 0.1.9) does not index b.rt; \
+                 the sample requires grammar X"
+                .into())
+        );
+        spec.edges[0].callee = "missing.rt::g".into();
+        assert_eq!(
+            check(&spec, &["a.rt"]),
+            Err("the pinned sample has no file missing.rt".into())
+        );
+        Ok(())
+    }
+
+    #[test]
     fn specs_need_a_full_sha_and_qualified_endpoints() {
         let mut spec = EdgeSpec {
             repository: "r".into(),
             revision: "3237c14".into(),
             subdir: "s".into(),
+            requires: None,
             edges: vec![ExpectedEdge {
                 caller: "a.rt::f".into(),
                 callee: "b.rt::g".into(),

@@ -40,6 +40,9 @@ No benchmark release has been tagged yet. The changes below are on `main`.
   an index in a parent directory such as `/tmp`. Interrupting `tokensave-bench`
   now also stops child processes and removes scratch directories. Corpus commands
   no longer run through `timeout`, so `grep` samples exclude its startup.
+- **Rattle edge probe.** `edge-probe` now says when the build does not index the
+  sample instead of reporting missing edges. The full-tier CI job runs the Rattle
+  probe on Core and MCP `main`.
 - **MCP client lifecycle.** The shared Rust client caps responses at 16 MiB and
   kills the server's process group when the session ends. Its tests
   replace the Python lifecycle and storage probes, whose recorded results stay
