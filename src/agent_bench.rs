@@ -744,11 +744,10 @@ async fn run(mut pilot: Pilot) -> PilotResult<()> {
     .await?;
     let mut charged = preflight.charge(pilot.plan.trial_budget());
     let problem = preflight_problem(&preflight);
-    let mut record = json!({"preflight_verified": problem.is_none(), "charged_cents": charged});
-    if let Some(failure) = &preflight.failure {
-        record["failure"] = json!(failure);
-    }
-    write_record(&mut out, &record)?;
+    write_record(
+        &mut out,
+        &preflight_record(&preflight, problem.is_none(), charged),
+    )?;
     if let Some(problem) = problem {
         return Err(format!("preflight failed: {problem}").into());
     }
@@ -882,6 +881,19 @@ fn preflight_problem(preflight: &Trace) -> Option<String> {
     } else {
         None
     }
+}
+
+/// The preflight's line in the result file. Holds no message text.
+fn preflight_record(preflight: &Trace, verified: bool, charged_cents: u64) -> Value {
+    let mut record = json!({"preflight_verified": verified, "charged_cents": charged_cents});
+    if let Some(failure) = &preflight.failure {
+        record["failure"] = json!(failure);
+    }
+    let retries = preflight.api_retries();
+    if !retries.is_empty() {
+        record["api_retries"] = json!(retries);
+    }
+    record
 }
 
 /// Reads the start of the agent's stderr without the login value.
@@ -1217,6 +1229,34 @@ mod tests {
         assert!(preflight_problem(&trace).unwrap().contains("TokenSave"));
         trace.observe(json!({"type": "system", "subtype": "init"}), 2);
         assert_eq!(preflight_problem(&trace), None);
+    }
+
+    #[test]
+    fn preflight_record_keeps_retries_and_codes_without_text() {
+        let mut trace = Trace::default();
+        assert_eq!(
+            preflight_record(&trace, true, 1),
+            json!({"preflight_verified": true, "charged_cents": 1})
+        );
+        trace.observe(
+            json!({"type": "system", "subtype": "api_retry", "attempt": 1,
+                "error_status": 429, "error": "rate_limit"}),
+            5,
+        );
+        trace.observe(
+            json!({"type": "result", "subtype": "success", "is_error": true,
+                "terminal_reason": "api_error", "api_error_status": 429,
+                "result": "private limit text", "errors": ["private detail"]}),
+            9,
+        );
+        let record = preflight_record(&trace, false, 0);
+        assert_eq!(
+            record["api_retries"],
+            json!([{"event": "api_retry", "t_ms": 5, "attempt": 1,
+                "status": 429, "error": "rate_limit"}])
+        );
+        assert_eq!(record["failure"]["service_error"], true);
+        assert!(!record.to_string().contains("private"), "{record}");
     }
 
     #[test]

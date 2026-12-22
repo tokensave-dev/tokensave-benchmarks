@@ -174,6 +174,9 @@ pub(super) struct Trace {
     events: Vec<Value>,
     #[serde(skip)]
     pub(super) answer: String,
+    /// Explanations in the `errors` list of a failed result. For the operator only.
+    #[serde(skip)]
+    error_text: String,
     /// What Claude Code wrote to stderr. For the operator only.
     #[serde(skip)]
     pub(super) stderr: String,
@@ -246,6 +249,13 @@ impl Trace {
                 self.cache_creation_tokens = event["usage"]["cache_creation_input_tokens"].as_u64();
                 self.reported_turns = event["num_turns"].as_u64();
                 self.answer = event["result"].as_str().unwrap_or("").to_owned();
+                self.error_text = event["errors"]
+                    .as_array()
+                    .into_iter()
+                    .flatten()
+                    .filter_map(Value::as_str)
+                    .collect::<Vec<_>>()
+                    .join("; ");
                 self.events
                     .push(json!({"event": "result", "t_ms": t_ms, "success": self.success_result}));
             }
@@ -438,6 +448,14 @@ impl Trace {
             .is_some_and(|failure| failure.service_error)
     }
 
+    /// The API retries of the session. They hold codes and numbers only.
+    pub(super) fn api_retries(&self) -> Vec<&Value> {
+        self.events
+            .iter()
+            .filter(|event| event["event"] == "api_retry")
+            .collect()
+    }
+
     /// Why the session did not finish, in Claude Code's own words where it gave
     /// any. The text can name the account, so it must not go into a record.
     pub(super) fn failure_message(&self) -> String {
@@ -456,8 +474,9 @@ impl Trace {
             .collect::<Vec<_>>()
             .join(", ")
         });
-        let text = [self.answer.trim(), self.stderr.trim()]
+        let text = [&self.answer, &self.error_text, &self.stderr]
             .into_iter()
+            .map(|text| text.trim())
             .find(|text| !text.is_empty());
         match (codes.filter(|codes| !codes.is_empty()), text) {
             (Some(codes), Some(text)) => format!("{text} ({codes})"),
@@ -806,6 +825,25 @@ mod tests {
         assert_eq!(stored.failure, trace.failure);
         trace.timed_out = true;
         assert_eq!(trace.failure_message(), "timed out");
+    }
+
+    #[test]
+    fn failure_text_falls_back_to_the_errors_list() {
+        let mut trace = Trace {
+            stderr: "private stderr".into(),
+            ..Trace::default()
+        };
+        trace.observe(
+            json!({"type": "result", "subtype": "error_during_execution", "is_error": true,
+                "errors": ["private sign-in ended", 7, "private second"]}),
+            1,
+        );
+        assert_eq!(
+            trace.failure_message(),
+            "private sign-in ended; private second (error_during_execution)"
+        );
+        let stored = serde_json::to_string(&trace).unwrap();
+        assert!(!stored.contains("private"), "{stored}");
     }
 
     fn call(trace: &mut Trace, id: &str, name: &str) {
