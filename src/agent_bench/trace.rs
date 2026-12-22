@@ -8,7 +8,7 @@ use super::{Arm, Record};
 
 pub(super) const TOKENSAVE_TOOL_PREFIX: &str = "mcp__tokensave__";
 
-fn is_native_retrieval(name: &str) -> bool {
+pub(super) fn is_native_retrieval(name: &str) -> bool {
     matches!(name, "Read" | "Grep" | "Glob")
 }
 
@@ -195,9 +195,9 @@ pub(super) struct Trace {
     cache_creation_tokens: Option<u64>,
     pub(super) reported_turns: Option<u64>,
     pub(super) native_calls: u64,
-    native_repeats: u64,
+    pub(super) native_repeats: u64,
     tool_counts: BTreeMap<String, u64>,
-    events: Vec<Value>,
+    pub(super) events: Vec<Value>,
     #[serde(skip)]
     pub(super) answer: String,
     /// Explanations in the `errors` list of a failed result. For the operator only.

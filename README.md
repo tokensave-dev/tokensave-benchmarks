@@ -321,6 +321,11 @@ and any repetition that the run's report left out, with the reason. The command 
 record file under `results/` is not listed, is listed twice or has no trials, and a test fails if the generated files are stale.
 Runs are never pooled, and calibrations are not compared.
 
+`agent trajectories` takes the same options and compares how the agents used their tools: first
+search, repeated and native searches, failed calls, and pairs of trials selected by fixed rules.
+It generates [`TRAJECTORIES.md`](benchmarks/agent-pilot/TRAJECTORIES.md) and `trajectories.json`.
+[`TRAJECTORY-FINDINGS.md`](benchmarks/agent-pilot/TRAJECTORY-FINDINGS.md) explains the results.
+
 When a session fails, the runner prints Claude Code's own message: the result text, the
 result's `errors` list, or stderr, whichever comes first. The record's `failure` holds only the fixed codes: `subtype`,
 `terminal_reason`, `api_error_status`, `api_error_type` and `api_error`, which is Claude

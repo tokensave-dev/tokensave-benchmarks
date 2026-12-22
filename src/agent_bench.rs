@@ -6,6 +6,7 @@ mod grader;
 mod summary;
 mod task;
 mod trace;
+mod trajectories;
 
 use std::collections::BTreeMap;
 use std::ffi::{OsStr, OsString};
@@ -83,6 +84,14 @@ pub enum AgentCommand {
     },
     /// Summarize every published run, without pooling them.
     Summary {
+        /// JSON list of the record files, each with its kind, notes and exclusions.
+        #[arg(long)]
+        runs: PathBuf,
+        #[arg(long, value_enum, default_value_t = SummaryFormat::Markdown)]
+        format: SummaryFormat,
+    },
+    /// Compare the tool sequences of every published run, from its trial records.
+    Trajectories {
         /// JSON list of the record files, each with its kind, notes and exclusions.
         #[arg(long)]
         runs: PathBuf,
@@ -313,6 +322,13 @@ async fn execute(command: AgentCommand) -> PilotResult<()> {
             match format {
                 SummaryFormat::Markdown => print!("{}", summary.markdown()?),
                 SummaryFormat::Json => println!("{}", serde_json::to_string_pretty(&summary)?),
+            }
+        }
+        AgentCommand::Trajectories { runs, format } => {
+            let report = trajectories::compare(&runs)?;
+            match format {
+                SummaryFormat::Markdown => print!("{}", report.markdown()?),
+                SummaryFormat::Json => println!("{}", serde_json::to_string_pretty(&report)?),
             }
         }
     }

@@ -16,6 +16,10 @@ No benchmark release has been tagged yet. The changes below are on `main`.
   the SHA-256 of the Claude Code and TokenSave programs, sessions list their tools, skills
   and plugins, and each model call has its `cache_read_tokens`. `CONTROLS.md` documents every
   control and its limits (Refs #3).
+- **Agent pilot trajectory report.** `tokensave-bench agent trajectories` compares first
+  searches, repeated and native calls, errors and selected pairs of trials for every
+  published run that compares arms. The result is in `benchmarks/agent-pilot/TRAJECTORIES.md`,
+  with an analysis in `TRAJECTORY-FINDINGS.md` (Refs #3).
 - **Agent pilot results overview.** `tokensave-bench agent summary` builds one page of
   outcomes, metrics and paired comparisons for every published record file, as Markdown and JSON.
   The result is in `benchmarks/agent-pilot/RESULTS.md` (Refs #3).
