@@ -14,10 +14,11 @@ stream, and `tokensave_footprint` from the server's own tool list.
 | [Feature, Haiku](../2026-12-22-helix-short-hex-20) (#65) | Feature | Haiku 4.5 | 1.01 (0.88 to 1.17) |
 | [Feature, Sonnet](../2026-12-22-helix-short-hex-sonnet-20) | Feature | Sonnet 5.6 | 1.10 (1.03 to 1.19) |
 
-**TokenSave and its rules add a fixed 2,900 to 3,900 tokens to every model call. They
-save money only when their answers replace enough native reading and model calls to
-cover that. In the caller search they did. In the feature task they did not, because
-the agent still read and edited the same files.**
+**TokenSave and its rules add a fixed 2,880 (Haiku) or 3,910 (Sonnet) tokens to the
+first model call. If that prefix is carried into later calls, guided saves money only
+when its answers replace enough native reading and model calls. In the caller search
+they did. In the feature task they did not, because the agent still read and edited the
+same files.**
 
 ## Fixed cost per model call
 
@@ -39,7 +40,11 @@ Values are mean input tokens, cached and uncached.
   called `ToolSearch`, 20 times in the Haiku caller search, and Sonnet's never did. The
   records do not show which tool schemas each model had loaded in its first call, so
   this analysis cannot explain the difference.
-- Every later call carries the same prefix again, mostly at the cache-read price.
+- The first call is the only one where this difference is measured. Later calls
+  record only aggregate input and cache usage. They cannot show whether the same prefix
+  stayed intact, how many of its tokens were carried forward, or how those tokens were
+  billed. The likely case is that later calls carry the prefix again, mostly at the
+  cache-read price, but the records do not confirm it.
 
 What the server offers, from `tokensave_footprint` (the same in all four runs):
 
@@ -69,23 +74,26 @@ Values are means per trial. A model call is one assistant message with its own u
   Haiku and 1 fewer with Sonnet. Fewer calls each paying the full context is where the
   saving comes from. With Haiku, smaller tool results also kept each call smaller.
 - **Feature task:** guided needed more model calls with both models, 2 more with Haiku
-  and 0.75 more with Sonnet. Each call also carried the fixed cost. With Sonnet, this
-  shows as 56% more total input tokens and 10% more cost.
+  and 0.75 more with Sonnet. With Sonnet, guided had 56% more total input tokens and
+  cost 10% more. How much of that comes from the first-call prefix carried into later
+  calls cannot be separated in the records.
 
 ## Tool results
 
-| Run | Arm | Tool results | Total bytes per trial | TokenSave bytes | Native bytes | Largest result |
-|---|---|---:|---:|---:|---:|---:|
-| Callers, Haiku | Baseline | 280 native | 43,536 | n/a | 43,536 | 17,471 |
-| Callers, Haiku | Guided | 120 TokenSave, 9 native | 23,208 | 22,152 | 975 | 17,471 |
-| Callers, Sonnet | Baseline | 128 native | 20,990 | n/a | 20,990 | 17,471 |
-| Callers, Sonnet | Guided | 60 TokenSave, 1 native | 11,992 | 11,116 | 876 | 17,510 |
-| Feature, Haiku | Baseline | 226 native | 60,532 | n/a | 59,933 | 29,325 |
-| Feature, Haiku | Guided | 29 TokenSave, 232 native | 51,270 | 2,359 | 48,312 | 29,325 |
-| Feature, Sonnet | Baseline | 137 native | 22,882 | n/a | 21,320 | 14,969 |
-| Feature, Sonnet | Guided | 63 TokenSave, 121 native | 22,385 | 6,394 | 14,843 | 12,671 |
+| Run | Arm | Retrieval tool results | Other tool results | Total bytes per trial | TokenSave bytes | Native retrieval bytes | Other tool bytes | Largest result |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| Callers, Haiku | Baseline | 280 native | 0 | 43,536 | n/a | 43,536 | 0 | 17,471 |
+| Callers, Haiku | Guided | 120 TokenSave, 9 native | 20 | 23,208 | 22,152 | 975 | 81 | 17,471 |
+| Callers, Sonnet | Baseline | 128 native | 0 | 20,990 | n/a | 20,990 | 0 | 17,471 |
+| Callers, Sonnet | Guided | 60 TokenSave, 1 native | 0 | 11,992 | 11,116 | 876 | 0 | 17,510 |
+| Feature, Haiku | Baseline | 226 native | 68 | 60,532 | n/a | 59,933 | 599 | 29,325 |
+| Feature, Haiku | Guided | 29 TokenSave, 232 native | 79 | 51,270 | 2,359 | 48,312 | 600 | 29,325 |
+| Feature, Sonnet | Baseline | 137 native | 98 | 22,882 | n/a | 21,320 | 1,562 | 14,969 |
+| Feature, Sonnet | Guided | 63 TokenSave, 121 native | 90 | 22,385 | 6,394 | 14,843 | 1,149 | 12,671 |
 
-Tool-result counts are totals over 20 trials. Bytes are means per trial of the text that
+Result counts are totals over 20 trials. Retrieval tool results are Read, Glob, Grep and
+TokenSave. Other tool results are every other tool, such as Edit in the feature task and
+ToolSearch. The total bytes include them. Bytes are means per trial of the text that
 Claude Code's event stream shows. The largest result in each run was a native call: a
 `Read` in three runs and a guided `Grep` in the Sonnet caller search. The largest TokenSave
 result was 15,032 bytes, with Haiku in the caller search.
@@ -133,8 +141,8 @@ not cost less.
 | Feature, Sonnet | 1 | 1 |
 
 In the Sonnet caller search, 7 of 20 pairs had fewer retrieval calls but more input
-tokens: the fixed cost of about 3,900 tokens per call can outweigh one or two fewer
-`Grep` and `Read` results. Cost still fell in 6 of those 7 pairs, because guided wrote
+tokens. A first-call prefix of about 3,900 tokens, if carried into later calls, could
+outweigh one or two fewer `Grep` and `Read` results. Cost still fell in 6 of those 7 pairs, because guided wrote
 fewer tokens to the cache and produced fewer output tokens. In both feature runs, no
 pair with fewer retrieval calls but more input tokens was cheaper.
 
@@ -143,8 +151,8 @@ pair with fewer retrieval calls but more input tokens was cheaper.
 These are hypotheses from four runs, not measured effects of a change:
 
 - **Schema and instruction size matter most when the agent needs few calls.** With
-  Sonnet, a trial took 3 to 5 model calls, so a fixed 3,900 tokens per call is a large
-  share. Smaller tool descriptions or fewer always-loaded tools would reduce it. #52
+  Sonnet, a trial took 3 to 5 model calls, so a first-call prefix of 3,900 tokens is a
+  large share of the input if later calls carry it too. Smaller tool descriptions or fewer always-loaded tools would reduce it. #52
   names tokensave-dev/tokensave-mcp#58 as a related MCP optimization issue.
 - **The rules push TokenSave use even when it adds little.** In the Sonnet feature task,
   every guided trial called TokenSave, yet native reading barely fell. Rules that leave

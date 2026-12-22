@@ -28,9 +28,12 @@ the cost result is added cost: the whole interval is above 1.00.
 
 - **Correctness:** Sonnet passed the multibyte test that decided the Haiku run, in all 40
   trials. The task cannot separate the arms on correctness with this model.
-- **Why guided cost more:** the TokenSave rules and tool definitions add about 3,900
-  tokens to every model call (see the [overhead analysis](../2026-12-22-mcp-context-overhead)).
-  Guided also made slightly more model calls, a mean of 5.2 against 4.45. The task needs
+- **Why guided cost more:** the TokenSave rules and tool definitions added 3,910 tokens
+  to the first model call in every pair (see the
+  [overhead analysis](../2026-12-22-mcp-context-overhead)). Later calls record only
+  aggregate usage, so the records cannot show how much of that prefix was carried into
+  them or how it was billed. Guided also made slightly more model calls, a mean of 5.2
+  against 4.45. The task needs
   reading and editing two files the agent can find quickly, so TokenSave's answers
   replaced only part of the native search: guided still made 121 native retrieval calls
   against 137.
@@ -66,8 +69,8 @@ differ.
 | Guided trials that called TokenSave | 12 of 20 | 20 of 20 |
 
 With both models, TokenSave did not reduce cost on this feature task. With Sonnet, which
-called TokenSave in every trial and needed few model calls, the fixed overhead per call
-showed up as a cost increase.
+called TokenSave in every trial and needed few model calls, guided cost more. The
+first-call overhead is a likely contributor, but the records cannot isolate its share.
 
 ## Calibration
 
