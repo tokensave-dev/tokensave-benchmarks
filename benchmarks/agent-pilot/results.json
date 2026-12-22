@@ -126,6 +126,14 @@
           "reference": "baseline",
           "treatment": "tokensave",
           "pairs": 3,
+          "left_out": {
+            "unpaired": 0,
+            "harness_error": 0,
+            "treatment_mismatch": 0,
+            "model_mismatch": 0
+          },
+          "reference_passed": 3,
+          "treatment_passed": 3,
           "only_reference_passed": 0,
           "only_treatment_passed": 0,
           "fisher_p": 1.0,
@@ -139,6 +147,14 @@
           "reference": "baseline",
           "treatment": "tokensave_guided",
           "pairs": 3,
+          "left_out": {
+            "unpaired": 0,
+            "harness_error": 0,
+            "treatment_mismatch": 0,
+            "model_mismatch": 0
+          },
+          "reference_passed": 3,
+          "treatment_passed": 3,
           "only_reference_passed": 0,
           "only_treatment_passed": 0,
           "fisher_p": 1.0,
@@ -212,6 +228,14 @@
           "reference": "baseline",
           "treatment": "tokensave",
           "pairs": 2,
+          "left_out": {
+            "unpaired": 0,
+            "harness_error": 0,
+            "treatment_mismatch": 0,
+            "model_mismatch": 0
+          },
+          "reference_passed": 2,
+          "treatment_passed": 2,
           "only_reference_passed": 0,
           "only_treatment_passed": 0,
           "fisher_p": 1.0,
@@ -225,6 +249,14 @@
           "reference": "baseline",
           "treatment": "tokensave_guided",
           "pairs": 2,
+          "left_out": {
+            "unpaired": 0,
+            "harness_error": 0,
+            "treatment_mismatch": 0,
+            "model_mismatch": 0
+          },
+          "reference_passed": 2,
+          "treatment_passed": 2,
           "only_reference_passed": 0,
           "only_treatment_passed": 0,
           "fisher_p": 1.0,
@@ -358,6 +390,14 @@
           "reference": "baseline",
           "treatment": "tokensave",
           "pairs": 5,
+          "left_out": {
+            "unpaired": 0,
+            "harness_error": 0,
+            "treatment_mismatch": 0,
+            "model_mismatch": 0
+          },
+          "reference_passed": 4,
+          "treatment_passed": 3,
           "only_reference_passed": 1,
           "only_treatment_passed": 0,
           "fisher_p": 0.9999999999999997,
@@ -379,6 +419,14 @@
           "reference": "baseline",
           "treatment": "tokensave_guided",
           "pairs": 5,
+          "left_out": {
+            "unpaired": 0,
+            "harness_error": 0,
+            "treatment_mismatch": 0,
+            "model_mismatch": 0
+          },
+          "reference_passed": 4,
+          "treatment_passed": 5,
           "only_reference_passed": 0,
           "only_treatment_passed": 1,
           "fisher_p": 0.9999999999999997,
@@ -487,10 +535,18 @@
           "reference": "baseline",
           "treatment": "tokensave_guided",
           "pairs": 20,
+          "left_out": {
+            "unpaired": 0,
+            "harness_error": 0,
+            "treatment_mismatch": 0,
+            "model_mismatch": 0
+          },
+          "reference_passed": 20,
+          "treatment_passed": 17,
           "only_reference_passed": 3,
           "only_treatment_passed": 0,
           "fisher_p": 0.23076923076922948,
-          "mcnemar_p": 0.25000000000000006,
+          "mcnemar_p": 0.25,
           "cost": {
             "mean": 0.5251101985638277,
             "low": 0.4263378990032104,
@@ -561,6 +617,14 @@
           "reference": "tokensave_guided",
           "treatment": "tokensave_candidate",
           "pairs": 5,
+          "left_out": {
+            "unpaired": 0,
+            "harness_error": 0,
+            "treatment_mismatch": 0,
+            "model_mismatch": 0
+          },
+          "reference_passed": 1,
+          "treatment_passed": 3,
           "only_reference_passed": 0,
           "only_treatment_passed": 2,
           "fisher_p": 0.5238095238095237,
@@ -628,10 +692,18 @@
           "reference": "baseline",
           "treatment": "tokensave_guided",
           "pairs": 20,
+          "left_out": {
+            "unpaired": 0,
+            "harness_error": 0,
+            "treatment_mismatch": 0,
+            "model_mismatch": 0
+          },
+          "reference_passed": 12,
+          "treatment_passed": 20,
           "only_reference_passed": 0,
           "only_treatment_passed": 8,
           "fisher_p": 0.003276003276003262,
-          "mcnemar_p": 0.007812500000000002,
+          "mcnemar_p": 0.0078125,
           "cost": {
             "mean": 0.2816995360439792,
             "low": 0.23753875276426456,
@@ -746,6 +818,7 @@
       "task": "source-reader-callers",
       "model": "claude-haiku-4-5-20251001",
       "planned_repetitions": 5,
+      "note": "Predates two grading and permission fixes in #34. One baseline failure may be a grading error.",
       "arms": {
         "baseline": {
           "trials": 5,
@@ -788,6 +861,14 @@
           "reference": "baseline",
           "treatment": "tokensave",
           "pairs": 5,
+          "left_out": {
+            "unpaired": 0,
+            "harness_error": 0,
+            "treatment_mismatch": 0,
+            "model_mismatch": 0
+          },
+          "reference_passed": 3,
+          "treatment_passed": 3,
           "only_reference_passed": 1,
           "only_treatment_passed": 1,
           "fisher_p": 0.9999999999999989,
@@ -857,6 +938,14 @@
           "reference": "baseline",
           "treatment": "tokensave_guided",
           "pairs": 16,
+          "left_out": {
+            "unpaired": 0,
+            "harness_error": 0,
+            "treatment_mismatch": 0,
+            "model_mismatch": 0
+          },
+          "reference_passed": 8,
+          "treatment_passed": 8,
           "only_reference_passed": 4,
           "only_treatment_passed": 4,
           "fisher_p": 1.0,
@@ -882,6 +971,7 @@
       "task": "undecided-calls",
       "model": "claude-haiku-4-5-20251001",
       "planned_repetitions": 2,
+      "note": "Graded with the first version of the held-out tests, which are less strict than in later runs of this task. Do not compare the pass rates.",
       "arms": {
         "baseline": {
           "trials": 2,
@@ -943,6 +1033,7 @@
       "task": "undecided-calls",
       "model": "claude-haiku-4-5-20251001",
       "planned_repetitions": 5,
+      "note": "Graded with the first version of the held-out tests, which are less strict than in later runs of this task. Do not compare the pass rates.",
       "arms": {
         "baseline": {
           "trials": 5,
@@ -1002,6 +1093,14 @@
           "reference": "baseline",
           "treatment": "tokensave",
           "pairs": 5,
+          "left_out": {
+            "unpaired": 0,
+            "harness_error": 0,
+            "treatment_mismatch": 0,
+            "model_mismatch": 0
+          },
+          "reference_passed": 2,
+          "treatment_passed": 2,
           "only_reference_passed": 0,
           "only_treatment_passed": 0,
           "fisher_p": 0.9999999999999998,
@@ -1023,6 +1122,14 @@
           "reference": "baseline",
           "treatment": "tokensave_guided",
           "pairs": 5,
+          "left_out": {
+            "unpaired": 0,
+            "harness_error": 0,
+            "treatment_mismatch": 0,
+            "model_mismatch": 0
+          },
+          "reference_passed": 2,
+          "treatment_passed": 4,
           "only_reference_passed": 1,
           "only_treatment_passed": 3,
           "fisher_p": 0.5238095238095232,
@@ -1089,6 +1196,14 @@
           "reference": "baseline",
           "treatment": "tokensave",
           "pairs": 3,
+          "left_out": {
+            "unpaired": 0,
+            "harness_error": 0,
+            "treatment_mismatch": 0,
+            "model_mismatch": 0
+          },
+          "reference_passed": 0,
+          "treatment_passed": 2,
           "only_reference_passed": 0,
           "only_treatment_passed": 2,
           "fisher_p": 0.4000000000000002,
@@ -1146,6 +1261,14 @@
           "reference": "baseline",
           "treatment": "tokensave_guided",
           "pairs": 20,
+          "left_out": {
+            "unpaired": 0,
+            "harness_error": 0,
+            "treatment_mismatch": 0,
+            "model_mismatch": 0
+          },
+          "reference_passed": 20,
+          "treatment_passed": 19,
           "only_reference_passed": 1,
           "only_treatment_passed": 0,
           "fisher_p": 0.9999999999999999,
@@ -1308,10 +1431,18 @@
           "reference": "baseline",
           "treatment": "tokensave_guided",
           "pairs": 20,
+          "left_out": {
+            "unpaired": 0,
+            "harness_error": 0,
+            "treatment_mismatch": 0,
+            "model_mismatch": 0
+          },
+          "reference_passed": 3,
+          "treatment_passed": 8,
           "only_reference_passed": 1,
           "only_treatment_passed": 6,
           "fisher_p": 0.15518744551002583,
-          "mcnemar_p": 0.12500000000000006,
+          "mcnemar_p": 0.125,
           "cost": {
             "mean": 1.0048584387768202,
             "low": 0.8541247077569728,
@@ -1414,6 +1545,14 @@
           "reference": "baseline",
           "treatment": "tokensave_guided",
           "pairs": 20,
+          "left_out": {
+            "unpaired": 0,
+            "harness_error": 0,
+            "treatment_mismatch": 0,
+            "model_mismatch": 0
+          },
+          "reference_passed": 20,
+          "treatment_passed": 20,
           "only_reference_passed": 0,
           "only_treatment_passed": 0,
           "fisher_p": 1.0,
@@ -1490,6 +1629,7 @@
       "task": "helix-undo-branch-test",
       "model": "claude-haiku-4-5-20251001",
       "planned_repetitions": 2,
+      "note": "Uses the prompt from before #63.",
       "arms": {
         "baseline": {
           "trials": 2,
@@ -1661,6 +1801,7 @@
       "task": "helix-undo-branch-test",
       "model": "claude-haiku-4-5-20251001",
       "planned_repetitions": 2,
+      "note": "Uses the prompt from before #63.",
       "arms": {
         "baseline": {
           "trials": 2,
@@ -1745,6 +1886,14 @@
           "reference": "baseline",
           "treatment": "tokensave_guided",
           "pairs": 20,
+          "left_out": {
+            "unpaired": 0,
+            "harness_error": 0,
+            "treatment_mismatch": 0,
+            "model_mismatch": 0
+          },
+          "reference_passed": 4,
+          "treatment_passed": 6,
           "only_reference_passed": 2,
           "only_treatment_passed": 4,
           "fisher_p": 0.7164265551362333,
@@ -1851,6 +2000,14 @@
           "reference": "baseline",
           "treatment": "tokensave_guided",
           "pairs": 20,
+          "left_out": {
+            "unpaired": 0,
+            "harness_error": 0,
+            "treatment_mismatch": 0,
+            "model_mismatch": 0
+          },
+          "reference_passed": 20,
+          "treatment_passed": 20,
           "only_reference_passed": 0,
           "only_treatment_passed": 0,
           "fisher_p": 1.0,
@@ -2012,6 +2169,14 @@
           "reference": "baseline",
           "treatment": "tokensave_guided",
           "pairs": 20,
+          "left_out": {
+            "unpaired": 0,
+            "harness_error": 0,
+            "treatment_mismatch": 0,
+            "model_mismatch": 0
+          },
+          "reference_passed": 18,
+          "treatment_passed": 16,
           "only_reference_passed": 4,
           "only_treatment_passed": 2,
           "fisher_p": 0.6614196614196592,

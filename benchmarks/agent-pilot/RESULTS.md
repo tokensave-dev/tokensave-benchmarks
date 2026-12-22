@@ -1,8 +1,9 @@
 # Agent pilot results
 
-Every published run of the agent pilot, one row per run. This file is generated from the
-trial records. Do not edit it. After adding a run, list it in [`runs.json`](runs.json) and
-run:
+Every trial record file under [`results/`](results), summarized on its own. The first table of
+each section has one row per file and comparison, the second one row per file and arm. This
+page is generated from the records. Do not edit it. After adding a run, list its files in
+[`runs.json`](runs.json) and run:
 
 ```sh
 tokensave-bench agent summary --runs benchmarks/agent-pilot/runs.json > benchmarks/agent-pilot/RESULTS.md
@@ -23,22 +24,25 @@ Ratios are the first arm divided by the second: geometric means of the paired ra
 
 - **Cost and input tokens** cover all pairs, including failures.
 - **Agent time** covers only pairs in which both arms passed. The last column also counts the
-  index that is built before each trial.
+  index that is built before each trial. The reports of 2026-12-20 used all trials, so their time
+  ratios differ.
+- **Pairs** counts the repetitions that every figure in the row uses. Repetitions left out for a
+  harness error, a setup mismatch, a missing trial or different models are shown next to it.
 - **Cost result** reads only the interval. Compare it with the passes.
 - **Fisher** compares the pass counts, and **McNemar** uses the pairs. Both are exact and
   two-sided. No p-value is corrected for the number of runs.
 
 | Task | Model | Run | Arms | Pairs | Passed | Fisher p | McNemar p | Cost ratio | Cost result | Input token ratio | Agent time ratio | With index preparation |
 |---|---|---|---|---:|---:|---:|---:|---:|---|---:|---:|---:|
-| `helix-home-path-callers` | Haiku 4.5 | [2026-12-20-helix-home-path-callers-20](results/2026-12-20-helix-home-path-callers-20) | Guided vs Baseline | 20 | 17 vs 20 | 0.23 | 0.25 | 0.53 (0.43 to 0.65) | lower | 0.37 (0.27 to 0.49) | 0.66 (0.54 to 0.81) | 0.75 (0.62 to 0.90) |
+| `helix-home-path-callers` | Haiku 4.5 | [2026-12-20-helix-home-path-callers-20](results/2026-12-20-helix-home-path-callers-20) | Guided vs Baseline | 20 | 17 vs 20 | 0.231 | 0.250 | 0.53 (0.43 to 0.65) | lower | 0.37 (0.27 to 0.49) | 0.66 (0.54 to 0.81) | 0.75 (0.62 to 0.90) |
 | `source-reader-callers` | Haiku 4.5 | [2026-12-20-source-reader-callers-20](results/2026-12-20-source-reader-callers-20) | Guided vs Baseline | 20 | 20 vs 12 | 0.003 | 0.008 | 0.28 (0.24 to 0.33) | lower | 0.20 (0.16 to 0.26) | 0.37 (0.31 to 0.44) | 0.42 (0.36 to 0.49) |
-| `undecided-calls` | Haiku 4.5 | [2026-12-20-undecided-calls-16](results/2026-12-20-undecided-calls-16) | Guided vs Baseline | 16 | 8 vs 8 | 1.00 | 1.00 | 0.88 (0.69 to 1.13) | no difference shown | 0.89 (0.69 to 1.15) | n/a | n/a |
-| `helix-home-path-callers` | Haiku 4.5 | [2026-12-21-helix-home-path-callers-isolated-20](results/2026-12-21-helix-home-path-callers-isolated-20) | Guided vs Baseline | 20 | 19 vs 20 | 1.00 | 1.00 | 0.58 (0.50 to 0.67) | lower | 0.43 (0.33 to 0.58) | 0.67 (0.58 to 0.78) | 0.81 (0.70 to 0.94) |
-| `helix-field-impact` | Haiku 4.5 | [2026-12-22-helix-field-impact-20](results/2026-12-22-helix-field-impact-20) | Guided vs Baseline | 20 | 8 vs 3 | 0.16 | 0.13 | 1.00 (0.85 to 1.18) | no difference shown | 1.07 (0.78 to 1.47) | n/a | n/a |
-| `helix-home-path-callers` | Sonnet 5.6 | [2026-12-22-helix-home-path-callers-sonnet-20](results/2026-12-22-helix-home-path-callers-sonnet-20) | Guided vs Baseline | 20 | 20 vs 20 | 1.00 | 1.00 | 0.67 (0.59 to 0.76) | lower | 0.93 (0.84 to 1.04) | 0.75 (0.71 to 0.79) | 1.10 (1.02 to 1.20) |
-| `helix-short-hex` | Haiku 4.5 | [2026-12-22-helix-short-hex-20](results/2026-12-22-helix-short-hex-20) | Guided vs Baseline | 20 | 6 vs 4 | 0.72 | 0.69 | 1.01 (0.88 to 1.17) | no difference shown | 1.17 (0.98 to 1.41) | n/a | n/a |
-| `helix-short-hex` | Sonnet 5.6 | [2026-12-22-helix-short-hex-sonnet-20](results/2026-12-22-helix-short-hex-sonnet-20) | Guided vs Baseline | 20 | 20 vs 20 | 1.00 | 1.00 | 1.10 (1.03 to 1.19) | higher | 1.56 (1.40 to 1.74) | 1.05 (0.97 to 1.14) | 1.25 (1.15 to 1.36) |
-| `ripgrep-loop-error-impact` | Haiku 4.5 | [2026-12-22-ripgrep-loop-error-impact-20](results/2026-12-22-ripgrep-loop-error-impact-20) | Guided vs Baseline | 20 | 16 vs 18 | 0.66 | 0.69 | 1.06 (0.89 to 1.26) | no difference shown | 1.16 (0.89 to 1.52) | 1.08 (0.90 to 1.30) | 1.11 (0.92 to 1.33) |
+| `undecided-calls` | Haiku 4.5 | [2026-12-20-undecided-calls-16](results/2026-12-20-undecided-calls-16) | Guided vs Baseline | 16 | 8 vs 8 | 1.000 | 1.000 | 0.88 (0.69 to 1.13) | no difference shown | 0.89 (0.69 to 1.15) | n/a | n/a |
+| `helix-home-path-callers` | Haiku 4.5 | [2026-12-21-helix-home-path-callers-isolated-20](results/2026-12-21-helix-home-path-callers-isolated-20) | Guided vs Baseline | 20 | 19 vs 20 | 1.000 | 1.000 | 0.58 (0.50 to 0.67) | lower | 0.43 (0.33 to 0.58) | 0.67 (0.58 to 0.78) | 0.81 (0.70 to 0.94) |
+| `helix-field-impact` | Haiku 4.5 | [2026-12-22-helix-field-impact-20](results/2026-12-22-helix-field-impact-20) | Guided vs Baseline | 20 | 8 vs 3 | 0.155 | 0.125 | 1.00 (0.85 to 1.18) | no difference shown | 1.07 (0.78 to 1.47) | n/a | n/a |
+| `helix-home-path-callers` | Sonnet 5.6 | [2026-12-22-helix-home-path-callers-sonnet-20](results/2026-12-22-helix-home-path-callers-sonnet-20) | Guided vs Baseline | 20 | 20 vs 20 | 1.000 | 1.000 | 0.67 (0.59 to 0.76) | lower | 0.93 (0.84 to 1.04) | 0.75 (0.71 to 0.79) | 1.10 (1.02 to 1.20) |
+| `helix-short-hex` | Haiku 4.5 | [2026-12-22-helix-short-hex-20](results/2026-12-22-helix-short-hex-20) | Guided vs Baseline | 20 | 6 vs 4 | 0.716 | 0.688 | 1.01 (0.88 to 1.17) | no difference shown | 1.17 (0.98 to 1.41) | n/a | n/a |
+| `helix-short-hex` | Sonnet 5.6 | [2026-12-22-helix-short-hex-sonnet-20](results/2026-12-22-helix-short-hex-sonnet-20) | Guided vs Baseline | 20 | 20 vs 20 | 1.000 | 1.000 | 1.10 (1.03 to 1.19) | higher | 1.56 (1.40 to 1.74) | 1.05 (0.97 to 1.14) | 1.25 (1.15 to 1.36) |
+| `ripgrep-loop-error-impact` | Haiku 4.5 | [2026-12-22-ripgrep-loop-error-impact-20](results/2026-12-22-ripgrep-loop-error-impact-20) | Guided vs Baseline | 20 | 16 vs 18 | 0.661 | 0.688 | 1.06 (0.89 to 1.26) | no difference shown | 1.16 (0.89 to 1.52) | 1.08 (0.90 to 1.30) | 1.11 (0.92 to 1.33) |
 
 ### Main runs: outcomes and metrics per arm
 
@@ -69,17 +73,17 @@ Too few trials for most questions. The columns are the same.
 
 | Task | Model | Run | Arms | Pairs | Passed | Fisher p | McNemar p | Cost ratio | Cost result | Input token ratio | Agent time ratio | With index preparation |
 |---|---|---|---|---:|---:|---:|---:|---:|---|---:|---:|---:|
-| `worktree-config` | Haiku 4.5 | [2026-12-20-bug-tasks](results/2026-12-20-bug-tasks), `worktree-config-1` | TokenSave vs Baseline | 3 | 3 vs 3 | 1.00 | 1.00 | n/a | n/a | n/a | n/a | n/a |
-| `worktree-config` | Haiku 4.5 | [2026-12-20-bug-tasks](results/2026-12-20-bug-tasks), `worktree-config-1` | Guided vs Baseline | 3 | 3 vs 3 | 1.00 | 1.00 | n/a | n/a | n/a | n/a | n/a |
-| `worktree-config` | Haiku 4.5 | [2026-12-20-bug-tasks](results/2026-12-20-bug-tasks), `worktree-config-2` | TokenSave vs Baseline | 2 | 2 vs 2 | 1.00 | 1.00 | n/a | n/a | n/a | n/a | n/a |
-| `worktree-config` | Haiku 4.5 | [2026-12-20-bug-tasks](results/2026-12-20-bug-tasks), `worktree-config-2` | Guided vs Baseline | 2 | 2 vs 2 | 1.00 | 1.00 | n/a | n/a | n/a | n/a | n/a |
-| `source-reader-callers` | Haiku 4.5 | [2026-12-20-guided-rules](results/2026-12-20-guided-rules) | TokenSave vs Baseline | 5 | 3 vs 4 | 1.00 | 1.00 | 0.79 (0.33 to 1.92) | no difference shown | 0.67 (0.18 to 2.41) | n/a | n/a |
-| `source-reader-callers` | Haiku 4.5 | [2026-12-20-guided-rules](results/2026-12-20-guided-rules) | Guided vs Baseline | 5 | 5 vs 4 | 1.00 | 1.00 | 0.37 (0.19 to 0.72) | lower | 0.27 (0.08 to 0.87) | n/a | n/a |
-| `undecided-calls` | Haiku 4.5 | [2026-12-20-rules-comparison](results/2026-12-20-rules-comparison) | Candidate rules vs Guided | 5 | 3 vs 1 | 0.52 | 0.50 | 0.93 (0.44 to 1.97) | no difference shown | 1.07 (0.43 to 2.65) | n/a | n/a |
-| `source-reader-callers` | Haiku 4.5 | [2026-12-20-source-reader-callers](results/2026-12-20-source-reader-callers), `five-pairs` | TokenSave vs Baseline | 5 | 3 vs 3 | 1.00 | 1.00 | 0.98 (0.60 to 1.59) | no difference shown | 0.97 (0.40 to 2.35) | n/a | n/a |
-| `undecided-calls` | Haiku 4.5 | [2026-12-20-undecided-calls](results/2026-12-20-undecided-calls) | TokenSave vs Baseline | 5 | 2 vs 2 | 1.00 | 1.00 | 1.33 (0.63 to 2.83) | no difference shown | 1.51 (0.61 to 3.76) | n/a | n/a |
-| `undecided-calls` | Haiku 4.5 | [2026-12-20-undecided-calls](results/2026-12-20-undecided-calls) | Guided vs Baseline | 5 | 4 vs 2 | 0.52 | 0.62 | 1.06 (0.59 to 1.88) | no difference shown | 1.13 (0.53 to 2.43) | n/a | n/a |
-| `build-lock-package-fields` | Haiku 4.5 | [2026-12-20](results/2026-12-20) | TokenSave vs Baseline | 3 | 2 vs 0 | 0.40 | 0.50 | n/a | n/a | n/a | n/a | n/a |
+| `worktree-config` | Haiku 4.5 | [2026-12-20-bug-tasks](results/2026-12-20-bug-tasks), `worktree-config-1` | TokenSave vs Baseline | 3 | 3 vs 3 | 1.000 | 1.000 | n/a | n/a | n/a | n/a | n/a |
+| `worktree-config` | Haiku 4.5 | [2026-12-20-bug-tasks](results/2026-12-20-bug-tasks), `worktree-config-1` | Guided vs Baseline | 3 | 3 vs 3 | 1.000 | 1.000 | n/a | n/a | n/a | n/a | n/a |
+| `worktree-config` | Haiku 4.5 | [2026-12-20-bug-tasks](results/2026-12-20-bug-tasks), `worktree-config-2` | TokenSave vs Baseline | 2 | 2 vs 2 | 1.000 | 1.000 | n/a | n/a | n/a | n/a | n/a |
+| `worktree-config` | Haiku 4.5 | [2026-12-20-bug-tasks](results/2026-12-20-bug-tasks), `worktree-config-2` | Guided vs Baseline | 2 | 2 vs 2 | 1.000 | 1.000 | n/a | n/a | n/a | n/a | n/a |
+| `source-reader-callers` | Haiku 4.5 | [2026-12-20-guided-rules](results/2026-12-20-guided-rules) | TokenSave vs Baseline | 5 | 3 vs 4 | 1.000 | 1.000 | 0.79 (0.33 to 1.92) | no difference shown | 0.67 (0.18 to 2.41) | n/a | n/a |
+| `source-reader-callers` | Haiku 4.5 | [2026-12-20-guided-rules](results/2026-12-20-guided-rules) | Guided vs Baseline | 5 | 5 vs 4 | 1.000 | 1.000 | 0.37 (0.19 to 0.72) | lower | 0.27 (0.08 to 0.87) | n/a | n/a |
+| `undecided-calls` | Haiku 4.5 | [2026-12-20-rules-comparison](results/2026-12-20-rules-comparison) | Candidate rules vs Guided | 5 | 3 vs 1 | 0.524 | 0.500 | 0.93 (0.44 to 1.97) | no difference shown | 1.07 (0.43 to 2.65) | n/a | n/a |
+| `source-reader-callers` | Haiku 4.5 | [2026-12-20-source-reader-callers](results/2026-12-20-source-reader-callers), `five-pairs` | TokenSave vs Baseline | 5 | 3 vs 3 | 1.000 | 1.000 | 0.98 (0.60 to 1.59) | no difference shown | 0.97 (0.40 to 2.35) | n/a | n/a |
+| `undecided-calls` | Haiku 4.5 | [2026-12-20-undecided-calls](results/2026-12-20-undecided-calls) | TokenSave vs Baseline | 5 | 2 vs 2 | 1.000 | 1.000 | 1.33 (0.63 to 2.83) | no difference shown | 1.51 (0.61 to 3.76) | n/a | n/a |
+| `undecided-calls` | Haiku 4.5 | [2026-12-20-undecided-calls](results/2026-12-20-undecided-calls) | Guided vs Baseline | 5 | 4 vs 2 | 0.524 | 0.625 | 1.06 (0.59 to 1.88) | no difference shown | 1.13 (0.53 to 2.43) | n/a | n/a |
+| `build-lock-package-fields` | Haiku 4.5 | [2026-12-20](results/2026-12-20) | TokenSave vs Baseline | 3 | 2 vs 0 | 0.400 | 0.500 | n/a | n/a | n/a | n/a | n/a |
 
 ### Pilots: outcomes and metrics per arm
 
@@ -156,8 +160,13 @@ These check a task and its limits. They do not compare the arms.
 - [2026-12-20-bug-tasks](results/2026-12-20-bug-tasks), `worktree-config-2`: Completes the five repetitions of `worktree-config-1`, which a disk error stopped. The run's own report counts the two files together.
 - [2026-12-20-helix-home-path-callers-20](results/2026-12-20-helix-home-path-callers-20): TokenSave without the caller fix (tokensave-core#113). Repeated with the fix and an isolated home in `2026-12-21-helix-home-path-callers-isolated-20`.
 - [2026-12-20-source-reader-callers](results/2026-12-20-source-reader-callers), `attempt-12-turns`: Planned for three pairs and stopped by hand. Both recorded trials failed under a limit of 12 turns, which was then raised to 30.
+- [2026-12-20-source-reader-callers](results/2026-12-20-source-reader-callers), `five-pairs`: Predates two grading and permission fixes in #34. One baseline failure may be a grading error.
+- [2026-12-20-undecided-calls](results/2026-12-20-undecided-calls), `calibration`: Graded with the first version of the held-out tests, which are less strict than in later runs of this task. Do not compare the pass rates.
+- [2026-12-20-undecided-calls](results/2026-12-20-undecided-calls): Graded with the first version of the held-out tests, which are less strict than in later runs of this task. Do not compare the pass rates.
 - [2026-12-22-helix-new-tasks-calibration-2](results/2026-12-22-helix-new-tasks-calibration-2), `helix-short-hex`: Uses the prompt from before #63.
+- [2026-12-22-helix-new-tasks-calibration-2](results/2026-12-22-helix-new-tasks-calibration-2), `helix-undo-branch-test`: Uses the prompt from before #63.
 - [2026-12-22-helix-new-tasks-calibration](results/2026-12-22-helix-new-tasks-calibration), `helix-short-hex`: Uses the prompt from before #63.
+- [2026-12-22-helix-new-tasks-calibration](results/2026-12-22-helix-new-tasks-calibration), `helix-undo-branch-test`: Uses the prompt from before #63.
 
 ## What the records do not hold
 
@@ -165,6 +174,9 @@ These check a task and its limits. They do not compare the arms.
   that estimate.
 - **Prompts, answers, patches and tool arguments:** left out on purpose, so failures can be
   counted but not always explained.
+- **Two calibrations:** the first two of `ripgrep-posix-classes` were published only as comments
+  on #3 ([1](https://github.com/tokensave-dev/tokensave-benchmarks/issues/3#issuecomment-7949303252),
+  [2](https://github.com/tokensave-dev/tokensave-benchmarks/issues/3#issuecomment-7949859002)).
 - **Failure reasons before #75:** older `agent_failed` trials do not say whether a limit or an
   API error stopped them.
 - **Indexing cost:** index time is recorded, but not its memory or processor use.

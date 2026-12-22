@@ -226,11 +226,16 @@ pub(crate) fn fisher_exact(a: u64, b: u64, c: u64, d: u64) -> f64 {
 
 /// Two-sided exact McNemar test on the pairs that differ in each direction.
 pub(crate) fn mcnemar_exact(first_only: u64, second_only: u64) -> f64 {
+    // Adds the terms C(total, k) / 2^total from the smallest. Without logarithms,
+    // small tables have exact results.
     let total = first_only + second_only;
-    let tail: f64 = (0..=first_only.min(second_only))
-        .map(|k| (ln_choose(total, k) - total as f64 * std::f64::consts::LN_2).exp())
-        .sum();
-    (2.0 * tail).min(1.0)
+    let mut term = (0..total).fold(1.0, |term, _| term / 2.0);
+    let mut tail = 0.0;
+    for k in 0..=first_only.min(second_only) {
+        tail += term;
+        term = term * (total - k) as f64 / (k + 1) as f64;
+    }
+    (2.0_f64 * tail).min(1.0)
 }
 
 #[cfg(test)]
@@ -258,7 +263,7 @@ mod tests {
         assert!((fisher_exact(3, 1, 1, 3) - 34.0 / 70.0).abs() < 1e-9);
         assert!((fisher_exact(5, 0, 0, 5) - 2.0 / 252.0).abs() < 1e-9);
         assert_eq!(fisher_exact(20, 0, 20, 0), 1.0);
-        assert!((mcnemar_exact(1, 6) - 0.125).abs() < 1e-12);
+        assert_eq!(mcnemar_exact(1, 6), 0.125);
         assert_eq!(mcnemar_exact(0, 0), 1.0);
         assert_eq!(mcnemar_exact(3, 3), 1.0);
     }

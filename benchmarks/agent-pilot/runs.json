@@ -54,7 +54,8 @@
   },
   {
     "file": "results/2026-12-20-source-reader-callers/five-pairs.jsonl",
-    "kind": "pilot"
+    "kind": "pilot",
+    "note": "Predates two grading and permission fixes in #34. One baseline failure may be a grading error."
   },
   {
     "file": "results/2026-12-20-undecided-calls-16/trials.jsonl",
@@ -62,11 +63,13 @@
   },
   {
     "file": "results/2026-12-20-undecided-calls/calibration.jsonl",
-    "kind": "calibration"
+    "kind": "calibration",
+    "note": "Graded with the first version of the held-out tests, which are less strict than in later runs of this task. Do not compare the pass rates."
   },
   {
     "file": "results/2026-12-20-undecided-calls/trials.jsonl",
-    "kind": "pilot"
+    "kind": "pilot",
+    "note": "Graded with the first version of the held-out tests, which are less strict than in later runs of this task. Do not compare the pass rates."
   },
   {
     "file": "results/2026-12-20/trials.jsonl",
@@ -103,7 +106,8 @@
   },
   {
     "file": "results/2026-12-22-helix-new-tasks-calibration-2/helix-undo-branch-test.jsonl",
-    "kind": "calibration"
+    "kind": "calibration",
+    "note": "Uses the prompt from before #63."
   },
   {
     "file": "results/2026-12-22-helix-new-tasks-calibration-3/helix-short-hex.jsonl",
@@ -120,7 +124,8 @@
   },
   {
     "file": "results/2026-12-22-helix-new-tasks-calibration/helix-undo-branch-test.jsonl",
-    "kind": "calibration"
+    "kind": "calibration",
+    "note": "Uses the prompt from before #63."
   },
   {
     "file": "results/2026-12-22-helix-short-hex-20/trials.jsonl",

@@ -4,7 +4,7 @@
 //! run was a calibration or which trials its report left out. Each file is
 //! summarized on its own. Runs are never pooled.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::error::Error;
 use std::fmt::Write;
 use std::fs;
@@ -89,16 +89,38 @@ struct ArmSummary {
     median_passed_wall_seconds: Option<f64>,
 }
 
+/// Repetitions that a comparison cannot use, by the first reason that applies.
+#[derive(Debug, Default, Serialize)]
+struct LeftOut {
+    /// Only one of the two arms has a trial.
+    unpaired: usize,
+    harness_error: usize,
+    treatment_mismatch: usize,
+    /// The trials reported different models, or none.
+    model_mismatch: usize,
+}
+
+impl LeftOut {
+    fn total(&self) -> usize {
+        self.unpaired + self.harness_error + self.treatment_mismatch + self.model_mismatch
+    }
+}
+
 /// `treatment` against `reference`, paired by repetition.
 #[derive(Debug, Serialize)]
 struct Comparison {
     reference: Arm,
     treatment: Arm,
+    /// Pairs that every figure below is based on.
     pairs: usize,
+    left_out: LeftOut,
+    reference_passed: u64,
+    treatment_passed: u64,
     only_reference_passed: u64,
     only_treatment_passed: u64,
-    fisher_p: f64,
-    mcnemar_p: f64,
+    /// Null without any pairs, like `mcnemar_p`.
+    fisher_p: Option<f64>,
+    mcnemar_p: Option<f64>,
     /// Over all pairs, including failures.
     cost: Option<stats::RatioInterval>,
     /// Over all pairs, including failures.
@@ -110,12 +132,18 @@ struct Comparison {
 }
 
 /// Summarizes every run in the list. Fails if the `results` directory next to
-/// the list holds a record file that the list omits.
+/// the list holds a record file that the list omits, or if the list repeats one.
 pub(super) fn summarize(list: &Path) -> Result<Summary, Box<dyn Error>> {
     let root = list.parent().unwrap_or(Path::new(""));
     let runs: Vec<Run> = serde_json::from_slice(&fs::read(list)?)?;
+    let mut listed = BTreeSet::new();
+    for run in &runs {
+        if !listed.insert(&run.file) {
+            return Err(format!("{} repeats {}", list.display(), run.file.display()).into());
+        }
+    }
     for file in record_files(root)? {
-        if !runs.iter().any(|run| run.file == file) {
+        if !listed.contains(&file) {
             return Err(format!("{} does not list {}", list.display(), file.display()).into());
         }
     }
@@ -157,6 +185,9 @@ fn summarize_run(root: &Path, run: Run) -> Result<RunSummary, Box<dyn Error>> {
         if records.remove(&exclusion.repetition).is_none() {
             return Err(context("excludes a repetition without records".into()).into());
         }
+    }
+    if records.is_empty() {
+        return Err(context("has no trials".into()).into());
     }
     let text = |key: &str| {
         manifest[key]
@@ -245,19 +276,32 @@ fn summarize_arm(records: &[&Record]) -> ArmSummary {
     }
 }
 
-/// `None` if no repetition has a comparable trial in both arms.
+/// `None` if the run does not have both arms.
 fn compare(records: &Records, reference: Arm, treatment: Arm) -> Option<Comparison> {
-    let pairs: Vec<(&Record, &Record)> = records
-        .values()
-        .filter_map(|arms| arms.get(&reference).zip(arms.get(&treatment)))
-        .filter(|(a, b)| {
-            [a, b]
-                .into_iter()
-                .all(|record| record.outcome != HARNESS_ERROR && !record.has_treatment_mismatch())
-        })
-        .collect();
-    if pairs.is_empty() {
+    let has = |arm| records.values().any(|arms| arms.contains_key(&arm));
+    if !has(reference) || !has(treatment) {
         return None;
+    }
+    let mut pairs: Vec<(&Record, &Record)> = Vec::new();
+    let mut left_out = LeftOut::default();
+    for arms in records.values() {
+        let (a, b) = match (arms.get(&reference), arms.get(&treatment)) {
+            (Some(a), Some(b)) => (a, b),
+            (None, None) => continue,
+            _ => {
+                left_out.unpaired += 1;
+                continue;
+            }
+        };
+        if a.outcome == HARNESS_ERROR || b.outcome == HARNESS_ERROR {
+            left_out.harness_error += 1;
+        } else if a.has_treatment_mismatch() || b.has_treatment_mismatch() {
+            left_out.treatment_mismatch += 1;
+        } else if a.metrics.model.is_none() || a.metrics.model != b.metrics.model {
+            left_out.model_mismatch += 1;
+        } else {
+            pairs.push((a, b));
+        }
     }
     let count = |test: fn(bool, bool) -> bool| {
         pairs
@@ -271,8 +315,13 @@ fn compare(records: &Records, reference: Arm, treatment: Arm) -> Option<Comparis
     let only_treatment_passed = count(|a, b| !a && b);
     let tokens = |record: &Record| record.metrics.total_input_tokens().map(|n| n as f64);
     let wall = |record: &Record| Some(record.metrics.wall_ms as f64);
-    let with_index =
-        |record: &Record| Some((record.metrics.wall_ms + record.index_ms.unwrap_or(0)) as f64);
+    let with_index = |record: &Record| {
+        let index = match record.index_ms {
+            None if record.trial.arm.indexed() => return None,
+            index => index.unwrap_or(0),
+        };
+        Some((record.metrics.wall_ms + index) as f64)
+    };
     let both: Vec<_> = pairs
         .iter()
         .copied()
@@ -282,10 +331,15 @@ fn compare(records: &Records, reference: Arm, treatment: Arm) -> Option<Comparis
         reference,
         treatment,
         pairs: pairs.len(),
+        left_out,
+        reference_passed: passes_a,
+        treatment_passed: passes_b,
         only_reference_passed,
         only_treatment_passed,
-        fisher_p: stats::fisher_exact(passes_a, total - passes_a, passes_b, total - passes_b),
-        mcnemar_p: stats::mcnemar_exact(only_reference_passed, only_treatment_passed),
+        fisher_p: (total > 0)
+            .then(|| stats::fisher_exact(passes_a, total - passes_a, passes_b, total - passes_b)),
+        mcnemar_p: (total > 0)
+            .then(|| stats::mcnemar_exact(only_reference_passed, only_treatment_passed)),
         cost: ratio(&pairs, |record| record.metrics.cost_usd),
         input_tokens: ratio(&pairs, tokens),
         wall: ratio(&both, wall),
@@ -346,13 +400,11 @@ fn grouped(value: Option<f64>) -> String {
     text
 }
 
-fn p_value(p: f64) -> String {
-    if p < 0.001 {
-        "<0.001".into()
-    } else if p < 0.01 {
-        format!("{p:.3}")
-    } else {
-        format!("{p:.2}")
+fn p_value(p: Option<f64>) -> String {
+    match p {
+        None => "n/a".into(),
+        Some(p) if p < 0.001 => "<0.001".into(),
+        Some(p) => format!("{p:.3}"),
     }
 }
 
@@ -396,7 +448,10 @@ impl RunSummary {
 
     fn write_comparisons(&self, out: &mut String) -> std::fmt::Result {
         for c in &self.comparisons {
-            let passes = |arm| self.arms.get(&arm).map_or(0, |summary| summary.passed);
+            let pairs = match c.left_out.total() {
+                0 => c.pairs.to_string(),
+                left_out => format!("{} ({left_out} left out)", c.pairs),
+            };
             writeln!(
                 out,
                 "| `{}` | {} | {} | {} vs {} | {} | {} vs {} | {} | {} | {} | {} | {} | {} | {} |",
@@ -405,9 +460,9 @@ impl RunSummary {
                 self.link(),
                 arm_name(c.treatment),
                 arm_name(c.reference),
-                c.pairs,
-                passes(c.treatment),
-                passes(c.reference),
+                pairs,
+                c.treatment_passed,
+                c.reference_passed,
                 p_value(c.fisher_p),
                 p_value(c.mcnemar_p),
                 interval(c.cost.as_ref()),
@@ -422,11 +477,17 @@ impl RunSummary {
 
     fn write_arms(&self, out: &mut String) -> std::fmt::Result {
         for (arm, summary) in &self.arms {
-            let outcomes: Vec<String> = summary
+            let mut outcomes: Vec<String> = summary
                 .outcomes
                 .iter()
                 .map(|(outcome, count)| format!("{count} `{outcome}`"))
                 .collect();
+            if summary.harness_errors > 0 {
+                outcomes.push(format!(
+                    "{} `{HARNESS_ERROR}` (not counted)",
+                    summary.harness_errors
+                ));
+            }
             let used = if arm.indexed() {
                 format!("{} of {}", summary.tokensave_used, summary.trials)
             } else {
@@ -458,9 +519,10 @@ impl RunSummary {
 const INTRODUCTION: &str = "\
 # Agent pilot results
 
-Every published run of the agent pilot, one row per run. This file is generated from the
-trial records. Do not edit it. After adding a run, list it in [`runs.json`](runs.json) and
-run:
+Every trial record file under [`results/`](results), summarized on its own. The first table of
+each section has one row per file and comparison, the second one row per file and arm. This
+page is generated from the records. Do not edit it. After adding a run, list its files in
+[`runs.json`](runs.json) and run:
 
 ```sh
 tokensave-bench agent summary --runs benchmarks/agent-pilot/runs.json > benchmarks/agent-pilot/RESULTS.md
@@ -481,7 +543,10 @@ Ratios are the first arm divided by the second: geometric means of the paired ra
 
 - **Cost and input tokens** cover all pairs, including failures.
 - **Agent time** covers only pairs in which both arms passed. The last column also counts the
-  index that is built before each trial.
+  index that is built before each trial. The reports of 2026-12-20 used all trials, so their time
+  ratios differ.
+- **Pairs** counts the repetitions that every figure in the row uses. Repetitions left out for a
+  harness error, a setup mismatch, a missing trial or different models are shown next to it.
 - **Cost result** reads only the interval. Compare it with the passes.
 - **Fisher** compares the pass counts, and **McNemar** uses the pairs. Both are exact and
   two-sided. No p-value is corrected for the number of runs.
@@ -504,6 +569,9 @@ const MISSING: &str = "
   that estimate.
 - **Prompts, answers, patches and tool arguments:** left out on purpose, so failures can be
   counted but not always explained.
+- **Two calibrations:** the first two of `ripgrep-posix-classes` were published only as comments
+  on #3 ([1](https://github.com/tokensave-dev/tokensave-benchmarks/issues/3#issuecomment-7949303252),
+  [2](https://github.com/tokensave-dev/tokensave-benchmarks/issues/3#issuecomment-7949859002)).
 - **Failure reasons before #75:** older `agent_failed` trials do not say whether a limit or an
   API error stopped them.
 - **Indexing cost:** index time is recorded, but not its memory or processor use.
@@ -559,6 +627,8 @@ impl Summary {
 
 #[cfg(test)]
 mod tests {
+    use serde_json::{json, Value};
+
     use super::*;
 
     fn published() -> (PathBuf, Summary) {
@@ -576,16 +646,38 @@ mod tests {
             markdown == summary.markdown().unwrap(),
             "RESULTS.md is stale: {regenerate}"
         );
-        let json: serde_json::Value =
+        let json: Value =
             serde_json::from_slice(&fs::read(root.join("results.json")).unwrap()).unwrap();
-        // Compare parsed text, because printing a float can round its last digit.
-        let current = serde_json::to_string(&summary).unwrap();
-        let current: serde_json::Value = serde_json::from_str(&current).unwrap();
-        assert!(json == current, "results.json is stale: {regenerate}");
+        let current = serde_json::to_value(&summary).unwrap();
+        assert!(
+            nearly_equal(&json, &current),
+            "results.json is stale: {regenerate}"
+        );
     }
 
-    /// The figures come from each run's own report, which was written before
-    /// this code existed.
+    /// Allows the last digits of a float to differ, because `ln` and `exp` can
+    /// round differently on another platform.
+    fn nearly_equal(a: &Value, b: &Value) -> bool {
+        match (a, b) {
+            (Value::Number(a), Value::Number(b)) => {
+                let (a, b) = (a.as_f64().unwrap(), b.as_f64().unwrap());
+                (a - b).abs() <= 1e-9 * a.abs().max(b.abs())
+            }
+            (Value::Array(a), Value::Array(b)) => {
+                a.len() == b.len() && a.iter().zip(b).all(|(a, b)| nearly_equal(a, b))
+            }
+            (Value::Object(a), Value::Object(b)) => {
+                a.len() == b.len()
+                    && a.iter()
+                        .all(|(key, a)| b.get(key).is_some_and(|b| nearly_equal(a, b)))
+            }
+            _ => a == b,
+        }
+    }
+
+    /// The cost ratios come from each run's own report, which was written
+    /// before this code existed. So do the Fisher p-values, except for the
+    /// three runs in which both arms passed equally often, where p is 1.
     #[test]
     fn reproduces_the_statistics_of_the_published_reports() {
         let (_, summary) = published();
@@ -634,11 +726,8 @@ mod tests {
                 .unwrap();
             let comparison = &run.comparisons[0];
             assert_eq!(interval(comparison.cost.as_ref()), cost, "{directory}");
-            assert!(
-                (comparison.fisher_p - fisher).abs() < 0.005,
-                "{directory}: {}",
-                comparison.fisher_p
-            );
+            let actual = comparison.fisher_p.unwrap();
+            assert!((actual - fisher).abs() < 0.005, "{directory}: {actual}");
         }
         let run = |name: &str| {
             let file = Path::new("results").join(name).join("trials.jsonl");
@@ -656,7 +745,7 @@ mod tests {
             "0.93 (0.84 to 1.04)"
         );
         let impact = run("2026-12-22-helix-field-impact-20");
-        assert!((impact.mcnemar_p - 0.125).abs() < 1e-9);
+        assert_eq!(impact.mcnemar_p, Some(0.125));
         // Both arms passed in only two repetitions.
         assert!(impact.wall.is_none());
     }
@@ -680,16 +769,99 @@ mod tests {
 
     #[test]
     fn small_and_large_numbers_stay_readable() {
-        assert_eq!(p_value(0.0002), "<0.001");
-        assert_eq!(p_value(0.0033), "0.003");
-        assert_eq!(p_value(0.125), "0.12");
+        assert_eq!(p_value(Some(0.0002)), "<0.001");
+        assert_eq!(p_value(Some(0.125)), "0.125");
+        assert_eq!(p_value(None), "n/a");
         assert_eq!(grouped(Some(1_354_360.0)), "1,354,360");
         assert_eq!(grouped(Some(999.0)), "999");
         assert_eq!(grouped(None), "n/a");
     }
 
+    /// A main run of six repetitions in which every trial passed, after
+    /// `change` edits each trial record.
+    fn changed_run(change: impl Fn(&mut Value)) -> RunSummary {
+        let directory = tempfile::TempDir::new().unwrap();
+        let mut text = json!({"schema": "tokensave-agent-pilot/1", "task": "t",
+            "requested_model": "m", "plan": {"repetitions": 6}})
+        .to_string();
+        for repetition in 0..6 {
+            for arm in [Arm::Baseline, Arm::TokensaveGuided] {
+                let mut metrics = json!(super::super::Trace::default());
+                metrics["wall_ms"] = json!(1000);
+                metrics["cost_usd"] = json!(0.1);
+                metrics["model"] = json!("m");
+                let mut record = json!({"trial": {"repetition": repetition, "arm": arm},
+                    "outcome": "pass", "charged_cents": 0, "metrics": metrics,
+                    "index_ms": arm.indexed().then_some(500)});
+                change(&mut record);
+                text.push('\n');
+                text.push_str(&record.to_string());
+            }
+        }
+        fs::write(directory.path().join("run.jsonl"), text).unwrap();
+        let run = Run {
+            file: "run.jsonl".into(),
+            kind: Kind::Main,
+            note: None,
+            exclude: Vec::new(),
+        };
+        summarize_run(directory.path(), run).unwrap()
+    }
+
+    fn is_guided(record: &Value, repetition: u32) -> bool {
+        record["trial"] == json!({"repetition": repetition, "arm": "tokensave_guided"})
+    }
+
     #[test]
-    fn unlisted_records_are_an_error() {
+    fn repetitions_left_out_are_shown_and_do_not_count_as_passes() {
+        let run = changed_run(|record| {
+            if is_guided(record, 0) {
+                record["outcome"] = json!(HARNESS_ERROR);
+            } else if is_guided(record, 1) {
+                record["outcome"] = json!(super::super::TREATMENT_MISMATCH);
+            } else if is_guided(record, 2) {
+                record["metrics"]["model"] = json!("another");
+            }
+        });
+        let comparison = &run.comparisons[0];
+        assert_eq!(comparison.pairs, 3);
+        assert_eq!(comparison.left_out.harness_error, 1);
+        assert_eq!(comparison.left_out.treatment_mismatch, 1);
+        assert_eq!(comparison.left_out.model_mismatch, 1);
+        assert_eq!(comparison.reference_passed, 3);
+        assert_eq!(comparison.treatment_passed, 3);
+        let mut out = String::new();
+        run.write_comparisons(&mut out).unwrap();
+        assert!(out.contains("| 3 (3 left out) | 3 vs 3 |"), "{out}");
+        out.clear();
+        run.write_arms(&mut out).unwrap();
+        assert!(out.contains("1 `harness_error` (not counted)"), "{out}");
+    }
+
+    #[test]
+    fn a_missing_index_time_is_not_zero() {
+        let complete = changed_run(|_| {});
+        let with_index = complete.comparisons[0].wall_with_index.unwrap();
+        assert!((with_index.mean - 1.5).abs() < 1e-9);
+        let missing = changed_run(|record| {
+            if is_guided(record, 0) {
+                record["index_ms"] = Value::Null;
+            }
+        });
+        assert!(missing.comparisons[0].wall.is_some());
+        assert!(missing.comparisons[0].wall_with_index.is_none());
+    }
+
+    #[test]
+    fn a_run_without_usable_pairs_has_no_p_values() {
+        let run = changed_run(|record| record["outcome"] = json!(HARNESS_ERROR));
+        assert_eq!(run.comparisons[0].pairs, 0);
+        assert_eq!(run.comparisons[0].fisher_p, None);
+        assert_eq!(run.comparisons[0].mcnemar_p, None);
+    }
+
+    #[test]
+    fn unlisted_repeated_and_empty_records_are_errors() {
         let directory = tempfile::TempDir::new().unwrap();
         let run = directory.path().join("results/run");
         fs::create_dir_all(&run).unwrap();
@@ -701,5 +873,17 @@ mod tests {
             error.contains("does not list results/run/trials.jsonl"),
             "{error}"
         );
+        let entry = r#"{"file": "results/run/trials.jsonl", "kind": "main"}"#;
+        fs::write(&list, format!("[{entry}, {entry}]")).unwrap();
+        let error = summarize(&list).unwrap_err().to_string();
+        assert!(
+            error.contains("repeats results/run/trials.jsonl"),
+            "{error}"
+        );
+        let manifest = json!({"schema": "tokensave-agent-pilot/1"}).to_string();
+        fs::write(run.join("trials.jsonl"), manifest).unwrap();
+        fs::write(&list, format!("[{entry}]")).unwrap();
+        let error = summarize(&list).unwrap_err().to_string();
+        assert!(error.contains("has no trials"), "{error}");
     }
 }
