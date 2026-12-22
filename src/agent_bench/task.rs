@@ -27,6 +27,9 @@ pub(super) enum TaskId {
     /// Implement a small feature across two files of a repository unrelated
     /// to TokenSave.
     HelixShortHex,
+    /// Implement a small parser feature in a second unrelated repository.
+    /// The change is local, so a code graph has no obvious advantage.
+    RipgrepPosixClasses,
 }
 
 pub(super) enum Check {
@@ -74,6 +77,12 @@ pub(super) struct CargoTests {
     pub(super) cargo_args: &'static [&'static str],
     /// Existing integration tests that must keep passing.
     pub(super) regression: &'static [&'static str],
+    /// Also run the crate's library unit tests, which this many pass at the
+    /// pinned revision. A patched run must fail none, and each test that passes
+    /// at the pinned revision must pass again by name. Added tests are allowed,
+    /// so the count is not part of `passes_after`: the editable files can hold
+    /// unit tests that a patch adds.
+    pub(super) lib_tests: Option<u64>,
     /// Passing tests before any change. The grader verifies this first.
     pub(super) passes_before: u64,
     pub(super) passes_after: u64,
@@ -306,6 +315,7 @@ const JAVA_ENUM_MEMBERS: Task = Task {
         cargo_args: TOKENSAVE_LITE,
         held_out: include_str!("held_out/java_enum_members_test.rs"),
         regression: &["java_nested_class_test", "qualified_name_test"],
+        lib_tests: None,
         passes_before: 10,
         passes_after: 12,
     }),
@@ -338,6 +348,7 @@ const WORKTREE_CONFIG: Task = Task {
         cargo_args: TOKENSAVE_LITE,
         held_out: include_str!("held_out/worktree_config_test.rs"),
         regression: &["worktree_concurrency_test", "worktree_lifecycle_test"],
+        lib_tests: None,
         passes_before: 7,
         passes_after: 8,
     }),
@@ -371,6 +382,7 @@ const UNDECIDED_CALLS: Task = Task {
         cargo_args: TOKENSAVE_LITE,
         held_out: include_str!("held_out/undecided_calls_test.rs"),
         regression: &["csharp_overload_partial_test", "qualified_name_test"],
+        lib_tests: None,
         passes_before: 7,
         passes_after: 12,
     }),
@@ -412,11 +424,64 @@ const HELIX_SHORT_HEX: Task = Task {
         held_out: include_str!("held_out/helix_short_hex_test.rs"),
         // `helix-view` has no integration tests of its own.
         regression: &[],
+        lib_tests: None,
         passes_before: 2,
         passes_after: 5,
     }),
     // The limits of the bug tasks. No call in the calibrations of #60 and #62
     // reached them.
+    max_turns: 40,
+    trial_budget_cents: 45,
+};
+
+/// The revision is the parent of the upstream feature, `109c400`, which
+/// expands POSIX classes into character ranges in the bracket-expression
+/// parser of `crates/globset/src/glob.rs`. The held-out tests use only the
+/// public `globset` API. Two of the six pass at the pinned revision: existing
+/// bracket syntax, and the ASCII-only test, which nothing yet matches. The
+/// upstream commit passes all six. The new syntax replaces some legacy
+/// matches: at the pinned revision `foo[[:digit:]].txt` is a class followed by
+/// a literal `]` and matches `food].txt`, so the prompt exempts a `[` followed
+/// by `:` inside brackets from its compatibility requirement. No test covers
+/// unknown class names such as `[[:bogus:]]`, which the prompt leaves open, or
+/// how a negated class treats a multibyte character, which globset decides
+/// byte by byte. The grader also requires globset's 307 library unit tests to
+/// pass again by name.
+const RIPGREP_POSIX_CLASSES: Task = Task {
+    id: "ripgrep-posix-classes",
+    repository: "https://github.com/BurntSushi/ripgrep.git",
+    revision: "13e024427a291fc90c1d7310d00b5f6218fe3aef",
+    prompt: "Implement a small feature in this Rust workspace, the ripgrep search tool. The \
+        globset crate's glob syntax supports bracket expressions such as [ab], [!ab], [^ab] and \
+        [a-z]. Add POSIX character classes inside bracket expressions: [:alnum:], [:alpha:], \
+        [:blank:], [:cntrl:], [:digit:], [:graph:], [:lower:], [:print:], [:punct:], [:space:], \
+        [:upper:] and [:xdigit:], with their standard ASCII-only definitions, so that [[:digit:]] \
+        matches one ASCII digit and never a non-ASCII character. A class can appear in a negated \
+        bracket expression, such as [![:digit:]] or [^[:digit:]], and can be combined with other \
+        characters, ranges, a literal - and other classes in the same brackets, such as \
+        [[:digit:]a-f] or [[:alpha:][:digit:]_]. This changes the meaning of a [ followed by : \
+        inside a bracket expression: foo[[:digit:]].txt, which today matches food].txt, will \
+        match foo7.txt instead. How an unrecognized name such as [[:foo:]] is treated is up to \
+        you and is not graded. Every other bracket expression must keep matching what it matches \
+        now. Change only Rust files under crates/globset/src/. You \
+        cannot compile or run code, so check your edit against the surrounding code.",
+    tools: "Read,Grep,Glob,Edit,Write,ToolSearch",
+    mcp_allowed: READ_ONLY_TOOLS,
+    mcp_denied: OTHER_TOOLS,
+    check: Check::CargoTests(CargoTests {
+        crate_dir: "crates/globset",
+        editable: &["crates/globset/src/"],
+        cargo_args: &["-p", "globset"],
+        held_out: include_str!("held_out/ripgrep_posix_classes_test.rs"),
+        // `globset` has no integration tests of its own. Its unit tests cover
+        // the parser and builder options, such as `allow_unclosed_class`,
+        // that the held-out tests do not.
+        regression: &[],
+        lib_tests: Some(307),
+        passes_before: 2,
+        passes_after: 6,
+    }),
+    // The limits of the Helix feature task, which no call reached in #65.
     max_turns: 40,
     trial_budget_cents: 45,
 };
@@ -433,6 +498,7 @@ impl TaskId {
             Self::WorktreeConfig => &WORKTREE_CONFIG,
             Self::UndecidedCalls => &UNDECIDED_CALLS,
             Self::HelixShortHex => &HELIX_SHORT_HEX,
+            Self::RipgrepPosixClasses => &RIPGREP_POSIX_CLASSES,
         }
     }
 }
@@ -486,7 +552,7 @@ mod tests {
 
     #[test]
     fn bug_prompts_describe_the_symptom_without_locating_it() {
-        let cases: [(TaskId, &[&str]); 4] = [
+        let cases: [(TaskId, &[&str]); 5] = [
             (
                 TaskId::JavaEnumMembers,
                 &["java_extractor", "extract", "enum_body", ".rs"],
@@ -515,6 +581,10 @@ mod tests {
                     "nibble",
                     "Palette",
                 ],
+            ),
+            (
+                TaskId::RipgrepPosixClasses,
+                &["glob.rs", "Parser", "parse_class", "Token", "posix_class"],
             ),
         ];
         for (id, hints) in cases {
