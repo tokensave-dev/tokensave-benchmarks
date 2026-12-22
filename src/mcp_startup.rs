@@ -5,19 +5,16 @@ use std::fs::{self, File};
 use std::io::{BufRead, BufReader, Write};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
-use std::sync::mpsc::{self, Sender};
-use std::thread::{self, JoinHandle};
 use std::time::{Duration, Instant};
 
 use clap::Args;
-use serde::Serialize;
 use serde_json::{json, Value};
 
 use crate::corpus_bench::graph;
 use crate::isolation::IsolatedEnv;
 use crate::manifest::{file_sha256, BuildInfo, HardwareInfo};
 use crate::mcp_footprint::{checked_output, isolated_git, milliseconds};
-use crate::proc_tree::ProcUnits;
+use crate::proc_tree::{Peaks, ProcUnits, Sampler};
 use crate::stats::median;
 use crate::stdio_mcp::{response_error, StdioMcp};
 
@@ -43,78 +40,6 @@ pub struct StartupArgs {
     /// External build metadata JSON, keyed by before and after.
     #[arg(long)]
     build_metadata: PathBuf,
-}
-
-struct Sampler {
-    stop: Sender<()>,
-    thread: Option<JoinHandle<Samples>>,
-}
-
-#[derive(Default, Serialize)]
-struct Peaks {
-    parent: f64,
-    worker: f64,
-    other: f64,
-    tree: f64,
-}
-
-#[derive(Default)]
-struct Samples {
-    peaks: Peaks,
-    observed_children: BTreeMap<u32, u64>,
-}
-
-impl Sampler {
-    fn start(units: ProcUnits, pid: u32) -> Self {
-        let (stop, signal) = mpsc::channel();
-        let thread = thread::spawn(move || {
-            let mut samples = Samples::default();
-            loop {
-                let snapshot = units.snapshot(pid);
-                let mut worker = 0.0;
-                let mut other = 0.0;
-                for (id, child) in snapshot.children {
-                    if child.role == "worker" {
-                        worker += child.process.rss_mib;
-                    } else {
-                        other += child.process.rss_mib;
-                    }
-                    samples.observed_children.insert(id, child.process.start);
-                }
-                samples.peaks.worker = samples.peaks.worker.max(worker);
-                samples.peaks.other = samples.peaks.other.max(other);
-                if let Some(parent) = snapshot.parent {
-                    samples.peaks.parent = samples.peaks.parent.max(parent.rss_mib);
-                    samples.peaks.tree = samples.peaks.tree.max(parent.rss_mib + worker + other);
-                }
-                if !matches!(
-                    signal.recv_timeout(Duration::from_millis(50)),
-                    Err(mpsc::RecvTimeoutError::Timeout)
-                ) {
-                    break;
-                }
-            }
-            samples
-        });
-        Self {
-            stop,
-            thread: Some(thread),
-        }
-    }
-
-    fn finish(&mut self) -> std::thread::Result<Samples> {
-        let _ = self.stop.send(());
-        self.thread
-            .take()
-            .map(|thread| thread.join())
-            .unwrap_or_else(|| Ok(Samples::default()))
-    }
-}
-
-impl Drop for Sampler {
-    fn drop(&mut self) {
-        let _ = self.finish();
-    }
 }
 
 struct Server {

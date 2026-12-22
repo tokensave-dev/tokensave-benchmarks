@@ -56,6 +56,9 @@ enum Commands {
     /// Compare profiling modes in fresh database workload processes.
     ProfileOverhead(tokensave_benchmarks::profile_overhead::ProfileArgs),
 
+    /// Compare TokenSave with an external Token-Savior MCP server.
+    TokenSavior(tokensave_benchmarks::token_savior::TokenSaviorArgs),
+
     /// Print build, dependency, database backend, and hardware manifest as JSON.
     Info,
 
@@ -360,6 +363,7 @@ async fn dispatch(cli: Cli) -> Result<bool, String> {
             Ok(true)
         }
         Commands::McpProbe(args) => tokensave_benchmarks::mcp_probe::run(args).await,
+        Commands::TokenSavior(args) => tokensave_benchmarks::token_savior::run(args).await,
         Commands::McpStartup(args) => tokensave_benchmarks::mcp_startup::run(args).await,
         Commands::ProfileOverhead(args) => {
             tokensave_benchmarks::profile_overhead::run(args).await?;

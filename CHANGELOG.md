@@ -22,6 +22,14 @@ No benchmark release has been tagged yet. The changes below are on `main`.
   requires build metadata, and `--repo` now needs an exact `--rev`. The competing
   hash load runs in Rust threads, so `peer_hashes_per_second` is not comparable
   with earlier results (Refs #23).
+- **Rust Token-Savior comparison.** `tokensave-bench token-savior` replaces
+  `run_benchmarks.py`. Both tools now run as external MCP servers, symbols are
+  sampled from the source, and wrong answers are not timed. Results use schema
+  `tokensave-vs-tokensavior/3` and are not comparable with earlier ones (Refs #23).
+- **MCP client lifecycle.** The shared Rust client caps responses at 16 MiB and
+  kills the server's process group unless it shuts down cleanly. Its tests
+  replace the Python lifecycle and storage probes, whose recorded results stay
+  under `historical/` (Refs #23).
 - **Rust corpus runner.** `tokensave-bench corpus` runs the pinned ABAP and Java
   corpora and drives the corpus correctness CI job. It retains schema 3,
   isolated index trials, graph and retrieval checks, and baseline enforcement

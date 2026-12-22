@@ -321,9 +321,9 @@ made fewer native and TokenSave calls in total but used more input tokens.
 | MCP tool matrix on pinned repositories | `tokensave-bench mcp-probe` ([`scripts/mcp_probe/`](scripts/mcp_probe/)) | External TokenSave CLI |
 | Resolver precision (LSP oracle) | `scripts/resolver-precision/` | External / `tokensave-bench` |
 | ABAP and Java indexing, graph quality and retrieval | [`benchmarks/abap/`](benchmarks/abap/), [`benchmarks/java/`](benchmarks/java/) | `tokensave-bench corpus` + external TokenSave CLI |
-| Resource management micro-harnesses | `benchmarks/resource-management/` | Python / Rust |
+| MCP client lifecycle tests | `src/stdio_mcp.rs` ([`MCP-LIFECYCLE.md`](benchmarks/MCP-LIFECYCLE.md)) | Real child processes |
 | Graphify coexistence & export probes | `scripts/graphify/`, `scripts/graphify_probe.py` | External / `tokensave-bench` |
-| Token-Savior comparison | `benchmarks/run_benchmarks.py` | External / `tokensave-bench` |
+| Token-Savior comparison | `tokensave-bench token-savior` ([`benchmarks/token-savior/`](benchmarks/token-savior/)) | External TokenSave CLI + Token-Savior |
 | `tsbench` 96-task agent integration | `benchmarks/tsbench/` | External / `tokensave-bench` |
 | Profiler overhead harness | `tokensave-bench profile-overhead` | `db_workloads` binary |
 | End-to-end agent workflow harness | `scripts/agent-bench/` | Claude Code + `TOKENSAVE_BIN` |
@@ -404,7 +404,7 @@ cargo test --tests
 # Python infrastructure tests
 python3 -m unittest discover -s benchmarks/tests -v
 python3 -m unittest discover -s scripts/resolver-precision -v
-python3 -m unittest discover -s scripts -p 'test_*.py' -v
+python3 -m unittest discover -s scripts/agent-bench -v
 ```
 
 ## Documentation

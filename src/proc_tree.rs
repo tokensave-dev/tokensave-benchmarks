@@ -4,6 +4,9 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::path::PathBuf;
 use std::process::Command;
+use std::sync::mpsc::{self, Sender};
+use std::thread::{self, JoinHandle};
+use std::time::Duration;
 
 use serde::Serialize;
 
@@ -127,4 +130,76 @@ pub(crate) struct ChildProcess {
 pub(crate) struct Snapshot {
     pub(crate) parent: Option<Process>,
     pub(crate) children: BTreeMap<u32, ChildProcess>,
+}
+
+pub(crate) struct Sampler {
+    stop: Sender<()>,
+    thread: Option<JoinHandle<Samples>>,
+}
+
+#[derive(Default, Serialize)]
+pub(crate) struct Peaks {
+    pub(crate) parent: f64,
+    pub(crate) worker: f64,
+    pub(crate) other: f64,
+    pub(crate) tree: f64,
+}
+
+#[derive(Default)]
+pub(crate) struct Samples {
+    pub(crate) peaks: Peaks,
+    pub(crate) observed_children: BTreeMap<u32, u64>,
+}
+
+impl Sampler {
+    pub(crate) fn start(units: ProcUnits, pid: u32) -> Self {
+        let (stop, signal) = mpsc::channel();
+        let thread = thread::spawn(move || {
+            let mut samples = Samples::default();
+            loop {
+                let snapshot = units.snapshot(pid);
+                let mut worker = 0.0;
+                let mut other = 0.0;
+                for (id, child) in snapshot.children {
+                    if child.role == "worker" {
+                        worker += child.process.rss_mib;
+                    } else {
+                        other += child.process.rss_mib;
+                    }
+                    samples.observed_children.insert(id, child.process.start);
+                }
+                samples.peaks.worker = samples.peaks.worker.max(worker);
+                samples.peaks.other = samples.peaks.other.max(other);
+                if let Some(parent) = snapshot.parent {
+                    samples.peaks.parent = samples.peaks.parent.max(parent.rss_mib);
+                    samples.peaks.tree = samples.peaks.tree.max(parent.rss_mib + worker + other);
+                }
+                if !matches!(
+                    signal.recv_timeout(Duration::from_millis(50)),
+                    Err(mpsc::RecvTimeoutError::Timeout)
+                ) {
+                    break;
+                }
+            }
+            samples
+        });
+        Self {
+            stop,
+            thread: Some(thread),
+        }
+    }
+
+    pub(crate) fn finish(&mut self) -> std::thread::Result<Samples> {
+        let _ = self.stop.send(());
+        self.thread
+            .take()
+            .map(|thread| thread.join())
+            .unwrap_or_else(|| Ok(Samples::default()))
+    }
+}
+
+impl Drop for Sampler {
+    fn drop(&mut self) {
+        let _ = self.finish();
+    }
 }

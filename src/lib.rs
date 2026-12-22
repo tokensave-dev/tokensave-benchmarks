@@ -22,3 +22,4 @@ pub mod resolution_bench;
 pub mod retrieval;
 pub mod stats;
 mod stdio_mcp;
+pub mod token_savior;
