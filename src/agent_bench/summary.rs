@@ -21,7 +21,7 @@ const MIN_PAIRS: usize = 5;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
-enum Kind {
+pub(super) enum Kind {
     /// Planned in advance to compare the arms.
     Main,
     /// Compares the arms with too few trials for most questions.
@@ -47,6 +47,33 @@ struct Run {
     note: Option<String>,
     #[serde(default)]
     exclude: Vec<Exclusion>,
+}
+
+/// A listed record file without the trials that its report left out.
+pub(super) struct LoadedRun {
+    pub(super) file: PathBuf,
+    pub(super) kind: Kind,
+    note: Option<String>,
+    excluded: Vec<Exclusion>,
+    pub(super) task: String,
+    pub(super) model: String,
+    planned_repetitions: u64,
+    pub(super) records: Records,
+}
+
+/// The arms that are compared, as reference and treatment.
+const COMPARED_ARMS: [(Arm, Arm); 3] = [
+    (Arm::Baseline, Arm::Tokensave),
+    (Arm::Baseline, Arm::TokensaveGuided),
+    (Arm::TokensaveGuided, Arm::TokensaveCandidate),
+];
+
+/// The two arms of one comparison and the repetitions it can use.
+pub(super) struct Pairs<'a> {
+    pub(super) reference: Arm,
+    pub(super) treatment: Arm,
+    pub(super) usable: Vec<(&'a Record, &'a Record)>,
+    left_out: LeftOut,
 }
 
 #[derive(Debug, Serialize)]
@@ -131,9 +158,17 @@ struct Comparison {
     wall_with_index: Option<stats::RatioInterval>,
 }
 
-/// Summarizes every run in the list. Fails if the `results` directory next to
-/// the list holds a record file that the list omits, or if the list repeats one.
+/// Summarizes every run in the list.
 pub(super) fn summarize(list: &Path) -> Result<Summary, Box<dyn Error>> {
+    Ok(Summary {
+        schema: SCHEMA,
+        runs: load_runs(list)?.into_iter().map(summarize_run).collect(),
+    })
+}
+
+/// Reads every run in the list. Fails if the `results` directory next to the
+/// list holds a record file that the list omits, or if the list repeats one.
+pub(super) fn load_runs(list: &Path) -> Result<Vec<LoadedRun>, Box<dyn Error>> {
     let root = list.parent().unwrap_or(Path::new(""));
     let runs: Vec<Run> = serde_json::from_slice(&fs::read(list)?)?;
     let mut listed = BTreeSet::new();
@@ -147,14 +182,7 @@ pub(super) fn summarize(list: &Path) -> Result<Summary, Box<dyn Error>> {
             return Err(format!("{} does not list {}", list.display(), file.display()).into());
         }
     }
-    let runs = runs
-        .into_iter()
-        .map(|run| summarize_run(root, run))
-        .collect::<Result<_, _>>()?;
-    Ok(Summary {
-        schema: SCHEMA,
-        runs,
-    })
+    runs.into_iter().map(|run| load_run(root, run)).collect()
 }
 
 fn record_files(root: &Path) -> Result<Vec<PathBuf>, Box<dyn Error>> {
@@ -178,7 +206,7 @@ fn record_files(root: &Path) -> Result<Vec<PathBuf>, Box<dyn Error>> {
     Ok(files)
 }
 
-fn summarize_run(root: &Path, run: Run) -> Result<RunSummary, Box<dyn Error>> {
+fn load_run(root: &Path, run: Run) -> Result<LoadedRun, Box<dyn Error>> {
     let context = |error: Box<dyn Error>| format!("{}: {error}", run.file.display());
     let (manifest, _, mut records) = read_records(&root.join(&run.file)).map_err(context)?;
     for exclusion in &run.exclude {
@@ -195,33 +223,13 @@ fn summarize_run(root: &Path, run: Run) -> Result<RunSummary, Box<dyn Error>> {
             .map(str::to_owned)
             .ok_or_else(|| context(format!("manifest has no {key}").into()))
     };
-    let mut arms: BTreeMap<Arm, Vec<&Record>> = BTreeMap::new();
-    for record in records.values().flat_map(BTreeMap::values) {
-        arms.entry(record.trial.arm).or_default().push(record);
-    }
-    let comparisons = if run.kind == Kind::Calibration {
-        Vec::new()
-    } else {
-        [
-            (Arm::Baseline, Arm::Tokensave),
-            (Arm::Baseline, Arm::TokensaveGuided),
-            (Arm::TokensaveGuided, Arm::TokensaveCandidate),
-        ]
-        .into_iter()
-        .filter_map(|(reference, treatment)| compare(&records, reference, treatment))
-        .collect()
-    };
-    Ok(RunSummary {
+    Ok(LoadedRun {
         task: text("task")?,
         model: text("requested_model")?,
         planned_repetitions: manifest["plan"]["repetitions"]
             .as_u64()
             .ok_or_else(|| context("manifest has no repetitions".into()))?,
-        arms: arms
-            .into_iter()
-            .map(|(arm, records)| (arm, summarize_arm(&records)))
-            .collect(),
-        comparisons,
+        records,
         file: run.file,
         kind: run.kind,
         note: run.note,
@@ -229,7 +237,46 @@ fn summarize_run(root: &Path, run: Run) -> Result<RunSummary, Box<dyn Error>> {
     })
 }
 
-fn passed(record: &Record) -> bool {
+impl LoadedRun {
+    pub(super) fn arms(&self) -> BTreeMap<Arm, Vec<&Record>> {
+        let mut arms: BTreeMap<Arm, Vec<&Record>> = BTreeMap::new();
+        for record in self.records.values().flat_map(BTreeMap::values) {
+            arms.entry(record.trial.arm).or_default().push(record);
+        }
+        arms
+    }
+
+    /// Every comparison of the run. Calibrations have none.
+    pub(super) fn compared_pairs(&self) -> Vec<Pairs<'_>> {
+        if self.kind == Kind::Calibration {
+            return Vec::new();
+        }
+        COMPARED_ARMS
+            .into_iter()
+            .filter_map(|(reference, treatment)| pair_up(&self.records, reference, treatment))
+            .collect()
+    }
+}
+
+fn summarize_run(run: LoadedRun) -> RunSummary {
+    RunSummary {
+        arms: run
+            .arms()
+            .into_iter()
+            .map(|(arm, records)| (arm, summarize_arm(&records)))
+            .collect(),
+        comparisons: run.compared_pairs().into_iter().map(compare).collect(),
+        file: run.file,
+        kind: run.kind,
+        task: run.task,
+        model: run.model,
+        planned_repetitions: run.planned_repetitions,
+        note: run.note,
+        excluded: run.excluded,
+    }
+}
+
+pub(super) fn passed(record: &Record) -> bool {
     record.outcome == "pass"
 }
 
@@ -277,7 +324,7 @@ fn summarize_arm(records: &[&Record]) -> ArmSummary {
 }
 
 /// `None` if the run does not have both arms.
-fn compare(records: &Records, reference: Arm, treatment: Arm) -> Option<Comparison> {
+fn pair_up(records: &Records, reference: Arm, treatment: Arm) -> Option<Pairs<'_>> {
     let has = |arm| records.values().any(|arms| arms.contains_key(&arm));
     if !has(reference) || !has(treatment) {
         return None;
@@ -303,6 +350,21 @@ fn compare(records: &Records, reference: Arm, treatment: Arm) -> Option<Comparis
             pairs.push((a, b));
         }
     }
+    Some(Pairs {
+        reference,
+        treatment,
+        usable: pairs,
+        left_out,
+    })
+}
+
+fn compare(pairs: Pairs) -> Comparison {
+    let Pairs {
+        reference,
+        treatment,
+        usable: pairs,
+        left_out,
+    } = pairs;
     let count = |test: fn(bool, bool) -> bool| {
         pairs
             .iter()
@@ -327,7 +389,7 @@ fn compare(records: &Records, reference: Arm, treatment: Arm) -> Option<Comparis
         .copied()
         .filter(|(a, b)| passed(a) && passed(b))
         .collect();
-    Some(Comparison {
+    Comparison {
         reference,
         treatment,
         pairs: pairs.len(),
@@ -344,7 +406,7 @@ fn compare(records: &Records, reference: Arm, treatment: Arm) -> Option<Comparis
         input_tokens: ratio(&pairs, tokens),
         wall: ratio(&both, wall),
         wall_with_index: ratio(&both, with_index),
-    })
+    }
 }
 
 /// `None` with too few pairs, or if any trial lacks the metric. Dropping only
@@ -363,7 +425,7 @@ fn ratio(
     stats::geometric_mean_interval(&ratios)
 }
 
-fn arm_name(arm: Arm) -> &'static str {
+pub(super) fn arm_name(arm: Arm) -> &'static str {
     match arm {
         Arm::Baseline => "Baseline",
         Arm::Tokensave => "TokenSave",
@@ -372,7 +434,7 @@ fn arm_name(arm: Arm) -> &'static str {
     }
 }
 
-fn model_name(model: &str) -> &str {
+pub(super) fn model_name(model: &str) -> &str {
     match model {
         "claude-haiku-4-5-20251001" => "Haiku 4.5",
         "claude-sonnet-5-6" => "Sonnet 5.6",
@@ -380,12 +442,12 @@ fn model_name(model: &str) -> &str {
     }
 }
 
-fn number(value: Option<f64>, decimals: usize) -> String {
+pub(super) fn number(value: Option<f64>, decimals: usize) -> String {
     value.map_or_else(|| "n/a".into(), |value| format!("{value:.decimals$}"))
 }
 
 /// A rounded count with thousands separators.
-fn grouped(value: Option<f64>) -> String {
+pub(super) fn grouped(value: Option<f64>) -> String {
     let Some(value) = value else {
         return "n/a".into();
     };
@@ -408,7 +470,7 @@ fn p_value(p: Option<f64>) -> String {
     }
 }
 
-fn dollars(value: Option<f64>) -> String {
+pub(super) fn dollars(value: Option<f64>) -> String {
     value.map_or_else(|| "n/a".into(), |value| format!("${value:.3}"))
 }
 
@@ -429,21 +491,25 @@ fn cost_result(ratio: Option<&stats::RatioInterval>) -> &'static str {
     }
 }
 
+/// Links a record file's run directory, relative to the list.
+pub(super) fn link(file: &Path) -> String {
+    let directory = file.parent().unwrap_or(file).display();
+    let name = file.file_stem().unwrap_or_default().to_string_lossy();
+    let run = file
+        .parent()
+        .and_then(Path::file_name)
+        .unwrap_or_default()
+        .to_string_lossy();
+    if name == "trials" {
+        format!("[{run}]({directory})")
+    } else {
+        format!("[{run}]({directory}), `{name}`")
+    }
+}
+
 impl RunSummary {
     fn link(&self) -> String {
-        let directory = self.file.parent().unwrap_or(&self.file).display();
-        let name = self.file.file_stem().unwrap_or_default().to_string_lossy();
-        let run = self
-            .file
-            .parent()
-            .and_then(Path::file_name)
-            .unwrap_or_default()
-            .to_string_lossy();
-        if name == "trials" {
-            format!("[{run}]({directory})")
-        } else {
-            format!("[{run}]({directory}), `{name}`")
-        }
+        link(&self.file)
     }
 
     fn write_comparisons(&self, out: &mut String) -> std::fmt::Result {
@@ -805,7 +871,7 @@ mod tests {
             note: None,
             exclude: Vec::new(),
         };
-        summarize_run(directory.path(), run).unwrap()
+        summarize_run(load_run(directory.path(), run).unwrap())
     }
 
     fn is_guided(record: &Value, repetition: u32) -> bool {

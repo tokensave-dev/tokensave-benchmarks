@@ -11,6 +11,10 @@ No benchmark release has been tagged yet. The changes below are on `main`.
 
 ### Changed
 
+- **Agent pilot trajectory report.** `tokensave-bench agent trajectories` compares first
+  searches, repeated and native calls, errors and selected pairs of trials for every
+  published run that compares arms. The result is in `benchmarks/agent-pilot/TRAJECTORIES.md`,
+  with an analysis in `TRAJECTORY-FINDINGS.md` (Refs #3).
 - **Agent pilot results overview.** `tokensave-bench agent summary` builds one page of
   outcomes, metrics and paired comparisons for every published record file, as Markdown and JSON.
   The result is in `benchmarks/agent-pilot/RESULTS.md` (Refs #3).
