@@ -1,81 +1,67 @@
-# Graphify compatibility fixture
+# TokenSave and Graphify
 
-This compiler-independent driver exercises the **built** experimental exporter
-against an explicitly prepared, pinned Graphify installation. It performs no
-installation, model call, hook registration, browser launch or cloud request.
-It uses disposable repositories, private HOME/config/cache directories, model
-backends disabled, and Graphify query logging disabled. Environment values and
-authentication material are never printed or saved in the report.
+`tokensave-bench` has two commands that run TokenSave next to a prepared
+[Graphify](https://github.com/Graphify-Labs/graphify) installation. They use
+synthetic repositories in a disposable directory with their own home. They install
+nothing, call no model and register no hooks.
 
-Requires Python 3.10+, Git, the TokenSave binary containing `graphify-export`,
-and the pinned Graphify checkout installed editable in an isolated virtualenv.
-On Unix, for example:
+## Setup
 
-```bash
-cargo build --locked --no-default-features --features lite
-git clone https://github.com/Graphify-Labs/graphify.git /tmp/graphify-791
-git -C /tmp/graphify-791 checkout --detach 0a8cd4e1e342235fe53e881fb5d591bf0460071f
-python3 -m venv /tmp/graphify-791-venv
-/tmp/graphify-791-venv/bin/pip install --editable /tmp/graphify-791
-python3 scripts/graphify/run.py --tokensave "$PWD/target/debug/tokensave" --graphify-python /tmp/graphify-791-venv/bin/python --graphify-source /tmp/graphify-791 --output /tmp/graphify-result.json --runs 5
+```sh
+git clone https://github.com/Graphify-Labs/graphify.git target/graphify
+git -C target/graphify checkout --detach 0a8cd4e1e342235fe53e881fb5d591bf0460071f
+python3 -m venv target/graphify-venv
+target/graphify-venv/bin/pip install --editable target/graphify
 ```
 
-Preparation downloads dependencies. The driver itself operates locally against
-prepared tools. It verifies the exact upstream commit, clean tracked source,
-package version, and that the virtualenv imports that editable checkout. It
-records resolved dependency versions because the upstream dependency ranges
-alone do not lock transitive versions. The output report must not already exist.
-On Windows use the virtualenv's `Scripts/python.exe` and absolute binary paths;
-Windows behavior has not been validated by the recorded run.
+`build.json` describes the TokenSave CLI with `build_features`, `db_backend`,
+`extraction_mode`, `lock_sha256` and `rustc`. Both reports must have a new path.
 
-## Acceptance exercised
+## Export compatibility
 
-- Real source indexing and bounded JSON export, schema/producer guards, source
-  locations, endpoint integrity, raw provenance, and no source bodies/docstrings.
-- Actual Graphify validation, NetworkX directed-multigraph loading, explain,
-  query, directed path, and HTML generation.
-- Five byte-identical repeated exports and repeated reads through separate CLI
-  processes; lower run counts of at least two are supported for a quick check.
-- Existing output and over-budget refusal, stale source refusal, separate sync,
-  full-snapshot replacement after a source change, and conflicting dirty views
-  in two linked worktrees. The second branch is explicitly tracked before export;
-  the exporter does not auto-track it.
+```sh
+cargo run --release --locked --bin tokensave-bench -- graphify-compat \
+  --external-bin /path/to/tokensave --build-metadata build.json \
+  --graphify-python target/graphify-venv/bin/python \
+  --graphify-source target/graphify --output target/graphify-compat.json
+```
 
-Each command has a 60-second timeout; failures kill and reap the direct process.
-On POSIX the driver kills the process group as well. Windows descendant-process
-cleanup is unverified. Captured output is read back with a 1 MiB per-stream cap;
-temporary logs and repositories are removed on success and exceptions. Sequential
-commands avoid worker queues and uncontrolled parallel extraction.
+The command requires the exact Graphify commit without tracked changes, imported
+from that checkout. It records the installed dependency versions, because
+Graphify's own ranges do not pin them. It then checks that:
 
-## What the report establishes
+- `graphify-export` meets the producer contract, with source locations, valid
+  endpoints and provenance, and without source text.
+- Graphify's validator, NetworkX, `explain`, `query`, `path` and HTML export
+  accept the file.
+- Repeated exports (`--runs`, 5 by default) are byte-identical.
+- An existing output, an exceeded budget and a stale index are refused.
+- A sync replaces the export, and two worktrees with conflicting uncommitted
+  changes stay separate.
 
-[Recorded fixture evidence](../../docs/graphify/fixture-results.json) establishes
-compatibility for three nodes and one edge on the reported Linux environment.
-The recorded master-based run used a debug full binary, Python 3.14.4 and Graphify
-0.9.97. Exporter source revision: `9349695c023b956c4ce4c6e2b4e4090ec064df8e`;
-harness source revision: `27198cd3a0cc84c24ded2ec41877afd9e133b291`.
-It does not
-establish production readiness, retrieval quality, throughput, or a speedup.
-Wall timings include process startup, Python's timed-wait/backoff overhead and
-harness overhead; they are diagnostic smoke measurements. No p95/p99 conclusion
-is valid from five runs. The snapshot hash is local to that temporary worktree.
+Each step has 60 seconds and 1 MiB of output per stream. The HTML page is not
+opened. The snapshot hash is specific to the temporary directory.
 
-The harness generates `graph.html` beside the input JSON in its temporary export
-directory. It does not load the renderer's remote JavaScript or validate browser
-navigation. Unknown schema rejection is a guard in this harness, not a claim
-that every upstream CLI command rejects unknown versions.
+## Coexistence
 
-## Remaining roadmap gates
+```sh
+cargo run --release --locked --bin tokensave-bench -- graphify-coexistence \
+  --external-bin /path/to/tokensave --build-metadata build.json \
+  --graphify target/graphify-venv/bin/graphify \
+  --output target/graphify-coexistence.json
+```
 
-Before document enrichment or production integration, use reviewed tasks and
-representative small/medium/large multilingual repositories to compare TokenSave
-alone, independent coexistence, and the adapter. Agree resource and quality
-budgets before measuring. Capture total peak/stabilized idle RSS/PSS, CPU, disk
-and cache growth, cold/warm latency, update costs, source-link accuracy, token
-use, long steady-state/idle periods, failure recovery, and cancellation/shutdown.
-Include model costs and explicit data scope if a semantic pass is later tested.
+It indexes one repository with both tools and records wall time, CPU time and peak
+RSS for each step, including edits, a file rename, a deletion and a worktree.
+`--benchmark-repo` adds a copy of the tracked `.rs` and `.py` files of a local
+repository, up to 5,000 files and 64 MiB. It requires GNU `/usr/bin/time`.
 
-This fixture does not perform that assessment. Recommendation: retain a bounded
-experimental export candidate for review and further measurement; defer document
-enrichment, shared storage (#742), vector search, and production rollout. Track
-actual PR merge states and remaining work in #791.
+## Limits
+
+Any failed step or check exits 2 and writes no report. On Linux, a timeout or an
+interruption also kills the step's process group.
+
+The results show compatibility on small fixtures. Timings include process startup
+and say nothing about retrieval quality, throughput or production readiness.
+Earlier results and the evaluation are in
+[`historical/graphify/`](../../historical/graphify/).

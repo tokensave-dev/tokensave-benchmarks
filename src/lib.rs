@@ -7,6 +7,7 @@ pub mod compare;
 pub mod corpus_bench;
 pub mod cpu_profiles;
 pub mod edge_probe;
+pub mod graphify_bench;
 pub mod host;
 pub mod index_bench;
 pub mod isolation;

@@ -356,6 +356,8 @@ pub async fn run_retrieval_suite(
             iso.configure_command(&mut init_cmd);
             init_cmd
                 .arg("init")
+                // Without a path, an index in a parent directory is reused.
+                .arg(&work_project)
                 .arg("--no-git-hook")
                 .arg("--cpu-usage")
                 .arg(cpu_usage_str)

@@ -1,7 +1,6 @@
 //! Minimal CLI compatibility interface for existing benchmark scripts.
 //!
-//! Allows migrated shell/Python scripts (`retrieval/run.sh`,
-//! `graphify/run.py`, etc.) to run directly against
+//! Allows migrated scripts such as `retrieval/run.sh` to run directly against
 //! `tokensave-bench` via `TOKENSAVE_BIN` without depending on the production
 //! `tokensave` CLI crate.
 

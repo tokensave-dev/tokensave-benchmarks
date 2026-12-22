@@ -30,6 +30,14 @@ No benchmark release has been tagged yet. The changes below are on `main`.
   replaces `resolver_precision.py` with the same fixtures, scoring and result
   fields. It also requires build metadata and records the binary, build and
   hardware. Every language runs in its own isolated home directory (Refs #23).
+- **Rust Graphify runners.** `tokensave-bench graphify-compat` and
+  `graphify-coexistence` replace `graphify/run.py` and `graphify_probe.py` with
+  the same steps, checks and result fields. Both also require build metadata
+  (Refs #23).
+- **External CLI isolation.** `retrieval --external-bin` and the Graphify corpus
+  copy now pass the project path to `tokensave init`. Without it, the CLI reused
+  an index in a parent directory such as `/tmp`. Interrupting `tokensave-bench`
+  now also stops child processes and removes scratch directories.
 - **MCP client lifecycle.** The shared Rust client caps responses at 16 MiB and
   kills the server's process group unless it shuts down cleanly. Its tests
   replace the Python lifecycle and storage probes, whose recorded results stay

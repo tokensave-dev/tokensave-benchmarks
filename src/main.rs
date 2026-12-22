@@ -59,6 +59,12 @@ enum Commands {
     /// Compare TokenSave with an external Token-Savior MCP server.
     TokenSavior(tokensave_benchmarks::token_savior::TokenSaviorArgs),
 
+    /// Check TokenSave's Graphify export against a pinned Graphify checkout.
+    GraphifyCompat(tokensave_benchmarks::graphify_bench::GraphifyCompatArgs),
+
+    /// Run TokenSave and Graphify side by side on one repository.
+    GraphifyCoexistence(tokensave_benchmarks::graphify_bench::GraphifyCoexistenceArgs),
+
     /// Compare rename sites with references from pinned language servers.
     ResolverPrecision(tokensave_benchmarks::resolver_precision::ResolverPrecisionArgs),
 
@@ -343,7 +349,7 @@ fn main() {
         .build()
         .expect("create tokio runtime");
 
-    let exit_code = match rt.block_on(dispatch(cli)) {
+    let exit_code = match rt.block_on(until_interrupted(dispatch(cli))) {
         Ok(true) => 0,
         Ok(false) => 1,
         Err(e) => {
@@ -352,6 +358,28 @@ fn main() {
         }
     };
     std::process::exit(exit_code);
+}
+
+/// Drops the command when the runner is asked to stop, so that its guards kill
+/// child process groups and remove scratch directories.
+async fn until_interrupted<T>(
+    command: impl std::future::Future<Output = Result<T, String>>,
+) -> Result<T, String> {
+    #[cfg(unix)]
+    let terminated = async {
+        use tokio::signal::unix::{signal, SignalKind};
+        match signal(SignalKind::terminate()) {
+            Ok(mut signal) => signal.recv().await,
+            Err(_) => std::future::pending().await,
+        }
+    };
+    #[cfg(not(unix))]
+    let terminated = std::future::pending::<Option<()>>();
+    tokio::select! {
+        result = command => result,
+        Ok(()) = tokio::signal::ctrl_c() => Err("interrupted".into()),
+        _ = terminated => Err("terminated".into()),
+    }
 }
 
 async fn dispatch(cli: Cli) -> Result<bool, String> {
@@ -366,6 +394,14 @@ async fn dispatch(cli: Cli) -> Result<bool, String> {
             Ok(true)
         }
         Commands::McpProbe(args) => tokensave_benchmarks::mcp_probe::run(args).await,
+        Commands::GraphifyCompat(args) => {
+            tokensave_benchmarks::graphify_bench::run_compat(args).await?;
+            Ok(true)
+        }
+        Commands::GraphifyCoexistence(args) => {
+            tokensave_benchmarks::graphify_bench::run_coexistence(args).await?;
+            Ok(true)
+        }
         Commands::ResolverPrecision(args) => {
             tokensave_benchmarks::resolver_precision::run(args).await?;
             Ok(true)
