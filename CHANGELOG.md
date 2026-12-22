@@ -42,6 +42,12 @@ No benchmark release has been tagged yet. The changes below are on `main`.
 
 ### Added
 
+- **`ripgrep-posix-classes` agent task.** A feature task in a second
+  repository unrelated to TokenSave: add POSIX character classes to globset's
+  bracket expressions, pinned at the parent of ripgrep `109c400`. Six held-out
+  tests use only the public API; two pass before the change and the upstream
+  commit passes all six. The change is local to one parser, so a code graph
+  has no obvious advantage (Refs #71, #52).
 - **Model option for the agent pilot.** `--model sonnet-5-6` runs every call
   with `claude-sonnet-5-6`. The default is still `claude-haiku-4-5-20251001`.
   The plan records the model, and a session that reports a different model
