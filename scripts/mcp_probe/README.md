@@ -15,12 +15,14 @@ results and slow calls per tool and repository.
 
 ## Quick run
 
-Clone the repository you want to probe and fetch its pinned commit.
+Fetch the tag named in `repos.toml` for the repository you want to probe. The
+runner clones from the local repository, so the commit must be reachable from a
+branch or tag there. Fetching the bare SHA is not enough.
 
 ```sh
 git init target/probe-repos/scipy
 git -C target/probe-repos/scipy fetch --depth 1 https://github.com/scipy/scipy.git \
-  4d3dcc103612a2edaec7069638b7f8d0d75cab8b
+  tag v1.16.0
 
 cargo run --locked --bin tokensave-bench -- mcp-probe \
   --external-bin /path/to/tokensave --config scripts/mcp_probe/repos.toml \
