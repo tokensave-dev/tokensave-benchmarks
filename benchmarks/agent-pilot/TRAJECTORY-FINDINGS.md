@@ -65,14 +65,19 @@ them with about as many calls.
 - **Failed `Grep` calls:** on Haiku, 119 of 838 Baseline `Grep` calls failed in the main runs. On
   Sonnet, none of 108 did. Both arms have such failures, which often come right after the first
   `Glob`. The reason is not recorded.
-- **Failed TokenSave calls:** 18 in the main runs, every one a `tokensave_read` call.
+- **Failed TokenSave calls:** 18 in the main runs, every one a `tokensave_read` call. In 11 of
+  them the error has the size of TokenSave's message for unknown parameters, which is 292 bytes
+  plus the rejected names. In 6 of those 11 it matches the names `offset, limit` or `file_path,
+  offset, limit` exactly. These are the parameters of Claude Code's own `Read` tool. All 11 came
+  before the agent had loaded any tool definition with `ToolSearch`. The names are inferred from
+  the size, because the records do not hold them.
 
 ## What this suggests
 
 These are ideas to test, not measured improvements.
 
-1. Find out why `tokensave_read` calls fail. This needs the error text, which a local
-   reproduction can show without storing it in the records.
+1. Let `tokensave_read` accept `file_path`, `offset` and `limit`, so that a call with the
+   parameters of `Read` works the first time.
 2. Test a change that makes Haiku start with TokenSave in tasks where it now often starts with
    `Glob`. More use alone is not a benefit: `helix-short-hex` on Sonnet used it every time and
    cost more.
