@@ -317,7 +317,8 @@ made fewer native and TokenSave calls in total but used more input tokens.
 | Single-file C/C++ extractor micro-bench | `examples/bench_extract.rs` | Native (`tokensave-core`) |
 | Database compatibility & Turso FTS probes | `benchmarks/db-compat/` | Standalone Rust crate |
 | CPU & RAM profile contention harness | `benchmarks/cpu_profiles.py` | External / `tokensave-bench` |
-| MCP startup, idle & footprint probes | `benchmarks/mcp_startup.py`, `benchmarks/mcp_footprint.py` | External / `tokensave-bench` |
+| MCP startup, idle & footprint probes | `tokensave-bench mcp-startup`, `tokensave-bench mcp-footprint` | External TokenSave CLI |
+| MCP tool matrix on pinned repositories | `tokensave-bench mcp-probe` ([`scripts/mcp_probe/`](scripts/mcp_probe/)) | External TokenSave CLI |
 | Resolver precision (LSP oracle) | `scripts/resolver-precision/` | External / `tokensave-bench` |
 | ABAP and Java indexing, graph quality and retrieval | [`benchmarks/abap/`](benchmarks/abap/), [`benchmarks/java/`](benchmarks/java/) | `tokensave-bench corpus` + external TokenSave CLI |
 | Resource management micro-harnesses | `benchmarks/resource-management/` | Python / Rust |

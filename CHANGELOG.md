@@ -13,8 +13,10 @@ No benchmark release has been tagged yet. The changes below are on `main`.
 
 - **Rust MCP probes.** Add `tokensave-bench mcp-startup`, `mcp-footprint`, and
   `mcp-probe` for paired startup and idle measurements, payload and query
-  measurements, and the language tool matrix (Refs #23).
-
+  measurements, and the language tool matrix. They replace `mcp_startup.py`,
+  `mcp_footprint.py`, `probe.py` and `isolated.py`. The probe repositories now
+  have exact commits. `mcp-footprint` reports the `chars/4` estimate and saves the
+  raw payloads, so exact tokenizer counts can be taken from those files (Refs #23).
 - **Rust corpus runner.** `tokensave-bench corpus` runs the pinned ABAP and Java
   corpora and drives the corpus correctness CI job. It retains schema 3,
   isolated index trials, graph and retrieval checks, and baseline enforcement
@@ -23,7 +25,6 @@ No benchmark release has been tagged yet. The changes below are on `main`.
   `db_workloads` in fresh isolated processes and retains the per-trial
   reports, correctness checks and summary schema. The recorded schedule uses
   the Rust runner's seeded shuffle (Refs #23).
-
 - **Core and MCP source benchmarks.** `cargo source-bench` and benchmark CI
   resolve the current main refs to full commits and verify a single linked
   Core checkout. The prepared workspace records both repositories, revisions,
