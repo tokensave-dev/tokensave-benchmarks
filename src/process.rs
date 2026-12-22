@@ -20,13 +20,13 @@ impl ProcessGroup {
         let Some(leader) = self.0.take() else {
             return;
         };
-        #[cfg(target_os = "linux")]
+        #[cfg(unix)]
         if let Ok(leader) = i32::try_from(leader) {
             use nix::sys::signal::{killpg, Signal};
             // The group no longer exists when every member has exited.
             let _ = killpg(nix::unistd::Pid::from_raw(leader), Signal::SIGKILL);
         }
-        #[cfg(not(target_os = "linux"))]
+        #[cfg(not(unix))]
         let _ = leader;
     }
 }
@@ -64,22 +64,23 @@ pub(crate) async fn output(mut command: Command, deadline: Duration) -> Result<O
         .map_err(|error| format!("wait for {program}: {error}"))
 }
 
-#[cfg(all(test, target_os = "linux"))]
+#[cfg(all(test, unix))]
 pub(crate) mod tests {
     use super::*;
 
     /// Whether a process of the group is running. Zombies do not count.
     pub(crate) fn group_is_alive(group: i32) -> bool {
-        let entries = std::fs::read_dir("/proc").into_iter().flatten().flatten();
-        entries
-            .filter_map(|entry| std::fs::read_to_string(entry.path().join("stat")).ok())
-            .filter_map(|stat| {
-                let mut fields = stat.rsplit_once(')')?.1.split_whitespace();
-                let state = fields.next()?.to_owned();
-                let pgrp: i32 = fields.nth(1)?.parse().ok()?;
-                Some(pgrp == group && state != "Z")
-            })
-            .any(|matches| matches)
+        let output = Command::new("ps")
+            .args(["-A", "-o", "pgid=", "-o", "stat="])
+            .output()
+            .expect("ps is available on every tested Unix system");
+        assert!(output.status.success(), "ps failed: {output:?}");
+        let group = group.to_string();
+        String::from_utf8_lossy(&output.stdout).lines().any(|line| {
+            let mut fields = line.split_whitespace();
+            fields.next() == Some(group.as_str())
+                && fields.next().is_some_and(|state| !state.starts_with('Z'))
+        })
     }
 
     /// Waits until no live process is left in the group.

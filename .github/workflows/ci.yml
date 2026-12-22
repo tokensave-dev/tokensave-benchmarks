@@ -119,6 +119,22 @@ jobs:
       - name: Run the library tests on the published pins
         run: cargo test --locked --lib
 
+  process-cleanup-macos:
+    # Child processes are stopped through Unix process groups. The other jobs
+    # only check this on Linux.
+    name: Process cleanup (macOS)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Test process groups and the MCP client
+        run: |
+          cargo test --locked --no-default-features --features lite --lib -- \
+            process:: stdio_mcp::
+
   verify-and-test:
     name: Build, Test & Smoke (${{ matrix.backend }} / ${{ matrix.tier }})
     runs-on: ubuntu-latest

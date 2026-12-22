@@ -229,7 +229,7 @@ pub(crate) fn response_error(response: &Value) -> Option<Value> {
     }
 }
 
-#[cfg(all(test, target_os = "linux"))]
+#[cfg(all(test, unix))]
 mod tests {
     use super::*;
     use crate::process::tests::{assert_group_exits, group_is_alive};

@@ -26,19 +26,25 @@ fetching the pinned commits.
 - Every trial uses a new clone and home directory. The tools alternate which one
   runs first. OS file caches stay warm.
 - The runner samples up to 10 functions that are defined exactly once in the
-  Python source and used elsewhere. `--seed` fixes the sample.
+  Python source and that another function or class refers to. `--seed` fixes the
+  sample.
 - One unmeasured query precedes the timed ones. An answer counts only if it is
   about the sampled function in its own file. Token-Savior reports errors as normal
   text, so the runner checks for them. Excluded answers are listed under `errors`.
-- An impact answer must list dependents. Token-Savior does not say which function
-  its list is about, so the source of every direct dependent must mention the
-  function. This also excludes lists with a wrong direct dependent.
+- An impact answer must list dependents, and the code of every direct dependent
+  must use or import the function. `src/python_refs.rs` finds the references in the
+  syntax tree and follows imports, so comments, strings and unrelated names such
+  as `json.load` do not count. TokenSave's timed answer mixes direct and transitive
+  dependents, so an untimed query at depth 1 supplies the direct ones.
+- Query times compare the same work. They cover only the pairs of trial and
+  function that both tools answered correctly (`n` in the report). The report
+  counts the correct answers of each tool separately.
 - Cold indexing covers process start to a finished index. Token-Savior's warm
   reindex is a second full rebuild. TokenSave's is a sync with no changes.
 - Peak memory is the sampled RSS of the whole process tree for both tools.
 
 `comparison-results.json` has every trial and the medians.
-`comparison-report.md` has the medians. A failed trial exits 1.
+`comparison-report.md` has the summary. A failed trial exits 1.
 
 The [archived comparison](../../historical/token-savior/) called Token-Savior
 in-process, sampled symbols from its index and measured memory differently.

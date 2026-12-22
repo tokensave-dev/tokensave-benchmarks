@@ -3,7 +3,7 @@
 //! Both tools run as external MCP servers over stdio. Symbols are sampled from
 //! the source text, so neither tool's index decides what is measured.
 
-use std::collections::{BTreeMap, HashMap};
+use std::collections::BTreeMap;
 use std::ffi::OsStr;
 use std::fs::{self, File};
 use std::path::{Path, PathBuf};
@@ -20,6 +20,7 @@ use crate::manifest::{file_sha256, BuildInfo, HardwareInfo};
 use crate::mcp_footprint::{checked_output, checkout, isolated_git, milliseconds};
 use crate::proc_tree::{ProcUnits, Sampler};
 use crate::process;
+use crate::python_refs::{Function, PythonSources};
 use crate::stats::{median, shuffle};
 use crate::stdio_mcp::{response_error, StdioMcp};
 
@@ -31,12 +32,13 @@ const QUERY_DEADLINE: Duration = Duration::from_secs(120);
 const STDERR_LOG: &str = "server.stderr";
 const SAMPLE_SIZE: usize = 10;
 const QUERIES: [&str; 3] = ["find_symbol", "get_function_source", "get_change_impact"];
-const DISCLOSURES: [&str; 5] = [
+const DISCLOSURES: [&str; 6] = [
     "Both tools run over stdio MCP. TokenSave also reports its handler time.",
     "Peak memory is the sampled RSS of each process tree while it builds the first index. Shared pages count once per process and short peaks can be missed.",
     "Token-Savior's warm reindex is a second full rebuild in the same server. TokenSave's is an incremental sync with no changes.",
     "TokenSave's change impact includes the search that resolves the name to a node ID.",
-    "Tool errors, including unknown symbols, and answers that are empty or about another symbol or file are listed as errors and excluded from timings. OS file caches are not flushed.",
+    "Tool errors, including unknown symbols, and answers that are empty or about another symbol or file are listed as errors and are not timed. OS file caches are not flushed.",
+    "Query times cover only the pairs of trial and function that every compared tool answered correctly. The correct answers of each tool are counted separately.",
 ];
 
 struct Repository {
@@ -163,8 +165,9 @@ async fn execute(args: TokenSaviorArgs) -> Result<bool> {
     {
         let source = iso.root().join(repository.name);
         fetch(repository, args.sources.as_deref(), &source, &iso).await?;
-        let (naive_bytes, symbols) = sample_symbols(&source, args.seed)?;
-        sizes.insert(repository.name.into(), json!(naive_bytes));
+        let sources = PythonSources::read(&source)?;
+        let symbols = sample_symbols(&sources, args.seed)?;
+        sizes.insert(repository.name.into(), json!(sources.bytes()));
         let mut trials = BTreeMap::<&str, Vec<Value>>::new();
         for repeat in 0..args.repeats {
             let mut order: Vec<_> = tools.iter().collect();
@@ -178,10 +181,10 @@ async fn execute(args: TokenSaviorArgs) -> Result<bool> {
                 checkout(&source, repository.commit, &project, &trial_env).await?;
                 let trial = match tool {
                     Tool::TokenSave => {
-                        tokensave(binary, &project, &trial_env, units, &symbols).await
+                        tokensave(binary, &project, &trial_env, units, &symbols, &sources).await
                     }
                     Tool::TokenSavior => {
-                        token_savior(binary, &project, &trial_env, units, &symbols).await
+                        token_savior(binary, &project, &trial_env, units, &symbols, &sources).await
                     }
                 };
                 let trial = trial.unwrap_or_else(|error| {
@@ -197,6 +200,7 @@ async fn execute(args: TokenSaviorArgs) -> Result<bool> {
             "repo": repository.name, "url": repository.url, "ref": repository.tag, "commit": repository.commit,
             "symbols": symbols.iter().map(|symbol| json!({"name": symbol.name, "file": symbol.file})).collect::<Vec<_>>(),
         });
+        entry["queries"] = compare_queries(&trials, symbols.len());
         for (tool, trials) in trials {
             entry[tool] = json!({"median": medians(&trials), "trials": trials});
         }
@@ -205,7 +209,7 @@ async fn execute(args: TokenSaviorArgs) -> Result<bool> {
 
     let hardware = HardwareInfo::collect();
     let report = json!({
-        "schema": "tokensave-vs-tokensavior/3",
+        "schema": "tokensave-vs-tokensavior/4",
         "host": {"platform": hardware.os, "cpus": hardware.logical_cpus},
         "hardware": hardware,
         "runner_build": BuildInfo::current(),
@@ -303,58 +307,40 @@ async fn fetch(
     Ok(())
 }
 
-/// Total Python source bytes, and functions defined once and used elsewhere.
-fn sample_symbols(root: &Path, seed: u64) -> Result<(u64, Vec<Symbol>)> {
+/// Functions defined once that another function or class refers to.
+fn sample_symbols(sources: &PythonSources, seed: u64) -> Result<Vec<Symbol>> {
     let definition = Regex::new(r"(?m)^([ \t]*)(?:async[ \t]+)?(def|class)[ \t]+(\w+)")?;
-    let word = Regex::new(r"\w+")?;
-    let mut files = Vec::new();
-    python_files(root, &mut files)?;
-    let mut bytes = 0;
-    let mut definitions = BTreeMap::<String, (usize, Option<String>)>::new();
-    let mut uses = HashMap::<String, usize>::new();
-    for path in files {
-        let content = fs::read(&path)?;
-        bytes += content.len() as u64;
-        let text = String::from_utf8_lossy(&content);
-        let file = path.strip_prefix(root)?.to_string_lossy().into_owned();
-        for found in definition.captures_iter(&text) {
-            let (count, location) = definitions.entry(found[3].to_owned()).or_default();
+    let mut definitions = BTreeMap::<&str, (usize, Option<&str>)>::new();
+    for (file, text) in sources.texts() {
+        for found in definition.captures_iter(text) {
+            let (_, [indent, kind, name]) = found.extract();
+            let (count, location) = definitions.entry(name).or_default();
             *count += 1;
-            *location = (found[1].is_empty() && &found[2] == "def").then(|| file.clone());
-        }
-        for found in word.find_iter(&text) {
-            if let Some(count) = uses.get_mut(found.as_str()) {
-                *count += 1;
-            } else {
-                uses.insert(found.as_str().to_owned(), 1);
-            }
+            *location = (indent.is_empty() && kind == "def").then_some(file.as_str());
         }
     }
-    let mut symbols: Vec<_> = definitions
+    let mut candidates: Vec<_> = definitions
         .into_iter()
-        .filter(|(name, (count, _))| *count == 1 && uses.get(name).is_some_and(|uses| *uses > 1))
-        .filter_map(|(name, (_, file))| Some(Symbol { name, file: file? }))
+        .filter(|(_, (count, _))| *count == 1)
+        .filter_map(|(name, (_, file))| Some(Function { name, file: file? }))
         .collect();
-    shuffle(&mut symbols, seed);
-    symbols.truncate(SAMPLE_SIZE);
+    shuffle(&mut candidates, seed);
+    let mut symbols = Vec::new();
+    for function in candidates {
+        if symbols.len() == SAMPLE_SIZE {
+            break;
+        }
+        if sources.has_dependents(function)? {
+            symbols.push(Symbol {
+                name: function.name.into(),
+                file: function.file.into(),
+            });
+        }
+    }
     if symbols.is_empty() {
         return Err("no uniquely defined functions to sample".into());
     }
-    Ok((bytes, symbols))
-}
-
-fn python_files(directory: &Path, files: &mut Vec<PathBuf>) -> Result<()> {
-    for entry in fs::read_dir(directory)? {
-        let entry = entry?;
-        let kind = entry.file_type()?;
-        let path = entry.path();
-        if kind.is_dir() && entry.file_name() != ".git" {
-            python_files(&path, files)?;
-        } else if kind.is_file() && path.extension() == Some("py".as_ref()) {
-            files.push(path);
-        }
-    }
-    Ok(())
+    Ok(symbols)
 }
 
 async fn token_savior(
@@ -363,6 +349,7 @@ async fn token_savior(
     iso: &IsolatedEnv,
     units: ProcUnits,
     symbols: &[Symbol],
+    sources: &PythonSources,
 ) -> Result<Value> {
     let mut command = Command::new(binary);
     iso.configure_command(&mut command);
@@ -412,14 +399,16 @@ async fn token_savior(
         .await?;
     let mut queries = Map::new();
     for query in QUERIES {
-        let mut timings = Timings::default();
+        let mut answers = Vec::new();
         for symbol in symbols {
-            let answer = session
-                .call(query, json!({"name": symbol.name}), QUERY_DEADLINE)
-                .await;
+            let arguments = json!({"name": symbol.name});
+            answers.push(session.call(query, arguments, QUERY_DEADLINE).await);
+        }
+        let mut timings = Timings::default();
+        for (symbol, answer) in symbols.iter().zip(answers) {
             timings.record(
                 symbol,
-                answer.and_then(|answer| answer.check(Tool::TokenSavior, query, symbol, project)),
+                answer.and_then(|answer| answer.check(Tool::TokenSavior, query, symbol, sources)),
             );
         }
         queries.insert(query.into(), timings.summary());
@@ -443,6 +432,7 @@ async fn tokensave(
     iso: &IsolatedEnv,
     units: ProcUnits,
     symbols: &[Symbol],
+    sources: &PythonSources,
 ) -> Result<Value> {
     let command = |args: &[&str]| {
         let mut command = Command::new(binary);
@@ -494,9 +484,9 @@ async fn tokensave(
         .await?;
     let mut queries = Map::new();
     for query in QUERIES {
-        let mut timings = Timings::default();
+        let mut answers = Vec::new();
         for symbol in symbols {
-            let answer = match query {
+            answers.push(match query {
                 "find_symbol" => {
                     let arguments = json!({"name": symbol.name});
                     session
@@ -510,10 +500,19 @@ async fn tokensave(
                         .await
                 }
                 _ => session.impact(symbol).await,
-            };
+            });
+        }
+        let mut timings = Timings::default();
+        for (symbol, mut answer) in symbols.iter().zip(answers) {
+            if query == "get_change_impact" {
+                answer = match answer {
+                    Ok(answer) => session.add_direct_dependents(answer).await,
+                    error => error,
+                };
+            }
             timings.record(
                 symbol,
-                answer.and_then(|answer| answer.check(Tool::TokenSave, query, symbol, project)),
+                answer.and_then(|answer| answer.check(Tool::TokenSave, query, symbol, sources)),
             );
         }
         queries.insert(query.into(), timings.summary());
@@ -542,6 +541,8 @@ struct Session {
 
 struct Answer {
     text: String,
+    /// TokenSave's separate, untimed answer that lists only direct dependents.
+    direct: Option<String>,
     roundtrip: Duration,
     handler_ms: Option<f64>,
 }
@@ -579,6 +580,7 @@ impl Session {
         }
         Ok(Answer {
             text,
+            direct: None,
             roundtrip,
             handler_ms: result["_meta"]["duration_us"]
                 .as_f64()
@@ -611,6 +613,7 @@ impl Session {
             .await?;
         Ok(Answer {
             text: impact.text,
+            direct: None,
             roundtrip: search.roundtrip + impact.roundtrip,
             handler_ms: search
                 .handler_ms
@@ -618,14 +621,33 @@ impl Session {
                 .map(|(search, impact)| search + impact),
         })
     }
+
+    /// The measured answer mixes direct and transitive dependents. This asks for
+    /// the direct ones, so they can be checked like those of Token-Savior.
+    async fn add_direct_dependents(&mut self, mut answer: Answer) -> Result<Answer> {
+        let impact: Value = serde_json::from_str(&answer.text)?;
+        // The function itself comes first.
+        let arguments = json!({"node_id": impact["nodes"][0]["id"], "max_depth": 1, "limit": 500});
+        let direct = self
+            .call("tokensave_impact", arguments, QUERY_DEADLINE)
+            .await?;
+        answer.direct = Some(direct.text);
+        Ok(answer)
+    }
 }
 
 impl Answer {
-    fn check(self, tool: Tool, query: &str, symbol: &Symbol, project: &Path) -> Result<Self> {
+    fn check(
+        self,
+        tool: Tool,
+        query: &str,
+        symbol: &Symbol,
+        sources: &PythonSources,
+    ) -> Result<Self> {
         let correct = match query {
             "find_symbol" => symbol.is_located_in(tool, &self.text),
-            "get_function_source" => symbol.has_source(tool, &self.text, project)?,
-            _ => symbol.has_impact(tool, &self.text, project)?,
+            "get_function_source" => symbol.has_source(tool, &self.text, sources)?,
+            _ => symbol.has_impact(tool, &self, sources)?,
         };
         if !correct {
             let text: String = self.text.chars().take(200).collect();
@@ -657,7 +679,7 @@ impl Symbol {
 
     /// Checks that the answer is this function's source text from its file.
     /// Only TokenSave names the file, so the text is compared with it.
-    fn has_source(&self, tool: Tool, text: &str, project: &Path) -> Result<bool> {
+    fn has_source(&self, tool: Tool, text: &str, sources: &PythonSources) -> Result<bool> {
         let source = match tool {
             Tool::TokenSavior => text,
             Tool::TokenSave => {
@@ -676,33 +698,74 @@ impl Symbol {
             r"(?m)^(?:async[ \t]+)?def[ \t]+{}\b",
             regex::escape(&self.name)
         );
-        let file = fs::read(project.join(&self.file))?;
+        let file = sources.texts().get(&self.file);
         Ok(Regex::new(&definition)?.is_match(source)
-            && String::from_utf8_lossy(&file).contains(source.trim()))
+            && file.is_some_and(|file| file.contains(source.trim())))
     }
 
-    /// Checks that the answer lists dependents of this function. TokenSave puts
-    /// the function itself in the list. Token-Savior does not name it at all, so
-    /// the source of every direct dependent must mention it.
-    fn has_impact(&self, tool: Tool, text: &str, project: &Path) -> Result<bool> {
-        let Ok(answer) = serde_json::from_str::<Value>(text) else {
+    /// Checks that the answer lists dependents of this function, and that every
+    /// direct dependent refers to it. Neither tool explains why it lists one.
+    fn has_impact(&self, tool: Tool, answer: &Answer, sources: &PythonSources) -> Result<bool> {
+        let Ok(impact) = serde_json::from_str::<Value>(&answer.text) else {
             return Ok(false);
         };
-        if let Tool::TokenSave = tool {
-            let mut nodes = array(&answer["nodes"]);
-            let others = nodes.clone().any(|row| !self.matches(row));
-            return Ok(others && nodes.any(|row| self.matches(row)));
-        }
-        let word = Regex::new(&format!(r"\b{}\b", regex::escape(&self.name)))?;
-        let mut mentioned = false;
-        for row in array(&answer["direct"]) {
-            mentioned = mentions(row, &word, project);
-            if !mentioned {
-                break;
+        let direct: Value;
+        let rows: Vec<_> = match tool {
+            Tool::TokenSavior => array(&impact["direct"]).collect(),
+            Tool::TokenSave => {
+                // TokenSave also lists the function itself.
+                let nodes = array(&impact["nodes"]);
+                if !nodes.clone().any(|row| self.matches(row)) || nodes.len() < 2 {
+                    return Ok(false);
+                }
+                direct = serde_json::from_str(answer.direct.as_deref().unwrap_or("null"))?;
+                array(&direct["nodes"])
+                    .filter(|row| !self.matches(row))
+                    .collect()
+            }
+        };
+        let mut dependents = 0;
+        for row in rows {
+            match self.relation(row, sources)? {
+                Relation::OwnDecorator => {}
+                Relation::Dependent => dependents += 1,
+                Relation::None => return Ok(false),
             }
         }
-        Ok(mentioned)
+        Ok(dependents > 0)
     }
+
+    /// Checks a reported direct dependent against its source lines.
+    fn relation(&self, row: &Value, sources: &PythonSources) -> Result<Relation> {
+        let line = |key: &str| usize::try_from(row[key].as_u64()?).ok();
+        let (Some(file), Some(first), Some(last)) =
+            (row["file"].as_str(), line("line"), line("end_line"))
+        else {
+            return Ok(Relation::None);
+        };
+        let function = Function {
+            file: &self.file,
+            name: &self.name,
+        };
+        // TokenSave has a node for each decorator and links it to its function.
+        if row["kind"] == "decorator" && sources.is_own_decorator(file, first, function)? {
+            return Ok(Relation::OwnDecorator);
+        }
+        Ok(if sources.lines_refer(file, first, last, function)? {
+            Relation::Dependent
+        } else {
+            Relation::None
+        })
+    }
+}
+
+/// How a row of an impact answer relates to the sampled function.
+enum Relation {
+    /// It uses or imports the function.
+    Dependent,
+    /// It is part of the function, so it is neither evidence nor an error.
+    OwnDecorator,
+    None,
 }
 
 fn array(value: &Value) -> std::slice::Iter<'_, Value> {
@@ -711,23 +774,6 @@ fn array(value: &Value) -> std::slice::Iter<'_, Value> {
         .map(Vec::as_slice)
         .unwrap_or_default()
         .iter()
-}
-
-/// Whether the source lines of a Token-Savior dependent contain the word.
-fn mentions(row: &Value, word: &Regex, project: &Path) -> bool {
-    let line = |key: &str| usize::try_from(row[key].as_u64()?).ok();
-    let (Some(file), Some(first), Some(last)) =
-        (row["file"].as_str(), line("line"), line("end_line"))
-    else {
-        return false;
-    };
-    let Ok(source) = fs::read(project.join(file)) else {
-        return false;
-    };
-    let source = String::from_utf8_lossy(&source);
-    let count = (last + 1).saturating_sub(first);
-    let mut lines = source.lines().skip(first.saturating_sub(1)).take(count);
-    lines.any(|line| word.is_match(line))
 }
 
 /// Token-Savior reports failures as text without setting `isError`.
@@ -740,10 +786,10 @@ fn text_error(text: &str) -> Option<String> {
     (!error.is_null()).then(|| error.to_string())
 }
 
+/// The correct answers of one query, by function name, and the other ones.
 #[derive(Default)]
 struct Timings {
-    roundtrip_ms: Vec<f64>,
-    handler_ms: Vec<f64>,
+    samples: Map<String, Value>,
     errors: Vec<String>,
 }
 
@@ -751,25 +797,73 @@ impl Timings {
     fn record(&mut self, symbol: &Symbol, answer: Result<Answer>) {
         match answer {
             Ok(answer) => {
-                self.roundtrip_ms.push(milliseconds(answer.roundtrip));
-                self.handler_ms.extend(answer.handler_ms);
+                let sample = json!({
+                    "roundtrip_ms": milliseconds(answer.roundtrip),
+                    "handler_ms": answer.handler_ms,
+                });
+                self.samples.insert(symbol.name.clone(), sample);
             }
             Err(error) => self.errors.push(format!("{}: {error}", symbol.name)),
         }
     }
 
-    fn summary(&self) -> Value {
-        let mean = |values: &[f64]| {
-            (!values.is_empty()).then(|| values.iter().sum::<f64>() / values.len() as f64)
-        };
-        json!({
-            "samples": self.roundtrip_ms.len(),
-            "roundtrip_avg_ms": mean(&self.roundtrip_ms),
-            "roundtrip_median_ms": median(&self.roundtrip_ms),
-            "handler_avg_ms": mean(&self.handler_ms),
-            "errors": self.errors,
-        })
+    fn summary(self) -> Value {
+        json!({"samples": self.samples, "errors": self.errors})
     }
+}
+
+/// Times each query on the pairs of trial and function that every tool answered
+/// correctly, and counts the correct answers of each tool.
+fn compare_queries(trials: &BTreeMap<&str, Vec<Value>>, symbols: usize) -> Value {
+    let mean = |values: &[f64]| {
+        (!values.is_empty()).then(|| values.iter().sum::<f64>() / values.len() as f64)
+    };
+    let mut queries = Map::new();
+    for query in QUERIES {
+        let pointer = format!("/queries/{query}/samples");
+        let samples = |trial: &Value| trial.pointer(&pointer).and_then(Value::as_object).cloned();
+        let answers: BTreeMap<_, Vec<_>> = trials
+            .iter()
+            .map(|(tool, trials)| {
+                let answers = trials
+                    .iter()
+                    .map(|trial| samples(trial).unwrap_or_default());
+                (*tool, answers.collect())
+            })
+            .collect();
+        let is_paired = |repeat: usize, name: &str| {
+            answers.values().all(|trials| {
+                trials
+                    .get(repeat)
+                    .is_some_and(|answers| answers.contains_key(name))
+            })
+        };
+        let mut result = Map::new();
+        for (tool, trials) in &answers {
+            let (mut roundtrip, mut handler) = (Vec::new(), Vec::new());
+            for (repeat, answers) in trials.iter().enumerate() {
+                for (name, sample) in answers {
+                    if is_paired(repeat, name) {
+                        roundtrip.extend(sample["roundtrip_ms"].as_f64());
+                        handler.extend(sample["handler_ms"].as_f64());
+                    }
+                }
+            }
+            result.insert("compared".into(), json!(roundtrip.len()));
+            result.insert(
+                (*tool).into(),
+                json!({
+                    "asked": trials.len() * symbols,
+                    "correct": trials.iter().map(Map::len).sum::<usize>(),
+                    "roundtrip_avg_ms": mean(&roundtrip),
+                    "roundtrip_median_ms": median(&roundtrip),
+                    "handler_avg_ms": mean(&handler),
+                }),
+            );
+        }
+        queries.insert(query.into(), Value::Object(result));
+    }
+    Value::Object(queries)
 }
 
 const METRICS: [&str; 6] = [
@@ -795,12 +889,6 @@ fn medians(trials: &[Value]) -> Value {
         result.insert(metric.into(), json!(over(&format!("/{metric}"))));
     }
     result.insert("function_count".into(), json!(over("/function_count")));
-    for query in QUERIES {
-        for metric in ["roundtrip_avg_ms", "roundtrip_median_ms", "handler_avg_ms"] {
-            let value = over(&format!("/queries/{query}/{metric}"));
-            result.insert(format!("{query}_{metric}"), json!(value));
-        }
-    }
     Value::Object(result)
 }
 
@@ -808,7 +896,7 @@ fn render(report: &Value) -> String {
     let mut lines = vec!["# TokenSave vs Token-Savior".to_owned(), String::new()];
     lines.extend(DISCLOSURES.map(|text| format!("- {text}")));
     lines.push(format!(
-        "- Values are medians of {} trials.",
+        "- Index values are medians of {} trials.",
         report["repeats"]
     ));
     for result in report["results"].as_array().into_iter().flatten() {
@@ -867,14 +955,27 @@ fn render(report: &Value) -> String {
             none(),
         );
         for query in QUERIES {
+            let times = &result["queries"][query];
+            let (savior, save) = (&times["token_savior"], &times["tokensave"]);
+            let correct = |tool: &Value| match (&tool["correct"], &tool["asked"]) {
+                (Value::Null, _) => "N/A".into(),
+                (correct, asked) => format!("{correct}/{asked}"),
+            };
+            row(
+                &format!("`{query}` correct answers"),
+                correct(savior),
+                correct(save),
+                none(),
+            );
+            let compared = &times["compared"];
             for statistic in ["avg", "median"] {
-                let key = format!("{query}_roundtrip_{statistic}_ms");
+                let key = format!("roundtrip_{statistic}_ms");
                 let handler = match statistic {
-                    "avg" => number(&save[format!("{query}_handler_avg_ms")], 3, " ms"),
+                    "avg" => number(&save["handler_avg_ms"], 3, " ms"),
                     _ => none(),
                 };
                 row(
-                    &format!("`{query}` {statistic}"),
+                    &format!("`{query}` {statistic} (n={compared})"),
                     number(&savior[&key], 3, " ms"),
                     number(&save[&key], 3, " ms"),
                     handler,
@@ -956,9 +1057,9 @@ mod tests {
         )?;
         fs::write(
             scratch.path().join("b.py"),
-            "used()\nKind()\ntwice()\ndef twice(): pass\nclass Other:\n    def method(self): self.method()\n",
+            "from a import *\ndef twice(): pass\nclass Other:\n    def method(self): self.method(used())\n    def comment(self): return 'unused'  # unused\n",
         )?;
-        let (_, symbols) = sample_symbols(scratch.path(), 42)?;
+        let symbols = sample_symbols(&PythonSources::read(scratch.path())?, 42)?;
         let found: Vec<_> = symbols
             .iter()
             .map(|s| (s.name.as_str(), s.file.as_str()))
@@ -985,29 +1086,34 @@ mod tests {
         )?;
         fs::write(
             project.path().join("b.py"),
-            "def caller():\n    return load(1)\n\n\ndef other():\n    return load_all()\n",
+            "from pkg.a import load, load_all\n\n\ndef caller():\n    return load(1)\n\n\ndef other():\n    return load_all()\n\n\n\
+             def unrelated():\n    return 'load'  # load\n",
         )?;
         fs::write(project.path().join("c.py"), "def load(x):\n    return -x\n")?;
         Ok(project)
     }
 
-    /// Records the answers and returns how many were timed.
+    fn answer(text: &str, direct: Option<&str>, milliseconds: u64) -> Answer {
+        Answer {
+            text: text.into(),
+            direct: direct.map(str::to_owned),
+            roundtrip: Duration::from_millis(milliseconds),
+            handler_ms: None,
+        }
+    }
+
+    /// Records the answers and returns how many were timed. TokenSave's direct
+    /// dependents are taken from the same answer.
     fn timed(tool: Tool, query: &str, answers: &[&str]) -> Result<usize> {
         let (symbol, project) = (symbol(), project()?);
+        let sources = PythonSources::read(project.path())?;
         let mut timings = Timings::default();
         for text in answers {
-            let answer = Answer {
-                text: (*text).into(),
-                roundtrip: Duration::from_millis(4),
-                handler_ms: None,
-            };
-            timings.record(&symbol, answer.check(tool, query, &symbol, project.path()));
+            let answer = answer(text, Some(text), 4);
+            timings.record(&symbol, answer.check(tool, query, &symbol, &sources));
         }
-        assert_eq!(
-            timings.errors.len() + timings.roundtrip_ms.len(),
-            answers.len()
-        );
-        Ok(timings.roundtrip_ms.len())
+        assert_eq!(timings.errors.len() + timings.samples.len(), answers.len());
+        Ok(timings.samples.len())
     }
 
     #[test]
@@ -1015,8 +1121,7 @@ mod tests {
         let mut timings = Timings::default();
         timings.record(&symbol(), Err("timed out".into()));
         let summary = timings.summary();
-        assert_eq!(summary["samples"], 0);
-        assert_eq!(summary["roundtrip_avg_ms"], Value::Null);
+        assert_eq!(summary["samples"], json!({}));
         assert_eq!(summary["errors"], json!(["load: timed out"]));
     }
 
@@ -1091,14 +1196,17 @@ mod tests {
     #[test]
     fn impacts_need_dependents_of_the_symbol() -> Result<()> {
         let query = "get_change_impact";
-        let caller = json!({"name": "caller", "file": "b.py", "line": 1, "end_line": 2});
+        let caller = json!({"name": "caller", "file": "b.py", "line": 4, "end_line": 5});
         // It uses `load_all`, which only starts with the expected name.
-        let other = json!({"name": "other", "file": "b.py", "line": 5, "end_line": 6});
+        let other = json!({"name": "other", "file": "b.py", "line": 8, "end_line": 9});
+        // It only has the name in a string and a comment.
+        let unrelated = json!({"name": "unrelated", "file": "b.py", "line": 12, "end_line": 13});
         let savior = |direct: &[&Value]| json!({"direct": direct, "transitive": []}).to_string();
         assert_eq!(timed(Tool::TokenSavior, query, &[&savior(&[&caller])])?, 1);
         for answer in [
             savior(&[&other]),
             savior(&[&caller, &other]),
+            savior(&[&unrelated]),
             savior(&[]),
             "[]".into(),
         ] {
@@ -1110,14 +1218,19 @@ mod tests {
         }
 
         let this = json!({"name": "load", "file": FILE});
+        let decorator =
+            json!({"name": "cached", "kind": "decorator", "file": FILE, "line": 1, "end_line": 1});
+        let import =
+            json!({"name": "load", "kind": "use", "file": "b.py", "line": 1, "end_line": 1});
         let namesake = json!({"name": "load", "file": "c.py"});
         let save = |nodes: &[&Value]| json!({"nodes": nodes}).to_string();
-        assert_eq!(
-            timed(Tool::TokenSave, query, &[&save(&[&this, &caller])])?,
-            1
-        );
+        let right = save(&[&this, &decorator, &caller, &import]);
+        assert_eq!(timed(Tool::TokenSave, query, &[&right])?, 1);
         for answer in [
             save(&[&namesake, &caller]),
+            save(&[&this, &unrelated]),
+            save(&[&this, &caller, &other]),
+            save(&[&this, &decorator]),
             save(&[&this]),
             save(&[]),
             "[]".into(),
@@ -1129,5 +1242,60 @@ mod tests {
             );
         }
         Ok(())
+    }
+
+    #[test]
+    fn times_cover_only_pairs_that_both_tools_answered() {
+        let trial = |answers: &[(&str, u64)]| {
+            let mut timings = Timings::default();
+            for (name, milliseconds) in answers {
+                let symbol = Symbol {
+                    name: (*name).into(),
+                    file: FILE.into(),
+                };
+                timings.record(&symbol, Ok(answer("", None, *milliseconds)));
+            }
+            json!({"queries": {"find_symbol": timings.summary()}})
+        };
+        // Token-Savior is faster on every shared query. TokenSave misses the slow
+        // query once, and its second trial fails.
+        let trials = BTreeMap::from([
+            (
+                "token_savior",
+                vec![
+                    trial(&[("fast", 1), ("slow", 100)]),
+                    trial(&[("fast", 1), ("slow", 100)]),
+                ],
+            ),
+            (
+                "tokensave",
+                vec![trial(&[("fast", 2)]), json!({"error": "failed"})],
+            ),
+        ]);
+        let queries = compare_queries(&trials, 2);
+        let result = &queries["find_symbol"];
+        assert_eq!(result["compared"], 1);
+        assert_eq!(result["token_savior"]["roundtrip_avg_ms"], 1.0);
+        assert_eq!(result["tokensave"]["roundtrip_avg_ms"], 2.0);
+        assert_eq!(
+            (
+                &result["token_savior"]["correct"],
+                &result["token_savior"]["asked"]
+            ),
+            (&json!(4), &json!(4))
+        );
+        assert_eq!(
+            (
+                &result["tokensave"]["correct"],
+                &result["tokensave"]["asked"]
+            ),
+            (&json!(1), &json!(4))
+        );
+        // Nothing was compared for a query without answers.
+        assert_eq!(queries["get_change_impact"]["compared"], 0);
+        assert_eq!(
+            queries["get_change_impact"]["tokensave"]["roundtrip_avg_ms"],
+            Value::Null
+        );
     }
 }

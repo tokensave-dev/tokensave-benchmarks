@@ -20,6 +20,7 @@ pub mod mcp_startup;
 mod proc_tree;
 mod process;
 pub mod profile_overhead;
+mod python_refs;
 pub mod report;
 pub mod resolution_bench;
 pub mod resolver_precision;

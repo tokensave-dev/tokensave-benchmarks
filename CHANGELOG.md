@@ -25,8 +25,9 @@ No benchmark release has been tagged yet. The changes below are on `main`.
 - **Rust Token-Savior comparison.** `tokensave-bench token-savior` replaces
   `run_benchmarks.py`. Both tools now run as external MCP servers, symbols are
   sampled from the source, and answers that are empty or about another symbol or
-  file are not timed. Results use schema
-  `tokensave-vs-tokensavior/3` and are not comparable with earlier ones (Refs #23).
+  file are not timed. Direct dependents must refer to the function in the syntax
+  tree, and query times cover only answers that both tools got right. Results use
+  schema `tokensave-vs-tokensavior/4` and are not comparable with earlier ones (Refs #23).
 - **Rust resolver precision runner.** `tokensave-bench resolver-precision`
   replaces `resolver_precision.py` with the same fixtures, scoring and result
   fields. It also requires build metadata and records the binary, build and
@@ -44,7 +45,7 @@ No benchmark release has been tagged yet. The changes below are on `main`.
   sample instead of reporting missing edges. The full-tier CI job runs the Rattle
   probe on Core and MCP `main`.
 - **MCP client lifecycle.** The shared Rust client caps responses at 16 MiB and
-  kills the server's process group when the session ends. Its tests
+  kills the server's process group when the session ends, on Linux and macOS. Its tests
   replace the Python lifecycle and storage probes, whose recorded results stay
   under `historical/` (Refs #23).
 - **Rust corpus runner.** `tokensave-bench corpus` runs the pinned ABAP and Java

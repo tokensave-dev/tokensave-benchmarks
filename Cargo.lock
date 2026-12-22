@@ -2721,6 +2721,7 @@ dependencies = [
  "tokensave-mcp",
  "tokio",
  "toml",
+ "tree-sitter",
 ]
 
 [[package]]
