@@ -8,7 +8,7 @@ functions, two in `helix-tui` and six in `helix-term`. An answer passes only if 
 set exactly.
 
 **Guided passed 8 of 20 and baseline 3 of 20 (two-sided Fisher p = 0.16). The difference
-is not significant at the 0.05 level. The run detected no cost difference: the ratio is 1.01,
+is not significant at the 0.05 level. The run detected no cost difference: the ratio is 1.005,
 with an interval of 0.85 to 1.18.**
 
 ## Result
@@ -31,21 +31,34 @@ with an interval of 0.85 to 1.18.**
 
 | Guided divided by baseline | Ratio | 95% interval | Repetitions below 1.00 |
 |---|---:|---:|---:|
-| Cost, all trials | 1.01 | 0.85 to 1.18 | 10 of 20 |
+| Cost, all trials | 1.005 | 0.85 to 1.18 | 10 of 20 |
 | Total input tokens, all trials | 1.07 | 0.78 to 1.47 | 10 of 20 |
 
 Ratios are geometric means, paired by repetition, with a t interval on the log ratios.
-Both arms passed in only two repetitions (9 and 10), too few for a wall-time ratio, so
-none is given. Failed trials are not timing samples.
+Failed trials are not timing samples, so the planned paired wall-time comparison has
+only the two repetitions in which both arms passed:
+
+| Repetition | Baseline wall time | Guided wall time | Guided index preparation | Guided divided by baseline | Including index preparation |
+|---:|---:|---:|---:|---:|---:|
+| 9 | 101.9 s | 88.0 s | 3.5 s | 0.86 | 0.90 |
+| 10 | 71.3 s | 117.1 s | 3.2 s | 1.64 | 1.69 |
+
+Two pairs are too few for a reliable aggregate, so no mean ratio or interval is given. The
+per-arm means in the summary below come from different sets of passed trials and cannot
+replace this paired comparison.
 
 - **Passes:** guided passed five more trials, but with p = 0.16 the run does not show
   that the rules help. A larger run would be needed to tell.
+- **Paired sensitivity check:** Fisher's test, the planned primary test, uses the arm
+  totals and drops the pairing. The exact two-sided McNemar test on the discordant pairs
+  (6 guided only, 1 baseline only) gives p = 0.125. Both tests give the same conclusion at
+  the 0.05 level.
 - **Two ways to fail.** Almost every wrong answer found one of the two parts of the answer.
   The `helix-tui` sites are patterns, not struct initializers. The `helix-term` sites
   reach the struct only through a method that takes it. Each arm missed each part in some
   trials.
-- **Cost:** the run detected no cost difference. The interval allows anything from a 15%
-  saving to an 18% increase.
+- **Cost:** the run detected no cost difference. The ratio is 1.005 (+0.49%), and the
+  interval allows anything from a 15% saving to an 18% increase.
 
 ## TokenSave use
 
@@ -74,7 +87,7 @@ The guided first call was 2,880 tokens larger in every pair (2,877 to 2,882), as
 [feature run](../2026-12-22-helix-short-hex-20). That is the rules and the tool definitions
 loaded at start. ToolSearch was called in 15 guided trials. Tool responses were 11% smaller
 in guided trials, but guided trials had more model calls, and total input tokens did not
-fall. See the [overhead analysis](../2026-12-22-mcp-context-overhead) for the earlier runs.
+fall. See the overhead analysis in #69 for the earlier runs.
 
 ## Summary
 
