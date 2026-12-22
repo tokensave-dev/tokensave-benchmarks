@@ -93,8 +93,9 @@ Values are means per trial. A model call is one assistant message with its own u
 
 Result counts are totals over 20 trials. Retrieval tool results are Read, Glob, Grep and
 TokenSave. Other tool results are every other tool, such as Edit in the feature task and
-ToolSearch. The total bytes include them. Bytes are means per trial of the text that
-Claude Code's event stream shows. The largest result in each run was a native call: a
+ToolSearch. The total bytes include them. Bytes are means per trial of the response content
+(text plus non-text blocks) that Claude Code's event stream shows. For example, the 81
+other bytes in the guided Haiku caller row are `other_bytes` of ToolSearch results. The largest result in each run was a native call: a
 `Read` in three runs and a guided `Grep` in the Sonnet caller search. The largest TokenSave
 result was 15,032 bytes, with Haiku in the caller search.
 
