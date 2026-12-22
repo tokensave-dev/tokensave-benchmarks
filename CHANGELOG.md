@@ -11,6 +11,11 @@ No benchmark release has been tagged yet. The changes below are on `main`.
 
 ### Changed
 
+- **Agent pilot controls.** Agents can no longer use the file tools outside their checkout,
+  where the grader keeps its held-out tests. Earlier runs allowed it. The manifest records
+  the SHA-256 of the Claude Code and TokenSave programs, sessions list their tools, skills
+  and plugins, and each model call has its `cache_read_tokens`. `CONTROLS.md` documents every
+  control and its limits (Refs #3).
 - **Agent pilot trajectory report.** `tokensave-bench agent trajectories` compares first
   searches, repeated and native calls, errors and selected pairs of trials for every
   published run that compares arms. The result is in `benchmarks/agent-pilot/TRAJECTORIES.md`,
