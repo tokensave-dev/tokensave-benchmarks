@@ -9,7 +9,7 @@ mod trace;
 use std::collections::BTreeMap;
 use std::ffi::{OsStr, OsString};
 use std::fs::{self, File};
-use std::io::{self, BufRead, Write};
+use std::io::{self, BufRead, Read, Write};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output, Stdio};
 use std::time::{Duration, Instant};
@@ -28,8 +28,12 @@ use task::{Check, Task, TaskId};
 use trace::Trace;
 
 const TREATMENT_MISMATCH: &str = "mcp_treatment_mismatch";
-/// The grader failed for a reason unrelated to the patch.
+/// The grader, the API or the session's setup failed for a reason unrelated to
+/// the arm.
 const HARNESS_ERROR: &str = "harness_error";
+
+/// Most bytes of Claude Code's stderr kept to explain a failed session.
+const MAX_STDERR_BYTES: u64 = 4096;
 
 type PilotResult<T> = Result<T, Box<dyn std::error::Error>>;
 
@@ -739,15 +743,14 @@ async fn run(mut pilot: Pilot) -> PilotResult<()> {
     )
     .await?;
     let mut charged = preflight.charge(pilot.plan.trial_budget());
-    let verified = preflight.finished()
-        && preflight.answer.trim() == "NONE"
-        && preflight.treatment_matches(Arm::Baseline) == Some(true);
-    write_record(
-        &mut out,
-        &json!({"preflight_verified": verified, "charged_cents": charged}),
-    )?;
-    if !verified {
-        return Err("instruction-isolation preflight failed; check API access, CLI version and managed settings".into());
+    let problem = preflight_problem(&preflight);
+    let mut record = json!({"preflight_verified": problem.is_none(), "charged_cents": charged});
+    if let Some(failure) = &preflight.failure {
+        record["failure"] = json!(failure);
+    }
+    write_record(&mut out, &record)?;
+    if let Some(problem) = problem {
+        return Err(format!("preflight failed: {problem}").into());
     }
     let expected_version = pilot.expect_claude_version.as_deref();
     check_session_version(expected_version, pilot.plan.model, &preflight)?;
@@ -785,7 +788,9 @@ async fn run(mut pilot: Pilot) -> PilotResult<()> {
         let mut answer_score = None;
         let mut test_score = None;
         let version_check = check_session_version(expected_version, pilot.plan.model, &metrics);
-        let outcome = if version_check.is_err() {
+        let service_error = metrics.service_error();
+        let failure = (!metrics.finished()).then(|| metrics.failure_message());
+        let outcome = if version_check.is_err() || service_error {
             HARNESS_ERROR
         } else if !metrics.finished() {
             "agent_failed"
@@ -833,7 +838,20 @@ async fn run(mut pilot: Pilot) -> PilotResult<()> {
                 metrics,
             },
         )?;
-        eprintln!("repetition {} {:?}: {outcome}", trial.repetition, trial.arm);
+        let detail = failure
+            .as_ref()
+            .map(|reason| format!(": {reason}"))
+            .unwrap_or_default();
+        eprintln!(
+            "repetition {} {:?}: {outcome}{detail}",
+            trial.repetition, trial.arm
+        );
+        if service_error {
+            return Err(format!(
+                "stopped because the API failed{detail}. Completed records are in the output file"
+            )
+            .into());
+        }
         version_check?;
         if outcome == HARNESS_ERROR {
             return Err(
@@ -847,6 +865,33 @@ async fn run(mut pilot: Pilot) -> PilotResult<()> {
         return Err("reported estimated spend exceeded the total budget".into());
     }
     Ok(())
+}
+
+/// Why the preflight does not allow trials to start, or `None` if it does.
+fn preflight_problem(preflight: &Trace) -> Option<String> {
+    if !preflight.finished() {
+        Some(preflight.failure_message())
+    } else if preflight.answer.trim() != "NONE" {
+        Some(format!(
+            "expected the answer NONE, which means that no instructions were loaded. \
+             Check managed settings. The agent answered: {}",
+            preflight.answer.trim()
+        ))
+    } else if preflight.treatment_matches(Arm::Baseline) != Some(true) {
+        Some("TokenSave was available without being configured, or no session started".into())
+    } else {
+        None
+    }
+}
+
+/// Reads the start of the agent's stderr without the login value.
+fn read_stderr(path: &Path, login: &Login) -> PilotResult<String> {
+    let mut bytes = Vec::new();
+    File::open(path)?
+        .take(MAX_STDERR_BYTES)
+        .read_to_end(&mut bytes)?;
+    let text = String::from_utf8_lossy(&bytes);
+    Ok(text.replace(login.value.to_string_lossy().as_ref(), "[login]"))
 }
 
 async fn run_agent(
@@ -935,7 +980,11 @@ async fn run_agent(
     if let Some(rules) = rules {
         command.args(["--append-system-prompt", rules]);
     }
-    command.stdout(Stdio::piped()).stderr(Stdio::null());
+    // A file, because a child process that outlives the agent could keep a pipe open.
+    let stderr = env.root().join("agent-stderr.log");
+    command
+        .stdout(Stdio::piped())
+        .stderr(File::create(&stderr)?);
     let started = Instant::now();
     let mut child = tokio::process::Command::from(command)
         .kill_on_drop(true)
@@ -960,6 +1009,7 @@ async fn run_agent(
         }
     }
     trace.wall_ms = started.elapsed().as_millis();
+    trace.stderr = read_stderr(&stderr, login)?;
     trace.mark_native_follow_up();
     Ok(trace)
 }
@@ -1147,6 +1197,41 @@ mod tests {
         assert!(check_session_version(Some("2.1.354"), haiku, &trace).is_ok());
         trace.claude_version = Some("2.1.355".into());
         assert!(check_session_version(Some("2.1.354"), haiku, &trace).is_err());
+    }
+
+    #[test]
+    fn preflight_names_the_check_that_failed() {
+        let mut trace = Trace::default();
+        trace.stderr = "error: unknown option".into();
+        assert_eq!(
+            preflight_problem(&trace).as_deref(),
+            Some("error: unknown option")
+        );
+        trace.exit_ok = true;
+        trace.observe(
+            json!({"type": "result", "subtype": "success", "result": "# Rules"}),
+            1,
+        );
+        assert!(preflight_problem(&trace).unwrap().ends_with("# Rules"));
+        trace.answer = "NONE\n".into();
+        assert!(preflight_problem(&trace).unwrap().contains("TokenSave"));
+        trace.observe(json!({"type": "system", "subtype": "init"}), 2);
+        assert_eq!(preflight_problem(&trace), None);
+    }
+
+    #[test]
+    fn stderr_is_bounded_and_omits_the_login() {
+        let directory = TempDir::new().unwrap();
+        let path = directory.path().join("stderr");
+        let login = Login {
+            variable: Login::TOKEN,
+            value: "test-login".into(),
+        };
+        let limit = usize::try_from(MAX_STDERR_BYTES).unwrap();
+        fs::write(&path, format!("bad test-login {}", "x".repeat(2 * limit))).unwrap();
+        let text = read_stderr(&path, &login).unwrap();
+        assert!(text.starts_with("bad [login] x"));
+        assert!(text.len() <= limit);
     }
 
     #[test]

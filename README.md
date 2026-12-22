@@ -298,6 +298,19 @@ version is installed. The runner resolves `claude` once and also checks the vers
 that each session reports. A trial from another version is recorded as a
 `harness_error`, which counts against no arm, and the run stops.
 
+When a session fails, the runner prints Claude Code's own message, or its stderr if
+there is no message. The record's `failure` holds only the fixed codes: `subtype`,
+`terminal_reason`, `api_error_status` and `api_error_type`. The message can name the
+account, so it is never stored. A failed preflight stores the same codes. Each API
+retry appears as an `api_retry` event.
+
+`service_error` is true for login, billing, permission, usage limit and server errors
+(401, 402, 403, 429 and 5xx), and when the connection is lost and retries run out. These
+say nothing about the arm, so the trial is a `harness_error` and the run stops. Other API
+errors, such as a 400 for an oversized request, stay `agent_failed`, as do turn, cost and
+time limits. Records from before this field have no `failure`, and their API errors count
+as `agent_failed`.
+
 Each pair's `fewer_retrieval_calls_more_input` is true when the TokenSave arm
 made fewer native and TokenSave calls in total but used more input tokens.
 `fewer_retrieval_calls_not_cheaper` marks the same case for estimated cost.

@@ -93,6 +93,58 @@ impl Sizes {
     }
 }
 
+/// Longest failure code kept in a record. Real codes are far shorter.
+const MAX_CODE_BYTES: usize = 64;
+
+/// A fixed code such as `rate_limit_error`. Anything else could be free text
+/// with account details, which records must not hold.
+fn code(value: &Value) -> Option<String> {
+    value
+        .as_str()
+        .filter(|text| {
+            (1..=MAX_CODE_BYTES).contains(&text.len())
+                && text
+                    .bytes()
+                    .all(|byte| byte.is_ascii_lowercase() || byte.is_ascii_digit() || byte == b'_')
+        })
+        .map(str::to_owned)
+}
+
+/// Why a session's final event reported a failure. Holds codes only.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub(super) struct Failure {
+    subtype: Option<String>,
+    terminal_reason: Option<String>,
+    api_error_status: Option<u64>,
+    api_error_type: Option<String>,
+    /// The API was unreachable or refused the account, so the failure says
+    /// nothing about the arm.
+    pub(super) service_error: bool,
+}
+
+impl Failure {
+    /// `retrying` is true when Claude Code was still retrying a request.
+    fn new(event: &Value, retrying: bool) -> Self {
+        let terminal_reason = code(&event["terminal_reason"]);
+        let api_error_status = event["api_error_status"].as_u64();
+        let service_error = terminal_reason.as_deref() == Some("api_error")
+            && match api_error_status {
+                // Login, billing, permission, usage limit and server errors.
+                // Other 4xx errors can come from the arm's own context.
+                Some(status) => matches!(status, 401 | 402 | 403 | 429 | 500..=599),
+                // A lost connection has no status and is always retried.
+                None => retrying,
+            };
+        Self {
+            subtype: code(&event["subtype"]),
+            terminal_reason,
+            api_error_status,
+            api_error_type: code(&event["api_error_type"]),
+            service_error,
+        }
+    }
+}
+
 #[derive(Default, Serialize, Deserialize)]
 pub(super) struct Trace {
     pub(super) wall_ms: u128,
@@ -105,6 +157,9 @@ pub(super) struct Trace {
     #[serde(default)]
     pub(super) claude_version: Option<String>,
     pub(super) success_result: bool,
+    /// Set when the session's final event reported a failure.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(super) failure: Option<Failure>,
     connected: Option<bool>,
     visible_tokensave_tools: usize,
     tool_search: bool,
@@ -119,6 +174,12 @@ pub(super) struct Trace {
     events: Vec<Value>,
     #[serde(skip)]
     pub(super) answer: String,
+    /// What Claude Code wrote to stderr. For the operator only.
+    #[serde(skip)]
+    pub(super) stderr: String,
+    /// Whether the last request was retried and has had no response yet.
+    #[serde(skip)]
+    retrying: bool,
     #[serde(skip)]
     repeats: HashMap<u64, u64>,
     #[serde(skip)]
@@ -135,7 +196,17 @@ impl Trace {
     pub(super) fn observe(&mut self, event: Value, t_ms: u128) {
         match event["type"].as_str() {
             Some("system") if event["subtype"] == "init" => self.init(&event, t_ms),
+            Some("system") if event["subtype"] == "api_retry" => {
+                self.retrying = true;
+                self.events.push(json!({"event": "api_retry", "t_ms": t_ms,
+                    "attempt": event["attempt"].as_u64(),
+                    "status": event["error_status"].as_u64(), "error": code(&event["error"])}));
+            }
             Some("assistant") => {
+                // Claude Code reports its own API errors as synthetic messages.
+                if event["message"]["model"] != "<synthetic>" {
+                    self.retrying = false;
+                }
                 if let Some(id) = event["message"]["id"].as_str() {
                     if self.messages.insert(id.to_owned()) {
                         let usage = &event["message"]["usage"];
@@ -165,6 +236,7 @@ impl Trace {
             }
             Some("result") => {
                 self.success_result = event["subtype"] == "success" && event["is_error"] != true;
+                self.failure = (!self.success_result).then(|| Failure::new(&event, self.retrying));
                 self.cost_usd = event["total_cost_usd"]
                     .as_f64()
                     .filter(|cost| cost.is_finite() && *cost >= 0.0);
@@ -357,6 +429,42 @@ impl Trace {
 
     pub(super) fn finished(&self) -> bool {
         self.exit_ok && !self.timed_out && self.success_result
+    }
+
+    /// Whether the API failed for a reason unrelated to the arm.
+    pub(super) fn service_error(&self) -> bool {
+        self.failure
+            .as_ref()
+            .is_some_and(|failure| failure.service_error)
+    }
+
+    /// Why the session did not finish, in Claude Code's own words where it gave
+    /// any. The text can name the account, so it must not go into a record.
+    pub(super) fn failure_message(&self) -> String {
+        if self.timed_out {
+            return "timed out".into();
+        }
+        let codes = self.failure.as_ref().map(|failure| {
+            let status = failure.api_error_status.map(|status| status.to_string());
+            [
+                failure.terminal_reason.as_deref(),
+                failure.subtype.as_deref().filter(|code| *code != "success"),
+                status.as_deref(),
+            ]
+            .into_iter()
+            .flatten()
+            .collect::<Vec<_>>()
+            .join(", ")
+        });
+        let text = [self.answer.trim(), self.stderr.trim()]
+            .into_iter()
+            .find(|text| !text.is_empty());
+        match (codes.filter(|codes| !codes.is_empty()), text) {
+            (Some(codes), Some(text)) => format!("{text} ({codes})"),
+            (Some(codes), None) => codes,
+            (None, Some(text)) => text.to_owned(),
+            (None, None) => "Claude Code gave no reason".into(),
+        }
     }
 
     pub(super) fn treatment_matches(&self, arm: Arm) -> Option<bool> {
@@ -636,6 +744,68 @@ mod tests {
                 assert_eq!(event["native_after_tokensave"], event["tool"] == "Grep");
             }
         }
+    }
+
+    fn failed_result(status: Option<u64>, reason: &str) -> Value {
+        json!({"type": "result", "subtype": "success", "is_error": true,
+            "terminal_reason": reason, "api_error_status": status,
+            "api_error_type": "Private detail", "result": "private limit text"})
+    }
+
+    #[test]
+    fn service_errors_are_separate_from_failures_of_the_arm() {
+        for (status, reason, expected) in [
+            (Some(401), "api_error", true),
+            (Some(429), "api_error", true),
+            (Some(529), "api_error", true),
+            // An oversized request is the arm's own failure.
+            (Some(400), "api_error", false),
+            (Some(413), "api_error", false),
+            (None, "api_error", false),
+            (None, "max_turns", false),
+        ] {
+            let mut trace = Trace::default();
+            trace.observe(failed_result(status, reason), 1);
+            assert_eq!(trace.service_error(), expected, "{status:?} {reason}");
+        }
+        let mut finished = Trace::default();
+        finished.observe(json!({"type": "result", "subtype": "success"}), 1);
+        assert_eq!(finished.failure, None);
+    }
+
+    #[test]
+    fn lost_connections_are_service_errors_only_while_retrying() {
+        let retry = json!({"type": "system", "subtype": "api_retry", "attempt": 1,
+            "error_status": null, "error": "unknown"});
+        let message = |model| json!({"type": "assistant", "message": {"model": model}});
+        for (model, expected) in [("<synthetic>", true), ("claude-haiku-4-5", false)] {
+            let mut trace = Trace::default();
+            trace.observe(retry.clone(), 1);
+            trace.observe(message(model), 2);
+            trace.observe(failed_result(None, "api_error"), 3);
+            assert_eq!(trace.service_error(), expected, "{model}");
+            assert_eq!(trace.events[0]["event"], "api_retry");
+            assert_eq!(trace.events[0]["error"], "unknown");
+        }
+    }
+
+    #[test]
+    fn failure_text_reaches_the_operator_but_not_the_record() {
+        let mut trace = Trace::default();
+        assert_eq!(trace.failure_message(), "Claude Code gave no reason");
+        trace.stderr = "private: unknown option\n".into();
+        assert_eq!(trace.failure_message(), "private: unknown option");
+        trace.observe(failed_result(Some(429), "api_error"), 1);
+        assert_eq!(
+            trace.failure_message(),
+            "private limit text (api_error, 429)"
+        );
+        let stored = serde_json::to_string(&trace).unwrap();
+        assert!(!stored.to_lowercase().contains("private"), "{stored}");
+        let stored: Trace = serde_json::from_str(&stored).unwrap();
+        assert_eq!(stored.failure, trace.failure);
+        trace.timed_out = true;
+        assert_eq!(trace.failure_message(), "timed out");
     }
 
     fn call(trace: &mut Trace, id: &str, name: &str) {
