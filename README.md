@@ -316,17 +316,34 @@ made fewer native and TokenSave calls in total but used more input tokens.
 | Language detection benchmark | `benches/language_detection.rs` | Native (`tokensave-core`) |
 | Single-file C/C++ extractor micro-bench | `examples/bench_extract.rs` | Native (`tokensave-core`) |
 | Database compatibility & Turso FTS probes | `benchmarks/db-compat/` | Standalone Rust crate |
-| CPU & RAM profile contention harness | `benchmarks/cpu_profiles.py` | External / `tokensave-bench` |
-| MCP startup, idle & footprint probes | `benchmarks/mcp_startup.py`, `benchmarks/mcp_footprint.py` | External / `tokensave-bench` |
-| Resolver precision (LSP oracle) | `scripts/resolver-precision/` | External / `tokensave-bench` |
-| ABAP indexing, graph quality and retrieval | [`benchmarks/abap/`](benchmarks/abap/) | External TokenSave CLI |
-| Resource management micro-harnesses | `benchmarks/resource-management/` | Python / Rust |
-| Graphify coexistence & export probes | `scripts/graphify/`, `scripts/graphify_probe.py` | External / `tokensave-bench` |
-| Token-Savior comparison | `benchmarks/run_benchmarks.py` | External / `tokensave-bench` |
+| CPU & RAM profile contention harness | `tokensave-bench cpu-profiles` | External TokenSave CLI |
+| MCP startup, idle & footprint probes | `tokensave-bench mcp-startup`, `tokensave-bench mcp-footprint` | External TokenSave CLI |
+| MCP tool matrix on pinned repositories | `tokensave-bench mcp-probe` ([`scripts/mcp_probe/`](scripts/mcp_probe/)) | External TokenSave CLI |
+| Resolver precision (LSP oracle) | `tokensave-bench resolver-precision` ([`scripts/resolver-precision/`](scripts/resolver-precision/)) | External TokenSave CLI + language servers |
+| ABAP and Java indexing, graph quality and retrieval | [`benchmarks/abap/`](benchmarks/abap/), [`benchmarks/java/`](benchmarks/java/) | `tokensave-bench corpus` + external TokenSave CLI |
+| MCP client lifecycle tests | `src/stdio_mcp.rs` ([`MCP-LIFECYCLE.md`](benchmarks/MCP-LIFECYCLE.md)) | Real child processes |
+| Graphify coexistence & export probes | `tokensave-bench graphify-compat`, `tokensave-bench graphify-coexistence` ([`scripts/graphify/`](scripts/graphify/)) | External TokenSave CLI + Graphify |
+| Token-Savior comparison | `tokensave-bench token-savior` ([`benchmarks/token-savior/`](benchmarks/token-savior/)) | External TokenSave CLI + Token-Savior |
 | `tsbench` 96-task agent integration | `benchmarks/tsbench/` | External / `tokensave-bench` |
-| Profiler overhead harness | `scripts/profile-overhead.py` | `db_workloads` binary |
+| Profiler overhead harness | `tokensave-bench profile-overhead` | `db_workloads` binary |
 | End-to-end agent workflow harness | `scripts/agent-bench/` | Claude Code + `TOKENSAVE_BIN` |
 | Immutable historical archive & 7.19.1 baseline | `historical/` (`historical/INDEX.md`) | Read-only reference |
+
+### Profiler overhead
+
+Build the database workload executable with `cargo bench --locked --bench db_workloads --no-run`.
+Pass the executable path printed by Cargo to the runner.
+
+```bash
+cargo run --locked --bin tokensave-bench -- profile-overhead \
+  --binary /path/to/db_workloads \
+  --project benchmarks/profile-fixture \
+  --out target/profile-overhead
+```
+
+The runner records the seeded order and each fresh-process trial alongside
+`summary.json`. The current runner uses SplitMix64 for its shuffle, so use the
+recorded schedule when comparing run order with results from the Python runner.
 
 ### Call-edge probes
 
@@ -345,7 +362,8 @@ An edge passes only if both directions list the other endpoint, with the same
 file and name, as a one-hop `calls` row. Rows marked `reference_only` (an
 unresolved or ambiguous source reference) do not count, and neither do rows
 reached through trait dispatch. Any missing edge, tool error or unexpected
-response fails the run with exit code 1.
+response fails the run with exit code 1. If the build does not index a file that
+an edge names, the probe stops with exit code 2 and names the spec's `requires`.
 
 Without `--source`, the pinned commit is fetched into the scratch directory.
 `--source <clone>` exports from an existing clone after the same SHA check.
@@ -354,8 +372,9 @@ Without `--source`, the pinned commit is fetched into the scratch directory.
 
 The Rattle spec, `benchmarks/edges/rattle-examples.toml`, needs Rattle support
 from tokensave-core#111. Published Core releases do not include it yet. A plain
-build from this repository uses the published `tokensave-core = "=0.1.9"`, and
-the probe fails there, because neither endpoint is indexed.
+build from this repository uses the published `tokensave-core = "=0.1.9"`. The
+probe stops there with exit code 2 and says that the build does not index the
+sample. The full-tier CI job builds Core and MCP from `main` and runs the probe.
 
 Build the runner from a prepared source workspace instead. The preparer links
 Core and MCP as path dependencies, so their version pins do not apply. This
@@ -386,8 +405,7 @@ cargo test --tests
 
 # Python infrastructure tests
 python3 -m unittest discover -s benchmarks/tests -v
-python3 -m unittest discover -s scripts/resolver-precision -v
-python3 -m unittest discover -s scripts -p 'test_*.py' -v
+python3 -m unittest discover -s scripts/agent-bench -v
 ```
 
 ## Documentation

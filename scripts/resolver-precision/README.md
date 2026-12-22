@@ -27,27 +27,29 @@ downloads, clones, package installation, or dependency resolution; the Rust
 fixture has an empty workspace and the TypeScript and Python fixtures have no
 dependencies.
 
-Build tokensave and run:
+Run it on a built TokenSave CLI:
 
-```text
-cargo build --locked
-python3 scripts/resolver-precision/resolver_precision.py \
-  --tokensave target/debug/tokensave \
-  --output benchmarks/resolver-precision/baseline.json \
-  --markdown /tmp/resolver-precision.md
+```sh
+cargo run --release --locked --bin tokensave-bench -- resolver-precision \
+  --external-bin /path/to/tokensave --build-metadata build.json \
+  --output target/resolver-precision/result.json \
+  --markdown target/resolver-precision/result.md
 ```
+
+`build.json` describes the CLI with `build_features`, `db_backend`,
+`extraction_mode`, `lock_sha256` and `rustc`.
 
 Use `--language rust` (repeatable) for a subset. Existing output files are
 replaced. The JSON retains each raw oracle response after path normalization and
 the complete tokensave rename plan. The Markdown file is generated from the same
-aggregates. The committed narrative baseline is
-`docs/RESOLVER-PRECISION-BASELINE.md`; update it only from a complete three-
-language run and retain the generated JSON under `benchmarks/resolver-precision/`.
+aggregates. Any error exits 2 and writes no report. The archived baseline is in
+[`historical/resolver-precision/`](../../historical/resolver-precision/).
 
 Run the matching tests with:
 
 ```text
-python3 -m unittest discover -s scripts/resolver-precision
+cargo test --locked --lib resolver_precision
+cargo test --locked --lib lsp
 ```
 
 ## Method and limits

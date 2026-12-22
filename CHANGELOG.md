@@ -11,6 +11,51 @@ No benchmark release has been tagged yet. The changes below are on `main`.
 
 ### Changed
 
+- **Rust MCP probes.** Add `tokensave-bench mcp-startup`, `mcp-footprint`, and
+  `mcp-probe` for paired startup and idle measurements, payload and query
+  measurements, and the language tool matrix. They replace `mcp_startup.py`,
+  `mcp_footprint.py`, `probe.py` and `isolated.py`. The probe repositories now
+  have exact commits. `mcp-footprint` reports the `chars/4` estimate and saves the
+  raw payloads, so exact tokenizer counts can be taken from those files (Refs #23).
+- **Rust CPU and memory profile runner.** `tokensave-bench cpu-profiles` replaces
+  `cpu_profiles.py` and keeps its cases, graph checks and result fields. It
+  requires build metadata, and `--repo` now needs an exact `--rev`. The competing
+  hash load runs in Rust threads, so `peer_hashes_per_second` is not comparable
+  with earlier results (Refs #23).
+- **Rust Token-Savior comparison.** `tokensave-bench token-savior` replaces
+  `run_benchmarks.py`. Both tools now run as external MCP servers, symbols are
+  sampled from the source, and answers that are empty or about another symbol or
+  file are not timed. Direct dependents must refer to the function in the syntax
+  tree, and query times cover only answers that both tools got right. Results use
+  schema `tokensave-vs-tokensavior/4` and are not comparable with earlier ones (Refs #23).
+- **Rust resolver precision runner.** `tokensave-bench resolver-precision`
+  replaces `resolver_precision.py` with the same fixtures, scoring and result
+  fields. It also requires build metadata and records the binary, build and
+  hardware. Every language runs in its own isolated home directory (Refs #23).
+- **Rust Graphify runners.** `tokensave-bench graphify-compat` and
+  `graphify-coexistence` replace `graphify/run.py` and `graphify_probe.py` with
+  the same steps, checks and result fields. Both also require build metadata
+  (Refs #23).
+- **External CLI isolation.** `retrieval --external-bin` and the Graphify corpus
+  copy now pass the project path to `tokensave init`. Without it, the CLI reused
+  an index in a parent directory such as `/tmp`. Interrupting `tokensave-bench`
+  now also stops child processes and removes scratch directories. Corpus commands
+  no longer run through `timeout`, so `grep` samples exclude its startup.
+- **Rattle edge probe.** `edge-probe` now says when the build does not index the
+  sample instead of reporting missing edges. The full-tier CI job runs the Rattle
+  probe on Core and MCP `main`.
+- **MCP client lifecycle.** The shared Rust client caps responses at 16 MiB and
+  kills the server's process group when the session ends, on Linux and macOS. Its tests
+  replace the Python lifecycle and storage probes, whose recorded results stay
+  under `historical/` (Refs #23).
+- **Rust corpus runner.** `tokensave-bench corpus` runs the pinned ABAP and Java
+  corpora and drives the corpus correctness CI job. It retains schema 3,
+  isolated index trials, graph and retrieval checks, and baseline enforcement
+  (Refs #23).
+- **Rust profiler-overhead runner.** `tokensave-bench profile-overhead` runs
+  `db_workloads` in fresh isolated processes and retains the per-trial
+  reports, correctness checks and summary schema. The recorded schedule uses
+  the Rust runner's seeded shuffle (Refs #23).
 - **Core and MCP source benchmarks.** `cargo source-bench` and benchmark CI
   resolve the current main refs to full commits and verify a single linked
   Core checkout. The prepared workspace records both repositories, revisions,

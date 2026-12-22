@@ -4,10 +4,16 @@ Measured on 2026-10-19 using debug/full-feature builds, original commit `c7e1689
 
 Deterministic mixed Rust/Python workload: 96 source files, 40 generated functions per file; 16 files edited per incremental sync. Three repeats per case, alternating case order; two competing hash processes and an independent MCP server. `cpu_usage=performance` for all measured builds, subprocess extraction enabled. All 36 operations completed and their semantic graph signatures matched the corresponding original operation.
 
-Reproduce with the same Cargo/toolchain/feature flags for both binaries:
+Reproduce with the same Cargo/toolchain/feature flags for both binaries.
+The recorded run used `cpu_profiles.py`, which `tokensave-bench cpu-profiles` replaces.
+The Rust runner's competing hash load runs in threads, so
+`peer_hashes_per_second` is not comparable with these results. Use a release
+build of the runner. `builds.json` holds `build_features`, `db_backend`,
+`lock_sha256` and `rustc` under `baseline` and `candidate`.
 
 ```bash
-python3 benchmarks/cpu_profiles.py \
+cargo run --release --locked --bin tokensave-bench -- cpu-profiles \
+  --build-metadata builds.json \
   --baseline /tmp/tokensave-memory-baseline/tokensave \
   --candidate target/debug/tokensave --profile-field memory_usage \
   --files 96 --functions 40 --repeats 3 --output /tmp/memory-results.json

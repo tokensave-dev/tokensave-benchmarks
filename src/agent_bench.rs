@@ -11,7 +11,7 @@ use std::ffi::{OsStr, OsString};
 use std::fs::{self, File};
 use std::io::{self, BufRead, Write};
 use std::path::{Path, PathBuf};
-use std::process::{Command, Stdio};
+use std::process::{Command, Output, Stdio};
 use std::time::{Duration, Instant};
 
 use clap::{Args, Subcommand};
@@ -23,6 +23,7 @@ use tokio::io::AsyncBufReadExt;
 
 use crate::isolation::IsolatedEnv;
 use crate::manifest::{BuildInfo, HardwareInfo};
+use crate::process;
 use task::{Check, Task, TaskId};
 use trace::Trace;
 
@@ -209,15 +210,7 @@ impl PlanOptions {
             .into());
         }
         let mut reps: Vec<_> = (0..self.repetitions).collect();
-        // SplitMix64 keeps the shuffle reproducible across Rust/library versions.
-        let mut state = self.seed;
-        for i in (1..reps.len()).rev() {
-            state = state.wrapping_add(0x9e3779b97f4a7c15);
-            let mut mixed = state;
-            mixed = (mixed ^ (mixed >> 30)).wrapping_mul(0xbf58476d1ce4e5b9);
-            mixed = (mixed ^ (mixed >> 27)).wrapping_mul(0x94d049bb133111eb);
-            reps.swap(i, ((mixed ^ (mixed >> 31)) % (i as u64 + 1)) as usize);
-        }
+        crate::stats::shuffle(&mut reps, self.seed);
         let schedule = reps
             .into_iter()
             .enumerate()
@@ -580,6 +573,11 @@ impl Login {
     }
 }
 
+fn index_error(output: &Output) -> Box<dyn std::error::Error> {
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    format!("TokenSave index preparation failed: {}", stderr.trim()).into()
+}
+
 /// Measures the TokenSave server on an indexed copy of the task.
 async fn server_footprint(
     pilot: &Pilot,
@@ -591,12 +589,11 @@ async fn server_footprint(
     let directory = TempDir::with_prefix("tokensave-agent-footprint-")?;
     let cwd = directory.path();
     checkout(setup, cwd, source.as_os_str(), revision)?;
-    let status = isolated(&pilot.tokensave, &env, cwd)
-        .args(["init", "--no-git-hook"])
-        .stdout(Stdio::null())
-        .status()?;
-    if !status.success() {
-        return Err("TokenSave index preparation failed".into());
+    let mut init = isolated(&pilot.tokensave, &env, cwd);
+    init.args(["init", "--no-git-hook"]);
+    let indexed = process::output(init, process::STEP_DEADLINE).await?;
+    if !indexed.status.success() {
+        return Err(index_error(&indexed));
     }
     let mut server = isolated(&pilot.tokensave, &env, cwd);
     server
@@ -768,12 +765,11 @@ async fn run(mut pilot: Pilot) -> PilotResult<()> {
         let indexed = trial.arm.indexed();
         let index_ms = if indexed {
             let started = Instant::now();
-            let status = isolated(&pilot.tokensave, &env, cwd)
-                .args(["init", "--no-git-hook"])
-                .stdout(Stdio::null())
-                .status()?;
-            if !status.success() {
-                return Err("TokenSave index preparation failed".into());
+            let mut init = isolated(&pilot.tokensave, &env, cwd);
+            init.args(["init", "--no-git-hook"]);
+            let output = process::output(init, process::STEP_DEADLINE).await?;
+            if !output.status.success() {
+                return Err(index_error(&output));
             }
             Some(started.elapsed().as_millis())
         } else {

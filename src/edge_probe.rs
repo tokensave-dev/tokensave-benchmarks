@@ -6,9 +6,10 @@
 //! appear in both directions with the qualified endpoints (file and name).
 //! A missing edge, a tool error or an unexpected response shape fails the run.
 
-use std::io::Write;
+use std::collections::HashSet;
+use std::mem;
 use std::path::{Path, PathBuf};
-use std::process::{Command, Stdio};
+use std::process::Command;
 
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
@@ -18,6 +19,7 @@ use tokensave_mcp::mcp::handle_tool_call;
 
 use crate::isolation::IsolatedEnv;
 use crate::manifest::{BuildInfo, HardwareInfo};
+use crate::process;
 
 /// A pinned upstream sample and the call edges its index must contain.
 #[derive(Debug, Clone, Deserialize, Serialize)]
@@ -27,6 +29,9 @@ pub struct EdgeSpec {
     pub revision: String,
     /// Directory inside the repository used as the project root.
     pub subdir: String,
+    /// What the build needs to index the sample, shown when it cannot.
+    #[serde(default)]
+    pub requires: Option<String>,
     #[serde(rename = "edge")]
     pub edges: Vec<ExpectedEdge>,
 }
@@ -117,13 +122,14 @@ pub async fn run_edge_probe(
 
     let clone = match source {
         Some(path) => path.to_path_buf(),
-        None => clone_repository(&iso, &spec.repository, &spec.revision)?,
+        None => clone_repository(&iso, &spec.repository, &spec.revision).await?,
     };
-    verify_revision(&iso, &clone, &spec.revision)?;
+    verify_revision(&iso, &clone, &spec.revision).await?;
 
     let project = iso.root().join("project");
     std::fs::create_dir_all(&project).map_err(|e| format!("create project dir: {e}"))?;
-    let exported_files = export_subdir(&iso, &clone, &spec.revision, &spec.subdir, &project)?;
+    let exported_files =
+        export_subdir(&iso, &clone, &spec.revision, &spec.subdir, &project).await?;
     if exported_files == 0 {
         return Err(format!(
             "{}:{} exported no files",
@@ -137,6 +143,12 @@ pub async fn run_edge_probe(
     cg.index_all()
         .await
         .map_err(|e| format!("index_all: {e}"))?;
+    let files = cg
+        .get_all_files()
+        .await
+        .map_err(|e| format!("list indexed files: {e}"))?;
+    let indexed: HashSet<&str> = files.iter().map(|file| file.path.as_str()).collect();
+    check_support(spec, &project, &indexed, &build.core_version)?;
     let indexed_nodes = cg.get_all_nodes().await.map(|n| n.len()).unwrap_or(0);
 
     let mut edges = Vec::new();
@@ -158,6 +170,33 @@ pub async fn run_edge_probe(
     })
 }
 
+/// Fails when the build does not index a file that an edge names. Looking for
+/// the edge would then only report it as missing.
+fn check_support(
+    spec: &EdgeSpec,
+    project: &Path,
+    indexed: &HashSet<&str>,
+    core_version: &str,
+) -> Result<(), String> {
+    for edge in &spec.edges {
+        for endpoint in [&edge.caller, &edge.callee] {
+            let (file, _) = split_endpoint(endpoint)?;
+            if !project.join(file).is_file() {
+                return Err(format!("the pinned sample has no file {file}"));
+            }
+            if !indexed.contains(file) {
+                let mut message =
+                    format!("this build (tokensave-core {core_version}) does not index {file}");
+                if let Some(requires) = &spec.requires {
+                    message.push_str(&format!("; the sample requires {requires}"));
+                }
+                return Err(message);
+            }
+        }
+    }
+    Ok(())
+}
+
 impl EdgeCheck {
     pub fn passed(&self) -> bool {
         self.found_by_callers && self.found_by_callees && self.errors.is_empty()
@@ -173,8 +212,10 @@ fn git(iso: &IsolatedEnv, dir: Option<&Path>) -> Command {
     cmd
 }
 
-fn run(cmd: &mut Command, what: &str) -> Result<Vec<u8>, String> {
-    let out = cmd.output().map_err(|e| format!("spawn {what}: {e}"))?;
+async fn run(command: &mut Command, what: &str) -> Result<Vec<u8>, String> {
+    let program = command.get_program().to_owned();
+    let command = mem::replace(command, Command::new(program));
+    let out = process::output(command, process::STEP_DEADLINE).await?;
     if !out.status.success() {
         return Err(format!(
             "{what} failed ({}): {}",
@@ -185,22 +226,24 @@ fn run(cmd: &mut Command, what: &str) -> Result<Vec<u8>, String> {
     Ok(out.stdout)
 }
 
-fn clone_repository(iso: &IsolatedEnv, url: &str, revision: &str) -> Result<PathBuf, String> {
+async fn clone_repository(iso: &IsolatedEnv, url: &str, revision: &str) -> Result<PathBuf, String> {
     let dir = iso.root().join("source");
-    run(git(iso, None).args(["init", "-q"]).arg(&dir), "git init")?;
+    run(git(iso, None).args(["init", "-q"]).arg(&dir), "git init").await?;
     run(
         git(iso, Some(&dir)).args(["fetch", "-q", "--depth", "1", url, revision]),
         "git fetch of the pinned revision",
-    )?;
+    )
+    .await?;
     Ok(dir)
 }
 
-fn verify_revision(iso: &IsolatedEnv, clone: &Path, revision: &str) -> Result<(), String> {
+async fn verify_revision(iso: &IsolatedEnv, clone: &Path, revision: &str) -> Result<(), String> {
     let spec = format!("{revision}^{{commit}}");
     let out = run(
         git(iso, Some(clone)).args(["rev-parse", "--verify", "--quiet", &spec]),
         "git rev-parse of the pinned revision",
-    )?;
+    )
+    .await?;
     let resolved = String::from_utf8_lossy(&out).trim().to_string();
     if resolved != revision {
         return Err(format!("pinned revision {revision} resolved to {resolved}"));
@@ -210,7 +253,7 @@ fn verify_revision(iso: &IsolatedEnv, clone: &Path, revision: &str) -> Result<()
 
 /// Exports `revision:subdir` into `dest` with `git archive` and returns the
 /// number of files written.
-fn export_subdir(
+async fn export_subdir(
     iso: &IsolatedEnv,
     clone: &Path,
     revision: &str,
@@ -218,32 +261,18 @@ fn export_subdir(
     dest: &Path,
 ) -> Result<usize, String> {
     let tree = format!("{revision}:{subdir}");
-    let archive = run(
-        git(iso, Some(clone)).args(["archive", "--format=tar", &tree]),
+    let archive = iso.root().join("source.tar");
+    run(
+        git(iso, Some(clone))
+            .args(["archive", "--format=tar", "--output"])
+            .arg(&archive)
+            .arg(&tree),
         "git archive",
-    )?;
-    let mut tar = Command::new("tar")
-        .arg("-xf")
-        .arg("-")
-        .arg("-C")
-        .arg(dest)
-        .stdin(Stdio::piped())
-        .stderr(Stdio::piped())
-        .spawn()
-        .map_err(|e| format!("spawn tar: {e}"))?;
-    tar.stdin
-        .take()
-        .ok_or("tar stdin unavailable")?
-        .write_all(&archive)
-        .map_err(|e| format!("write archive to tar: {e}"))?;
-    let out = tar.wait_with_output().map_err(|e| format!("tar: {e}"))?;
-    if !out.status.success() {
-        return Err(format!(
-            "tar failed ({}): {}",
-            out.status,
-            String::from_utf8_lossy(&out.stderr).trim()
-        ));
-    }
+    )
+    .await?;
+    let mut tar = Command::new("tar");
+    tar.arg("-xf").arg(&archive).arg("-C").arg(dest);
+    run(&mut tar, "tar").await?;
     count_files(dest).map_err(|e| format!("count exported files: {e}"))
 }
 
@@ -524,6 +553,7 @@ mod tests {
             repository: "https://example.invalid/none.git".into(),
             revision: "3237c1496bb7566637d2bacf51c67d8c984d4e56".into(),
             subdir: "s".into(),
+            requires: None,
             edges: vec![],
         };
         let rt = tokio::runtime::Builder::new_current_thread()
@@ -548,11 +578,46 @@ mod tests {
     }
 
     #[test]
+    fn an_unindexed_sample_is_reported_with_its_requirement() -> std::io::Result<()> {
+        let project = tempfile::tempdir()?;
+        for file in ["a.rt", "b.rt"] {
+            std::fs::write(project.path().join(file), "")?;
+        }
+        let mut spec = EdgeSpec {
+            repository: "r".into(),
+            revision: "3237c1496bb7566637d2bacf51c67d8c984d4e56".into(),
+            subdir: "s".into(),
+            requires: Some("grammar X".into()),
+            edges: vec![ExpectedEdge {
+                caller: "a.rt::f".into(),
+                callee: "b.rt::g".into(),
+            }],
+        };
+        let check = |spec: &EdgeSpec, indexed: &[&str]| {
+            check_support(spec, project.path(), &indexed.iter().copied().collect(), "0.1.9")
+        };
+        assert_eq!(check(&spec, &["a.rt", "b.rt"]), Ok(()));
+        assert_eq!(
+            check(&spec, &["a.rt"]),
+            Err("this build (tokensave-core 0.1.9) does not index b.rt; \
+                 the sample requires grammar X"
+                .into())
+        );
+        spec.edges[0].callee = "missing.rt::g".into();
+        assert_eq!(
+            check(&spec, &["a.rt"]),
+            Err("the pinned sample has no file missing.rt".into())
+        );
+        Ok(())
+    }
+
+    #[test]
     fn specs_need_a_full_sha_and_qualified_endpoints() {
         let mut spec = EdgeSpec {
             repository: "r".into(),
             revision: "3237c14".into(),
             subdir: "s".into(),
+            requires: None,
             edges: vec![ExpectedEdge {
                 caller: "a.rt::f".into(),
                 callee: "b.rt::g".into(),
