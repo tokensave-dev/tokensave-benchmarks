@@ -11,6 +11,10 @@ No benchmark release has been tagged yet. The changes below are on `main`.
 
 ### Changed
 
+- **Agent pilot failure reasons.** A failed preflight or trial now prints Claude Code's
+  message, and the record keeps its error codes in `failure`. Login, usage limit, server
+  and connection errors are now `harness_error` and stop the run. They were counted as
+  `agent_failed` against the arm. API retries are recorded as events (Refs #3).
 - **Rust MCP probes.** Add `tokensave-bench mcp-startup`, `mcp-footprint`, and
   `mcp-probe` for paired startup and idle measurements, payload and query
   measurements, and the language tool matrix. They replace `mcp_startup.py`,

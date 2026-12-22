@@ -12,6 +12,7 @@ use std::fs::{self, File};
 use std::io::{self, BufRead, Write};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output, Stdio};
+use std::sync::{Arc, Mutex, PoisonError};
 use std::time::{Duration, Instant};
 
 use clap::{Args, Subcommand};
@@ -19,7 +20,8 @@ use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
 use tempfile::TempDir;
-use tokio::io::AsyncBufReadExt;
+use tokio::io::{AsyncBufReadExt, AsyncRead, AsyncReadExt};
+use tokio::task::JoinHandle;
 
 use crate::isolation::IsolatedEnv;
 use crate::manifest::{BuildInfo, HardwareInfo};
@@ -28,8 +30,14 @@ use task::{Check, Task, TaskId};
 use trace::Trace;
 
 const TREATMENT_MISMATCH: &str = "mcp_treatment_mismatch";
-/// The grader failed for a reason unrelated to the patch.
+/// The grader, the API or the session's setup failed for a reason unrelated to
+/// the arm.
 const HARNESS_ERROR: &str = "harness_error";
+
+/// Most bytes of Claude Code's stderr kept to explain a failed session.
+const MAX_STDERR_BYTES: usize = 4096;
+/// How long to wait for the rest of stderr after the session ends.
+const STDERR_GRACE: Duration = Duration::from_millis(500);
 
 type PilotResult<T> = Result<T, Box<dyn std::error::Error>>;
 
@@ -571,6 +579,11 @@ impl Login {
     fn bare(&self) -> bool {
         self.variable == Self::API_KEY
     }
+
+    /// Removes the credential from text that is shown to the operator.
+    fn redact(&self, text: &str) -> String {
+        text.replace(self.value.to_string_lossy().as_ref(), "[login]")
+    }
 }
 
 fn index_error(output: &Output) -> Box<dyn std::error::Error> {
@@ -739,15 +752,13 @@ async fn run(mut pilot: Pilot) -> PilotResult<()> {
     )
     .await?;
     let mut charged = preflight.charge(pilot.plan.trial_budget());
-    let verified = preflight.finished()
-        && preflight.answer.trim() == "NONE"
-        && preflight.treatment_matches(Arm::Baseline) == Some(true);
+    let problem = preflight_problem(&preflight).map(|text| login.redact(&text));
     write_record(
         &mut out,
-        &json!({"preflight_verified": verified, "charged_cents": charged}),
+        &preflight_record(&preflight, problem.is_none(), charged),
     )?;
-    if !verified {
-        return Err("instruction-isolation preflight failed; check API access, CLI version and managed settings".into());
+    if let Some(problem) = problem {
+        return Err(format!("preflight failed: {problem}").into());
     }
     let expected_version = pilot.expect_claude_version.as_deref();
     check_session_version(expected_version, pilot.plan.model, &preflight)?;
@@ -785,7 +796,9 @@ async fn run(mut pilot: Pilot) -> PilotResult<()> {
         let mut answer_score = None;
         let mut test_score = None;
         let version_check = check_session_version(expected_version, pilot.plan.model, &metrics);
-        let outcome = if version_check.is_err() {
+        let service_error = metrics.service_error();
+        let failure = (!metrics.finished()).then(|| login.redact(&metrics.failure_message()));
+        let outcome = if version_check.is_err() || service_error {
             HARNESS_ERROR
         } else if !metrics.finished() {
             "agent_failed"
@@ -833,7 +846,20 @@ async fn run(mut pilot: Pilot) -> PilotResult<()> {
                 metrics,
             },
         )?;
-        eprintln!("repetition {} {:?}: {outcome}", trial.repetition, trial.arm);
+        let detail = failure
+            .as_ref()
+            .map(|reason| format!(": {reason}"))
+            .unwrap_or_default();
+        eprintln!(
+            "repetition {} {:?}: {outcome}{detail}",
+            trial.repetition, trial.arm
+        );
+        if service_error {
+            return Err(format!(
+                "stopped because the API failed{detail}. Completed records are in the output file"
+            )
+            .into());
+        }
         version_check?;
         if outcome == HARNESS_ERROR {
             return Err(
@@ -847,6 +873,82 @@ async fn run(mut pilot: Pilot) -> PilotResult<()> {
         return Err("reported estimated spend exceeded the total budget".into());
     }
     Ok(())
+}
+
+/// Why the preflight does not allow trials to start, or `None` if it does.
+fn preflight_problem(preflight: &Trace) -> Option<String> {
+    if !preflight.finished() {
+        Some(preflight.failure_message())
+    } else if preflight.answer.trim() != "NONE" {
+        Some(format!(
+            "expected the answer NONE, which means that no instructions were loaded. \
+             Check managed settings. The agent answered: {}",
+            preflight.answer.trim()
+        ))
+    } else if preflight.treatment_matches(Arm::Baseline) != Some(true) {
+        Some("TokenSave was available without being configured, or no session started".into())
+    } else {
+        None
+    }
+}
+
+/// The preflight's line in the result file. Holds no message text.
+fn preflight_record(preflight: &Trace, verified: bool, charged_cents: u64) -> Value {
+    let mut record = json!({"preflight_verified": verified, "charged_cents": charged_cents});
+    if let Some(failure) = &preflight.failure {
+        record["failure"] = json!(failure);
+    }
+    let retries = preflight.api_retries();
+    if !retries.is_empty() {
+        record["api_retries"] = json!(retries);
+    }
+    record
+}
+
+/// Drains the agent's stderr and keeps its start in memory. It never reaches
+/// the disk, because it can hold account details.
+struct StderrReader {
+    kept: Arc<Mutex<Vec<u8>>>,
+    task: JoinHandle<()>,
+}
+
+impl StderrReader {
+    fn spawn(mut stderr: impl AsyncRead + Unpin + Send + 'static) -> Self {
+        let kept = Arc::new(Mutex::new(Vec::new()));
+        let shared = Arc::clone(&kept);
+        let task = tokio::spawn(async move {
+            let mut chunk = [0; 1024];
+            // Keep reading past the limit so that the agent never blocks.
+            while let Ok(count @ 1..) = stderr.read(&mut chunk).await {
+                let mut kept = shared.lock().unwrap_or_else(PoisonError::into_inner);
+                let room = MAX_STDERR_BYTES - kept.len();
+                kept.extend_from_slice(&chunk[..count.min(room)]);
+            }
+        });
+        Self { kept, task }
+    }
+
+    /// Returns the kept text without the login value. A child process that
+    /// outlives the agent can hold the pipe open, so the wait is limited.
+    async fn finish(mut self, login: &Login) -> String {
+        if tokio::time::timeout(STDERR_GRACE, &mut self.task)
+            .await
+            .is_err()
+        {
+            self.task.abort();
+        }
+        let kept = self.kept.lock().unwrap_or_else(PoisonError::into_inner);
+        let mut text = login.redact(&String::from_utf8_lossy(&kept));
+        if kept.len() == MAX_STDERR_BYTES {
+            // The limit may have cut a login value short.
+            let mut end = text.len().saturating_sub(login.value.len());
+            while !text.is_char_boundary(end) {
+                end -= 1;
+            }
+            text.truncate(end);
+        }
+        text
+    }
 }
 
 async fn run_agent(
@@ -935,11 +1037,12 @@ async fn run_agent(
     if let Some(rules) = rules {
         command.args(["--append-system-prompt", rules]);
     }
-    command.stdout(Stdio::piped()).stderr(Stdio::null());
+    command.stdout(Stdio::piped()).stderr(Stdio::piped());
     let started = Instant::now();
     let mut child = tokio::process::Command::from(command)
         .kill_on_drop(true)
         .spawn()?;
+    let stderr = StderrReader::spawn(child.stderr.take().ok_or("missing agent stderr")?);
     let mut lines =
         tokio::io::BufReader::new(child.stdout.take().ok_or("missing agent stdout")?).lines();
     let mut trace = Trace::default();
@@ -960,6 +1063,7 @@ async fn run_agent(
         }
     }
     trace.wall_ms = started.elapsed().as_millis();
+    trace.stderr = stderr.finish(login).await;
     trace.mark_native_follow_up();
     Ok(trace)
 }
@@ -1147,6 +1251,87 @@ mod tests {
         assert!(check_session_version(Some("2.1.354"), haiku, &trace).is_ok());
         trace.claude_version = Some("2.1.355".into());
         assert!(check_session_version(Some("2.1.354"), haiku, &trace).is_err());
+    }
+
+    #[test]
+    fn preflight_names_the_check_that_failed() {
+        let mut trace = Trace::default();
+        trace.stderr = "error: unknown option".into();
+        assert_eq!(
+            preflight_problem(&trace).as_deref(),
+            Some("error: unknown option")
+        );
+        trace.exit_ok = true;
+        trace.observe(
+            json!({"type": "result", "subtype": "success", "result": "# Rules"}),
+            1,
+        );
+        assert!(preflight_problem(&trace).unwrap().ends_with("# Rules"));
+        trace.answer = "NONE\n".into();
+        assert!(preflight_problem(&trace).unwrap().contains("TokenSave"));
+        trace.observe(json!({"type": "system", "subtype": "init"}), 2);
+        assert_eq!(preflight_problem(&trace), None);
+    }
+
+    #[test]
+    fn preflight_record_keeps_retries_and_codes_without_text() {
+        let mut trace = Trace::default();
+        assert_eq!(
+            preflight_record(&trace, true, 1),
+            json!({"preflight_verified": true, "charged_cents": 1})
+        );
+        trace.observe(
+            json!({"type": "system", "subtype": "api_retry", "attempt": 1,
+                "error_status": 429, "error": "rate_limit"}),
+            5,
+        );
+        trace.observe(
+            json!({"type": "result", "subtype": "success", "is_error": true,
+                "terminal_reason": "api_error", "api_error_status": 429,
+                "result": "private limit text", "errors": ["private detail"]}),
+            9,
+        );
+        let record = preflight_record(&trace, false, 0);
+        assert_eq!(
+            record["api_retries"],
+            json!([{"event": "api_retry", "t_ms": 5, "attempt": 1,
+                "status": 429, "error": "rate_limit"}])
+        );
+        assert_eq!(record["failure"]["service_error"], true);
+        assert!(!record.to_string().contains("private"), "{record}");
+    }
+
+    fn test_login() -> Login {
+        Login {
+            variable: Login::TOKEN,
+            value: "test-login".into(),
+        }
+    }
+
+    #[tokio::test]
+    async fn stderr_is_bounded_and_omits_the_login() {
+        // The second login value is cut by the limit.
+        let filler = "x".repeat(MAX_STDERR_BYTES - "bad test-login ".len() - 5);
+        let input = format!("bad test-login {filler}test-login{}", "y".repeat(100_000));
+        let text = StderrReader::spawn(io::Cursor::new(input.into_bytes()))
+            .finish(&test_login())
+            .await;
+        assert!(text.starts_with("bad [login] x"));
+        assert!(text.ends_with('x'), "{text}");
+        assert!(text.len() <= MAX_STDERR_BYTES);
+    }
+
+    #[tokio::test]
+    async fn stderr_held_open_by_another_process_does_not_block() {
+        let (mut writer, reader) = tokio::io::duplex(64);
+        tokio::io::AsyncWriteExt::write_all(&mut writer, b"unknown option")
+            .await
+            .unwrap();
+        let started = Instant::now();
+        let text = StderrReader::spawn(reader).finish(&test_login()).await;
+        assert_eq!(text, "unknown option");
+        assert!(started.elapsed() < 10 * STDERR_GRACE);
+        drop(writer);
     }
 
     #[test]
