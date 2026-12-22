@@ -296,6 +296,7 @@ made fewer native and TokenSave calls in total but used more input tokens.
 | Held-out A/B agent pilot | `src/agent_bench/` (`tokensave-bench agent`) | Claude Code + TokenSave CLI |
 | Retrieval multi-repo shell harness + summarizer | `benchmarks/retrieval/` | `tokensave-bench` or `TOKENSAVE_BIN` |
 | Default query dataset | `benchmarks/queries/default.toml` | Shared |
+| Pinned call-edge probes (`tokensave-bench edge-probe`) | `benchmarks/edges/` | Native, full tier |
 | Criterion large-repo micro-benchmarks | `benches/large_repos.rs` | Native (`tokensave-core` + `tokensave-mcp`) |
 | Database workload latency harness | `benches/db_workloads/` | Native (`tokensave-core`) |
 | Language detection benchmark | `benches/language_detection.rs` | Native (`tokensave-core`) |
@@ -312,6 +313,67 @@ made fewer native and TokenSave calls in total but used more input tokens.
 | Profiler overhead harness | `scripts/profile-overhead.py` | `db_workloads` binary |
 | End-to-end agent workflow harness | `scripts/agent-bench/` | Claude Code + `TOKENSAVE_BIN` |
 | Immutable historical archive & 7.19.1 baseline | `historical/` (`historical/INDEX.md`) | Read-only reference |
+
+### Call-edge probes
+
+`tokensave-bench edge-probe` checks that a pinned upstream sample indexes with
+the call edges its spec lists.
+
+1. It verifies the full commit SHA.
+2. It exports the spec's subdirectory with `git archive` into a fresh isolated
+   project.
+3. It indexes the project in-process. A build without the `full` tier is
+   refused.
+4. It asks `tokensave_callers` and `tokensave_callees` about each edge, with
+   `resolve_dispatch: false`.
+
+An edge passes only if both directions list the other endpoint, with the same
+file and name, as a one-hop `calls` row. Rows marked `reference_only` (an
+unresolved or ambiguous source reference) do not count, and neither do rows
+reached through trait dispatch. Any missing edge, tool error or unexpected
+response fails the run with exit code 1.
+
+Without `--source`, the pinned commit is fetched into the scratch directory.
+`--source <clone>` exports from an existing clone after the same SHA check.
+
+#### Rattle
+
+The Rattle spec, `benchmarks/edges/rattle-examples.toml`, needs Rattle support
+from tokensave-core#111 (`9d52a569c02ea61e35606de66b9f6a07e0dbb3ef`). No
+published Core includes it yet. A plain build from this repository uses
+`tokensave-core = "=0.1.9"`, and the probe fails there, because neither
+endpoint is indexed.
+
+#111 declares version 0.1.10, while the pinned `tokensave-mcp` 0.2.6 requires
+`tokensave-core = "=0.1.9"`. A Cargo source override is used only if its
+version satisfies both pins. The tested positive run therefore relabels an
+exported copy of that Core as 0.1.9 and patches it in as a path dependency.
+The override rewrites `Cargo.lock`, so the build runs in a temporary clone of
+this repository. Your checkout and its lockfile are never touched:
+
+```sh
+CORE_REV=9d52a569c02ea61e35606de66b9f6a07e0dbb3ef
+CORE_DIR=$(mktemp -d)   # exported Core #111, relabelled
+BENCH_DIR=$(mktemp -d)  # throwaway clone of this repository
+git -C <tokensave-core clone> rev-parse --verify "$CORE_REV^{commit}"
+git -C <tokensave-core clone> archive "$CORE_REV" | tar -x -C "$CORE_DIR"
+sed -i '0,/^version = "0.1.10"/s//version = "0.1.9"/' "$CORE_DIR/Cargo.toml"
+git clone -q <this repository> "$BENCH_DIR"
+cd "$BENCH_DIR"
+TOKENSAVE_BENCH_CORE_REVISION=$CORE_REV cargo build --bin tokensave-bench \
+  --config "patch.crates-io.tokensave-core.path=\"$CORE_DIR\""
+./target/debug/tokensave-bench edge-probe \
+  --spec benchmarks/edges/rattle-examples.toml --out-json edge.json --out-md edge.md
+```
+
+`git clone` copies only committed files, so commit the revision you want to
+test first. Delete both directories afterwards. Set `CARGO_TARGET_DIR` to an
+existing target directory to reuse compiled dependencies.
+
+The result's `build` section records the override: `core_source` is `path`
+and `core_revision` is the #111 commit. `core_version` reads `0.1.9` only
+because of the relabel. Once a Core release includes #111 and MCP accepts it,
+a pin bump replaces this recipe.
 
 ## Running Infrastructure Tests
 
