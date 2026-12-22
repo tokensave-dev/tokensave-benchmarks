@@ -112,7 +112,8 @@ impl Server {
             mut sampler,
             ..
         } = self;
-        let stopped = client.shutdown(Duration::from_secs(15)).await;
+        // The guard keeps surviving workers in place until they are counted.
+        let (stopped, _group) = client.stop(Duration::from_secs(15)).await;
         let samples = sampler
             .finish()
             .map_err(|_| "MCP resource sampler panicked")?;

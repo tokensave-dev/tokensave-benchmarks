@@ -6,9 +6,9 @@
 //! appear in both directions with the qualified endpoints (file and name).
 //! A missing edge, a tool error or an unexpected response shape fails the run.
 
-use std::io::Write;
+use std::mem;
 use std::path::{Path, PathBuf};
-use std::process::{Command, Stdio};
+use std::process::Command;
 
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
@@ -18,6 +18,7 @@ use tokensave_mcp::mcp::handle_tool_call;
 
 use crate::isolation::IsolatedEnv;
 use crate::manifest::{BuildInfo, HardwareInfo};
+use crate::process;
 
 /// A pinned upstream sample and the call edges its index must contain.
 #[derive(Debug, Clone, Deserialize, Serialize)]
@@ -117,13 +118,14 @@ pub async fn run_edge_probe(
 
     let clone = match source {
         Some(path) => path.to_path_buf(),
-        None => clone_repository(&iso, &spec.repository, &spec.revision)?,
+        None => clone_repository(&iso, &spec.repository, &spec.revision).await?,
     };
-    verify_revision(&iso, &clone, &spec.revision)?;
+    verify_revision(&iso, &clone, &spec.revision).await?;
 
     let project = iso.root().join("project");
     std::fs::create_dir_all(&project).map_err(|e| format!("create project dir: {e}"))?;
-    let exported_files = export_subdir(&iso, &clone, &spec.revision, &spec.subdir, &project)?;
+    let exported_files =
+        export_subdir(&iso, &clone, &spec.revision, &spec.subdir, &project).await?;
     if exported_files == 0 {
         return Err(format!(
             "{}:{} exported no files",
@@ -173,8 +175,10 @@ fn git(iso: &IsolatedEnv, dir: Option<&Path>) -> Command {
     cmd
 }
 
-fn run(cmd: &mut Command, what: &str) -> Result<Vec<u8>, String> {
-    let out = cmd.output().map_err(|e| format!("spawn {what}: {e}"))?;
+async fn run(command: &mut Command, what: &str) -> Result<Vec<u8>, String> {
+    let program = command.get_program().to_owned();
+    let command = mem::replace(command, Command::new(program));
+    let out = process::output(command, process::STEP_DEADLINE).await?;
     if !out.status.success() {
         return Err(format!(
             "{what} failed ({}): {}",
@@ -185,22 +189,24 @@ fn run(cmd: &mut Command, what: &str) -> Result<Vec<u8>, String> {
     Ok(out.stdout)
 }
 
-fn clone_repository(iso: &IsolatedEnv, url: &str, revision: &str) -> Result<PathBuf, String> {
+async fn clone_repository(iso: &IsolatedEnv, url: &str, revision: &str) -> Result<PathBuf, String> {
     let dir = iso.root().join("source");
-    run(git(iso, None).args(["init", "-q"]).arg(&dir), "git init")?;
+    run(git(iso, None).args(["init", "-q"]).arg(&dir), "git init").await?;
     run(
         git(iso, Some(&dir)).args(["fetch", "-q", "--depth", "1", url, revision]),
         "git fetch of the pinned revision",
-    )?;
+    )
+    .await?;
     Ok(dir)
 }
 
-fn verify_revision(iso: &IsolatedEnv, clone: &Path, revision: &str) -> Result<(), String> {
+async fn verify_revision(iso: &IsolatedEnv, clone: &Path, revision: &str) -> Result<(), String> {
     let spec = format!("{revision}^{{commit}}");
     let out = run(
         git(iso, Some(clone)).args(["rev-parse", "--verify", "--quiet", &spec]),
         "git rev-parse of the pinned revision",
-    )?;
+    )
+    .await?;
     let resolved = String::from_utf8_lossy(&out).trim().to_string();
     if resolved != revision {
         return Err(format!("pinned revision {revision} resolved to {resolved}"));
@@ -210,7 +216,7 @@ fn verify_revision(iso: &IsolatedEnv, clone: &Path, revision: &str) -> Result<()
 
 /// Exports `revision:subdir` into `dest` with `git archive` and returns the
 /// number of files written.
-fn export_subdir(
+async fn export_subdir(
     iso: &IsolatedEnv,
     clone: &Path,
     revision: &str,
@@ -218,32 +224,18 @@ fn export_subdir(
     dest: &Path,
 ) -> Result<usize, String> {
     let tree = format!("{revision}:{subdir}");
-    let archive = run(
-        git(iso, Some(clone)).args(["archive", "--format=tar", &tree]),
+    let archive = iso.root().join("source.tar");
+    run(
+        git(iso, Some(clone))
+            .args(["archive", "--format=tar", "--output"])
+            .arg(&archive)
+            .arg(&tree),
         "git archive",
-    )?;
-    let mut tar = Command::new("tar")
-        .arg("-xf")
-        .arg("-")
-        .arg("-C")
-        .arg(dest)
-        .stdin(Stdio::piped())
-        .stderr(Stdio::piped())
-        .spawn()
-        .map_err(|e| format!("spawn tar: {e}"))?;
-    tar.stdin
-        .take()
-        .ok_or("tar stdin unavailable")?
-        .write_all(&archive)
-        .map_err(|e| format!("write archive to tar: {e}"))?;
-    let out = tar.wait_with_output().map_err(|e| format!("tar: {e}"))?;
-    if !out.status.success() {
-        return Err(format!(
-            "tar failed ({}): {}",
-            out.status,
-            String::from_utf8_lossy(&out.stderr).trim()
-        ));
-    }
+    )
+    .await?;
+    let mut tar = Command::new("tar");
+    tar.arg("-xf").arg(&archive).arg("-C").arg(dest);
+    run(&mut tar, "tar").await?;
     count_files(dest).map_err(|e| format!("count exported files: {e}"))
 }
 

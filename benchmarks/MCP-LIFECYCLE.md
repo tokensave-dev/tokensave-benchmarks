@@ -7,20 +7,25 @@ in `src/stdio_mcp.rs`.
   covers blocked writes and partial reads. A timed-out request ends the session.
 - A response line may have at most 16 MiB.
 - The server leads its own process group. Shutdown closes stdin and waits for the
-  server to exit and close stdout. On Linux, any other end of the session kills
-  the whole group, including descendants that hold stdout open.
-- After a clean exit the group is left alone, so `mcp-startup` can detect
-  descendants that survived.
+  server to exit and close stdout. On Linux, the whole group is killed when the
+  session ends, also after a clean exit, because a worker can outlive its server.
+- `mcp-startup` first checks which sampled workers survived a clean exit. It
+  reports them as a failure, then kills the group.
 
 A descendant that leaves the process group is not contained, and killing the
 runner itself with SIGKILL skips its cleanup. The server normally exits then,
 because its stdin closes.
+
+Other external commands use the helper in `src/process.rs`, which also runs each
+one in its own process group. Interrupting the runner kills these groups. The Git
+commands of `tokensave-bench agent` are an exception: they finish first.
 
 The tests run real child processes and check that no member of the group stays
 alive.
 
 ```sh
 cargo test --locked --lib stdio_mcp
+cargo test --locked --lib process
 ```
 
 ## Earlier Python client

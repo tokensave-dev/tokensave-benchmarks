@@ -9,7 +9,7 @@ use tokio::io::{AsyncBufReadExt, AsyncReadExt, AsyncWriteExt, BufReader};
 use tokio::process::{Child, ChildStdin, ChildStdout};
 use tokio::time;
 
-use crate::stdio_mcp::ProcessGroup;
+use crate::process::{self, ProcessGroup};
 
 type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 
@@ -27,14 +27,7 @@ pub(crate) struct LspClient {
 impl LspClient {
     pub(crate) fn spawn(mut command: Command) -> Result<Self> {
         command.stdin(Stdio::piped()).stdout(Stdio::piped());
-        #[cfg(unix)]
-        std::os::unix::process::CommandExt::process_group(&mut command, 0);
-        let program = command.get_program().to_string_lossy().into_owned();
-        let mut child = tokio::process::Command::from(command)
-            .kill_on_drop(true)
-            .spawn()
-            .map_err(|error| format!("spawn {program}: {error}"))?;
-        let group = ProcessGroup::new(child.id());
+        let (mut child, group) = process::spawn(command)?;
         let input = child.stdin.take().ok_or("child stdin unavailable")?;
         let output = child.stdout.take().ok_or("child stdout unavailable")?;
         Ok(Self {

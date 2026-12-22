@@ -12,6 +12,7 @@ use serde_json::{json, Map, Value};
 
 use crate::isolation::IsolatedEnv;
 use crate::manifest::{file_sha256, BuildInfo, HardwareInfo};
+use crate::process;
 use crate::stats::median;
 use crate::stdio_mcp::{response_error, StdioMcp};
 
@@ -147,14 +148,7 @@ pub(crate) fn isolated_git(iso: &IsolatedEnv, cwd: &Path) -> Command {
 pub(crate) async fn checked_output(command: &mut Command) -> Result<String> {
     let program = command.get_program().to_string_lossy().into_owned();
     let command = std::mem::replace(command, Command::new(&program));
-    let output = tokio::time::timeout(
-        Duration::from_secs(600),
-        tokio::process::Command::from(command)
-            .kill_on_drop(true)
-            .output(),
-    )
-    .await
-    .map_err(|_| format!("{program} timed out"))??;
+    let output = process::output(command, Duration::from_secs(600)).await?;
     if !output.status.success() {
         return Err(format!(
             "{program} exited {}: {}",

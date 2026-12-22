@@ -123,7 +123,7 @@ pub(super) async fn measure(
                     Err(failure) => failures.push(failure),
                 }
             } else {
-                let evidence = git(iso, project, grep_args.iter().copied())?;
+                let evidence = git(iso, project, grep_args.iter().copied()).await?;
                 let elapsed_ms = started.elapsed().as_secs_f64() * 1000.0;
                 if !grep_expected
                     .iter()

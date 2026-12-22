@@ -25,6 +25,7 @@ use crate::manifest::{
     build_manifest, detect_external_execution, git_stdout, native_execution, query_db_info,
     DatasetRevision, RunManifest,
 };
+use crate::process;
 
 /// Embedded default retrieval query set (identical to `benchmarks/queries/default.toml`).
 pub const DEFAULT_QUERIES_TOML: &str = include_str!("../benchmarks/queries/default.toml");
@@ -362,8 +363,8 @@ pub async fn run_retrieval_suite(
                 .arg("--cpu-usage")
                 .arg(cpu_usage_str)
                 .current_dir(&work_project);
-            let init_out = init_cmd
-                .output()
+            let init_out = process::output(init_cmd, process::STEP_DEADLINE)
+                .await
                 .map_err(|e| format!("spawn {} init: {e}", bin.display()))?;
             let index_s = start.elapsed().as_secs_f64();
             if !init_out.status.success() {
@@ -392,8 +393,8 @@ pub async fn run_retrieval_suite(
             if let Some(qp) = queries_path {
                 bench_cmd.arg("--queries").arg(qp);
             }
-            let bench_out = bench_cmd
-                .output()
+            let bench_out = process::output(bench_cmd, process::STEP_DEADLINE)
+                .await
                 .map_err(|e| format!("spawn {} bench: {e}", bin.display()))?;
             if !bench_out.status.success() {
                 samples.push(RetrievalRunSample {
@@ -521,7 +522,7 @@ pub async fn run_retrieval_suite(
         graph_hashes.is_empty() || graph_hashes.windows(2).all(|w| w[0] == w[1]);
 
     let execution = match external_bin {
-        Some(bin) => detect_external_execution(bin),
+        Some(bin) => detect_external_execution(bin).await,
         None => native_execution(),
     };
     let disclosures = vec![

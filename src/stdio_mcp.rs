@@ -9,6 +9,7 @@ use tokio::process::{Child, ChildStdin, ChildStdout};
 use tokio::time::timeout;
 
 use crate::isolation::IsolatedEnv;
+use crate::process::{self, ProcessGroup};
 
 /// Longest accepted response line. A server that never ends a line would
 /// otherwise fill the runner's memory until the deadline.
@@ -16,8 +17,8 @@ const MAX_RESPONSE_BYTES: u64 = 16 * 1024 * 1024;
 
 /// One external stdio MCP server.
 ///
-/// The server leads its own process group. Unless it shuts down cleanly, the
-/// whole group is killed, so its descendants cannot outlive the session.
+/// The server leads its own process group, which is killed when the session ends,
+/// so its descendants cannot outlive it.
 pub(crate) struct StdioMcp {
     group: ProcessGroup,
     child: Child,
@@ -63,14 +64,7 @@ impl StdioMcp {
     /// Starts a server whose command line is already complete.
     pub(crate) fn spawn_server(mut command: Command) -> Result<Self, String> {
         command.stdin(Stdio::piped()).stdout(Stdio::piped());
-        #[cfg(unix)]
-        std::os::unix::process::CommandExt::process_group(&mut command, 0);
-        let binary = command.get_program().to_string_lossy().into_owned();
-        let mut child = tokio::process::Command::from(command)
-            .kill_on_drop(true)
-            .spawn()
-            .map_err(|e| format!("spawn {binary}: {e}"))?;
-        let group = ProcessGroup::new(child.id());
+        let (mut child, group) = process::spawn(command)?;
         let input = child.stdin.take().ok_or("child stdin unavailable")?;
         let output = child.stdout.take().ok_or("child stdout unavailable")?;
         Ok(Self {
@@ -188,28 +182,30 @@ impl StdioMcp {
         self.child.id()
     }
 
+    /// Closes stdin, waits for a successful exit and kills any descendants.
     pub(crate) async fn shutdown(self, grace: Duration) -> Result<(), String> {
+        self.stop(grace).await.0
+    }
+
+    /// Like `shutdown`, but descendants keep running until the returned guard is
+    /// dropped, so the caller can check which ones survived.
+    pub(crate) async fn stop(self, grace: Duration) -> (Result<(), String>, ProcessGroup) {
         let Self {
             mut group,
             mut child,
             input,
-            output,
+            mut output,
             ..
         } = self;
         drop(input);
         // Drain stdout while the server shuts down, including any final notification.
+        let mut sink = tokio::io::sink();
         let stopped = timeout(grace, async {
-            let mut output = output;
-            let mut sink = tokio::io::sink();
             tokio::try_join!(child.wait(), tokio::io::copy(&mut output, &mut sink))
         })
         .await;
-        match stopped {
-            Ok(Ok((status, _))) if status.success() => {
-                // Callers check for surviving descendants after a clean exit.
-                group.release();
-                Ok(())
-            }
+        let result = match stopped {
+            Ok(Ok((status, _))) if status.success() => Ok(()),
             Ok(Ok((status, _))) => Err(format!("MCP server exited {status}")),
             Ok(Err(error)) => Err(format!("wait for MCP server: {error}")),
             Err(_) => {
@@ -217,40 +213,8 @@ impl StdioMcp {
                 let _ = child.kill().await;
                 Err("MCP server EOF shutdown timed out".into())
             }
-        }
-    }
-}
-
-/// Kills the process group with this leader when dropped.
-pub(crate) struct ProcessGroup(Option<u32>);
-
-impl ProcessGroup {
-    pub(crate) fn new(leader: Option<u32>) -> Self {
-        Self(leader)
-    }
-
-    fn release(&mut self) {
-        self.0 = None;
-    }
-
-    pub(crate) fn kill(&mut self) {
-        let Some(leader) = self.0.take() else {
-            return;
         };
-        #[cfg(target_os = "linux")]
-        if let Ok(leader) = i32::try_from(leader) {
-            use nix::sys::signal::{killpg, Signal};
-            // The group no longer exists when every member has exited.
-            let _ = killpg(nix::unistd::Pid::from_raw(leader), Signal::SIGKILL);
-        }
-        #[cfg(not(target_os = "linux"))]
-        let _ = leader;
-    }
-}
-
-impl Drop for ProcessGroup {
-    fn drop(&mut self) {
-        self.kill();
+        (result, group)
     }
 }
 
@@ -268,6 +232,7 @@ pub(crate) fn response_error(response: &Value) -> Option<Value> {
 #[cfg(all(test, target_os = "linux"))]
 mod tests {
     use super::*;
+    use crate::process::tests::{assert_group_exits, group_is_alive};
 
     const SHORT: Duration = Duration::from_millis(200);
     const LONG: Duration = Duration::from_secs(10);
@@ -293,29 +258,6 @@ mod tests {
             .initialize("2025-03-26", "test", "1", deadline)
             .await
             .map(drop)
-    }
-
-    /// Waits until no live process is left in the group.
-    async fn assert_group_exits(group: i32) {
-        let live = || {
-            let stats = std::fs::read_dir("/proc").into_iter().flatten().flatten();
-            stats
-                .filter_map(|entry| std::fs::read_to_string(entry.path().join("stat")).ok())
-                .filter_map(|stat| {
-                    let mut fields = stat.rsplit_once(')')?.1.split_whitespace();
-                    let state = fields.next()?.to_owned();
-                    let pgrp: i32 = fields.nth(1)?.parse().ok()?;
-                    Some(pgrp == group && state != "Z")
-                })
-                .any(|matches| matches)
-        };
-        for _ in 0..200 {
-            if !live() {
-                return;
-            }
-            tokio::time::sleep(Duration::from_millis(10)).await;
-        }
-        panic!("process group {group} is still running");
     }
 
     #[tokio::test]
@@ -401,6 +343,29 @@ mod tests {
         let _ = initialize(&mut client, SHORT).await;
         let error = client.shutdown(SHORT).await.err();
         assert_eq!(error.as_deref(), Some("MCP server EOF shutdown timed out"));
+        assert_group_exits(group).await;
+        Ok(())
+    }
+
+    #[tokio::test]
+    async fn workers_that_survive_a_clean_exit_are_killed() -> TestResult {
+        let iso = IsolatedEnv::new("balanced")?;
+        // The worker does not hold stdout, so the server's exit looks clean.
+        let script = r#"sleep 60 </dev/null >/dev/null & read l; echo '{"id":1,"result":{}}'; cat >/dev/null"#;
+        let (mut client, group) = server(&iso, script)?;
+        initialize(&mut client, LONG).await?;
+        client.shutdown(LONG).await?;
+        assert_group_exits(group).await;
+
+        let (mut client, group) = server(&iso, script)?;
+        initialize(&mut client, LONG).await?;
+        let (stopped, guard) = client.stop(LONG).await;
+        stopped?;
+        assert!(
+            group_is_alive(group),
+            "the caller cannot inspect the worker"
+        );
+        drop(guard);
         assert_group_exits(group).await;
         Ok(())
     }

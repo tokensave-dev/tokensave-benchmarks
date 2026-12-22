@@ -19,9 +19,12 @@ use sha2::{Digest, Sha256};
 
 use crate::isolation::IsolatedEnv;
 use crate::manifest::{file_sha256, HardwareInfo};
+use crate::process;
 use crate::stdio_mcp::StdioMcp;
 
 type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
+
+const SUBPROCESS_DEADLINE: Duration = Duration::from_secs(600);
 
 #[derive(Clone, Copy, ValueEnum)]
 enum Language {
@@ -132,7 +135,7 @@ async fn execute(args: CorpusArgs) -> Result<bool> {
 
     let binary = args.binary.canonicalize()?;
     let iso = IsolatedEnv::new("balanced")?;
-    let version = checked(&iso, iso.root(), binary.as_os_str(), ["--version"])?;
+    let version = checked(&iso, iso.root(), binary.as_os_str(), ["--version"]).await?;
     let hardware = HardwareInfo::collect();
     let mut repos = Map::new();
     for (name, value) in corpus {
@@ -206,7 +209,7 @@ async fn run_repository(
     let iso = IsolatedEnv::new("balanced")?;
     let project = iso.root().join("source");
     fs::create_dir(&project)?;
-    git(&iso, &project, ["init", "-q"])?;
+    git(&iso, &project, ["init", "-q"]).await?;
     git(
         &iso,
         &project,
@@ -218,15 +221,17 @@ async fn run_repository(
             &source,
             OsStr::new(&spec.commit),
         ],
-    )?;
-    git(&iso, &project, ["checkout", "-q", "--detach", "FETCH_HEAD"])?;
-    verify_head(&iso, &project, &spec.commit)?;
+    )
+    .await?;
+    git(&iso, &project, ["checkout", "-q", "--detach", "FETCH_HEAD"]).await?;
+    verify_head(&iso, &project, &spec.commit).await?;
     let language = args.language;
     let listed = git(
         &iso,
         &project,
         ["ls-files", "-z", "--", language.pathspec()],
-    )?;
+    )
+    .await?;
     let tracked: BTreeSet<&str> = listed.split_terminator('\0').collect();
 
     // Prepare all copies before indexing any of them so no trial reuses index state.
@@ -244,8 +249,9 @@ async fn run_repository(
                 project.as_os_str(),
                 dest.as_os_str(),
             ],
-        )?;
-        verify_head(&iso, &dest, &spec.commit)?;
+        )
+        .await?;
+        verify_head(&iso, &dest, &spec.commit).await?;
         projects.push(dest);
     }
     let mut index_trials = Vec::new();
@@ -288,39 +294,39 @@ async fn run_repository(
     Ok(result)
 }
 
-fn verify_head(iso: &IsolatedEnv, cwd: &Path, expected: &str) -> Result<()> {
-    let actual = git(iso, cwd, ["rev-parse", "HEAD"])?;
+async fn verify_head(iso: &IsolatedEnv, cwd: &Path, expected: &str) -> Result<()> {
+    let actual = git(iso, cwd, ["rev-parse", "HEAD"]).await?;
     if actual.trim() != expected {
         return Err(format!("expected {expected}, checked out {}", actual.trim()).into());
     }
     Ok(())
 }
 
-fn git(
+async fn git(
     iso: &IsolatedEnv,
     cwd: &Path,
     args: impl IntoIterator<Item = impl AsRef<OsStr>>,
 ) -> Result<String> {
-    checked(iso, cwd, OsStr::new("git"), args)
+    checked(iso, cwd, OsStr::new("git"), args).await
 }
 
-fn checked(
+async fn checked(
     iso: &IsolatedEnv,
     cwd: &Path,
     program: &OsStr,
     args: impl IntoIterator<Item = impl AsRef<OsStr>>,
 ) -> Result<String> {
-    let output = subprocess(iso, cwd, program, args)?;
+    let output = subprocess(iso, cwd, program, args).await?;
     Ok(String::from_utf8_lossy(&output.stdout).into_owned())
 }
 
-fn subprocess(
+async fn subprocess(
     iso: &IsolatedEnv,
     cwd: &Path,
     program: &OsStr,
     args: impl IntoIterator<Item = impl AsRef<OsStr>>,
 ) -> Result<Output> {
-    let mut command = Command::new("timeout");
+    let mut command = Command::new(program);
     iso.configure_command(&mut command);
     // Inherited GIT_DIR, hooks, and command-scope config could target a real repository.
     for (key, _) in std::env::vars_os() {
@@ -333,10 +339,8 @@ fn subprocess(
         .env("GIT_CONFIG_NOSYSTEM", "1")
         .env("GIT_TERMINAL_PROMPT", "0")
         .env("LC_ALL", "C.UTF-8")
-        .args(["--kill-after=5s", "--", "600s"])
-        .arg(program)
         .args(args);
-    let output = command.output()?;
+    let output = process::output(command, SUBPROCESS_DEADLINE).await?;
     if !output.status.success() {
         return Err(format!(
             "{} exited {}: {}",
@@ -374,7 +378,8 @@ async fn index_project(
             OsStr::new("balanced"),
             project.as_os_str(),
         ],
-    )?;
+    )
+    .await?;
     let seconds = started.elapsed().as_secs_f64();
     let peak: u64 = fs::read_to_string(metrics)?.trim().parse()?;
     let path = graph::database(project)?;

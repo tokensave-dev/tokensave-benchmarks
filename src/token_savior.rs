@@ -19,6 +19,7 @@ use crate::isolation::IsolatedEnv;
 use crate::manifest::{file_sha256, BuildInfo, HardwareInfo};
 use crate::mcp_footprint::{checked_output, checkout, isolated_git, milliseconds};
 use crate::proc_tree::{ProcUnits, Sampler};
+use crate::process;
 use crate::stats::{median, shuffle};
 use crate::stdio_mcp::{response_error, StdioMcp};
 
@@ -35,7 +36,7 @@ const DISCLOSURES: [&str; 5] = [
     "Peak memory is the sampled RSS of each process tree while it builds the first index. Shared pages count once per process and short peaks can be missed.",
     "Token-Savior's warm reindex is a second full rebuild in the same server. TokenSave's is an incremental sync with no changes.",
     "TokenSave's change impact includes the search that resolves the name to a node ID.",
-    "Tool errors, including unknown symbols, and answers without the expected definition are listed as errors and excluded from timings. OS file caches are not flushed.",
+    "Tool errors, including unknown symbols, and answers that are empty or about another symbol or file are listed as errors and excluded from timings. OS file caches are not flushed.",
 ];
 
 struct Repository {
@@ -418,7 +419,7 @@ async fn token_savior(
                 .await;
             timings.record(
                 symbol,
-                answer.and_then(|answer| answer.check(query, symbol)),
+                answer.and_then(|answer| answer.check(Tool::TokenSavior, query, symbol, project)),
             );
         }
         queries.insert(query.into(), timings.summary());
@@ -455,9 +456,7 @@ async fn tokensave(
         .stdout(log.try_clone()?)
         .stderr(log.try_clone()?);
     let started = Instant::now();
-    let mut child = tokio::process::Command::from(init)
-        .kill_on_drop(true)
-        .spawn()?;
+    let (mut child, _group) = process::spawn(init)?;
     let mut sampler = Sampler::start(units, child.id().ok_or("missing init process ID")?);
     let status = tokio::time::timeout(INDEX_DEADLINE, child.wait())
         .await
@@ -514,7 +513,7 @@ async fn tokensave(
             };
             timings.record(
                 symbol,
-                answer.and_then(|answer| answer.check(query, symbol)),
+                answer.and_then(|answer| answer.check(Tool::TokenSave, query, symbol, project)),
             );
         }
         queries.insert(query.into(), timings.summary());
@@ -622,22 +621,113 @@ impl Session {
 }
 
 impl Answer {
-    fn check(self, query: &str, symbol: &Symbol) -> Result<Self> {
+    fn check(self, tool: Tool, query: &str, symbol: &Symbol, project: &Path) -> Result<Self> {
         let correct = match query {
-            "find_symbol" => self.text.contains(&symbol.file),
-            "get_function_source" => self.text.contains(&format!("def {}", symbol.name)),
-            _ => !self.text.trim().is_empty(),
+            "find_symbol" => symbol.is_located_in(tool, &self.text),
+            "get_function_source" => symbol.has_source(tool, &self.text, project)?,
+            _ => symbol.has_impact(tool, &self.text, project)?,
         };
         if !correct {
             let text: String = self.text.chars().take(200).collect();
             return Err(format!(
-                "answer does not contain the definition in {}: {text}",
-                symbol.file
+                "answer is empty or not about {} in {}: {text}",
+                symbol.name, symbol.file
             )
             .into());
         }
         Ok(self)
     }
+}
+
+impl Symbol {
+    /// Whether a JSON row has exactly this name and file.
+    fn matches(&self, row: &Value) -> bool {
+        row["name"] == self.name.as_str() && row["file"] == self.file.as_str()
+    }
+
+    fn is_located_in(&self, tool: Tool, text: &str) -> bool {
+        let Ok(answer) = serde_json::from_str::<Value>(text) else {
+            return false;
+        };
+        match tool {
+            Tool::TokenSavior => self.matches(&answer),
+            Tool::TokenSave => array(&answer["matches"]).any(|row| self.matches(row)),
+        }
+    }
+
+    /// Checks that the answer is this function's source text from its file.
+    /// Only TokenSave names the file, so the text is compared with it.
+    fn has_source(&self, tool: Tool, text: &str, project: &Path) -> Result<bool> {
+        let source = match tool {
+            Tool::TokenSavior => text,
+            Tool::TokenSave => {
+                let header = format!(
+                    r"(?m)^file: {}:\d+-\d+: {} \(\w+\)\n",
+                    regex::escape(&self.file),
+                    regex::escape(&self.name)
+                );
+                let Some(header) = Regex::new(&header)?.find(text) else {
+                    return Ok(false);
+                };
+                &text[header.end()..]
+            }
+        };
+        let definition = format!(
+            r"(?m)^(?:async[ \t]+)?def[ \t]+{}\b",
+            regex::escape(&self.name)
+        );
+        let file = fs::read(project.join(&self.file))?;
+        Ok(Regex::new(&definition)?.is_match(source)
+            && String::from_utf8_lossy(&file).contains(source.trim()))
+    }
+
+    /// Checks that the answer lists dependents of this function. TokenSave puts
+    /// the function itself in the list. Token-Savior does not name it at all, so
+    /// the source of every direct dependent must mention it.
+    fn has_impact(&self, tool: Tool, text: &str, project: &Path) -> Result<bool> {
+        let Ok(answer) = serde_json::from_str::<Value>(text) else {
+            return Ok(false);
+        };
+        if let Tool::TokenSave = tool {
+            let mut nodes = array(&answer["nodes"]);
+            let others = nodes.clone().any(|row| !self.matches(row));
+            return Ok(others && nodes.any(|row| self.matches(row)));
+        }
+        let word = Regex::new(&format!(r"\b{}\b", regex::escape(&self.name)))?;
+        let mut mentioned = false;
+        for row in array(&answer["direct"]) {
+            mentioned = mentions(row, &word, project);
+            if !mentioned {
+                break;
+            }
+        }
+        Ok(mentioned)
+    }
+}
+
+fn array(value: &Value) -> std::slice::Iter<'_, Value> {
+    value
+        .as_array()
+        .map(Vec::as_slice)
+        .unwrap_or_default()
+        .iter()
+}
+
+/// Whether the source lines of a Token-Savior dependent contain the word.
+fn mentions(row: &Value, word: &Regex, project: &Path) -> bool {
+    let line = |key: &str| usize::try_from(row[key].as_u64()?).ok();
+    let (Some(file), Some(first), Some(last)) =
+        (row["file"].as_str(), line("line"), line("end_line"))
+    else {
+        return false;
+    };
+    let Ok(source) = fs::read(project.join(file)) else {
+        return false;
+    };
+    let source = String::from_utf8_lossy(&source);
+    let count = (last + 1).saturating_sub(first);
+    let mut lines = source.lines().skip(first.saturating_sub(1)).take(count);
+    lines.any(|line| word.is_match(line))
 }
 
 /// Token-Savior reports failures as text without setting `isError`.
@@ -877,24 +967,167 @@ mod tests {
         Ok(())
     }
 
-    #[test]
-    fn failed_and_incorrect_answers_are_not_timed() {
-        let symbol = Symbol {
-            name: "f".into(),
-            file: "a.py".into(),
-        };
-        let answer = |text: &str| Answer {
-            text: text.into(),
-            roundtrip: Duration::from_millis(4),
-            handler_ms: None,
-        };
+    const FILE: &str = "pkg/a.py";
+
+    fn symbol() -> Symbol {
+        Symbol {
+            name: "load".into(),
+            file: FILE.into(),
+        }
+    }
+
+    fn project() -> Result<tempfile::TempDir> {
+        let project = tempfile::tempdir()?;
+        fs::create_dir(project.path().join("pkg"))?;
+        fs::write(
+            project.path().join(FILE),
+            "@cached\ndef load(x):\n    return x\n\n\ndef load_all():\n    return 1\n",
+        )?;
+        fs::write(
+            project.path().join("b.py"),
+            "def caller():\n    return load(1)\n\n\ndef other():\n    return load_all()\n",
+        )?;
+        fs::write(project.path().join("c.py"), "def load(x):\n    return -x\n")?;
+        Ok(project)
+    }
+
+    /// Records the answers and returns how many were timed.
+    fn timed(tool: Tool, query: &str, answers: &[&str]) -> Result<usize> {
+        let (symbol, project) = (symbol(), project()?);
         let mut timings = Timings::default();
-        timings.record(&symbol, answer("a.py:1").check("find_symbol", &symbol));
-        timings.record(&symbol, answer("b.py:1").check("find_symbol", &symbol));
-        timings.record(&symbol, Err("timed out".into()));
+        for text in answers {
+            let answer = Answer {
+                text: (*text).into(),
+                roundtrip: Duration::from_millis(4),
+                handler_ms: None,
+            };
+            timings.record(&symbol, answer.check(tool, query, &symbol, project.path()));
+        }
+        assert_eq!(
+            timings.errors.len() + timings.roundtrip_ms.len(),
+            answers.len()
+        );
+        Ok(timings.roundtrip_ms.len())
+    }
+
+    #[test]
+    fn failed_calls_are_not_timed() {
+        let mut timings = Timings::default();
+        timings.record(&symbol(), Err("timed out".into()));
         let summary = timings.summary();
-        assert_eq!(summary["samples"], 1);
-        assert_eq!(summary["roundtrip_avg_ms"], 4.0);
-        assert_eq!(summary["errors"].as_array().map(Vec::len), Some(2));
+        assert_eq!(summary["samples"], 0);
+        assert_eq!(summary["roundtrip_avg_ms"], Value::Null);
+        assert_eq!(summary["errors"], json!(["load: timed out"]));
+    }
+
+    #[test]
+    fn locations_need_the_symbol_and_its_file() -> Result<()> {
+        let savior = |name: &str, file: &str| json!({"name": name, "file": file}).to_string();
+        let save = |name: &str, file: &str| {
+            json!({"count": 1, "matches": [{"name": name, "file": file}]}).to_string()
+        };
+        let none = json!({"count": 0, "matches": []}).to_string();
+        for (tool, right, wrong) in [
+            (
+                Tool::TokenSavior,
+                savior("load", FILE),
+                [
+                    savior("load_all", FILE),
+                    savior("load", "c.py"),
+                    "[]".into(),
+                ],
+            ),
+            (
+                Tool::TokenSave,
+                save("load", FILE),
+                [save("load_all", FILE), save("load", "c.py"), none],
+            ),
+        ] {
+            assert_eq!(timed(tool, "find_symbol", &[&right])?, 1);
+            for answer in &wrong {
+                assert_eq!(timed(tool, "find_symbol", &[answer])?, 0, "timed {answer}");
+            }
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn sources_need_the_symbol_and_its_file() -> Result<()> {
+        let query = "get_function_source";
+        let savior = "@cached\ndef load(x):\n    return x";
+        assert_eq!(timed(Tool::TokenSavior, query, &[savior])?, 1);
+        for answer in [
+            "def load_all():\n    return 1",
+            "def load(x):\n    return -x",
+            "",
+        ] {
+            assert_eq!(
+                timed(Tool::TokenSavior, query, &[answer])?,
+                0,
+                "timed {answer}"
+            );
+        }
+
+        let save = |file: &str, name: &str, body: &str| {
+            format!("match_count: 1\n\nfile: {file}:2-3: {name} (function)\n{body}\n\n")
+        };
+        let right = save(FILE, "load", "def load(x):\n    return x");
+        assert_eq!(timed(Tool::TokenSave, query, &[&right])?, 1);
+        for answer in [
+            save(FILE, "load_all", "def load_all():\n    return 1"),
+            save("c.py", "load", "def load(x):\n    return -x"),
+            save(FILE, "load", "def load(x):\n    return -x"),
+            "No symbol named 'load' found.".into(),
+        ] {
+            assert_eq!(
+                timed(Tool::TokenSave, query, &[&answer])?,
+                0,
+                "timed {answer}"
+            );
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn impacts_need_dependents_of_the_symbol() -> Result<()> {
+        let query = "get_change_impact";
+        let caller = json!({"name": "caller", "file": "b.py", "line": 1, "end_line": 2});
+        // It uses `load_all`, which only starts with the expected name.
+        let other = json!({"name": "other", "file": "b.py", "line": 5, "end_line": 6});
+        let savior = |direct: &[&Value]| json!({"direct": direct, "transitive": []}).to_string();
+        assert_eq!(timed(Tool::TokenSavior, query, &[&savior(&[&caller])])?, 1);
+        for answer in [
+            savior(&[&other]),
+            savior(&[&caller, &other]),
+            savior(&[]),
+            "[]".into(),
+        ] {
+            assert_eq!(
+                timed(Tool::TokenSavior, query, &[&answer])?,
+                0,
+                "timed {answer}"
+            );
+        }
+
+        let this = json!({"name": "load", "file": FILE});
+        let namesake = json!({"name": "load", "file": "c.py"});
+        let save = |nodes: &[&Value]| json!({"nodes": nodes}).to_string();
+        assert_eq!(
+            timed(Tool::TokenSave, query, &[&save(&[&this, &caller])])?,
+            1
+        );
+        for answer in [
+            save(&[&namesake, &caller]),
+            save(&[&this]),
+            save(&[]),
+            "[]".into(),
+        ] {
+            assert_eq!(
+                timed(Tool::TokenSave, query, &[&answer])?,
+                0,
+                "timed {answer}"
+            );
+        }
+        Ok(())
     }
 }

@@ -18,6 +18,7 @@ pub mod mcp_footprint;
 pub mod mcp_probe;
 pub mod mcp_startup;
 mod proc_tree;
+mod process;
 pub mod profile_overhead;
 pub mod report;
 pub mod resolution_bench;

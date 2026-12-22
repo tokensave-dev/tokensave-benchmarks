@@ -24,7 +24,8 @@ No benchmark release has been tagged yet. The changes below are on `main`.
   with earlier results (Refs #23).
 - **Rust Token-Savior comparison.** `tokensave-bench token-savior` replaces
   `run_benchmarks.py`. Both tools now run as external MCP servers, symbols are
-  sampled from the source, and wrong answers are not timed. Results use schema
+  sampled from the source, and answers that are empty or about another symbol or
+  file are not timed. Results use schema
   `tokensave-vs-tokensavior/3` and are not comparable with earlier ones (Refs #23).
 - **Rust resolver precision runner.** `tokensave-bench resolver-precision`
   replaces `resolver_precision.py` with the same fixtures, scoring and result
@@ -37,9 +38,10 @@ No benchmark release has been tagged yet. The changes below are on `main`.
 - **External CLI isolation.** `retrieval --external-bin` and the Graphify corpus
   copy now pass the project path to `tokensave init`. Without it, the CLI reused
   an index in a parent directory such as `/tmp`. Interrupting `tokensave-bench`
-  now also stops child processes and removes scratch directories.
+  now also stops child processes and removes scratch directories. Corpus commands
+  no longer run through `timeout`, so `grep` samples exclude its startup.
 - **MCP client lifecycle.** The shared Rust client caps responses at 16 MiB and
-  kills the server's process group unless it shuts down cleanly. Its tests
+  kills the server's process group when the session ends. Its tests
   replace the Python lifecycle and storage probes, whose recorded results stay
   under `historical/` (Refs #23).
 - **Rust corpus runner.** `tokensave-bench corpus` runs the pinned ABAP and Java

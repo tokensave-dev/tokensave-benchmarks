@@ -27,9 +27,12 @@ fetching the pinned commits.
   runs first. OS file caches stay warm.
 - The runner samples up to 10 functions that are defined exactly once in the
   Python source and used elsewhere. `--seed` fixes the sample.
-- One unmeasured query precedes the timed ones. A symbol answer counts only if it
-  contains the expected file or definition. Token-Savior reports errors as normal
+- One unmeasured query precedes the timed ones. An answer counts only if it is
+  about the sampled function in its own file. Token-Savior reports errors as normal
   text, so the runner checks for them. Excluded answers are listed under `errors`.
+- An impact answer must list dependents. Token-Savior does not say which function
+  its list is about, so the source of every direct dependent must mention the
+  function. This also excludes lists with a wrong direct dependent.
 - Cold indexing covers process start to a finished index. Token-Savior's warm
   reindex is a second full rebuild. TokenSave's is a sync with no changes.
 - Peak memory is the sampled RSS of the whole process tree for both tools.

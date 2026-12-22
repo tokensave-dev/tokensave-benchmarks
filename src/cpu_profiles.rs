@@ -24,6 +24,7 @@ use crate::manifest::{file_sha256, BuildInfo, HardwareInfo};
 use crate::mcp_footprint::{checked_output, checkout, milliseconds};
 use crate::mcp_startup::{graph_counts, parse_affinity};
 use crate::proc_tree::{ProcUnits, Snapshot};
+use crate::process;
 use crate::stats::median;
 use crate::stdio_mcp::{response_error, StdioMcp};
 
@@ -412,9 +413,8 @@ async fn measure(
     let contenders = Contenders::start(contenders);
     let cpu_before = reaped_children_cpu()?;
     let started = Instant::now();
-    let mut child = tokio::process::Command::from(command)
-        .kill_on_drop(true)
-        .spawn()?;
+    // The task below owns the child, so only this guard stops it on interruption.
+    let (mut child, _group) = process::spawn(command)?;
     let pid = child.id().ok_or("missing sync process ID")?;
     let mut finished = tokio::spawn(async move {
         let status = child.wait().await;

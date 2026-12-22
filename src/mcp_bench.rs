@@ -26,6 +26,7 @@ use crate::manifest::{
     build_manifest, detect_external_execution, git_stdout, native_execution, query_db_info,
     DatasetRevision, RunManifest,
 };
+use crate::process;
 use crate::retrieval::copy_project_clean;
 use crate::stats::{Recorder, Summary};
 use crate::stdio_mcp::{response_error, StdioMcp};
@@ -269,10 +270,11 @@ pub async fn run_mcp_benchmark(
             .map_err(|e| format!("copy project for external bin: {e}"))?;
         let mut init_cmd = Command::new(bin);
         iso.configure_command(&mut init_cmd);
-        let init_out = init_cmd
+        init_cmd
             .args(["init", "--no-git-hook", "--cpu-usage", cpu_usage_str])
-            .arg(&ext_project)
-            .output()
+            .arg(&ext_project);
+        let init_out = process::output(init_cmd, process::STEP_DEADLINE)
+            .await
             .map_err(|e| format!("spawn {} init: {e}", bin.display()))?;
         if !init_out.status.success() {
             return Err(format!(
@@ -302,7 +304,7 @@ pub async fn run_mcp_benchmark(
         .all(|w| w.summary.errors == 0 && w.summary.samples > 0);
 
     let execution = match external_bin {
-        Some(bin) => detect_external_execution(bin),
+        Some(bin) => detect_external_execution(bin).await,
         None => native_execution(),
     };
     let dataset = DatasetRevision {

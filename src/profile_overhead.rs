@@ -10,6 +10,7 @@ use serde::Deserialize;
 use serde_json::{json, Map, Value};
 
 use crate::isolation::IsolatedEnv;
+use crate::process;
 use crate::stats::{median, shuffle};
 
 const MODES: [&str; 3] = ["off", "light", "detailed"];
@@ -86,14 +87,10 @@ async fn execute(args: ProfileArgs) -> Result<(), Box<dyn std::error::Error>> {
             .args(["--index-runs", "3"])
             .arg("--out")
             .arg(&report);
-        let status = tokio::time::timeout(
-            Duration::from_secs(1800),
-            tokio::process::Command::from(command)
-                .kill_on_drop(true)
-                .status(),
-        )
-        .await
-        .map_err(|_| format!("trial {rep}/{mode} timed out"))??;
+        let (mut child, _group) = process::spawn(command)?;
+        let status = tokio::time::timeout(Duration::from_secs(1800), child.wait())
+            .await
+            .map_err(|_| format!("trial {rep}/{mode} timed out"))??;
         if report.is_file() {
             fs::copy(&report, args.out.join(format!("{rep}-{mode}.json")))?;
         }

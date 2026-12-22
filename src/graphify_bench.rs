@@ -16,8 +16,8 @@ use serde_json::{json, Value};
 use crate::isolation::IsolatedEnv;
 use crate::manifest::{file_sha256, BuildInfo, HardwareInfo};
 use crate::mcp_footprint::{checked_output, isolated_git};
+use crate::process;
 use crate::stats;
-use crate::stdio_mcp::ProcessGroup;
 use crate::token_savior::read_metadata;
 
 type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
@@ -150,16 +150,10 @@ impl Steps<'_> {
             .stdin(Stdio::null())
             .stdout(File::create(&stdout)?)
             .stderr(File::create(&stderr)?);
-        #[cfg(unix)]
-        std::os::unix::process::CommandExt::process_group(&mut command, 0);
-
         let started = Instant::now();
-        let mut child = tokio::process::Command::from(command)
-            .kill_on_drop(true)
-            .spawn()
-            .map_err(|error| format!("{name}: {error}"))?;
         // Dropping the group kills whatever the command leaves running.
-        let _group = ProcessGroup::new(child.id());
+        let (mut child, _group) =
+            process::spawn(command).map_err(|error| format!("{name}: {error}"))?;
         let status = tokio::time::timeout(self.deadline, child.wait())
             .await
             .map_err(|_| format!("{name}: timed out"))??;

@@ -11,7 +11,7 @@ use std::ffi::{OsStr, OsString};
 use std::fs::{self, File};
 use std::io::{self, BufRead, Write};
 use std::path::{Path, PathBuf};
-use std::process::{Command, Stdio};
+use std::process::{Command, Output, Stdio};
 use std::time::{Duration, Instant};
 
 use clap::{Args, Subcommand};
@@ -23,6 +23,7 @@ use tokio::io::AsyncBufReadExt;
 
 use crate::isolation::IsolatedEnv;
 use crate::manifest::{BuildInfo, HardwareInfo};
+use crate::process;
 use task::{Check, Task, TaskId};
 use trace::Trace;
 
@@ -572,6 +573,11 @@ impl Login {
     }
 }
 
+fn index_error(output: &Output) -> Box<dyn std::error::Error> {
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    format!("TokenSave index preparation failed: {}", stderr.trim()).into()
+}
+
 /// Measures the TokenSave server on an indexed copy of the task.
 async fn server_footprint(
     pilot: &Pilot,
@@ -583,12 +589,11 @@ async fn server_footprint(
     let directory = TempDir::with_prefix("tokensave-agent-footprint-")?;
     let cwd = directory.path();
     checkout(setup, cwd, source.as_os_str(), revision)?;
-    let status = isolated(&pilot.tokensave, &env, cwd)
-        .args(["init", "--no-git-hook"])
-        .stdout(Stdio::null())
-        .status()?;
-    if !status.success() {
-        return Err("TokenSave index preparation failed".into());
+    let mut init = isolated(&pilot.tokensave, &env, cwd);
+    init.args(["init", "--no-git-hook"]);
+    let indexed = process::output(init, process::STEP_DEADLINE).await?;
+    if !indexed.status.success() {
+        return Err(index_error(&indexed));
     }
     let mut server = isolated(&pilot.tokensave, &env, cwd);
     server
@@ -760,12 +765,11 @@ async fn run(mut pilot: Pilot) -> PilotResult<()> {
         let indexed = trial.arm.indexed();
         let index_ms = if indexed {
             let started = Instant::now();
-            let status = isolated(&pilot.tokensave, &env, cwd)
-                .args(["init", "--no-git-hook"])
-                .stdout(Stdio::null())
-                .status()?;
-            if !status.success() {
-                return Err("TokenSave index preparation failed".into());
+            let mut init = isolated(&pilot.tokensave, &env, cwd);
+            init.args(["init", "--no-git-hook"]);
+            let output = process::output(init, process::STEP_DEADLINE).await?;
+            if !output.status.success() {
+                return Err(index_error(&output));
             }
             Some(started.elapsed().as_millis())
         } else {
