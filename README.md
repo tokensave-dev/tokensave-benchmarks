@@ -300,13 +300,15 @@ that each session reports. A trial from another version is recorded as a
 
 When a session fails, the runner prints Claude Code's own message: the result text, the
 result's `errors` list, or stderr, whichever comes first. The record's `failure` holds only the fixed codes: `subtype`,
-`terminal_reason`, `api_error_status` and `api_error_type`. The message can name the
+`terminal_reason`, `api_error_status`, `api_error_type` and `api_error`, which is Claude
+Code's code for a request that got no HTTP response. The message can name the
 account, so it is never stored. A failed preflight stores the same codes. Each API
 retry in a trial appears as an `api_retry` event. The preflight record lists its own under
 `api_retries`.
 
 `service_error` is true for login, billing, permission, usage limit and server errors
-(401, 402, 403, 429 and 5xx), and when the connection is lost and retries run out. These
+(401, 402, 403, 429 and 5xx), for a missing or invalid credential, and when the connection
+fails or is lost and retries run out. These
 say nothing about the arm, so the trial is a `harness_error` and the run stops. Other API
 errors, such as a 400 for an oversized request, stay `agent_failed`, as do turn, cost and
 time limits. Records from before this field have no `failure`, and their API errors count

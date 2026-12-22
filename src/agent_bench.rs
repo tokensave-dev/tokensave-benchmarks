@@ -9,9 +9,10 @@ mod trace;
 use std::collections::BTreeMap;
 use std::ffi::{OsStr, OsString};
 use std::fs::{self, File};
-use std::io::{self, BufRead, Read, Write};
+use std::io::{self, BufRead, Write};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output, Stdio};
+use std::sync::{Arc, Mutex, PoisonError};
 use std::time::{Duration, Instant};
 
 use clap::{Args, Subcommand};
@@ -19,7 +20,8 @@ use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
 use tempfile::TempDir;
-use tokio::io::AsyncBufReadExt;
+use tokio::io::{AsyncBufReadExt, AsyncRead, AsyncReadExt};
+use tokio::task::JoinHandle;
 
 use crate::isolation::IsolatedEnv;
 use crate::manifest::{BuildInfo, HardwareInfo};
@@ -33,7 +35,9 @@ const TREATMENT_MISMATCH: &str = "mcp_treatment_mismatch";
 const HARNESS_ERROR: &str = "harness_error";
 
 /// Most bytes of Claude Code's stderr kept to explain a failed session.
-const MAX_STDERR_BYTES: u64 = 4096;
+const MAX_STDERR_BYTES: usize = 4096;
+/// How long to wait for the rest of stderr after the session ends.
+const STDERR_GRACE: Duration = Duration::from_millis(500);
 
 type PilotResult<T> = Result<T, Box<dyn std::error::Error>>;
 
@@ -896,14 +900,51 @@ fn preflight_record(preflight: &Trace, verified: bool, charged_cents: u64) -> Va
     record
 }
 
-/// Reads the start of the agent's stderr without the login value.
-fn read_stderr(path: &Path, login: &Login) -> PilotResult<String> {
-    let mut bytes = Vec::new();
-    File::open(path)?
-        .take(MAX_STDERR_BYTES)
-        .read_to_end(&mut bytes)?;
-    let text = String::from_utf8_lossy(&bytes);
-    Ok(text.replace(login.value.to_string_lossy().as_ref(), "[login]"))
+/// Drains the agent's stderr and keeps its start in memory. It never reaches
+/// the disk, because it can hold account details.
+struct StderrReader {
+    kept: Arc<Mutex<Vec<u8>>>,
+    task: JoinHandle<()>,
+}
+
+impl StderrReader {
+    fn spawn(mut stderr: impl AsyncRead + Unpin + Send + 'static) -> Self {
+        let kept = Arc::new(Mutex::new(Vec::new()));
+        let shared = Arc::clone(&kept);
+        let task = tokio::spawn(async move {
+            let mut chunk = [0; 1024];
+            // Keep reading past the limit so that the agent never blocks.
+            while let Ok(count @ 1..) = stderr.read(&mut chunk).await {
+                let mut kept = shared.lock().unwrap_or_else(PoisonError::into_inner);
+                let room = MAX_STDERR_BYTES - kept.len();
+                kept.extend_from_slice(&chunk[..count.min(room)]);
+            }
+        });
+        Self { kept, task }
+    }
+
+    /// Returns the kept text without the login value. A child process that
+    /// outlives the agent can hold the pipe open, so the wait is limited.
+    async fn finish(mut self, login: &Login) -> String {
+        if tokio::time::timeout(STDERR_GRACE, &mut self.task)
+            .await
+            .is_err()
+        {
+            self.task.abort();
+        }
+        let kept = self.kept.lock().unwrap_or_else(PoisonError::into_inner);
+        let login = login.value.to_string_lossy();
+        let mut text = String::from_utf8_lossy(&kept).replace(login.as_ref(), "[login]");
+        if kept.len() == MAX_STDERR_BYTES {
+            // The limit may have cut a login value short.
+            let mut end = text.len().saturating_sub(login.len());
+            while !text.is_char_boundary(end) {
+                end -= 1;
+            }
+            text.truncate(end);
+        }
+        text
+    }
 }
 
 async fn run_agent(
@@ -992,15 +1033,12 @@ async fn run_agent(
     if let Some(rules) = rules {
         command.args(["--append-system-prompt", rules]);
     }
-    // A file, because a child process that outlives the agent could keep a pipe open.
-    let stderr = env.root().join("agent-stderr.log");
-    command
-        .stdout(Stdio::piped())
-        .stderr(File::create(&stderr)?);
+    command.stdout(Stdio::piped()).stderr(Stdio::piped());
     let started = Instant::now();
     let mut child = tokio::process::Command::from(command)
         .kill_on_drop(true)
         .spawn()?;
+    let stderr = StderrReader::spawn(child.stderr.take().ok_or("missing agent stderr")?);
     let mut lines =
         tokio::io::BufReader::new(child.stdout.take().ok_or("missing agent stdout")?).lines();
     let mut trace = Trace::default();
@@ -1021,7 +1059,7 @@ async fn run_agent(
         }
     }
     trace.wall_ms = started.elapsed().as_millis();
-    trace.stderr = read_stderr(&stderr, login)?;
+    trace.stderr = stderr.finish(login).await;
     trace.mark_native_follow_up();
     Ok(trace)
 }
@@ -1259,19 +1297,37 @@ mod tests {
         assert!(!record.to_string().contains("private"), "{record}");
     }
 
-    #[test]
-    fn stderr_is_bounded_and_omits_the_login() {
-        let directory = TempDir::new().unwrap();
-        let path = directory.path().join("stderr");
-        let login = Login {
+    fn test_login() -> Login {
+        Login {
             variable: Login::TOKEN,
             value: "test-login".into(),
-        };
-        let limit = usize::try_from(MAX_STDERR_BYTES).unwrap();
-        fs::write(&path, format!("bad test-login {}", "x".repeat(2 * limit))).unwrap();
-        let text = read_stderr(&path, &login).unwrap();
+        }
+    }
+
+    #[tokio::test]
+    async fn stderr_is_bounded_and_omits_the_login() {
+        // The second login value is cut by the limit.
+        let filler = "x".repeat(MAX_STDERR_BYTES - "bad test-login ".len() - 5);
+        let input = format!("bad test-login {filler}test-login{}", "y".repeat(100_000));
+        let text = StderrReader::spawn(io::Cursor::new(input.into_bytes()))
+            .finish(&test_login())
+            .await;
         assert!(text.starts_with("bad [login] x"));
-        assert!(text.len() <= limit);
+        assert!(text.ends_with('x'), "{text}");
+        assert!(text.len() <= MAX_STDERR_BYTES);
+    }
+
+    #[tokio::test]
+    async fn stderr_held_open_by_another_process_does_not_block() {
+        let (mut writer, reader) = tokio::io::duplex(64);
+        tokio::io::AsyncWriteExt::write_all(&mut writer, b"unknown option")
+            .await
+            .unwrap();
+        let started = Instant::now();
+        let text = StderrReader::spawn(reader).finish(&test_login()).await;
+        assert_eq!(text, "unknown option");
+        assert!(started.elapsed() < 10 * STDERR_GRACE);
+        drop(writer);
     }
 
     #[test]

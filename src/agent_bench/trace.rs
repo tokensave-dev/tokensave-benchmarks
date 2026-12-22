@@ -116,7 +116,11 @@ pub(super) struct Failure {
     subtype: Option<String>,
     terminal_reason: Option<String>,
     api_error_status: Option<u64>,
+    /// The API's own error type, for a response with an HTTP status.
     api_error_type: Option<String>,
+    /// Claude Code's code for a request that got no HTTP response.
+    #[serde(default)]
+    api_error: Option<String>,
     /// The API was unreachable or refused the account, so the failure says
     /// nothing about the arm.
     pub(super) service_error: bool,
@@ -127,19 +131,30 @@ impl Failure {
     fn new(event: &Value, retrying: bool) -> Self {
         let terminal_reason = code(&event["terminal_reason"]);
         let api_error_status = event["api_error_status"].as_u64();
+        let api_error = code(&event["api_error"]);
         let service_error = terminal_reason.as_deref() == Some("api_error")
             && match api_error_status {
                 // Login, billing, permission, usage limit and server errors.
                 // Other 4xx errors can come from the arm's own context.
                 Some(status) => matches!(status, 401 | 402 | 403 | 429 | 500..=599),
-                // A lost connection has no status and is always retried.
-                None => retrying,
+                // Without a status, no request reached the API. Claude Code
+                // names some causes, and retries other lost connections.
+                None => {
+                    retrying
+                        || matches!(
+                            api_error.as_deref(),
+                            Some(
+                                "no_credential" | "invalid_credential_header" | "connection_failed"
+                            )
+                        )
+                }
             };
         Self {
             subtype: code(&event["subtype"]),
             terminal_reason,
             api_error_status,
             api_error_type: code(&event["api_error_type"]),
+            api_error,
             service_error,
         }
     }
@@ -467,6 +482,7 @@ impl Trace {
             [
                 failure.terminal_reason.as_deref(),
                 failure.subtype.as_deref().filter(|code| *code != "success"),
+                failure.api_error.as_deref(),
                 status.as_deref(),
             ]
             .into_iter()
@@ -790,6 +806,25 @@ mod tests {
         let mut finished = Trace::default();
         finished.observe(json!({"type": "result", "subtype": "success"}), 1);
         assert_eq!(finished.failure, None);
+    }
+
+    #[test]
+    fn failures_without_a_status_are_classified_by_their_code() {
+        // Results as Claude Code 2.1.354 reports them, without a retry.
+        for (api_error, expected) in [
+            ("no_credential", true),
+            ("invalid_credential_header", true),
+            ("connection_failed", true),
+            ("something_else", false),
+        ] {
+            let mut trace = Trace::default();
+            let mut event = failed_result(None, "api_error");
+            event["api_error"] = json!(api_error);
+            trace.observe(event, 1);
+            assert_eq!(trace.service_error(), expected, "{api_error}");
+            let stored = serde_json::to_value(&trace).unwrap();
+            assert_eq!(stored["failure"]["api_error"], api_error);
+        }
     }
 
     #[test]
