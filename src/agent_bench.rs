@@ -579,6 +579,11 @@ impl Login {
     fn bare(&self) -> bool {
         self.variable == Self::API_KEY
     }
+
+    /// Removes the credential from text that is shown to the operator.
+    fn redact(&self, text: &str) -> String {
+        text.replace(self.value.to_string_lossy().as_ref(), "[login]")
+    }
 }
 
 fn index_error(output: &Output) -> Box<dyn std::error::Error> {
@@ -747,7 +752,7 @@ async fn run(mut pilot: Pilot) -> PilotResult<()> {
     )
     .await?;
     let mut charged = preflight.charge(pilot.plan.trial_budget());
-    let problem = preflight_problem(&preflight);
+    let problem = preflight_problem(&preflight).map(|text| login.redact(&text));
     write_record(
         &mut out,
         &preflight_record(&preflight, problem.is_none(), charged),
@@ -792,7 +797,7 @@ async fn run(mut pilot: Pilot) -> PilotResult<()> {
         let mut test_score = None;
         let version_check = check_session_version(expected_version, pilot.plan.model, &metrics);
         let service_error = metrics.service_error();
-        let failure = (!metrics.finished()).then(|| metrics.failure_message());
+        let failure = (!metrics.finished()).then(|| login.redact(&metrics.failure_message()));
         let outcome = if version_check.is_err() || service_error {
             HARNESS_ERROR
         } else if !metrics.finished() {
@@ -933,11 +938,10 @@ impl StderrReader {
             self.task.abort();
         }
         let kept = self.kept.lock().unwrap_or_else(PoisonError::into_inner);
-        let login = login.value.to_string_lossy();
-        let mut text = String::from_utf8_lossy(&kept).replace(login.as_ref(), "[login]");
+        let mut text = login.redact(&String::from_utf8_lossy(&kept));
         if kept.len() == MAX_STDERR_BYTES {
             // The limit may have cut a login value short.
-            let mut end = text.len().saturating_sub(login.len());
+            let mut end = text.len().saturating_sub(login.value.len());
             while !text.is_char_boundary(end) {
                 end -= 1;
             }
