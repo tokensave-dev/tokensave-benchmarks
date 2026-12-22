@@ -42,6 +42,12 @@ No benchmark release has been tagged yet. The changes below are on `main`.
 
 ### Added
 
+- **Second impact analysis task.** `ripgrep-loop-error-impact` asks which
+  functions in ripgrep stop compiling when the file-system loop variant of
+  `ignore::Error` gains a field. The Rust compiler supplied the five expected
+  functions in two crates, the `ignore` library and the `rg` binary. Matches
+  that use `..` and a test that builds the variant are not in the answer
+  (Refs #52, #3).
 - **`ripgrep-posix-classes` agent task.** A feature task in a second
   repository unrelated to TokenSave: add POSIX character classes to globset's
   bracket expressions, pinned at the parent of ripgrep `109c400`. Six held-out

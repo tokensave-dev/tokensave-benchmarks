@@ -141,6 +141,7 @@ Select a pinned task with `--task` on `plan` and `run`:
 | `source-reader-callers` | `tokensave-core` | Find a function from its behavior, then every production caller | Exact set of `path::function` entries in the final answer |
 | `helix-home-path-callers` | [`helix`](https://github.com/helix-editor/helix), a text editor unrelated to TokenSave | Same kind of search, across a workspace of several crates | Exact set of `path::function` entries in the final answer |
 | `helix-field-impact` | `helix` | Find a struct from its behavior, then every function that a new required field would break | Exact set of `path::function` entries that the Rust compiler rejects |
+| `ripgrep-loop-error-impact` | `ripgrep` | Find an error variant from its behavior, then every function in either crate that a new required field would break | Exact set of `path::function` entries that the Rust compiler rejects |
 | `java-enum-members` | `tokensave-core` | Find and fix a real bug in a file that the symptom suggests | Held-out and existing Cargo tests |
 | `worktree-config` | `tokensave-core` | Find and fix a real bug in a file that the symptom does not suggest | Held-out and existing Cargo tests |
 | `undecided-calls` | `tokensave-core` | Fix stale call records after incremental updates and full rebuilds | Held-out and existing Cargo tests |
@@ -150,9 +151,9 @@ Select a pinned task with `--task` on `plan` and `run`:
 For the search, bug and feature tasks, the TokenSave arms get only the
 server's nine core read-only tools. The search tasks are read-only in every arm.
 The grader reads the last JSON array in a search answer. A partial or extra
-answer is `wrong_answer`. `helix-field-impact` counts as a search task. The places it
-asks for are uses of a struct, not calls, so a caller search does not answer it
-directly. An answer with invalid JSON, or an entry that does not
+answer is `wrong_answer`. `helix-field-impact` and `ripgrep-loop-error-impact`
+count as search tasks. The places they ask for are uses of a struct or an enum
+variant, not calls, so a caller search does not answer them directly. An answer with invalid JSON, or an entry that does not
 name a file in the checkout and a function, is `malformed_answer`, which does
 not count as a success. `answer_score` records the expected, correct,
 unexpected and malformed counts. `names_found` counts how many distinct expected

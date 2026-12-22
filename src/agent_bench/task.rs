@@ -15,6 +15,9 @@ pub(super) enum TaskId {
     HelixHomePathCallers,
     /// Predict which functions a new struct field breaks. Not a call search.
     HelixFieldImpact,
+    /// The same kind of impact question across two crates of a second
+    /// unrelated repository, for a field of an enum variant.
+    RipgrepLoopErrorImpact,
     /// Find and fix a real bug from its symptom.
     JavaEnumMembers,
     /// Find and fix a real bug whose symptom does not suggest the file.
@@ -248,6 +251,46 @@ const HELIX_FIELD_IMPACT: Task = Task {
     trial_budget_cents: 22,
 };
 
+/// The error kind is the struct-like variant `Error::Loop` of `ignore::Error`
+/// in `crates/ignore/src/lib.rs`, at the revision of `ripgrep-posix-classes`.
+/// ripgrep's library crates build their types through builders, so no struct
+/// with public fields is constructed in another crate; a variant field is the
+/// closest equivalent. The compiler supplied the answer: with a third field
+/// added, `cargo check --workspace` rejects three functions in `ignore`, one in
+/// its walker, and, once those compile, `escape_error` in the `rg` binary,
+/// which destructures and rebuilds the variant. `from_walkdir` builds it nested
+/// inside another variant. Four other matches use `Loop { .. }` and still
+/// compile, and the test `escape_error_paths` builds one but is test code.
+const RIPGREP_LOOP_ERROR_IMPACT: Task = Task {
+    id: "ripgrep-loop-error-impact",
+    repository: "https://github.com/BurntSushi/ripgrep.git",
+    revision: "13e024427a291fc90c1d7310d00b5f6218fe3aef",
+    prompt: "Answer a question about this Rust workspace, the ripgrep search tool, without \
+        changing any files. The workspace's library for recursive directory traversal that \
+        respects ignore files has a public error type. One kind of that error reports that \
+        following symbolic links led back to a directory already being traversed, and it \
+        carries the two paths involved as named fields. Find it. Suppose a third named field \
+        without a default is added to that error kind and nothing else is changed. Find every \
+        existing function, in any crate of the workspace, whose own body would have to be \
+        edited before the workspace compiles again. Exclude test code and documentation \
+        examples. Attribute code inside a closure to the enclosing named function. End your \
+        reply with a JSON array of strings, one per function, each written as \
+        path/from/repository/root.rs::function_name using the bare function name.",
+    tools: "Read,Grep,Glob,ToolSearch",
+    mcp_allowed: READ_ONLY_TOOLS,
+    mcp_denied: OTHER_TOOLS,
+    check: Check::Answer(&[
+        "crates/core/messages.rs::escape_error",
+        "crates/ignore/src/lib.rs::clone",
+        "crates/ignore/src/lib.rs::fmt",
+        "crates/ignore/src/lib.rs::from_walkdir",
+        "crates/ignore/src/walk.rs::check_symlink_loop",
+    ]),
+    // The limits `helix-field-impact` needed after its first calibration.
+    max_turns: 40,
+    trial_budget_cents: 45,
+};
+
 /// The revision is the parent of the upstream fix, `0b16a24`. The held-out file
 /// is that commit's regression test.
 const JAVA_ENUM_MEMBERS: Task = Task {
@@ -450,6 +493,7 @@ impl TaskId {
             Self::SourceReaderCallers => &SOURCE_READER_CALLERS,
             Self::HelixHomePathCallers => &HELIX_HOME_PATH_CALLERS,
             Self::HelixFieldImpact => &HELIX_FIELD_IMPACT,
+            Self::RipgrepLoopErrorImpact => &RIPGREP_LOOP_ERROR_IMPACT,
             Self::JavaEnumMembers => &JAVA_ENUM_MEMBERS,
             Self::WorktreeConfig => &WORKTREE_CONFIG,
             Self::UndecidedCalls => &UNDECIDED_CALLS,
@@ -477,6 +521,7 @@ mod tests {
             ),
             (TaskId::HelixHomePathCallers, ["tilde", "path.rs"], 7, 7),
             (TaskId::HelixFieldImpact, ["rap", "trim"], 8, 3),
+            (TaskId::RipgrepLoopErrorImpact, ["Loop", "ancestor"], 5, 5),
         ];
         for (id, hints, callers, distinct_names) in cases {
             let task = id.task();
