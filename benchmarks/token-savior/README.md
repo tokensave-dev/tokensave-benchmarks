@@ -35,7 +35,10 @@ fetching the pinned commits.
   must use or import the function. `src/python_refs.rs` finds the references in the
   syntax tree and follows imports, so comments, strings and unrelated names such
   as `json.load` do not count. TokenSave's timed answer mixes direct and transitive
-  dependents, so an untimed query at depth 1 supplies the direct ones.
+  dependents, so an untimed query at depth 1 supplies the direct ones. The timed
+  answer must list them too, up to its row limit.
+- A function is not sampled if any use of its name is uncertain, for example
+  because a module imports it and then assigns the name again.
 - Query times compare the same work. They cover only the pairs of trial and
   function that both tools answered correctly (`n` in the report). The report
   counts the correct answers of each tool separately.

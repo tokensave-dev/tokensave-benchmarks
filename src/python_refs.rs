@@ -5,11 +5,13 @@
 //! checks the answers of the measured tools and uses neither tool's index.
 
 use std::cell::RefCell;
-use std::collections::{BTreeMap, HashMap, HashSet};
+use std::collections::{BTreeMap, HashMap};
 use std::fs;
+use std::mem;
 use std::ops::Range;
 use std::path::Path;
 use std::rc::Rc;
+use std::slice;
 
 use tokensave_core::extraction::ts_provider;
 use tree_sitter::{Node, Parser};
@@ -69,14 +71,53 @@ enum Import {
     Member(ModulePath, String),
 }
 
+#[derive(Clone, Copy, Default, PartialEq)]
+enum ScopeKind {
+    #[default]
+    Module,
+    Class,
+    Function,
+    Comprehension,
+}
+
+/// Where a `global` or `nonlocal` statement says that a name lives.
+#[derive(Clone, Copy, PartialEq)]
+enum Declared {
+    Global,
+    Nonlocal,
+}
+
 #[derive(Default)]
 struct Scope {
     parent: Option<usize>,
-    is_class: bool,
+    kind: ScopeKind,
     imports: HashMap<String, Vec<Import>>,
-    bindings: HashSet<String>,
-    /// Names declared `global` or `nonlocal`.
-    outer: HashSet<String>,
+    /// How often each name is bound other than by an import.
+    bindings: HashMap<String, usize>,
+    declared: HashMap<String, Declared>,
+}
+
+/// Whether a name is the function.
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum Target {
+    Yes,
+    No,
+    /// The name has several bindings, and only some of them are the function.
+    /// Which one applies depends on the control flow.
+    Ambiguous,
+}
+
+impl Target {
+    /// Combines the bindings that one name can have.
+    fn or_binding(bindings: impl IntoIterator<Item = Self>) -> Self {
+        let mut bindings = bindings.into_iter();
+        let first = bindings.next().unwrap_or(Self::No);
+        if bindings.all(|binding| binding == first) {
+            first
+        } else {
+            Self::Ambiguous
+        }
+    }
 }
 
 /// A name or dotted name that the code reads or imports.
@@ -151,25 +192,42 @@ impl PythonSources {
         Ok(decorators.is_some_and(|lines| lines.contains(&line)))
     }
 
-    /// Whether the code of another function or class uses the function. Files that only
-    /// use it under a new name from another module are not searched.
-    pub(crate) fn has_dependents(&self, function: Function<'_>) -> Result<bool> {
-        for (file, text) in &self.texts {
-            if !text.contains(function.name) {
-                continue;
-            }
-            let module = self.module(file)?;
-            for site in &module.uses {
-                let Some(owner) = &site.owner else {
+    /// Whether another function or class uses the function, and every use of its
+    /// name is certain. An ambiguous use could make a correct answer look wrong.
+    pub(crate) fn has_certain_dependents(&self, function: Function<'_>) -> Result<bool> {
+        let own_name = [function.name.to_owned()];
+        if self.module_name(function.file, &own_name, function, &mut Vec::new())? != Target::Yes {
+            return Ok(false);
+        }
+        let mut has_dependents = false;
+        // Other modules can import the function under a new name.
+        let mut names = own_name.to_vec();
+        let mut next = 0;
+        while let Some(name) = names.get(next).cloned() {
+            next += 1;
+            for (file, text) in &self.texts {
+                if !text.contains(&name) {
                     continue;
-                };
-                let is_own_body = file == function.file && **owner == *function.name;
-                if !is_own_body && !site.is_import && self.refers(file, &module, site, function)? {
-                    return Ok(true);
+                }
+                let module = self.module(file)?;
+                for site in &module.uses {
+                    match self.target(file, &module, site, function)? {
+                        Target::No => continue,
+                        Target::Ambiguous => return Ok(false),
+                        Target::Yes => {}
+                    }
+                    if site.is_import {
+                        let local = &site.path[0];
+                        if !names.contains(local) {
+                            names.push(local.clone());
+                        }
+                    } else if let Some(owner) = &site.owner {
+                        has_dependents |= file != function.file || **owner != *function.name;
+                    }
                 }
             }
         }
-        Ok(false)
+        Ok(has_dependents)
     }
 
     /// Whether these lines of a file (1-based, inclusive) use or import the
@@ -186,7 +244,9 @@ impl PythonSources {
         }
         let module = self.module(file)?;
         for site in &module.uses {
-            if (first..=last).contains(&site.line) && self.refers(file, &module, site, function)? {
+            if (first..=last).contains(&site.line)
+                && self.target(file, &module, site, function)? == Target::Yes
+            {
                 return Ok(true);
             }
         }
@@ -205,117 +265,139 @@ impl PythonSources {
         Ok(module)
     }
 
-    fn refers(
+    /// Resolves a use with Python's scoping rules.
+    fn target(
         &self,
         file: &str,
         module: &Module,
         site: &Use,
         function: Function<'_>,
-    ) -> Result<bool> {
-        let Some(head) = site.path.first() else {
-            return Ok(false);
-        };
-        let mut current = Some(site.scope);
-        while let Some(index) = current {
-            let scope = &module.scopes[index];
-            current = scope.parent;
+    ) -> Result<Target> {
+        let head = &site.path[0];
+        // What the name can be in the class bodies passed so far.
+        let mut found = Vec::new();
+        let mut current = site.scope;
+        while let Some(parent) = module.scopes[current].parent {
+            let scope = &module.scopes[current];
+            let index = mem::replace(&mut current, parent);
             // Functions do not see the names of a class around them.
-            if scope.is_class && index != site.scope {
+            if scope.kind == ScopeKind::Class && index != site.scope {
                 continue;
             }
-            if scope.outer.contains(head) {
-                continue;
-            }
-            if let Some(imports) = scope.imports.get(head) {
-                for import in imports {
-                    if self.import_refers(import, &site.path, function)? {
-                        return Ok(true);
-                    }
+            match scope.declared.get(head) {
+                Some(Declared::Global) => {
+                    current = 0;
+                    continue;
                 }
-                return Ok(false);
+                Some(Declared::Nonlocal) => continue,
+                None => {}
             }
-            if index != 0 && scope.bindings.contains(head) {
-                return Ok(false);
+            let imports = scope.imports.get(head);
+            let is_bound = scope.bindings.contains_key(head);
+            if imports.is_none() && !is_bound {
+                continue;
+            }
+            for import in imports.into_iter().flatten() {
+                found.push(self.import_target(import, &site.path, function, &mut Vec::new())?);
+            }
+            if is_bound {
+                found.push(Target::No);
+            }
+            // Before a class body binds a name, it reads the one around it.
+            if scope.kind != ScopeKind::Class {
+                return Ok(Target::or_binding(found));
             }
         }
-        self.exports(file, head, function, &mut HashSet::new())
+        found.push(self.module_name(file, &site.path, function, &mut Vec::new())?);
+        Ok(Target::or_binding(found))
     }
 
-    /// Whether a prefix of the dotted name, such as `m.load` in
-    /// `m.load.cache_clear`, is the function.
-    fn import_refers(
+    /// Resolves a dotted name at the module level of a file. `active` has the
+    /// names being resolved, because modules can import each other.
+    fn module_name(
+        &self,
+        file: &str,
+        path: &[String],
+        function: Function<'_>,
+        active: &mut Vec<(String, String)>,
+    ) -> Result<Target> {
+        let head = &path[0];
+        let key = (file.to_owned(), head.clone());
+        if active.contains(&key) {
+            return Ok(Target::No);
+        }
+        active.push(key);
+        let module = self.module(file)?;
+        let mut found = Vec::new();
+        for import in module.scopes[0].imports.get(head).into_iter().flatten() {
+            found.push(self.import_target(import, path, function, active)?);
+        }
+        let mut others = module.scopes[0].bindings.get(head).copied().unwrap_or(0);
+        if file == function.file && head == function.name && others > 0 {
+            found.push(Target::Yes);
+            others -= 1;
+        }
+        if others > 0 {
+            found.push(Target::No);
+        }
+        if !head.starts_with('_') {
+            for from in &module.stars {
+                let star = self.member(from, head, function, active)?;
+                if star != Target::No {
+                    found.push(star);
+                }
+            }
+        }
+        active.pop();
+        Ok(Target::or_binding(found))
+    }
+
+    /// Resolves a dotted name whose first part comes from this import. A prefix
+    /// such as `m.load` in `m.load.cache_clear` is enough.
+    fn import_target(
         &self,
         import: &Import,
         path: &[String],
         function: Function<'_>,
-    ) -> Result<bool> {
-        let rest = &path[1..];
-        let (module, members) = match import {
-            Import::Root => (ModulePath::Absolute(path[0].clone()), rest),
-            Import::Module(module) => (module.clone(), rest),
+        active: &mut Vec<(String, String)>,
+    ) -> Result<Target> {
+        let members = &path[1..];
+        let module = match import {
+            Import::Root => ModulePath::Absolute(path[0].clone()),
+            Import::Module(module) => module.clone(),
             Import::Member(module, name) => {
-                if self.module_exports(module, name, function, &mut HashSet::new())? {
-                    return Ok(true);
+                let target = self.member(module, name, function, active)?;
+                if target != Target::No {
+                    return Ok(target);
                 }
-                (module.join(std::slice::from_ref(name)), rest)
+                module.join(slice::from_ref(name))
             }
         };
         for (depth, name) in members.iter().enumerate() {
-            let module = module.join(&members[..depth]);
-            if self.module_exports(&module, name, function, &mut HashSet::new())? {
-                return Ok(true);
+            let target = self.member(&module.join(&members[..depth]), name, function, active)?;
+            if target != Target::No {
+                return Ok(target);
             }
         }
-        Ok(false)
+        Ok(Target::No)
     }
 
-    fn module_exports(
+    /// Resolves a member of a module. The path can match several files, and one
+    /// that does not have the function is not the imported one.
+    fn member(
         &self,
         module: &ModulePath,
         name: &str,
         function: Function<'_>,
-        visited: &mut HashSet<(String, String)>,
-    ) -> Result<bool> {
+        active: &mut Vec<(String, String)>,
+    ) -> Result<Target> {
         for file in self.files(module) {
-            if self.exports(&file, name, function, visited)? {
-                return Ok(true);
+            let target = self.module_name(&file, &[name.to_owned()], function, active)?;
+            if target != Target::No {
+                return Ok(target);
             }
         }
-        Ok(false)
-    }
-
-    /// Whether a module-level name of the file is the function, directly or
-    /// through imports.
-    fn exports(
-        &self,
-        file: &str,
-        name: &str,
-        function: Function<'_>,
-        visited: &mut HashSet<(String, String)>,
-    ) -> Result<bool> {
-        if file == function.file && name == function.name {
-            return Ok(true);
-        }
-        if !visited.insert((file.to_owned(), name.to_owned())) {
-            return Ok(false);
-        }
-        let module = self.module(file)?;
-        for import in module.scopes[0].imports.get(name).into_iter().flatten() {
-            if let Import::Member(from, member) = import {
-                if self.module_exports(from, member, function, visited)? {
-                    return Ok(true);
-                }
-            }
-        }
-        if name.starts_with('_') || module.scopes[0].bindings.contains(name) {
-            return Ok(false);
-        }
-        for from in &module.stars {
-            if self.module_exports(from, name, function, visited)? {
-                return Ok(true);
-            }
-        }
-        Ok(false)
+        Ok(Target::No)
     }
 
     fn files(&self, module: &ModulePath) -> Vec<String> {
@@ -380,7 +462,48 @@ fn parse(file: &str, text: &str) -> Result<Module> {
     while let Some(visit) = collector.pending.pop() {
         collector.visit(visit);
     }
-    Ok(collector.module)
+    let mut module = collector.module;
+    module.apply_declarations();
+    Ok(module)
+}
+
+impl Module {
+    /// Moves names bound under `global` and `nonlocal` to the scope they are in.
+    fn apply_declarations(&mut self) {
+        for index in 1..self.scopes.len() {
+            let declared: Vec<_> = self.scopes[index]
+                .declared
+                .iter()
+                .map(|(name, declared)| (name.clone(), *declared))
+                .collect();
+            for (name, declared) in declared {
+                let count = self.scopes[index].bindings.remove(&name).unwrap_or(0);
+                let imports = self.scopes[index].imports.remove(&name).unwrap_or_default();
+                let mut owner = 0;
+                if declared == Declared::Nonlocal {
+                    let mut parent = self.scopes[index].parent;
+                    while let Some(candidate) = parent {
+                        let scope = &self.scopes[candidate];
+                        if scope.kind == ScopeKind::Function
+                            && (scope.bindings.contains_key(&name)
+                                || scope.imports.contains_key(&name))
+                        {
+                            owner = candidate;
+                            break;
+                        }
+                        parent = scope.parent;
+                    }
+                }
+                let scope = &mut self.scopes[owner];
+                if count > 0 {
+                    *scope.bindings.entry(name.clone()).or_default() += count;
+                }
+                if !imports.is_empty() {
+                    scope.imports.entry(name).or_default().extend(imports);
+                }
+            }
+        }
+    }
 }
 
 #[derive(Clone, Copy, PartialEq)]
@@ -430,10 +553,18 @@ impl<'tree> Collector<'_, 'tree> {
         }
     }
 
-    fn open_scope(&mut self, place: &Place, is_class: bool) -> Place {
+    /// Pushes every child with this field name.
+    fn push_fields(&mut self, node: Node<'tree>, name: &str, role: Role, place: &Place) {
+        let mut cursor = node.walk();
+        for child in node.children_by_field_name(name, &mut cursor) {
+            self.push(Some(child), role, place);
+        }
+    }
+
+    fn open_scope(&mut self, place: &Place, kind: ScopeKind) -> Place {
         self.module.scopes.push(Scope {
             parent: Some(place.scope),
-            is_class,
+            kind,
             ..Scope::default()
         });
         Place {
@@ -443,7 +574,10 @@ impl<'tree> Collector<'_, 'tree> {
     }
 
     fn bind(&mut self, name: String, place: &Place) {
-        self.module.scopes[place.scope].bindings.insert(name);
+        *self.module.scopes[place.scope]
+            .bindings
+            .entry(name)
+            .or_default() += 1;
     }
 
     fn add_use(&mut self, node: Node<'_>, path: Vec<String>, place: Place) {
@@ -463,6 +597,8 @@ impl<'tree> Collector<'_, 'tree> {
             "comment" => {}
             "identifier" if role == Role::Bind => self.bind(self.text(node), &place),
             "identifier" => self.add_use(node, vec![self.text(node)], place),
+            // `m.load = ...` replaces the attribute and only reads `m`.
+            "attribute" if role == Role::Bind => self.push(field("object"), Role::Read, &place),
             "attribute" => match self.dotted(node) {
                 Some(path) => self.add_use(node, path, place),
                 None => self.push(field("object"), Role::Read, &place),
@@ -473,19 +609,21 @@ impl<'tree> Collector<'_, 'tree> {
             "decorated_definition" => self.decorated(node, &place),
             "function_definition" => {
                 let name = self.define(node, &place);
-                let inner = self.open_scope(&name, false);
+                let inner = self.open_scope(&name, ScopeKind::Function);
                 self.parameters(field("parameters"), &name, &inner);
+                self.push(field("type_parameters"), Role::Bind, &inner);
                 self.push(field("return_type"), Role::Read, &name);
                 self.push(field("body"), Role::Read, &inner);
             }
             "class_definition" => {
                 let name = self.define(node, &place);
-                let inner = self.open_scope(&name, true);
+                let inner = self.open_scope(&name, ScopeKind::Class);
+                self.push(field("type_parameters"), Role::Bind, &inner);
                 self.push(field("superclasses"), Role::Read, &name);
                 self.push(field("body"), Role::Read, &inner);
             }
             "lambda" => {
-                let inner = self.open_scope(&place, false);
+                let inner = self.open_scope(&place, ScopeKind::Function);
                 self.parameters(field("parameters"), &place, &inner);
                 self.push(field("body"), Role::Read, &inner);
             }
@@ -493,25 +631,80 @@ impl<'tree> Collector<'_, 'tree> {
             | "set_comprehension"
             | "dictionary_comprehension"
             | "generator_expression" => {
-                let inner = self.open_scope(&place, false);
-                self.push_children(node, Role::Read, &inner);
+                let inner = self.open_scope(&place, ScopeKind::Comprehension);
+                let mut is_first = true;
+                let mut cursor = node.walk();
+                for child in node.named_children(&mut cursor) {
+                    if child.kind() == "for_in_clause" && mem::take(&mut is_first) {
+                        // Python evaluates the first iterable outside.
+                        self.push_fields(child, "left", Role::Bind, &inner);
+                        self.push_fields(child, "right", Role::Read, &place);
+                    } else {
+                        self.push(Some(child), Role::Read, &inner);
+                    }
+                }
             }
-            "assignment" | "augmented_assignment" | "for_statement" | "for_in_clause" => {
-                self.push(field("left"), Role::Bind, &place);
+            "assignment"
+            | "augmented_assignment"
+            | "for_statement"
+            | "for_in_clause"
+            | "type_alias_statement" => {
+                self.push_fields(node, "left", Role::Bind, &place);
                 for name in ["type", "right", "body", "alternative"] {
-                    self.push(field(name), Role::Read, &place);
+                    self.push_fields(node, name, Role::Read, &place);
                 }
             }
             "named_expression" => {
-                self.push(field("name"), Role::Bind, &place);
+                // `:=` binds outside the comprehensions around it.
+                let mut target = place.clone();
+                while let Scope {
+                    kind: ScopeKind::Comprehension,
+                    parent: Some(parent),
+                    ..
+                } = &self.module.scopes[target.scope]
+                {
+                    target.scope = *parent;
+                }
+                self.push(field("name"), Role::Bind, &target);
                 self.push(field("value"), Role::Read, &place);
             }
+            "delete_statement" => self.push_children(node, Role::Bind, &place),
+            // `T: bound` in type parameters.
+            "constrained_type" => {
+                self.push(node.named_child(0), role, &place);
+                self.push(node.named_child(1), Role::Read, &place);
+            }
+            "case_pattern" => self.push_children(node, Role::Bind, &place),
+            "class_pattern" => {
+                self.push(node.named_child(0), Role::Read, &place);
+                let mut cursor = node.walk();
+                for argument in node.named_children(&mut cursor).skip(1) {
+                    self.push(Some(argument), Role::Bind, &place);
+                }
+            }
+            "keyword_pattern" => self.push(node.named_child(1), Role::Bind, &place),
+            // In a pattern, `load` captures a value and `a.load` reads one.
+            "dotted_name" => {
+                let path: Vec<_> = self.text(node).split('.').map(str::to_owned).collect();
+                if role == Role::Bind && path.len() == 1 {
+                    self.bind(self.text(node), &place);
+                } else {
+                    self.add_use(node, path, place);
+                }
+            }
             "as_pattern_target" => self.push_children(node, Role::Bind, &place),
-            "global_statement" | "nonlocal_statement" => {
+            kind @ ("global_statement" | "nonlocal_statement") => {
+                let declared = if kind == "global_statement" {
+                    Declared::Global
+                } else {
+                    Declared::Nonlocal
+                };
                 let mut cursor = node.walk();
                 for name in node.named_children(&mut cursor) {
                     let name = self.text(name);
-                    self.module.scopes[place.scope].outer.insert(name);
+                    self.module.scopes[place.scope]
+                        .declared
+                        .insert(name, declared);
                 }
             }
             "import_statement" => self.import(node, &place),
@@ -702,7 +895,7 @@ mod tests {
             (file, source),
         ];
         let is_import = |line: &&str| line.trim_start().starts_with("from ");
-        let imports = source.lines().take_while(|line| is_import(&line)).count();
+        let imports = source.lines().take_while(|line| is_import(line)).count();
         project(&files)?.lines_refer(file, imports + 1, source.lines().count(), LOAD)
     }
 
@@ -733,6 +926,9 @@ mod tests {
             "from pkg.a import load\nclass C:\n    load = 1\n    def f(self):\n        load(1)\n",
             "from pkg.a import load\ndef f():\n    return f'{load(1)}'\n",
             "from pkg.a import load\ndef f():\n    return [load(x) for x in y]\n",
+            "from pkg.a import load\ndef f():\n    return [0 for load in load([1])]\n",
+            "from pkg.a import load\ndef f():\n    global load\n    return load(1)\n",
+            "from pkg.a import load\ndef f(x):\n    match x:\n        case load(): pass\n",
         ] {
             assert!(refers_from("b.py", source)?, "{source}");
         }
@@ -755,6 +951,10 @@ mod tests {
             "from pkg.a import load\ndef f():\n    load = g()\n    return load\n",
             "from pkg.a import load\ndef f():\n    return g(load=1)\n",
             "from pkg.a import load\ndef f():\n    return [load for load in y]\n",
+            "from pkg.a import load\ndef f():\n    return [0 for x in y for load in load(x)]\n",
+            "from pkg.a import load\ndef f(x):\n    match x:\n        case load: return load\n",
+            "from pkg.a import load\ndef f():\n    [load := x for x in y]\n    return load\n",
+            "import pkg.a\ndef f():\n    pkg.a.load = 1\n",
             "def f():\n    return load(1)\n",
         ] {
             assert!(!refers_from("b.py", source)?, "{source}");
@@ -773,7 +973,7 @@ mod tests {
             ),
         ] {
             let sources = project(&[("pkg/a.py", source)])?;
-            assert_eq!(sources.has_dependents(LOAD)?, expected, "{source}");
+            assert_eq!(sources.has_certain_dependents(LOAD)?, expected, "{source}");
         }
         Ok(())
     }
@@ -803,7 +1003,7 @@ mod tests {
         ])?;
         assert!(sources.lines_refer("b.py", 1, 4, LOAD)?);
         assert!(!sources.lines_refer("b.py", 5, 5, LOAD)?);
-        assert!(!sources.has_dependents(LOAD)?);
+        assert!(!sources.has_certain_dependents(LOAD)?);
         for (file, line, expected) in [
             ("pkg/a.py", 1, true),
             ("pkg/a.py", 3, true),
@@ -816,6 +1016,81 @@ mod tests {
                 "{file}:{line}"
             );
         }
+        Ok(())
+    }
+
+    /// Whether `pkg/a.py::load` can be sampled next to these files.
+    fn is_sampled(files: &[(&str, &str)]) -> Result<bool> {
+        let mut all = vec![
+            ("pkg/__init__.py", ""),
+            ("pkg/a.py", "def load(x):\n    return x\n"),
+            (
+                "user.py",
+                "from pkg.a import load\ndef user():\n    return load(1)\n",
+            ),
+        ];
+        all.extend(files);
+        project(&all)?.has_certain_dependents(LOAD)
+    }
+
+    #[test]
+    fn replaced_names_are_not_references_and_are_not_sampled() -> Result<()> {
+        let caller = "def caller():\n    return load(1)\n";
+        for replacement in [
+            "load = lambda x: -x\n",
+            "def load(x): return -x\n",
+            "for load in []: pass\n",
+            "del load\n",
+            "def reset():\n    global load\n    load = None\n",
+            "try:\n    from json import load\nexcept ImportError: pass\n",
+        ] {
+            let source = format!("from pkg.a import load\n{replacement}{caller}");
+            let lines = source.lines().count();
+            let sources = project(&[
+                ("pkg/__init__.py", ""),
+                ("pkg/a.py", "def load(x):\n    return x\n"),
+                ("b.py", &source),
+            ])?;
+            assert!(
+                !sources.lines_refer("b.py", lines - 1, lines, LOAD)?,
+                "{source}"
+            );
+            assert!(!is_sampled(&[("b.py", &source)])?, "{source}");
+        }
+        // The module of the function replaces it, or it has another name there.
+        let replaced = "def load(x):\n    return x\nload = cache(load)\n";
+        assert!(!is_sampled(&[("pkg/a.py", replaced)])?);
+        assert!(!is_sampled(&[
+            ("pkg/b.py", "from pkg.a import load as l\n"),
+            (
+                "c.py",
+                "from pkg.b import l\nl = 1\ndef f():\n    return l\n"
+            ),
+        ])?);
+        Ok(())
+    }
+
+    #[test]
+    fn local_names_do_not_make_a_function_ambiguous() -> Result<()> {
+        for source in [
+            "",
+            "def f(load):\n    return load(1)\n",
+            "import json\ndef f(x):\n    return json.load(x)\n",
+            "from json import load\nload = 1\ndef f():\n    return load\n",
+            "try:\n    from pkg.a import load\nexcept ImportError:\n    from pkg.star import load\ndef f():\n    return load\n",
+        ] {
+            let star = ("pkg/star.py", "from .a import *\n");
+            assert!(is_sampled(&[("b.py", source), star])?, "{source}");
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn class_bodies_read_outer_names_until_they_bind_them() -> Result<()> {
+        let source = "from pkg.a import load\nclass C:\n    load = load\n";
+        assert!(!is_sampled(&[("b.py", source)])?);
+        let source = "from pkg.a import load\nclass C:\n    size = load(1)\n";
+        assert!(is_sampled(&[("b.py", source)])?);
         Ok(())
     }
 }

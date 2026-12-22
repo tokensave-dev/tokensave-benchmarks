@@ -3,7 +3,7 @@
 //! Both tools run as external MCP servers over stdio. Symbols are sampled from
 //! the source text, so neither tool's index decides what is measured.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::ffi::OsStr;
 use std::fs::{self, File};
 use std::path::{Path, PathBuf};
@@ -330,7 +330,7 @@ fn sample_symbols(sources: &PythonSources, seed: u64) -> Result<Vec<Symbol>> {
         if symbols.len() == SAMPLE_SIZE {
             break;
         }
-        if sources.has_dependents(function)? {
+        if sources.has_certain_dependents(function)? {
             symbols.push(Symbol {
                 name: function.name.into(),
                 file: function.file.into(),
@@ -506,7 +506,7 @@ async fn tokensave(
         for (symbol, mut answer) in symbols.iter().zip(answers) {
             if query == "get_change_impact" {
                 answer = match answer {
-                    Ok(answer) => session.add_direct_dependents(answer).await,
+                    Ok(answer) => session.add_direct_dependents(symbol, answer).await,
                     error => error,
                 };
             }
@@ -624,10 +624,16 @@ impl Session {
 
     /// The measured answer mixes direct and transitive dependents. This asks for
     /// the direct ones, so they can be checked like those of Token-Savior.
-    async fn add_direct_dependents(&mut self, mut answer: Answer) -> Result<Answer> {
+    async fn add_direct_dependents(
+        &mut self,
+        symbol: &Symbol,
+        mut answer: Answer,
+    ) -> Result<Answer> {
         let impact: Value = serde_json::from_str(&answer.text)?;
-        // The function itself comes first.
-        let arguments = json!({"node_id": impact["nodes"][0]["id"], "max_depth": 1, "limit": 500});
+        let target = array(&impact["nodes"])
+            .find(|row| symbol.matches(row))
+            .ok_or_else(|| format!("impact does not list {} itself", symbol.name))?;
+        let arguments = json!({"node_id": target["id"], "max_depth": 1, "limit": 500});
         let direct = self
             .call("tokensave_impact", arguments, QUERY_DEADLINE)
             .await?;
@@ -713,15 +719,11 @@ impl Symbol {
         let rows: Vec<_> = match tool {
             Tool::TokenSavior => array(&impact["direct"]).collect(),
             Tool::TokenSave => {
-                // TokenSave also lists the function itself.
-                let nodes = array(&impact["nodes"]);
-                if !nodes.clone().any(|row| self.matches(row)) || nodes.len() < 2 {
-                    return Ok(false);
-                }
                 direct = serde_json::from_str(answer.direct.as_deref().unwrap_or("null"))?;
-                array(&direct["nodes"])
-                    .filter(|row| !self.matches(row))
-                    .collect()
+                match self.verified_direct_rows(&impact, &direct) {
+                    Some(rows) => rows,
+                    None => return Ok(false),
+                }
             }
         };
         let mut dependents = 0;
@@ -733,6 +735,33 @@ impl Symbol {
             }
         }
         Ok(dependents > 0)
+    }
+
+    /// The rows of the depth-1 answer without the function itself, if the timed
+    /// answer lists them too. A truncated answer has the nearest dependents
+    /// first, so it must be full of direct ones before it has any other.
+    fn verified_direct_rows<'a>(&self, timed: &Value, direct: &'a Value) -> Option<Vec<&'a Value>> {
+        let has_self = |answer: &Value| array(&answer["nodes"]).any(|row| self.matches(row));
+        if !has_self(timed) || !has_self(direct) {
+            return None;
+        }
+        let timed_ids: BTreeSet<_> = array(&timed["nodes"])
+            .filter(|row| !self.matches(row))
+            .filter_map(|row| row["id"].as_str())
+            .collect();
+        let direct: Vec<_> = array(&direct["nodes"])
+            .filter(|row| !self.matches(row))
+            .collect();
+        let shared = direct
+            .iter()
+            .filter(|row| row["id"].as_str().is_some_and(|id| timed_ids.contains(id)))
+            .count();
+        let expected = if timed["truncated"] == true {
+            direct.len().min(timed_ids.len())
+        } else {
+            direct.len()
+        };
+        (shared > 0 && shared == expected).then_some(direct)
     }
 
     /// Checks a reported direct dependent against its source lines.
@@ -1223,7 +1252,15 @@ mod tests {
         let import =
             json!({"name": "load", "kind": "use", "file": "b.py", "line": 1, "end_line": 1});
         let namesake = json!({"name": "load", "file": "c.py"});
-        let save = |nodes: &[&Value]| json!({"nodes": nodes}).to_string();
+        let save = |nodes: &[&Value]| {
+            let id = |row: &Value| json!(format!("{}:{}", row["file"], row["line"]));
+            let nodes = nodes.iter().map(|row| {
+                let mut row = (*row).clone();
+                row["id"] = id(&row);
+                row
+            });
+            json!({"nodes": nodes.collect::<Vec<_>>()}).to_string()
+        };
         let right = save(&[&this, &decorator, &caller, &import]);
         assert_eq!(timed(Tool::TokenSave, query, &[&right])?, 1);
         for answer in [
@@ -1297,5 +1334,38 @@ mod tests {
             queries["get_change_impact"]["tokensave"]["roundtrip_avg_ms"],
             Value::Null
         );
+    }
+
+    #[test]
+    fn the_timed_impact_must_list_the_direct_dependents() -> Result<()> {
+        let this = json!({"id": "0", "name": "load", "file": FILE});
+        let row = |id: &str| json!({"id": id, "name": "f", "file": "b.py"});
+        let answer = |ids: &[&str], truncated: bool| {
+            let mut nodes = vec![this.clone()];
+            nodes.extend(ids.iter().map(|id| row(id)));
+            json!({"nodes": nodes, "truncated": truncated})
+        };
+        let direct = answer(&["1", "2"], false);
+        for (ids, truncated, expected) in [
+            (&["1", "2", "9"][..], false, true),
+            (&["1", "2", "9"], true, true),
+            // Only one row fits, and it is a direct dependent.
+            (&["2"], true, true),
+            // The timed answer misses a dependent or lists only other nodes.
+            (&["1"], false, false),
+            (&["1", "9"], true, false),
+            (&["9"], false, false),
+            (&["9"], true, false),
+            (&[], false, false),
+        ] {
+            let timed = answer(ids, truncated);
+            let rows = symbol().verified_direct_rows(&timed, &direct);
+            assert_eq!(rows.is_some(), expected, "{ids:?} truncated={truncated}");
+        }
+        // The depth-1 answer is about another function.
+        let other = json!({"nodes": [row("1"), row("2")]});
+        let timed = answer(&["1", "2"], false);
+        assert!(symbol().verified_direct_rows(&timed, &other).is_none());
+        Ok(())
     }
 }
