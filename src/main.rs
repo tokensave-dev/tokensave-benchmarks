@@ -59,6 +59,9 @@ enum Commands {
     /// Compare TokenSave with an external Token-Savior MCP server.
     TokenSavior(tokensave_benchmarks::token_savior::TokenSaviorArgs),
 
+    /// Compare rename sites with references from pinned language servers.
+    ResolverPrecision(tokensave_benchmarks::resolver_precision::ResolverPrecisionArgs),
+
     /// Print build, dependency, database backend, and hardware manifest as JSON.
     Info,
 
@@ -363,6 +366,10 @@ async fn dispatch(cli: Cli) -> Result<bool, String> {
             Ok(true)
         }
         Commands::McpProbe(args) => tokensave_benchmarks::mcp_probe::run(args).await,
+        Commands::ResolverPrecision(args) => {
+            tokensave_benchmarks::resolver_precision::run(args).await?;
+            Ok(true)
+        }
         Commands::TokenSavior(args) => tokensave_benchmarks::token_savior::run(args).await,
         Commands::McpStartup(args) => tokensave_benchmarks::mcp_startup::run(args).await,
         Commands::ProfileOverhead(args) => {

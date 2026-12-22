@@ -26,6 +26,10 @@ No benchmark release has been tagged yet. The changes below are on `main`.
   `run_benchmarks.py`. Both tools now run as external MCP servers, symbols are
   sampled from the source, and wrong answers are not timed. Results use schema
   `tokensave-vs-tokensavior/3` and are not comparable with earlier ones (Refs #23).
+- **Rust resolver precision runner.** `tokensave-bench resolver-precision`
+  replaces `resolver_precision.py` with the same fixtures, scoring and result
+  fields. It also requires build metadata and records the binary, build and
+  hardware. Every language runs in its own isolated home directory (Refs #23).
 - **MCP client lifecycle.** The shared Rust client caps responses at 16 MiB and
   kills the server's process group unless it shuts down cleanly. Its tests
   replace the Python lifecycle and storage probes, whose recorded results stay

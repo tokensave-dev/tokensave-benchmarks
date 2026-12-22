@@ -70,7 +70,7 @@ impl StdioMcp {
             .kill_on_drop(true)
             .spawn()
             .map_err(|e| format!("spawn {binary}: {e}"))?;
-        let group = ProcessGroup(child.id());
+        let group = ProcessGroup::new(child.id());
         let input = child.stdin.take().ok_or("child stdin unavailable")?;
         let output = child.stdout.take().ok_or("child stdout unavailable")?;
         Ok(Self {
@@ -222,14 +222,18 @@ impl StdioMcp {
 }
 
 /// Kills the process group with this leader when dropped.
-struct ProcessGroup(Option<u32>);
+pub(crate) struct ProcessGroup(Option<u32>);
 
 impl ProcessGroup {
+    pub(crate) fn new(leader: Option<u32>) -> Self {
+        Self(leader)
+    }
+
     fn release(&mut self) {
         self.0 = None;
     }
 
-    fn kill(&mut self) {
+    pub(crate) fn kill(&mut self) {
         let Some(leader) = self.0.take() else {
             return;
         };

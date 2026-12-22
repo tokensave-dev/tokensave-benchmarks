@@ -229,7 +229,7 @@ async fn execute(args: TokenSaviorArgs) -> Result<bool> {
     Ok(complete)
 }
 
-fn read_metadata(path: &PathBuf) -> Result<Value> {
+pub(crate) fn read_metadata(path: &PathBuf) -> Result<Value> {
     let metadata: Value = serde_json::from_slice(&fs::read(path)?)?;
     for field in [
         "build_features",

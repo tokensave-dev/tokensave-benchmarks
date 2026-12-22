@@ -319,7 +319,7 @@ made fewer native and TokenSave calls in total but used more input tokens.
 | CPU & RAM profile contention harness | `tokensave-bench cpu-profiles` | External TokenSave CLI |
 | MCP startup, idle & footprint probes | `tokensave-bench mcp-startup`, `tokensave-bench mcp-footprint` | External TokenSave CLI |
 | MCP tool matrix on pinned repositories | `tokensave-bench mcp-probe` ([`scripts/mcp_probe/`](scripts/mcp_probe/)) | External TokenSave CLI |
-| Resolver precision (LSP oracle) | `scripts/resolver-precision/` | External / `tokensave-bench` |
+| Resolver precision (LSP oracle) | `tokensave-bench resolver-precision` ([`scripts/resolver-precision/`](scripts/resolver-precision/)) | External TokenSave CLI + language servers |
 | ABAP and Java indexing, graph quality and retrieval | [`benchmarks/abap/`](benchmarks/abap/), [`benchmarks/java/`](benchmarks/java/) | `tokensave-bench corpus` + external TokenSave CLI |
 | MCP client lifecycle tests | `src/stdio_mcp.rs` ([`MCP-LIFECYCLE.md`](benchmarks/MCP-LIFECYCLE.md)) | Real child processes |
 | Graphify coexistence & export probes | `scripts/graphify/`, `scripts/graphify_probe.py` | External / `tokensave-bench` |
@@ -403,7 +403,6 @@ cargo test --tests
 
 # Python infrastructure tests
 python3 -m unittest discover -s benchmarks/tests -v
-python3 -m unittest discover -s scripts/resolver-precision -v
 python3 -m unittest discover -s scripts/agent-bench -v
 ```
 
