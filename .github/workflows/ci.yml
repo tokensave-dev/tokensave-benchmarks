@@ -123,7 +123,8 @@ jobs:
     # Child processes are stopped through Unix process groups. The other jobs
     # only check this on Linux.
     name: Process cleanup (macOS)
-    runs-on: macos-latest
+    # The hosted arm64 queue repeatedly timed out without assigning a runner.
+    runs-on: macos-15-intel
     steps:
       - uses: actions/checkout@v4
         with:
