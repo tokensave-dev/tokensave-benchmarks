@@ -256,6 +256,12 @@ records the size and SHA-256 of both texts, not the file path. The report adds
 `rules_comparison` (candidate minus installed rules). This comparison has no
 baseline arm, so it cannot show whether TokenSave helps.
 
+Use `--skill FILE` to test a skill (a `SKILL.md` file). It adds the arm `tokensave_skill`, which
+has the TokenSave tools and the skill, and gives every arm the `Skill` tool. Combine it with
+`--arms` to run fewer arms. The report adds `skill_comparisons`. Against `tokensave`, the skill is
+the only difference. [`SKILLS.md`](benchmarks/agent-pilot/SKILLS.md) lists TokenSave's skills and
+explains the arms.
+
 Each trajectory includes `response_sizes`: the total, maximum, mean and
 nearest-rank p95 bytes of tool results, overall and per tool. Both arms use the
 same measurement.

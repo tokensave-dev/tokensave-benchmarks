@@ -62,10 +62,12 @@ pub(super) struct LoadedRun {
 }
 
 /// The arms that are compared, as reference and treatment.
-const COMPARED_ARMS: [(Arm, Arm); 3] = [
+const COMPARED_ARMS: [(Arm, Arm); 5] = [
     (Arm::Baseline, Arm::Tokensave),
     (Arm::Baseline, Arm::TokensaveGuided),
     (Arm::TokensaveGuided, Arm::TokensaveCandidate),
+    (Arm::Baseline, Arm::TokensaveSkill),
+    (Arm::Tokensave, Arm::TokensaveSkill),
 ];
 
 /// The two arms of one comparison and the repetitions it can use.
@@ -431,6 +433,7 @@ pub(super) fn arm_name(arm: Arm) -> &'static str {
         Arm::Tokensave => "TokenSave",
         Arm::TokensaveGuided => "Guided",
         Arm::TokensaveCandidate => "Candidate rules",
+        Arm::TokensaveSkill => "With skill",
     }
 }
 

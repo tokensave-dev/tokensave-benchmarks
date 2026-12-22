@@ -4,6 +4,7 @@ use std::hash::{DefaultHasher, Hash, Hasher};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 
+use super::skill::SKILL_PREFIX;
 use super::{Arm, Record};
 
 pub(super) const TOKENSAVE_TOOL_PREFIX: &str = "mcp__tokensave__";
@@ -44,6 +45,38 @@ fn context_tokens(usage: &Value) -> Option<u64> {
         .checked_add(usage["cache_read_input_tokens"].as_u64()?)?
         .checked_add(usage["cache_creation_input_tokens"].as_u64()?)
 }
+
+/// Start of the message that holds the text of an activated skill.
+const LOADED_SKILL: &str = "Base directory for this skill: ";
+
+/// Trials in which the skill under test was offered, called by the agent and
+/// loaded into the context, and the bytes that each load added.
+pub(super) fn skill_use<'a>(trials: impl Iterator<Item = &'a Trace>) -> Value {
+    let (mut available, mut activated, mut loaded) = (0, 0, 0);
+    let mut loaded_bytes = Vec::new();
+    for trace in trials {
+        available += usize::from(trace.offers_tested_skill());
+        activated += usize::from(
+            trace
+                .events
+                .iter()
+                .any(|event| event["skill"] == TESTED_SKILL),
+        );
+        let bytes: Vec<u64> = trace
+            .events
+            .iter()
+            .filter(|event| event["event"] == "skill_loaded")
+            .filter_map(|event| event["text_bytes"].as_u64())
+            .collect();
+        loaded += usize::from(!bytes.is_empty());
+        loaded_bytes.extend(bytes);
+    }
+    json!({"available": available, "activated": activated, "loaded": loaded,
+        "loaded_text_bytes": loaded_bytes})
+}
+
+/// Marks a call to the skill under test. Calls to other skills are `other`.
+const TESTED_SKILL: &str = "tested";
 
 /// Names in a list of strings or of objects with a `name`. `None` if the
 /// session did not report the list, which differs from an empty one.
@@ -262,6 +295,14 @@ impl Trace {
                     for block in results {
                         self.tool_result(block, structured_bytes, t_ms);
                     }
+                    // Claude Code adds a skill's text as a separate message.
+                    for text in blocks.iter().filter_map(|block| block["text"].as_str()) {
+                        if text.starts_with(LOADED_SKILL) {
+                            self.events
+                                .push(json!({"event": "skill_loaded", "t_ms": t_ms,
+                                "text_bytes": text.len()}));
+                        }
+                    }
                 }
             }
             Some("result") => {
@@ -325,6 +366,17 @@ impl Trace {
         self.events.iter().find(|event| event["event"] == "init")?["native_tools"].as_array()
     }
 
+    /// Whether the session offered the skill under test.
+    fn offers_tested_skill(&self) -> bool {
+        self.events
+            .iter()
+            .filter(|event| event["event"] == "init")
+            .filter_map(|event| event["skills"].as_array())
+            .flatten()
+            .filter_map(Value::as_str)
+            .any(|skill| skill.starts_with(SKILL_PREFIX))
+    }
+
     /// Whether the session reported any skill at its start.
     pub(super) fn has_skills(&self) -> bool {
         self.events.iter().any(|event| {
@@ -363,10 +415,15 @@ impl Trace {
             self.changes += 1;
         }
         *self.tool_counts.entry(name.to_owned()).or_default() += 1;
-        self.events.push(
-            json!({"event": "tool_call", "t_ms": t_ms, "call": call, "tool": name,
-            "repeated": repeated}),
-        );
+        let mut event = json!({"event": "tool_call", "t_ms": t_ms, "call": call, "tool": name,
+            "repeated": repeated});
+        if name == "Skill" {
+            let tested = block["input"]["skill"]
+                .as_str()
+                .is_some_and(|skill| skill.starts_with(SKILL_PREFIX));
+            event["skill"] = json!(if tested { TESTED_SKILL } else { "other" });
+        }
+        self.events.push(event);
     }
 
     fn tool_result(&mut self, block: &Value, structured_bytes: Option<u64>, t_ms: u128) {
@@ -539,9 +596,15 @@ impl Trace {
         if arm == Arm::Baseline && self.tokensave_calls > 0 {
             return Some(false);
         }
+        if self.offers_tested_skill() != (arm == Arm::TokensaveSkill) {
+            return self.connected.map(|_| false);
+        }
         self.connected.map(|connected| match arm {
             Arm::Baseline => !connected && self.visible_tokensave_tools == 0,
-            Arm::Tokensave | Arm::TokensaveGuided | Arm::TokensaveCandidate => {
+            Arm::Tokensave
+            | Arm::TokensaveGuided
+            | Arm::TokensaveCandidate
+            | Arm::TokensaveSkill => {
                 connected && (self.visible_tokensave_tools > 0 || self.tool_search)
             }
         })
@@ -1051,6 +1114,52 @@ mod tests {
         assert_eq!(sizes["unmeasured_results"], 1);
         assert!(sizes["total_bytes"].is_null());
         assert!(sizes["by_tool"]["Read"]["p95_bytes"].is_null());
+    }
+
+    #[test]
+    fn skill_use_separates_offered_called_and_loaded() {
+        let session = |skill: Option<&str>, called: bool, text: Option<&str>| {
+            let mut trace = Trace::default();
+            trace.observe(
+                json!({"type": "system", "subtype": "init", "tools": ["ToolSearch", "Skill"],
+                    "mcp_servers": [{"name": "tokensave", "status": "connected"}],
+                    "skills": skill.into_iter().chain(["doctor"]).collect::<Vec<_>>()}),
+                1,
+            );
+            if called {
+                trace.observe(
+                    json!({"type": "assistant", "message": {"id": "m", "content": [
+                        {"type": "tool_use", "id": "a", "name": "Skill",
+                            "input": {"skill": "tokensave:code-exploration"}}]}}),
+                    2,
+                );
+            }
+            if let Some(text) = text {
+                trace.observe(
+                    json!({"type": "user", "message": {"content": [{"type": "text", "text": text}]}}),
+                    3,
+                );
+            }
+            trace
+        };
+        let offered = Some("tokensave:code-exploration");
+        let text = "Base directory for this skill: /private\n\nprivate";
+        let trials = [
+            session(offered, false, None),
+            session(offered, true, None),
+            session(offered, true, Some(text)),
+        ];
+        assert_eq!(
+            skill_use(trials.iter()),
+            json!({"available": 3, "activated": 2, "loaded": 1, "loaded_text_bytes": [text.len()]})
+        );
+        let events = json!(trials[2].events).to_string();
+        assert!(!events.contains("private"), "{events}");
+        assert_eq!(trials[0].treatment_matches(Arm::TokensaveSkill), Some(true));
+        assert_eq!(trials[0].treatment_matches(Arm::Tokensave), Some(false));
+        let without = session(None, false, None);
+        assert_eq!(without.treatment_matches(Arm::Tokensave), Some(true));
+        assert_eq!(without.treatment_matches(Arm::TokensaveSkill), Some(false));
     }
 
     #[test]
