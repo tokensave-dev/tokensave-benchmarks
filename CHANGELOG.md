@@ -42,6 +42,12 @@ No benchmark release has been tagged yet. The changes below are on `main`.
 
 ### Added
 
+- **Second impact analysis task.** `ripgrep-loop-error-impact` asks which
+  functions in ripgrep stop compiling when the file-system loop variant of
+  `ignore::Error` gains a field. The Rust compiler supplied the five expected
+  functions in two crates, the `ignore` library and the `rg` binary. Matches
+  that use `..` and a test that builds the variant are not in the answer
+  (Refs #52, #3).
 - **Model option for the agent pilot.** `--model sonnet-5-6` runs every call
   with `claude-sonnet-5-6`. The default is still `claude-haiku-4-5-20251001`.
   The plan records the model, and a session that reports a different model
