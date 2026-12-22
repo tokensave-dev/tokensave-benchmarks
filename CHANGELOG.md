@@ -15,6 +15,11 @@ No benchmark release has been tagged yet. The changes below are on `main`.
   resolve the current main refs to full commits and verify a single linked
   Core checkout. The prepared workspace records both repositories, revisions,
   feature tier, database backend, and effective Cargo lockfile (Refs #15).
+  `sources.json` says whether each commit was fetched from the repository or
+  from a local mirror. A separate CI job keeps building and testing the root
+  runner on the published Core and MCP pins, which the agent pilot uses. The
+  Rattle edge probe now builds from a prepared Core and MCP pair, replacing the
+  version-relabel override.
 - **`helix-undo-branch-test` removed.** It passed 1 of 12 trials in three
   calibrations (#60, #62, #64), and in every failing trial that compiled the
   agent's tests already failed with the fix in place, so it could not compare
@@ -168,7 +173,7 @@ No benchmark release has been tagged yet. The changes below are on `main`.
   direct one-hop `calls` row, matched by file and name. Reference-only and
   trait-dispatch rows do not count. `benchmarks/edges/rattle-examples.toml`
   expects `compile` → `evaluate`. Rattle needs tokensave-core#111, which no
-  published Core includes yet; the README gives the tested override.
+  published Core includes yet; the README gives the tested source build.
 - **Standalone `tokensave-bench` runner.** Drives published `tokensave-core`
   (`0.1.5`) and `tokensave-mcp` (`0.2.1`) directly in-process with zero
   dependency on the `tokensave` CLI crate, or measures an external binary

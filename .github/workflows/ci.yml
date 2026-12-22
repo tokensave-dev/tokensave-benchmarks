@@ -96,6 +96,21 @@ jobs:
           path: artifacts/corpus/${{ matrix.language }}/
           retention-days: 14
 
+  published-pins:
+    # The agent pilot and a plain `cargo build` use the published Core and MCP
+    # pins in the root Cargo.toml, not the prepared source pair, so keep one
+    # build and the unit tests on those pins.
+    name: Build & Test (published Core and MCP pins)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Build tokensave-bench from the root lockfile
+        run: cargo build --locked --bin tokensave-bench
+      - name: Run the library tests on the published pins
+        run: cargo test --locked --lib
+
   verify-and-test:
     name: Build, Test & Smoke (${{ matrix.backend }} / ${{ matrix.tier }})
     runs-on: ubuntu-latest
