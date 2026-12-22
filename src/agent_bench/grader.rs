@@ -305,6 +305,8 @@ struct CargoRun {
     failed: u64,
     /// The names libtest reported as `FAILED`.
     failed_names: Vec<String>,
+    /// The names libtest reported as `ok`.
+    passed_names: Vec<String>,
     /// Every test binary that started printed a libtest summary.
     reported: bool,
 }
@@ -468,6 +470,7 @@ impl CargoCheckout {
             passed: test_count(&stdout, "passed"),
             failed: test_count(&stdout, "failed"),
             failed_names: failed_tests(&stdout),
+            passed_names: passed_tests(&stdout),
             reported: reported(&stdout),
         }))
     }
@@ -477,6 +480,9 @@ impl CargoCheckout {
 pub(super) struct CargoGrader {
     tests: &'static CargoTests,
     checkout: CargoCheckout,
+    /// The library unit tests that pass at the pinned revision, when the task
+    /// runs them. Each must pass again by name.
+    lib_baseline: BTreeSet<String>,
 }
 
 impl CargoGrader {
@@ -488,9 +494,10 @@ impl CargoGrader {
         source: &Path,
         revision: &str,
     ) -> PilotResult<Self> {
-        let grader = Self {
+        let mut grader = Self {
             tests,
             checkout: CargoCheckout::new(cargo, source, revision)?,
+            lib_baseline: BTreeSet::new(),
         };
         let repo = grader.checkout.path();
         let env = &grader.checkout.env;
@@ -534,19 +541,26 @@ impl CargoGrader {
             .into());
         }
         if let Some(expected) = tests.lib_tests {
-            let counts = grader.lib_counts().await?;
+            let run = grader.lib_run().await?;
+            let counts = run.as_ref().and_then(CargoRun::counts);
+            let names: BTreeSet<String> = run
+                .map(|run| run.passed_names.into_iter().collect())
+                .unwrap_or_default();
             if counts
                 != Some(TestCounts {
                     passed: expected,
                     failed: 0,
                 })
+                || names.len() as u64 != expected
             {
                 return Err(format!(
                     "grader expected {expected} passing library unit tests and none failing \
-                     before the fix, found {counts:?}"
+                     before the fix, found {counts:?} with {} distinct names",
+                    names.len()
                 )
                 .into());
             }
+            grader.lib_baseline = names;
         }
         Ok(grader)
     }
@@ -625,10 +639,19 @@ impl CargoGrader {
             },
         };
         let passed = held_out.passed + regression.as_ref().map_or(0, |run| run.passed);
-        let lib_ok = match (self.tests.lib_tests, lib.as_ref().map(CargoRun::counts)) {
+        // Every unit test of the pinned revision must pass again by name, so
+        // that a patch cannot drop or ignore one and add another in its place.
+        let lib_ok = match (self.tests.lib_tests, &lib) {
             (None, _) => true,
-            (Some(floor), Some(Some(counts))) => counts.failed == 0 && counts.passed >= floor,
-            (Some(_), _) => false,
+            (Some(_), Some(lib)) => {
+                let passed: BTreeSet<&str> = lib.passed_names.iter().map(String::as_str).collect();
+                lib.counts().is_some_and(|counts| counts.failed == 0)
+                    && self
+                        .lib_baseline
+                        .iter()
+                        .all(|name| passed.contains(name.as_str()))
+            }
+            (Some(_), None) => false,
         };
         let outcome = if passed == self.tests.passes_after && lib_ok {
             "pass"
@@ -675,7 +698,7 @@ impl CargoGrader {
         Ok(match self.tests.lib_tests {
             None => true,
             Some(expected) => {
-                self.lib_counts().await?
+                self.lib_run().await?.as_ref().and_then(CargoRun::counts)
                     == Some(TestCounts {
                         passed: expected,
                         failed: 0,
@@ -684,8 +707,8 @@ impl CargoGrader {
         })
     }
 
-    /// The library unit test counts of the checkout as it stands.
-    async fn lib_counts(&self) -> PilotResult<Option<TestCounts>> {
+    /// Runs the library unit tests of the checkout as it stands.
+    async fn lib_run(&self) -> PilotResult<Option<CargoRun>> {
         let args = ["--offline", "--no-fail-fast"];
         Ok(
             match self
@@ -693,7 +716,7 @@ impl CargoGrader {
                 .test_lib(self.tests.cargo_args, &args, GRADE_LIMIT)
                 .await?
             {
-                CargoOutcome::Ran(run) => run.counts(),
+                CargoOutcome::Ran(run) => Some(run),
                 CargoOutcome::TimedOut | CargoOutcome::BuildFailed => None,
             },
         )
@@ -917,6 +940,14 @@ fn reported(output: &str) -> bool {
 }
 
 /// The tests that libtest reported as `FAILED`, in output order.
+fn passed_tests(output: &str) -> Vec<String> {
+    output
+        .lines()
+        .filter_map(|line| line.strip_prefix("test ")?.strip_suffix(" ... ok"))
+        .map(str::to_owned)
+        .collect()
+}
+
 fn failed_tests(output: &str) -> Vec<String> {
     output
         .lines()
@@ -1222,6 +1253,7 @@ mod tests {
             passed: test_count(stdout, "passed"),
             failed: test_count(stdout, "failed"),
             failed_names: failed_tests(stdout),
+            passed_names: passed_tests(stdout),
             reported: reported(stdout),
         };
         // The binary aborted after starting its only test.
@@ -1417,8 +1449,8 @@ mod tests {
         );
     }
 
-    /// Library unit tests in an editable file must not fail, and must not
-    /// fall below the count at the pinned revision, but a patch may add some.
+    /// The library unit tests of the pinned revision must pass again by name,
+    /// and none may fail, but a patch in an editable file may add some.
     #[tokio::test]
     async fn cargo_grader_requires_the_library_unit_tests() {
         let env = IsolatedEnv::new("balanced").unwrap();
@@ -1485,6 +1517,13 @@ mod tests {
         assert_eq!(grade(lib("2 * x", broken)).await.0, "check_failed");
         // Deleting the unit test leaves fewer than the pinned revision had.
         assert_eq!(grade(lib("2 * x", "")).await.0, "check_failed");
+        // Replacing it with a passing test of another name keeps the count
+        // but loses the original test.
+        let renamed = "#[test] fn half_of_six() { assert_eq!(super::half(6), 3); }\n";
+        assert_eq!(grade(lib("2 * x", renamed)).await.0, "check_failed");
+        // Ignoring it does too.
+        let ignored = format!("#[ignore]\n{one}#[test] fn added() {{}}\n");
+        assert_eq!(grade(lib("2 * x", &ignored)).await.0, "check_failed");
         assert_eq!(grade(lib("x + 1", one)).await.0, "check_failed");
     }
 

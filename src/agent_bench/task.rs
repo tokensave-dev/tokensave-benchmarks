@@ -75,9 +75,10 @@ pub(super) struct CargoTests {
     /// Existing integration tests that must keep passing.
     pub(super) regression: &'static [&'static str],
     /// Also run the crate's library unit tests, which this many pass at the
-    /// pinned revision. A patched run must fail none of them and pass at least
-    /// as many. The count is a floor rather than part of `passes_after`,
-    /// because the editable files can hold unit tests that a patch adds.
+    /// pinned revision. A patched run must fail none, and each test that passes
+    /// at the pinned revision must pass again by name. Added tests are allowed,
+    /// so the count is not part of `passes_after`: the editable files can hold
+    /// unit tests that a patch adds.
     pub(super) lib_tests: Option<u64>,
     /// Passing tests before any change. The grader verifies this first.
     pub(super) passes_before: u64,
@@ -401,7 +402,8 @@ const HELIX_SHORT_HEX: Task = Task {
 /// by `:` inside brackets from its compatibility requirement. No test covers
 /// unknown class names such as `[[:bogus:]]`, which the prompt leaves open, or
 /// how a negated class treats a multibyte character, which globset decides
-/// byte by byte. The grader also runs globset's 307 library unit tests.
+/// byte by byte. The grader also requires globset's 307 library unit tests to
+/// pass again by name.
 const RIPGREP_POSIX_CLASSES: Task = Task {
     id: "ripgrep-posix-classes",
     repository: "https://github.com/BurntSushi/ripgrep.git",
