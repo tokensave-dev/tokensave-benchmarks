@@ -26,11 +26,14 @@ the production `tokensave` CLI crate.
 ## Quick Start
 
 ```bash
-# Build standalone runner (patched libSQL, full language tier)
-cargo build --release --bin tokensave-bench --config .cargo/patched-libsql.toml
-
-# Build with published crates.io libSQL and lite tier
-cargo build --release --bin tokensave-bench --no-default-features --features lite
+# Prepare from the latest Core and MCP main commits, then build with the effective lockfile
+cargo source-bench --output target/source-run --patched
+(
+  bench_target="$PWD/target"
+  cd target/source-run/benchmarks
+  cargo build --locked --target-dir "$bench_target" --release --bin tokensave-bench \
+    --config .cargo/patched-libsql.toml
+)
 
 # Inspect active versions, backend, features, and hardware
 ./target/release/tokensave-bench info
@@ -79,17 +82,26 @@ cargo build --release --bin tokensave-bench --no-default-features --features lit
   --out-md target/resolution.md
 ```
 
-To measure an unreleased core (for example a pull request branch), build the
-runner with a local override and record its revision:
+The preparer fetches each requested ref once and verifies that the runner and
+MCP link the same Core checkout. It writes the resolved pair to
+`target/source-run/sources.json` and the effective lockfile to
+`target/source-run/benchmarks/Cargo.lock`. Use a new output directory for
+each preparation and pass matching tier and backend flags to Cargo.
+
+To reproduce a run, pass the recorded full SHAs as `--core-ref` and
+`--mcp-ref`. Branches and tags are also supported. Use `--core-source` and
+`--mcp-source` to fetch from local mirrors. For example, with sibling clones:
 
 ```bash
-TOKENSAVE_BENCH_CORE_REVISION=$(git -C ../core rev-parse HEAD) \
-  cargo build --release --bin tokensave-bench \
-  --config 'patch.crates-io.tokensave-core.path="../core"'
+cargo source-bench --output target/source-repro --tier lite \
+  --core-source ../tokensave-core --mcp-source ../tokensave-mcp \
+  --core-ref refs/remotes/origin/main --mcp-ref refs/remotes/origin/main
 ```
 
-The override rewrites the `tokensave-core` entry in `Cargo.lock`; do not commit
-that change.
+Build that workspace with `--locked --no-default-features --features lite`.
+For a published Core and MCP comparison, explicitly build from the repository
+root with `cargo build --locked --release --bin tokensave-bench`. The output
+records `registry` for the Core and MCP source fields.
 
 ## Rust agent pilot
 
@@ -339,41 +351,30 @@ Without `--source`, the pinned commit is fetched into the scratch directory.
 #### Rattle
 
 The Rattle spec, `benchmarks/edges/rattle-examples.toml`, needs Rattle support
-from tokensave-core#111 (`9d52a569c02ea61e35606de66b9f6a07e0dbb3ef`). No
-published Core includes it yet. A plain build from this repository uses
-`tokensave-core = "=0.1.9"`, and the probe fails there, because neither
-endpoint is indexed.
+from tokensave-core#111. Published Core releases do not include it yet. A plain
+build from this repository uses the published `tokensave-core = "=0.1.9"`, and
+the probe fails there, because neither endpoint is indexed.
 
-#111 declares version 0.1.10, while the pinned `tokensave-mcp` 0.2.6 requires
-`tokensave-core = "=0.1.9"`. A Cargo source override is used only if its
-version satisfies both pins. The tested positive run therefore relabels an
-exported copy of that Core as 0.1.9 and patches it in as a path dependency.
-The override rewrites `Cargo.lock`, so the build runs in a temporary clone of
-this repository. Your checkout and its lockfile are never touched:
+Build the runner from a prepared source workspace instead. The preparer links
+Core and MCP as path dependencies, so their version pins do not apply. This
+pair was tested and passes:
 
 ```sh
-CORE_REV=9d52a569c02ea61e35606de66b9f6a07e0dbb3ef
-CORE_DIR=$(mktemp -d)   # exported Core #111, relabelled
-BENCH_DIR=$(mktemp -d)  # throwaway clone of this repository
-git -C <tokensave-core clone> rev-parse --verify "$CORE_REV^{commit}"
-git -C <tokensave-core clone> archive "$CORE_REV" | tar -x -C "$CORE_DIR"
-sed -i '0,/^version = "0.1.10"/s//version = "0.1.9"/' "$CORE_DIR/Cargo.toml"
-git clone -q <this repository> "$BENCH_DIR"
-cd "$BENCH_DIR"
-TOKENSAVE_BENCH_CORE_REVISION=$CORE_REV cargo build --bin tokensave-bench \
-  --config "patch.crates-io.tokensave-core.path=\"$CORE_DIR\""
-./target/debug/tokensave-bench edge-probe \
-  --spec benchmarks/edges/rattle-examples.toml --out-json edge.json --out-md edge.md
+cargo source-bench --output target/source-rattle \
+  --core-ref 68bb214270b9ff94a4f85e0198187dc2f25bc175 \
+  --mcp-ref 0848a36f96cd686c43f623d78eff8c73f8d025e5
+(
+  bench_target="$PWD/target"
+  cd target/source-rattle/benchmarks
+  cargo build --locked --target-dir "$bench_target" --bin tokensave-bench
+  "$bench_target/debug/tokensave-bench" edge-probe \
+    --spec benchmarks/edges/rattle-examples.toml --out-json edge.json --out-md edge.md
+)
 ```
 
-`git clone` copies only committed files, so commit the revision you want to
-test first. Delete both directories afterwards. Set `CARGO_TARGET_DIR` to an
-existing target directory to reuse compiled dependencies.
-
-The result's `build` section records the override: `core_source` is `path`
-and `core_revision` is the #111 commit. `core_version` reads `0.1.9` only
-because of the relabel. Once a Core release includes #111 and MCP accepts it,
-a pin bump replaces this recipe.
+The workspace has its own `Cargo.lock`, so this checkout's lockfile is never
+rewritten. The result's `build` section records `core_source: path`, both
+revisions and repositories, and the real Core version (`0.1.10`).
 
 ## Running Infrastructure Tests
 
