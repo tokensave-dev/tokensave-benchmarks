@@ -17,6 +17,11 @@ No benchmark release has been tagged yet. The changes below are on `main`.
   `mcp_footprint.py`, `probe.py` and `isolated.py`. The probe repositories now
   have exact commits. `mcp-footprint` reports the `chars/4` estimate and saves the
   raw payloads, so exact tokenizer counts can be taken from those files (Refs #23).
+- **Rust CPU and memory profile runner.** `tokensave-bench cpu-profiles` replaces
+  `cpu_profiles.py` and keeps its cases, graph checks and result fields. It
+  requires build metadata, and `--repo` now needs an exact `--rev`. The competing
+  hash load runs in Rust threads, so `peer_hashes_per_second` is not comparable
+  with earlier results (Refs #23).
 - **Rust corpus runner.** `tokensave-bench corpus` runs the pinned ABAP and Java
   corpora and drives the corpus correctness CI job. It retains schema 3,
   isolated index trials, graph and retrieval checks, and baseline enforcement
