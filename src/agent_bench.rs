@@ -10,7 +10,7 @@ mod trace;
 use std::collections::BTreeMap;
 use std::ffi::{OsStr, OsString};
 use std::fs::{self, File};
-use std::io::{self, BufRead, Write};
+use std::io::{self, BufRead, Read, Write};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output, Stdio};
 use std::sync::{Arc, Mutex, PoisonError};
@@ -537,6 +537,18 @@ fn pinned(program: &Path) -> PathBuf {
         .unwrap_or_else(|| program.to_owned())
 }
 
+/// SHA-256 of a program. Two builds can report the same version.
+fn program_sha256(program: &Path) -> PilotResult<String> {
+    let mut file = File::open(program)
+        .map_err(|error| format!("cannot read {}: {error}", program.display()))?;
+    let mut hasher = Sha256::new();
+    let mut chunk = vec![0; 1 << 16];
+    while let count @ 1.. = file.read(&mut chunk)? {
+        hasher.update(&chunk[..count]);
+    }
+    Ok(hex::encode(hasher.finalize()))
+}
+
 /// Compares `2.1.354` with output such as `2.1.354 (Claude Code)`.
 fn check_claude_version(expected: Option<&str>, reported: &str) -> PilotResult<()> {
     match expected {
@@ -672,9 +684,12 @@ async fn run(mut pilot: Pilot) -> PilotResult<()> {
     let source = TempDir::with_prefix("tokensave-agent-source-")?;
     let setup = IsolatedEnv::new("balanced")?;
     pilot.claude = pinned(&pilot.claude);
+    pilot.tokensave = pinned(&pilot.tokensave);
     let claude_version = version(&pilot.claude, &setup, source.path())?;
     check_claude_version(pilot.expect_claude_version.as_deref(), &claude_version)?;
     let tokensave_version = version(&pilot.tokensave, &setup, source.path())?;
+    let claude_sha256 = program_sha256(&pilot.claude)?;
+    let tokensave_sha256 = program_sha256(&pilot.tokensave)?;
     let grader_rustc = version(&pilot.rustc, &setup, source.path())?;
     if pilot.out.exists() {
         return Err(format!("result file already exists: {}", pilot.out.display()).into());
@@ -736,6 +751,9 @@ async fn run(mut pilot: Pilot) -> PilotResult<()> {
             "snapshot_revision": snapshot_revision, "requested_model": pilot.plan.model.id(),
             "prompt_sha256": hex::encode(Sha256::digest(task.prompt)),
             "claude_version": claude_version, "tokensave_version": tokensave_version,
+            "claude_sha256": claude_sha256, "tokensave_sha256": tokensave_sha256,
+            // Older records lack this key. Their agents could read other paths.
+            "file_access": "checkout only",
             "grader_rustc": grader_rustc, "build": BuildInfo::current(), "hardware": HardwareInfo::collect(),
             "plan": pilot.plan, "reserved_cents": reserved, "trials": schedule,
             "guided_rules": rules.as_ref().map(|text| json!({
@@ -796,6 +814,13 @@ async fn run(mut pilot: Pilot) -> PilotResult<()> {
         let cwd = checkout_dir.path();
         checkout(&setup, cwd, source.path().as_os_str(), &snapshot_revision)?;
         let indexed = trial.arm.indexed();
+        if indexed && program_sha256(&pilot.tokensave)? != tokensave_sha256 {
+            return Err(
+                "the TokenSave binary changed during the run; completed records are in \
+                 the output file"
+                    .into(),
+            );
+        }
         let index_ms = if indexed {
             let started = Instant::now();
             let mut init = isolated(&pilot.tokensave, &env, cwd);
@@ -909,6 +934,8 @@ fn preflight_problem(preflight: &Trace) -> Option<String> {
         ))
     } else if preflight.treatment_matches(Arm::Baseline) != Some(true) {
         Some("TokenSave was available without being configured, or no session started".into())
+    } else if preflight.has_skills() {
+        Some("the session loaded skills although they are disabled".into())
     } else {
         None
     }
@@ -1042,13 +1069,8 @@ async fn run_agent(
             "--tools",
             tools,
             "--allowedTools",
-            "Read",
-            "Grep",
-            "Glob",
-            "Edit",
-            "Write",
-            "ToolSearch",
         ])
+        .args(ALLOWED_BUILT_IN_TOOLS)
         .args(pilot.task.mcp_allowed);
     if login.bare() {
         command.arg("--bare");
@@ -1089,6 +1111,11 @@ async fn run_agent(
     trace.mark_native_follow_up();
     Ok(trace)
 }
+
+/// Built-in tools that never ask for permission. The file tools are left out
+/// on purpose: Claude Code then allows them inside the checkout and refuses
+/// every other path, such as the grader's directory with the held-out tests.
+const ALLOWED_BUILT_IN_TOOLS: [&str; 1] = ["ToolSearch"];
 
 /// Trials by repetition and arm.
 type Records = BTreeMap<u32, BTreeMap<Arm, Record>>;
@@ -1265,6 +1292,128 @@ mod tests {
             error.to_string(),
             "timed out installing TokenSave rules for Claude Code"
         );
+    }
+
+    #[test]
+    fn program_hash_is_the_sha256_of_the_file() {
+        let work = TempDir::new().unwrap();
+        let program = work.path().join("tokensave");
+        fs::write(&program, "abc").unwrap();
+        assert_eq!(
+            program_sha256(&program).unwrap(),
+            "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+        );
+        assert!(program_sha256(&work.path().join("missing")).is_err());
+    }
+
+    /// Allowing a file tool by name would let it leave the checkout.
+    #[test]
+    fn file_tools_are_not_allowed_outside_the_checkout() {
+        for tool in ["Read", "Grep", "Glob", "Edit", "Write"] {
+            assert!(!ALLOWED_BUILT_IN_TOOLS.contains(&tool), "{tool}");
+        }
+    }
+
+    #[test]
+    fn preflight_rejects_a_session_with_skills() {
+        let session = |skills: Value| {
+            let mut trace = Trace::default();
+            trace.observe(
+                json!({"type": "system", "subtype": "init", "tools": [], "skills": skills}),
+                1,
+            );
+            trace.observe(
+                json!({"type": "result", "subtype": "success", "result": "NONE"}),
+                2,
+            );
+            trace.exit_ok = true;
+            trace
+        };
+        assert_eq!(preflight_problem(&session(json!([]))), None);
+        // Older versions of Claude Code do not report the list.
+        assert_eq!(preflight_problem(&session(Value::Null)), None);
+        let problem = preflight_problem(&session(json!(["review"]))).unwrap();
+        assert!(problem.contains("loaded skills"), "{problem}");
+    }
+
+    /// The evidence for CONTROLS.md. Fields that older records lack are skipped.
+    #[test]
+    fn published_records_follow_the_controls() {
+        let results = Path::new(env!("CARGO_MANIFEST_DIR")).join("benchmarks/agent-pilot/results");
+        let mut files = 0;
+        for run in fs::read_dir(results).unwrap() {
+            for file in fs::read_dir(run.unwrap().path()).into_iter().flatten() {
+                let path = file.unwrap().path();
+                if path
+                    .extension()
+                    .is_none_or(|extension| extension != "jsonl")
+                {
+                    continue;
+                }
+                files += 1;
+                check_controls(&path);
+            }
+        }
+        assert!(files >= 34, "only {files} record files found");
+    }
+
+    fn check_controls(path: &Path) {
+        let name = path.display();
+        let (manifest, preflight, records) = read_records(path).unwrap();
+        let preflight = preflight.unwrap();
+        assert_eq!(preflight["preflight_verified"], true, "{name}");
+        let version = manifest["claude_version"].as_str().unwrap();
+        let expected_version = version.split_whitespace().next();
+        let mut native_tools = None;
+        for record in records.values().flat_map(BTreeMap::values) {
+            let trial = record.trial;
+            let context = format!("{name}: {trial:?}");
+            let metrics = &record.metrics;
+            assert_eq!(
+                metrics.model.as_deref(),
+                manifest["requested_model"].as_str(),
+                "{context}"
+            );
+            if metrics.claude_version.is_some() {
+                assert_eq!(
+                    metrics.claude_version.as_deref(),
+                    expected_version,
+                    "{context}"
+                );
+            }
+            assert_eq!(
+                metrics.treatment_matches(trial.arm),
+                Some(true),
+                "{context}"
+            );
+            assert_eq!(record.index_ms.is_some(), trial.arm.indexed(), "{context}");
+            assert!(!metrics.has_skills(), "{context}");
+            if let Some(tools) = metrics.native_tools() {
+                assert_eq!(native_tools.get_or_insert(tools), &tools, "{context}");
+            }
+        }
+        // Every arm takes each position in a repetition equally often. An
+        // incomplete rotation leaves a difference of one.
+        let schedule: Vec<Trial> = serde_json::from_value(manifest["trials"].clone()).unwrap();
+        let arms = schedule
+            .iter()
+            .filter(|trial| trial.repetition == schedule[0].repetition)
+            .count();
+        let mut positions: BTreeMap<(Arm, usize), usize> = BTreeMap::new();
+        for repetition in schedule.chunks(arms) {
+            assert_eq!(repetition.len(), arms, "{name}");
+            for (position, trial) in repetition.iter().enumerate() {
+                assert_eq!(trial.repetition, repetition[0].repetition, "{name}");
+                *positions.entry((trial.arm, position)).or_default() += 1;
+            }
+        }
+        for trial in &schedule[..arms] {
+            let counts: Vec<usize> = (0..arms)
+                .map(|position| positions.get(&(trial.arm, position)).copied().unwrap_or(0))
+                .collect();
+            let spread = counts.iter().max().unwrap() - counts.iter().min().unwrap();
+            assert!(spread <= 1, "{name}: {:?} {counts:?}", trial.arm);
+        }
     }
 
     #[test]

@@ -45,6 +45,17 @@ fn context_tokens(usage: &Value) -> Option<u64> {
         .checked_add(usage["cache_creation_input_tokens"].as_u64()?)
 }
 
+/// Names in a list of strings or of objects with a `name`. `None` if the
+/// session did not report the list, which differs from an empty one.
+fn names(list: &Value) -> Option<Vec<&str>> {
+    let names = list.as_array()?.iter();
+    Some(
+        names
+            .filter_map(|item| item.as_str().or_else(|| item["name"].as_str()))
+            .collect(),
+    )
+}
+
 #[derive(Default)]
 struct Sizes {
     results: u64,
@@ -229,7 +240,8 @@ impl Trace {
                     if self.messages.insert(id.to_owned()) {
                         let usage = &event["message"]["usage"];
                         self.events.push(json!({"event": "assistant", "t_ms": t_ms,
-                            "context_tokens": context_tokens(usage)}));
+                            "context_tokens": context_tokens(usage),
+                            "cache_read_tokens": usage["cache_read_input_tokens"].as_u64()}));
                     }
                 }
                 if let Some(blocks) = event["message"]["content"].as_array() {
@@ -290,7 +302,10 @@ impl Trace {
             .clone()
             .filter(|name| name.starts_with(TOKENSAVE_TOOL_PREFIX))
             .count();
-        self.tool_search = tools.into_iter().any(|name| name == "ToolSearch");
+        self.tool_search = tools.clone().any(|name| name == "ToolSearch");
+        let native_tools: Vec<&str> = tools
+            .filter(|name| !name.starts_with(TOKENSAVE_TOOL_PREFIX))
+            .collect();
         self.connected = Some(
             event["mcp_servers"]
                 .as_array()
@@ -299,7 +314,25 @@ impl Trace {
                 .any(|server| server["name"] == "tokensave" && server["status"] == "connected"),
         );
         self.events.push(json!({"event": "init", "t_ms": t_ms, "tokensave_connected": self.connected,
-            "visible_tokensave_tools": self.visible_tokensave_tools, "tool_search": self.tool_search}));
+            "visible_tokensave_tools": self.visible_tokensave_tools, "tool_search": self.tool_search,
+            "native_tools": native_tools, "skills": names(&event["skills"]),
+            "plugins": names(&event["plugins"])}));
+    }
+
+    /// Built-in tools that the session offered. `None` in older records.
+    #[cfg(test)]
+    pub(super) fn native_tools(&self) -> Option<&Vec<Value>> {
+        self.events.iter().find(|event| event["event"] == "init")?["native_tools"].as_array()
+    }
+
+    /// Whether the session reported any skill at its start.
+    pub(super) fn has_skills(&self) -> bool {
+        self.events.iter().any(|event| {
+            event["event"] == "init"
+                && event["skills"]
+                    .as_array()
+                    .is_some_and(|skills| !skills.is_empty())
+        })
     }
 
     fn tool(&mut self, block: &Value, t_ms: u128) {

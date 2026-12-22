@@ -298,6 +298,15 @@ version is installed. The runner resolves `claude` once and also checks the vers
 that each session reports. A trial from another version is recorded as a
 `harness_error`, which counts against no arm, and the run stops.
 
+The file tools work only inside the trial's checkout, so an agent cannot open the
+held-out tests. The manifest records the SHA-256 of the Claude Code and TokenSave
+programs, and the run stops if the TokenSave program changes. Each session's `init` event
+lists its built-in tools, skills and plugins, and each `assistant` event has the
+`cache_read_tokens` of that model call. The first call's value shows whether the
+provider's prompt cache was warm.
+[`CONTROLS.md`](benchmarks/agent-pilot/CONTROLS.md) lists every control, how it is
+checked and what is not controlled.
+
 [`benchmarks/agent-pilot/RESULTS.md`](benchmarks/agent-pilot/RESULTS.md) lists every
 trial record file under `results/` with its outcomes, cost, tokens, turns, time and TokenSave use per arm, and the
 paired comparisons. `results.json` next to it holds the same figures for programs. `agent
