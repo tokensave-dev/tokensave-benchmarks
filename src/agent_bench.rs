@@ -3,6 +3,7 @@
 
 mod footprint;
 mod grader;
+mod summary;
 mod task;
 mod trace;
 
@@ -80,6 +81,20 @@ pub enum AgentCommand {
         #[arg(long)]
         input: PathBuf,
     },
+    /// Summarize every published run, without pooling them.
+    Summary {
+        /// JSON list of the record files, each with its kind, notes and exclusions.
+        #[arg(long)]
+        runs: PathBuf,
+        #[arg(long, value_enum, default_value_t = SummaryFormat::Markdown)]
+        format: SummaryFormat,
+    },
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, clap::ValueEnum)]
+pub enum SummaryFormat {
+    Markdown,
+    Json,
 }
 
 #[derive(Args, Serialize)]
@@ -292,6 +307,13 @@ async fn execute(command: AgentCommand) -> PilotResult<()> {
         }
         AgentCommand::Report { input } => {
             println!("{}", serde_json::to_string_pretty(&report(&input)?)?);
+        }
+        AgentCommand::Summary { runs, format } => {
+            let summary = summary::summarize(&runs)?;
+            match format {
+                SummaryFormat::Markdown => print!("{}", summary.markdown()?),
+                SummaryFormat::Json => println!("{}", serde_json::to_string_pretty(&summary)?),
+            }
         }
     }
     Ok(())
@@ -1068,16 +1090,17 @@ async fn run_agent(
     Ok(trace)
 }
 
-fn report(input: &Path) -> PilotResult<Value> {
+/// Trials by repetition and arm.
+type Records = BTreeMap<u32, BTreeMap<Arm, Record>>;
+
+/// Reads a result file into its manifest, preflight record and trials.
+fn read_records(input: &Path) -> PilotResult<(Value, Option<Value>, Records)> {
     let mut lines = io::BufReader::new(File::open(input)?).lines();
     let manifest: Value = serde_json::from_str(&lines.next().ok_or("missing manifest")??)?;
     if manifest["schema"] != "tokensave-agent-pilot/1" {
         return Err("unrecognized agent result schema".into());
     }
-    let compares_rules = manifest["candidate_rules"].is_object();
-    // Null unless the run used `--arms`.
-    let selected: Option<Vec<Arm>> = serde_json::from_value(manifest["plan"]["arms"].clone())?;
-    let mut records: BTreeMap<u32, BTreeMap<Arm, Record>> = BTreeMap::new();
+    let mut records = Records::new();
     let mut preflight = None;
     for line in lines {
         let value: Value = serde_json::from_str(&line?)?;
@@ -1097,6 +1120,14 @@ fn report(input: &Path) -> PilotResult<Value> {
             return Err("duplicate arm in a trial pair".into());
         }
     }
+    Ok((manifest, preflight, records))
+}
+
+fn report(input: &Path) -> PilotResult<Value> {
+    let (manifest, preflight, records) = read_records(input)?;
+    let compares_rules = manifest["candidate_rules"].is_object();
+    // Null unless the run used `--arms`.
+    let selected: Option<Vec<Arm>> = serde_json::from_value(manifest["plan"]["arms"].clone())?;
     let mut summaries = BTreeMap::new();
     for arm in [
         Arm::Baseline,

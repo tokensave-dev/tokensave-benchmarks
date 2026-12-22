@@ -11,6 +11,9 @@ No benchmark release has been tagged yet. The changes below are on `main`.
 
 ### Changed
 
+- **Agent pilot results overview.** `tokensave-bench agent summary` builds one page of
+  outcomes, metrics and paired comparisons for every published record file, as Markdown and JSON.
+  The result is in `benchmarks/agent-pilot/RESULTS.md` (Refs #3).
 - **Agent pilot failure reasons.** A failed preflight or trial now prints Claude Code's
   message, and the record keeps its error codes in `failure`. Login, usage limit, server
   and connection errors are now `harness_error` and stop the run. They were counted as

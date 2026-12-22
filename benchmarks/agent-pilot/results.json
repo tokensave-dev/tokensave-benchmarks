@@ -1,0 +1,2208 @@
+{
+  "schema": "tokensave-agent-pilot-summary/1",
+  "runs": [
+    {
+      "file": "results/2026-12-20-bug-tasks/java-enum-members-calibration.jsonl",
+      "kind": "calibration",
+      "task": "java-enum-members",
+      "model": "claude-haiku-4-5-20251001",
+      "planned_repetitions": 1,
+      "arms": {
+        "baseline": {
+          "trials": 1,
+          "passed": 0,
+          "outcomes": {
+            "check_failed": 1
+          },
+          "harness_errors": 0,
+          "tokensave_used": 0,
+          "estimated_cost_usd": 0.20926819999999996,
+          "estimated_cost_per_pass_usd": null,
+          "median_input_tokens": 458593.0,
+          "median_turns": 11.0,
+          "median_native_retrieval_calls": 8.0,
+          "median_tokensave_calls": 0.0,
+          "median_passed_wall_seconds": null
+        },
+        "tokensave": {
+          "trials": 1,
+          "passed": 0,
+          "outcomes": {
+            "agent_failed": 1
+          },
+          "harness_errors": 0,
+          "tokensave_used": 0,
+          "estimated_cost_usd": 0.30889310000000003,
+          "estimated_cost_per_pass_usd": null,
+          "median_input_tokens": 632199.0,
+          "median_turns": 13.0,
+          "median_native_retrieval_calls": 10.0,
+          "median_tokensave_calls": 0.0,
+          "median_passed_wall_seconds": null
+        },
+        "tokensave_guided": {
+          "trials": 1,
+          "passed": 1,
+          "outcomes": {
+            "pass": 1
+          },
+          "harness_errors": 0,
+          "tokensave_used": 0,
+          "estimated_cost_usd": 0.2732299,
+          "estimated_cost_per_pass_usd": 0.2732299,
+          "median_input_tokens": 872995.0,
+          "median_turns": 25.0,
+          "median_native_retrieval_calls": 22.0,
+          "median_tokensave_calls": 0.0,
+          "median_passed_wall_seconds": 122.717
+        }
+      },
+      "comparisons": []
+    },
+    {
+      "file": "results/2026-12-20-bug-tasks/worktree-config-1.jsonl",
+      "kind": "pilot",
+      "task": "worktree-config",
+      "model": "claude-haiku-4-5-20251001",
+      "planned_repetitions": 5,
+      "excluded": [
+        {
+          "repetition": 4,
+          "reason": "The disk filled up during it, so the compile failures of its two recorded trials cannot be attributed to the patches."
+        }
+      ],
+      "arms": {
+        "baseline": {
+          "trials": 3,
+          "passed": 3,
+          "outcomes": {
+            "pass": 3
+          },
+          "harness_errors": 0,
+          "tokensave_used": 0,
+          "estimated_cost_usd": 0.6657861,
+          "estimated_cost_per_pass_usd": 0.2219287,
+          "median_input_tokens": 647050.0,
+          "median_turns": 15.0,
+          "median_native_retrieval_calls": 13.0,
+          "median_tokensave_calls": 0.0,
+          "median_passed_wall_seconds": 46.987
+        },
+        "tokensave": {
+          "trials": 3,
+          "passed": 3,
+          "outcomes": {
+            "pass": 3
+          },
+          "harness_errors": 0,
+          "tokensave_used": 1,
+          "estimated_cost_usd": 0.5461975,
+          "estimated_cost_per_pass_usd": 0.18206583333333334,
+          "median_input_tokens": 567266.0,
+          "median_turns": 18.0,
+          "median_native_retrieval_calls": 14.0,
+          "median_tokensave_calls": 0.0,
+          "median_passed_wall_seconds": 71.641
+        },
+        "tokensave_guided": {
+          "trials": 3,
+          "passed": 3,
+          "outcomes": {
+            "pass": 3
+          },
+          "harness_errors": 0,
+          "tokensave_used": 2,
+          "estimated_cost_usd": 0.5780967,
+          "estimated_cost_per_pass_usd": 0.1926989,
+          "median_input_tokens": 934773.0,
+          "median_turns": 23.0,
+          "median_native_retrieval_calls": 19.0,
+          "median_tokensave_calls": 1.0,
+          "median_passed_wall_seconds": 55.976
+        }
+      },
+      "comparisons": [
+        {
+          "reference": "baseline",
+          "treatment": "tokensave",
+          "pairs": 3,
+          "left_out": {
+            "unpaired": 0,
+            "harness_error": 0,
+            "treatment_mismatch": 0,
+            "model_mismatch": 0
+          },
+          "reference_passed": 3,
+          "treatment_passed": 3,
+          "only_reference_passed": 0,
+          "only_treatment_passed": 0,
+          "fisher_p": 1.0,
+          "mcnemar_p": 1.0,
+          "cost": null,
+          "input_tokens": null,
+          "wall": null,
+          "wall_with_index": null
+        },
+        {
+          "reference": "baseline",
+          "treatment": "tokensave_guided",
+          "pairs": 3,
+          "left_out": {
+            "unpaired": 0,
+            "harness_error": 0,
+            "treatment_mismatch": 0,
+            "model_mismatch": 0
+          },
+          "reference_passed": 3,
+          "treatment_passed": 3,
+          "only_reference_passed": 0,
+          "only_treatment_passed": 0,
+          "fisher_p": 1.0,
+          "mcnemar_p": 1.0,
+          "cost": null,
+          "input_tokens": null,
+          "wall": null,
+          "wall_with_index": null
+        }
+      ]
+    },
+    {
+      "file": "results/2026-12-20-bug-tasks/worktree-config-2.jsonl",
+      "kind": "pilot",
+      "task": "worktree-config",
+      "model": "claude-haiku-4-5-20251001",
+      "planned_repetitions": 2,
+      "note": "Completes the five repetitions of `worktree-config-1`, which a disk error stopped. The run's own report counts the two files together.",
+      "arms": {
+        "baseline": {
+          "trials": 2,
+          "passed": 2,
+          "outcomes": {
+            "pass": 2
+          },
+          "harness_errors": 0,
+          "tokensave_used": 0,
+          "estimated_cost_usd": 0.38606150000000006,
+          "estimated_cost_per_pass_usd": 0.19303075000000003,
+          "median_input_tokens": 587133.0,
+          "median_turns": 13.0,
+          "median_native_retrieval_calls": 10.5,
+          "median_tokensave_calls": 0.0,
+          "median_passed_wall_seconds": 42.568
+        },
+        "tokensave": {
+          "trials": 2,
+          "passed": 2,
+          "outcomes": {
+            "pass": 2
+          },
+          "harness_errors": 0,
+          "tokensave_used": 0,
+          "estimated_cost_usd": 0.404292,
+          "estimated_cost_per_pass_usd": 0.202146,
+          "median_input_tokens": 798326.0,
+          "median_turns": 18.0,
+          "median_native_retrieval_calls": 16.0,
+          "median_tokensave_calls": 0.0,
+          "median_passed_wall_seconds": 57.80799999999999
+        },
+        "tokensave_guided": {
+          "trials": 2,
+          "passed": 2,
+          "outcomes": {
+            "pass": 2
+          },
+          "harness_errors": 0,
+          "tokensave_used": 2,
+          "estimated_cost_usd": 0.27500139999999995,
+          "estimated_cost_per_pass_usd": 0.13750069999999998,
+          "median_input_tokens": 507779.5,
+          "median_turns": 19.5,
+          "median_native_retrieval_calls": 4.5,
+          "median_tokensave_calls": 9.5,
+          "median_passed_wall_seconds": 52.0865
+        }
+      },
+      "comparisons": [
+        {
+          "reference": "baseline",
+          "treatment": "tokensave",
+          "pairs": 2,
+          "left_out": {
+            "unpaired": 0,
+            "harness_error": 0,
+            "treatment_mismatch": 0,
+            "model_mismatch": 0
+          },
+          "reference_passed": 2,
+          "treatment_passed": 2,
+          "only_reference_passed": 0,
+          "only_treatment_passed": 0,
+          "fisher_p": 1.0,
+          "mcnemar_p": 1.0,
+          "cost": null,
+          "input_tokens": null,
+          "wall": null,
+          "wall_with_index": null
+        },
+        {
+          "reference": "baseline",
+          "treatment": "tokensave_guided",
+          "pairs": 2,
+          "left_out": {
+            "unpaired": 0,
+            "harness_error": 0,
+            "treatment_mismatch": 0,
+            "model_mismatch": 0
+          },
+          "reference_passed": 2,
+          "treatment_passed": 2,
+          "only_reference_passed": 0,
+          "only_treatment_passed": 0,
+          "fisher_p": 1.0,
+          "mcnemar_p": 1.0,
+          "cost": null,
+          "input_tokens": null,
+          "wall": null,
+          "wall_with_index": null
+        }
+      ]
+    },
+    {
+      "file": "results/2026-12-20-bug-tasks/worktree-config-calibration.jsonl",
+      "kind": "calibration",
+      "task": "worktree-config",
+      "model": "claude-haiku-4-5-20251001",
+      "planned_repetitions": 1,
+      "arms": {
+        "baseline": {
+          "trials": 1,
+          "passed": 1,
+          "outcomes": {
+            "pass": 1
+          },
+          "harness_errors": 0,
+          "tokensave_used": 0,
+          "estimated_cost_usd": 0.1989272,
+          "estimated_cost_per_pass_usd": 0.1989272,
+          "median_input_tokens": 620824.0,
+          "median_turns": 17.0,
+          "median_native_retrieval_calls": 15.0,
+          "median_tokensave_calls": 0.0,
+          "median_passed_wall_seconds": 56.512
+        },
+        "tokensave": {
+          "trials": 1,
+          "passed": 1,
+          "outcomes": {
+            "pass": 1
+          },
+          "harness_errors": 0,
+          "tokensave_used": 0,
+          "estimated_cost_usd": 0.2374488,
+          "estimated_cost_per_pass_usd": 0.2374488,
+          "median_input_tokens": 960562.0,
+          "median_turns": 22.0,
+          "median_native_retrieval_calls": 20.0,
+          "median_tokensave_calls": 0.0,
+          "median_passed_wall_seconds": 57.769
+        },
+        "tokensave_guided": {
+          "trials": 1,
+          "passed": 1,
+          "outcomes": {
+            "pass": 1
+          },
+          "harness_errors": 0,
+          "tokensave_used": 1,
+          "estimated_cost_usd": 0.094811,
+          "estimated_cost_per_pass_usd": 0.094811,
+          "median_input_tokens": 306583.0,
+          "median_turns": 14.0,
+          "median_native_retrieval_calls": 7.0,
+          "median_tokensave_calls": 4.0,
+          "median_passed_wall_seconds": 42.716
+        }
+      },
+      "comparisons": []
+    },
+    {
+      "file": "results/2026-12-20-guided-rules/trials.jsonl",
+      "kind": "pilot",
+      "task": "source-reader-callers",
+      "model": "claude-haiku-4-5-20251001",
+      "planned_repetitions": 5,
+      "arms": {
+        "baseline": {
+          "trials": 5,
+          "passed": 4,
+          "outcomes": {
+            "agent_failed": 1,
+            "pass": 4
+          },
+          "harness_errors": 0,
+          "tokensave_used": 0,
+          "estimated_cost_usd": 0.8629558,
+          "estimated_cost_per_pass_usd": 0.21573895,
+          "median_input_tokens": 685564.0,
+          "median_turns": 29.0,
+          "median_native_retrieval_calls": 28.0,
+          "median_tokensave_calls": 0.0,
+          "median_passed_wall_seconds": 57.204
+        },
+        "tokensave": {
+          "trials": 5,
+          "passed": 3,
+          "outcomes": {
+            "agent_failed": 1,
+            "malformed_answer": 1,
+            "pass": 3
+          },
+          "harness_errors": 0,
+          "tokensave_used": 1,
+          "estimated_cost_usd": 0.7701701999999999,
+          "estimated_cost_per_pass_usd": 0.2567234,
+          "median_input_tokens": 514905.0,
+          "median_turns": 29.0,
+          "median_native_retrieval_calls": 28.0,
+          "median_tokensave_calls": 0.0,
+          "median_passed_wall_seconds": 57.396
+        },
+        "tokensave_guided": {
+          "trials": 5,
+          "passed": 5,
+          "outcomes": {
+            "pass": 5
+          },
+          "harness_errors": 0,
+          "tokensave_used": 5,
+          "estimated_cost_usd": 0.33974390000000004,
+          "estimated_cost_per_pass_usd": 0.06794878000000001,
+          "median_input_tokens": 114770.0,
+          "median_turns": 14.0,
+          "median_native_retrieval_calls": 0.0,
+          "median_tokensave_calls": 13.0,
+          "median_passed_wall_seconds": 27.889
+        }
+      },
+      "comparisons": [
+        {
+          "reference": "baseline",
+          "treatment": "tokensave",
+          "pairs": 5,
+          "left_out": {
+            "unpaired": 0,
+            "harness_error": 0,
+            "treatment_mismatch": 0,
+            "model_mismatch": 0
+          },
+          "reference_passed": 4,
+          "treatment_passed": 3,
+          "only_reference_passed": 1,
+          "only_treatment_passed": 0,
+          "fisher_p": 0.9999999999999997,
+          "mcnemar_p": 1.0,
+          "cost": {
+            "mean": 0.7945929556236234,
+            "low": 0.3287986683555999,
+            "high": 1.920257062731903
+          },
+          "input_tokens": {
+            "mean": 0.6650426748471697,
+            "low": 0.18335996350590544,
+            "high": 2.412095590069387
+          },
+          "wall": null,
+          "wall_with_index": null
+        },
+        {
+          "reference": "baseline",
+          "treatment": "tokensave_guided",
+          "pairs": 5,
+          "left_out": {
+            "unpaired": 0,
+            "harness_error": 0,
+            "treatment_mismatch": 0,
+            "model_mismatch": 0
+          },
+          "reference_passed": 4,
+          "treatment_passed": 5,
+          "only_reference_passed": 0,
+          "only_treatment_passed": 1,
+          "fisher_p": 0.9999999999999997,
+          "mcnemar_p": 1.0,
+          "cost": {
+            "mean": 0.37213282134520054,
+            "low": 0.1924770950613746,
+            "high": 0.7194769677824852
+          },
+          "input_tokens": {
+            "mean": 0.2715732472839568,
+            "low": 0.08485876284404432,
+            "high": 0.869115058581476
+          },
+          "wall": null,
+          "wall_with_index": null
+        }
+      ]
+    },
+    {
+      "file": "results/2026-12-20-helix-home-path-callers-20/calibration.jsonl",
+      "kind": "calibration",
+      "task": "helix-home-path-callers",
+      "model": "claude-haiku-4-5-20251001",
+      "planned_repetitions": 1,
+      "arms": {
+        "baseline": {
+          "trials": 1,
+          "passed": 1,
+          "outcomes": {
+            "pass": 1
+          },
+          "harness_errors": 0,
+          "tokensave_used": 0,
+          "estimated_cost_usd": 0.07288149999999999,
+          "estimated_cost_per_pass_usd": 0.07288149999999999,
+          "median_input_tokens": 224743.0,
+          "median_turns": 13.0,
+          "median_native_retrieval_calls": 12.0,
+          "median_tokensave_calls": 0.0,
+          "median_passed_wall_seconds": 30.859
+        },
+        "tokensave_guided": {
+          "trials": 1,
+          "passed": 1,
+          "outcomes": {
+            "pass": 1
+          },
+          "harness_errors": 0,
+          "tokensave_used": 1,
+          "estimated_cost_usd": 0.0602452,
+          "estimated_cost_per_pass_usd": 0.0602452,
+          "median_input_tokens": 156227.0,
+          "median_turns": 12.0,
+          "median_native_retrieval_calls": 0.0,
+          "median_tokensave_calls": 10.0,
+          "median_passed_wall_seconds": 29.441
+        }
+      },
+      "comparisons": []
+    },
+    {
+      "file": "results/2026-12-20-helix-home-path-callers-20/trials.jsonl",
+      "kind": "main",
+      "task": "helix-home-path-callers",
+      "model": "claude-haiku-4-5-20251001",
+      "planned_repetitions": 20,
+      "note": "TokenSave without the caller fix (tokensave-core#113). Repeated with the fix and an isolated home in `2026-12-21-helix-home-path-callers-isolated-20`.",
+      "arms": {
+        "baseline": {
+          "trials": 20,
+          "passed": 20,
+          "outcomes": {
+            "pass": 20
+          },
+          "harness_errors": 0,
+          "tokensave_used": 0,
+          "estimated_cost_usd": 2.0171601999999997,
+          "estimated_cost_per_pass_usd": 0.10085800999999998,
+          "median_input_tokens": 270785.0,
+          "median_turns": 15.5,
+          "median_native_retrieval_calls": 14.5,
+          "median_tokensave_calls": 0.0,
+          "median_passed_wall_seconds": 41.0475
+        },
+        "tokensave_guided": {
+          "trials": 20,
+          "passed": 17,
+          "outcomes": {
+            "pass": 17,
+            "wrong_answer": 3
+          },
+          "harness_errors": 0,
+          "tokensave_used": 20,
+          "estimated_cost_usd": 1.0600392,
+          "estimated_cost_per_pass_usd": 0.06235524705882353,
+          "median_input_tokens": 100870.5,
+          "median_turns": 7.0,
+          "median_native_retrieval_calls": 0.0,
+          "median_tokensave_calls": 5.5,
+          "median_passed_wall_seconds": 28.289
+        }
+      },
+      "comparisons": [
+        {
+          "reference": "baseline",
+          "treatment": "tokensave_guided",
+          "pairs": 20,
+          "left_out": {
+            "unpaired": 0,
+            "harness_error": 0,
+            "treatment_mismatch": 0,
+            "model_mismatch": 0
+          },
+          "reference_passed": 20,
+          "treatment_passed": 17,
+          "only_reference_passed": 3,
+          "only_treatment_passed": 0,
+          "fisher_p": 0.23076923076922948,
+          "mcnemar_p": 0.25,
+          "cost": {
+            "mean": 0.5251101985638277,
+            "low": 0.4263378990032104,
+            "high": 0.6467656787736485
+          },
+          "input_tokens": {
+            "mean": 0.3663002933458513,
+            "low": 0.27416216102614904,
+            "high": 0.4894034406610155
+          },
+          "wall": {
+            "mean": 0.6593221606196277,
+            "low": 0.5390232718826314,
+            "high": 0.8064692827933936
+          },
+          "wall_with_index": {
+            "mean": 0.746804963423777,
+            "low": 0.6195807257141633,
+            "high": 0.9001533299014949
+          }
+        }
+      ]
+    },
+    {
+      "file": "results/2026-12-20-rules-comparison/trials.jsonl",
+      "kind": "pilot",
+      "task": "undecided-calls",
+      "model": "claude-haiku-4-5-20251001",
+      "planned_repetitions": 5,
+      "arms": {
+        "tokensave_guided": {
+          "trials": 5,
+          "passed": 1,
+          "outcomes": {
+            "check_failed": 4,
+            "pass": 1
+          },
+          "harness_errors": 0,
+          "tokensave_used": 4,
+          "estimated_cost_usd": 0.9976323,
+          "estimated_cost_per_pass_usd": 0.9976323,
+          "median_input_tokens": 640011.0,
+          "median_turns": 16.0,
+          "median_native_retrieval_calls": 8.0,
+          "median_tokensave_calls": 8.0,
+          "median_passed_wall_seconds": 69.56
+        },
+        "tokensave_candidate": {
+          "trials": 5,
+          "passed": 3,
+          "outcomes": {
+            "check_failed": 2,
+            "pass": 3
+          },
+          "harness_errors": 0,
+          "tokensave_used": 5,
+          "estimated_cost_usd": 0.9317194999999999,
+          "estimated_cost_per_pass_usd": 0.3105731666666666,
+          "median_input_tokens": 581204.0,
+          "median_turns": 24.0,
+          "median_native_retrieval_calls": 8.0,
+          "median_tokensave_calls": 11.0,
+          "median_passed_wall_seconds": 87.316
+        }
+      },
+      "comparisons": [
+        {
+          "reference": "tokensave_guided",
+          "treatment": "tokensave_candidate",
+          "pairs": 5,
+          "left_out": {
+            "unpaired": 0,
+            "harness_error": 0,
+            "treatment_mismatch": 0,
+            "model_mismatch": 0
+          },
+          "reference_passed": 1,
+          "treatment_passed": 3,
+          "only_reference_passed": 0,
+          "only_treatment_passed": 2,
+          "fisher_p": 0.5238095238095237,
+          "mcnemar_p": 0.5,
+          "cost": {
+            "mean": 0.9317567592809636,
+            "low": 0.44076592906763457,
+            "high": 1.969686405440255
+          },
+          "input_tokens": {
+            "mean": 1.0696113798715459,
+            "low": 0.4315056046903544,
+            "high": 2.6513410058061435
+          },
+          "wall": null,
+          "wall_with_index": null
+        }
+      ]
+    },
+    {
+      "file": "results/2026-12-20-source-reader-callers-20/trials.jsonl",
+      "kind": "main",
+      "task": "source-reader-callers",
+      "model": "claude-haiku-4-5-20251001",
+      "planned_repetitions": 20,
+      "arms": {
+        "baseline": {
+          "trials": 20,
+          "passed": 12,
+          "outcomes": {
+            "agent_failed": 4,
+            "malformed_answer": 3,
+            "pass": 12,
+            "wrong_answer": 1
+          },
+          "harness_errors": 0,
+          "tokensave_used": 0,
+          "estimated_cost_usd": 3.4969831,
+          "estimated_cost_per_pass_usd": 0.2914152583333333,
+          "median_input_tokens": 614451.0,
+          "median_turns": 29.5,
+          "median_native_retrieval_calls": 28.5,
+          "median_tokensave_calls": 0.0,
+          "median_passed_wall_seconds": 67.862
+        },
+        "tokensave_guided": {
+          "trials": 20,
+          "passed": 20,
+          "outcomes": {
+            "pass": 20
+          },
+          "harness_errors": 0,
+          "tokensave_used": 20,
+          "estimated_cost_usd": 1.0135966,
+          "estimated_cost_per_pass_usd": 0.05067983,
+          "median_input_tokens": 107862.5,
+          "median_turns": 12.5,
+          "median_native_retrieval_calls": 0.0,
+          "median_tokensave_calls": 10.5,
+          "median_passed_wall_seconds": 24.6685
+        }
+      },
+      "comparisons": [
+        {
+          "reference": "baseline",
+          "treatment": "tokensave_guided",
+          "pairs": 20,
+          "left_out": {
+            "unpaired": 0,
+            "harness_error": 0,
+            "treatment_mismatch": 0,
+            "model_mismatch": 0
+          },
+          "reference_passed": 12,
+          "treatment_passed": 20,
+          "only_reference_passed": 0,
+          "only_treatment_passed": 8,
+          "fisher_p": 0.003276003276003262,
+          "mcnemar_p": 0.0078125,
+          "cost": {
+            "mean": 0.2816995360439792,
+            "low": 0.23753875276426456,
+            "high": 0.33407024194551244
+          },
+          "input_tokens": {
+            "mean": 0.20124368563649098,
+            "low": 0.1576378812007494,
+            "high": 0.25691173149545143
+          },
+          "wall": {
+            "mean": 0.3733735478984577,
+            "low": 0.3148764124675639,
+            "high": 0.442738168851065
+          },
+          "wall_with_index": {
+            "mean": 0.4175638756417425,
+            "low": 0.3569148169719284,
+            "high": 0.4885187780104577
+          }
+        }
+      ]
+    },
+    {
+      "file": "results/2026-12-20-source-reader-callers/attempt-12-turns.jsonl",
+      "kind": "calibration",
+      "task": "source-reader-callers",
+      "model": "claude-haiku-4-5-20251001",
+      "planned_repetitions": 3,
+      "note": "Planned for three pairs and stopped by hand. Both recorded trials failed under a limit of 12 turns, which was then raised to 30.",
+      "arms": {
+        "baseline": {
+          "trials": 1,
+          "passed": 0,
+          "outcomes": {
+            "agent_failed": 1
+          },
+          "harness_errors": 0,
+          "tokensave_used": 0,
+          "estimated_cost_usd": 0.1010942,
+          "estimated_cost_per_pass_usd": null,
+          "median_input_tokens": 257468.0,
+          "median_turns": 13.0,
+          "median_native_retrieval_calls": 25.0,
+          "median_tokensave_calls": 0.0,
+          "median_passed_wall_seconds": null
+        },
+        "tokensave": {
+          "trials": 1,
+          "passed": 0,
+          "outcomes": {
+            "agent_failed": 1
+          },
+          "harness_errors": 0,
+          "tokensave_used": 0,
+          "estimated_cost_usd": 0.0999789,
+          "estimated_cost_per_pass_usd": null,
+          "median_input_tokens": 266272.0,
+          "median_turns": 13.0,
+          "median_native_retrieval_calls": 12.0,
+          "median_tokensave_calls": 0.0,
+          "median_passed_wall_seconds": null
+        }
+      },
+      "comparisons": []
+    },
+    {
+      "file": "results/2026-12-20-source-reader-callers/calibration-30-turns.jsonl",
+      "kind": "calibration",
+      "task": "source-reader-callers",
+      "model": "claude-haiku-4-5-20251001",
+      "planned_repetitions": 1,
+      "arms": {
+        "baseline": {
+          "trials": 1,
+          "passed": 1,
+          "outcomes": {
+            "pass": 1
+          },
+          "harness_errors": 0,
+          "tokensave_used": 0,
+          "estimated_cost_usd": 0.1426057,
+          "estimated_cost_per_pass_usd": 0.1426057,
+          "median_input_tokens": 573572.0,
+          "median_turns": 27.0,
+          "median_native_retrieval_calls": 26.0,
+          "median_tokensave_calls": 0.0,
+          "median_passed_wall_seconds": 61.697
+        },
+        "tokensave": {
+          "trials": 1,
+          "passed": 1,
+          "outcomes": {
+            "pass": 1
+          },
+          "harness_errors": 0,
+          "tokensave_used": 1,
+          "estimated_cost_usd": 0.07534570000000002,
+          "estimated_cost_per_pass_usd": 0.07534570000000002,
+          "median_input_tokens": 178299.0,
+          "median_turns": 21.0,
+          "median_native_retrieval_calls": 16.0,
+          "median_tokensave_calls": 4.0,
+          "median_passed_wall_seconds": 39.015
+        }
+      },
+      "comparisons": []
+    },
+    {
+      "file": "results/2026-12-20-source-reader-callers/five-pairs.jsonl",
+      "kind": "pilot",
+      "task": "source-reader-callers",
+      "model": "claude-haiku-4-5-20251001",
+      "planned_repetitions": 5,
+      "note": "Predates two grading and permission fixes in #34. One baseline failure may be a grading error.",
+      "arms": {
+        "baseline": {
+          "trials": 5,
+          "passed": 3,
+          "outcomes": {
+            "pass": 3,
+            "wrong_answer": 2
+          },
+          "harness_errors": 0,
+          "tokensave_used": 0,
+          "estimated_cost_usd": 0.7983003,
+          "estimated_cost_per_pass_usd": 0.2661001,
+          "median_input_tokens": 591790.0,
+          "median_turns": 29.0,
+          "median_native_retrieval_calls": 28.0,
+          "median_tokensave_calls": 0.0,
+          "median_passed_wall_seconds": 60.891
+        },
+        "tokensave": {
+          "trials": 5,
+          "passed": 3,
+          "outcomes": {
+            "agent_failed": 1,
+            "pass": 3,
+            "wrong_answer": 1
+          },
+          "harness_errors": 0,
+          "tokensave_used": 1,
+          "estimated_cost_usd": 0.8152805000000001,
+          "estimated_cost_per_pass_usd": 0.2717601666666667,
+          "median_input_tokens": 487977.0,
+          "median_turns": 33.0,
+          "median_native_retrieval_calls": 32.0,
+          "median_tokensave_calls": 0.0,
+          "median_passed_wall_seconds": 54.871
+        }
+      },
+      "comparisons": [
+        {
+          "reference": "baseline",
+          "treatment": "tokensave",
+          "pairs": 5,
+          "left_out": {
+            "unpaired": 0,
+            "harness_error": 0,
+            "treatment_mismatch": 0,
+            "model_mismatch": 0
+          },
+          "reference_passed": 3,
+          "treatment_passed": 3,
+          "only_reference_passed": 1,
+          "only_treatment_passed": 1,
+          "fisher_p": 0.9999999999999989,
+          "mcnemar_p": 1.0,
+          "cost": {
+            "mean": 0.9806055986894554,
+            "low": 0.6031005371865328,
+            "high": 1.594406373217499
+          },
+          "input_tokens": {
+            "mean": 0.9685662054905266,
+            "low": 0.39978256132662154,
+            "high": 2.3465768274266328
+          },
+          "wall": null,
+          "wall_with_index": null
+        }
+      ]
+    },
+    {
+      "file": "results/2026-12-20-undecided-calls-16/trials.jsonl",
+      "kind": "main",
+      "task": "undecided-calls",
+      "model": "claude-haiku-4-5-20251001",
+      "planned_repetitions": 16,
+      "arms": {
+        "baseline": {
+          "trials": 16,
+          "passed": 8,
+          "outcomes": {
+            "agent_failed": 3,
+            "check_failed": 5,
+            "pass": 8
+          },
+          "harness_errors": 0,
+          "tokensave_used": 0,
+          "estimated_cost_usd": 4.973636400000001,
+          "estimated_cost_per_pass_usd": 0.6217045500000001,
+          "median_input_tokens": 1354360.5,
+          "median_turns": 31.0,
+          "median_native_retrieval_calls": 28.0,
+          "median_tokensave_calls": 0.0,
+          "median_passed_wall_seconds": 81.297
+        },
+        "tokensave_guided": {
+          "trials": 16,
+          "passed": 8,
+          "outcomes": {
+            "agent_failed": 2,
+            "check_failed": 5,
+            "grader_compile_failed": 1,
+            "pass": 8
+          },
+          "harness_errors": 0,
+          "tokensave_used": 11,
+          "estimated_cost_usd": 4.274086000000001,
+          "estimated_cost_per_pass_usd": 0.5342607500000002,
+          "median_input_tokens": 1113201.5,
+          "median_turns": 33.0,
+          "median_native_retrieval_calls": 15.0,
+          "median_tokensave_calls": 10.5,
+          "median_passed_wall_seconds": 98.77199999999999
+        }
+      },
+      "comparisons": [
+        {
+          "reference": "baseline",
+          "treatment": "tokensave_guided",
+          "pairs": 16,
+          "left_out": {
+            "unpaired": 0,
+            "harness_error": 0,
+            "treatment_mismatch": 0,
+            "model_mismatch": 0
+          },
+          "reference_passed": 8,
+          "treatment_passed": 8,
+          "only_reference_passed": 4,
+          "only_treatment_passed": 4,
+          "fisher_p": 1.0,
+          "mcnemar_p": 1.0,
+          "cost": {
+            "mean": 0.8833641361958812,
+            "low": 0.6923302069859408,
+            "high": 1.1271098519798393
+          },
+          "input_tokens": {
+            "mean": 0.8894025595645887,
+            "low": 0.6862672898155102,
+            "high": 1.1526659141406794
+          },
+          "wall": null,
+          "wall_with_index": null
+        }
+      ]
+    },
+    {
+      "file": "results/2026-12-20-undecided-calls/calibration.jsonl",
+      "kind": "calibration",
+      "task": "undecided-calls",
+      "model": "claude-haiku-4-5-20251001",
+      "planned_repetitions": 2,
+      "note": "Graded with the first version of the held-out tests, which are less strict than in later runs of this task. Do not compare the pass rates.",
+      "arms": {
+        "baseline": {
+          "trials": 2,
+          "passed": 1,
+          "outcomes": {
+            "check_failed": 1,
+            "pass": 1
+          },
+          "harness_errors": 0,
+          "tokensave_used": 0,
+          "estimated_cost_usd": 0.5613208,
+          "estimated_cost_per_pass_usd": 0.5613208,
+          "median_input_tokens": 1118606.0,
+          "median_turns": 23.5,
+          "median_native_retrieval_calls": 20.5,
+          "median_tokensave_calls": 0.0,
+          "median_passed_wall_seconds": 66.249
+        },
+        "tokensave": {
+          "trials": 2,
+          "passed": 1,
+          "outcomes": {
+            "check_failed": 1,
+            "pass": 1
+          },
+          "harness_errors": 0,
+          "tokensave_used": 0,
+          "estimated_cost_usd": 0.5093253,
+          "estimated_cost_per_pass_usd": 0.5093253,
+          "median_input_tokens": 1025263.5,
+          "median_turns": 27.0,
+          "median_native_retrieval_calls": 24.0,
+          "median_tokensave_calls": 0.0,
+          "median_passed_wall_seconds": 64.289
+        },
+        "tokensave_guided": {
+          "trials": 2,
+          "passed": 1,
+          "outcomes": {
+            "check_failed": 1,
+            "pass": 1
+          },
+          "harness_errors": 0,
+          "tokensave_used": 2,
+          "estimated_cost_usd": 0.4422398999999999,
+          "estimated_cost_per_pass_usd": 0.4422398999999999,
+          "median_input_tokens": 785806.0,
+          "median_turns": 23.5,
+          "median_native_retrieval_calls": 9.5,
+          "median_tokensave_calls": 11.5,
+          "median_passed_wall_seconds": 85.7
+        }
+      },
+      "comparisons": []
+    },
+    {
+      "file": "results/2026-12-20-undecided-calls/trials.jsonl",
+      "kind": "pilot",
+      "task": "undecided-calls",
+      "model": "claude-haiku-4-5-20251001",
+      "planned_repetitions": 5,
+      "note": "Graded with the first version of the held-out tests, which are less strict than in later runs of this task. Do not compare the pass rates.",
+      "arms": {
+        "baseline": {
+          "trials": 5,
+          "passed": 2,
+          "outcomes": {
+            "check_failed": 3,
+            "pass": 2
+          },
+          "harness_errors": 0,
+          "tokensave_used": 0,
+          "estimated_cost_usd": 1.3624546,
+          "estimated_cost_per_pass_usd": 0.6812273,
+          "median_input_tokens": 1127157.0,
+          "median_turns": 25.0,
+          "median_native_retrieval_calls": 22.0,
+          "median_tokensave_calls": 0.0,
+          "median_passed_wall_seconds": 119.308
+        },
+        "tokensave": {
+          "trials": 5,
+          "passed": 2,
+          "outcomes": {
+            "agent_failed": 2,
+            "check_failed": 1,
+            "pass": 2
+          },
+          "harness_errors": 0,
+          "tokensave_used": 0,
+          "estimated_cost_usd": 1.7068068,
+          "estimated_cost_per_pass_usd": 0.8534034,
+          "median_input_tokens": 1810489.0,
+          "median_turns": 35.0,
+          "median_native_retrieval_calls": 32.0,
+          "median_tokensave_calls": 0.0,
+          "median_passed_wall_seconds": 96.4255
+        },
+        "tokensave_guided": {
+          "trials": 5,
+          "passed": 4,
+          "outcomes": {
+            "check_failed": 1,
+            "pass": 4
+          },
+          "harness_errors": 0,
+          "tokensave_used": 1,
+          "estimated_cost_usd": 1.2930027000000002,
+          "estimated_cost_per_pass_usd": 0.32325067500000004,
+          "median_input_tokens": 985601.0,
+          "median_turns": 30.0,
+          "median_native_retrieval_calls": 26.0,
+          "median_tokensave_calls": 0.0,
+          "median_passed_wall_seconds": 78.13499999999999
+        }
+      },
+      "comparisons": [
+        {
+          "reference": "baseline",
+          "treatment": "tokensave",
+          "pairs": 5,
+          "left_out": {
+            "unpaired": 0,
+            "harness_error": 0,
+            "treatment_mismatch": 0,
+            "model_mismatch": 0
+          },
+          "reference_passed": 2,
+          "treatment_passed": 2,
+          "only_reference_passed": 0,
+          "only_treatment_passed": 0,
+          "fisher_p": 0.9999999999999998,
+          "mcnemar_p": 1.0,
+          "cost": {
+            "mean": 1.3344483133627982,
+            "low": 0.628482970633738,
+            "high": 2.833413766551502
+          },
+          "input_tokens": {
+            "mean": 1.508851094072738,
+            "low": 0.6059209134163828,
+            "high": 3.757308212466369
+          },
+          "wall": null,
+          "wall_with_index": null
+        },
+        {
+          "reference": "baseline",
+          "treatment": "tokensave_guided",
+          "pairs": 5,
+          "left_out": {
+            "unpaired": 0,
+            "harness_error": 0,
+            "treatment_mismatch": 0,
+            "model_mismatch": 0
+          },
+          "reference_passed": 2,
+          "treatment_passed": 4,
+          "only_reference_passed": 1,
+          "only_treatment_passed": 3,
+          "fisher_p": 0.5238095238095232,
+          "mcnemar_p": 0.625,
+          "cost": {
+            "mean": 1.0562844017183923,
+            "low": 0.5949350480646041,
+            "high": 1.8753925171213384
+          },
+          "input_tokens": {
+            "mean": 1.1341946265143072,
+            "low": 0.5297161685462238,
+            "high": 2.428465520213163
+          },
+          "wall": null,
+          "wall_with_index": null
+        }
+      ]
+    },
+    {
+      "file": "results/2026-12-20/trials.jsonl",
+      "kind": "pilot",
+      "task": "build-lock-package-fields",
+      "model": "claude-haiku-4-5-20251001",
+      "planned_repetitions": 3,
+      "arms": {
+        "baseline": {
+          "trials": 3,
+          "passed": 0,
+          "outcomes": {
+            "check_failed": 2,
+            "grader_compile_failed": 1
+          },
+          "harness_errors": 0,
+          "tokensave_used": 0,
+          "estimated_cost_usd": 0.1785272,
+          "estimated_cost_per_pass_usd": null,
+          "median_input_tokens": 35233.0,
+          "median_turns": 3.0,
+          "median_native_retrieval_calls": 1.0,
+          "median_tokensave_calls": 0.0,
+          "median_passed_wall_seconds": null
+        },
+        "tokensave": {
+          "trials": 3,
+          "passed": 2,
+          "outcomes": {
+            "check_failed": 1,
+            "pass": 2
+          },
+          "harness_errors": 0,
+          "tokensave_used": 0,
+          "estimated_cost_usd": 0.1541217,
+          "estimated_cost_per_pass_usd": 0.07706085,
+          "median_input_tokens": 41138.0,
+          "median_turns": 3.0,
+          "median_native_retrieval_calls": 1.0,
+          "median_tokensave_calls": 0.0,
+          "median_passed_wall_seconds": 31.2775
+        }
+      },
+      "comparisons": [
+        {
+          "reference": "baseline",
+          "treatment": "tokensave",
+          "pairs": 3,
+          "left_out": {
+            "unpaired": 0,
+            "harness_error": 0,
+            "treatment_mismatch": 0,
+            "model_mismatch": 0
+          },
+          "reference_passed": 0,
+          "treatment_passed": 2,
+          "only_reference_passed": 0,
+          "only_treatment_passed": 2,
+          "fisher_p": 0.4000000000000002,
+          "mcnemar_p": 0.5,
+          "cost": null,
+          "input_tokens": null,
+          "wall": null,
+          "wall_with_index": null
+        }
+      ]
+    },
+    {
+      "file": "results/2026-12-21-helix-home-path-callers-isolated-20/trials.jsonl",
+      "kind": "main",
+      "task": "helix-home-path-callers",
+      "model": "claude-haiku-4-5-20251001",
+      "planned_repetitions": 20,
+      "arms": {
+        "baseline": {
+          "trials": 20,
+          "passed": 20,
+          "outcomes": {
+            "pass": 20
+          },
+          "harness_errors": 0,
+          "tokensave_used": 0,
+          "estimated_cost_usd": 1.6907144999999997,
+          "estimated_cost_per_pass_usd": 0.08453572499999998,
+          "median_input_tokens": 240229.5,
+          "median_turns": 14.0,
+          "median_native_retrieval_calls": 13.0,
+          "median_tokensave_calls": 0.0,
+          "median_passed_wall_seconds": 33.534499999999994
+        },
+        "tokensave_guided": {
+          "trials": 20,
+          "passed": 19,
+          "outcomes": {
+            "pass": 19,
+            "wrong_answer": 1
+          },
+          "harness_errors": 0,
+          "tokensave_used": 20,
+          "estimated_cost_usd": 0.9749166999999999,
+          "estimated_cost_per_pass_usd": 0.05131140526315789,
+          "median_input_tokens": 114427.0,
+          "median_turns": 8.0,
+          "median_native_retrieval_calls": 0.0,
+          "median_tokensave_calls": 5.5,
+          "median_passed_wall_seconds": 23.354
+        }
+      },
+      "comparisons": [
+        {
+          "reference": "baseline",
+          "treatment": "tokensave_guided",
+          "pairs": 20,
+          "left_out": {
+            "unpaired": 0,
+            "harness_error": 0,
+            "treatment_mismatch": 0,
+            "model_mismatch": 0
+          },
+          "reference_passed": 20,
+          "treatment_passed": 19,
+          "only_reference_passed": 1,
+          "only_treatment_passed": 0,
+          "fisher_p": 0.9999999999999999,
+          "mcnemar_p": 1.0,
+          "cost": {
+            "mean": 0.5770229547144948,
+            "low": 0.49893218475441187,
+            "high": 0.6673361639945833
+          },
+          "input_tokens": {
+            "mean": 0.4349188046744533,
+            "low": 0.32850842824190285,
+            "high": 0.575797606386428
+          },
+          "wall": {
+            "mean": 0.6720598258847432,
+            "low": 0.5760897729462717,
+            "high": 0.7840174062773291
+          },
+          "wall_with_index": {
+            "mean": 0.8093772728641937,
+            "low": 0.6971795547916001,
+            "high": 0.9396310682474022
+          }
+        }
+      ]
+    },
+    {
+      "file": "results/2026-12-22-helix-field-impact-20/calibration-2.jsonl",
+      "kind": "calibration",
+      "task": "helix-field-impact",
+      "model": "claude-haiku-4-5-20251001",
+      "planned_repetitions": 2,
+      "arms": {
+        "baseline": {
+          "trials": 2,
+          "passed": 2,
+          "outcomes": {
+            "pass": 2
+          },
+          "harness_errors": 0,
+          "tokensave_used": 0,
+          "estimated_cost_usd": 0.3796351,
+          "estimated_cost_per_pass_usd": 0.18981755,
+          "median_input_tokens": 558765.5,
+          "median_turns": 25.0,
+          "median_native_retrieval_calls": 24.0,
+          "median_tokensave_calls": 0.0,
+          "median_passed_wall_seconds": 84.1125
+        },
+        "tokensave_guided": {
+          "trials": 2,
+          "passed": 1,
+          "outcomes": {
+            "pass": 1,
+            "wrong_answer": 1
+          },
+          "harness_errors": 0,
+          "tokensave_used": 2,
+          "estimated_cost_usd": 0.3855974000000001,
+          "estimated_cost_per_pass_usd": 0.3855974000000001,
+          "median_input_tokens": 705909.0,
+          "median_turns": 29.0,
+          "median_native_retrieval_calls": 0.0,
+          "median_tokensave_calls": 27.0,
+          "median_passed_wall_seconds": 103.839
+        }
+      },
+      "comparisons": []
+    },
+    {
+      "file": "results/2026-12-22-helix-field-impact-20/calibration.jsonl",
+      "kind": "calibration",
+      "task": "helix-field-impact",
+      "model": "claude-haiku-4-5-20251001",
+      "planned_repetitions": 2,
+      "arms": {
+        "baseline": {
+          "trials": 2,
+          "passed": 1,
+          "outcomes": {
+            "pass": 1,
+            "wrong_answer": 1
+          },
+          "harness_errors": 0,
+          "tokensave_used": 0,
+          "estimated_cost_usd": 0.37361690000000003,
+          "estimated_cost_per_pass_usd": 0.37361690000000003,
+          "median_input_tokens": 684329.5,
+          "median_turns": 26.5,
+          "median_native_retrieval_calls": 25.5,
+          "median_tokensave_calls": 0.0,
+          "median_passed_wall_seconds": 84.937
+        },
+        "tokensave_guided": {
+          "trials": 2,
+          "passed": 0,
+          "outcomes": {
+            "agent_failed": 1,
+            "wrong_answer": 1
+          },
+          "harness_errors": 0,
+          "tokensave_used": 2,
+          "estimated_cost_usd": 0.38741939999999997,
+          "estimated_cost_per_pass_usd": null,
+          "median_input_tokens": 762173.5,
+          "median_turns": 25.5,
+          "median_native_retrieval_calls": 8.5,
+          "median_tokensave_calls": 15.0,
+          "median_passed_wall_seconds": null
+        }
+      },
+      "comparisons": []
+    },
+    {
+      "file": "results/2026-12-22-helix-field-impact-20/trials.jsonl",
+      "kind": "main",
+      "task": "helix-field-impact",
+      "model": "claude-haiku-4-5-20251001",
+      "planned_repetitions": 20,
+      "arms": {
+        "baseline": {
+          "trials": 20,
+          "passed": 3,
+          "outcomes": {
+            "pass": 3,
+            "wrong_answer": 17
+          },
+          "harness_errors": 0,
+          "tokensave_used": 0,
+          "estimated_cost_usd": 3.6100723,
+          "estimated_cost_per_pass_usd": 1.2033574333333334,
+          "median_input_tokens": 525075.5,
+          "median_turns": 22.5,
+          "median_native_retrieval_calls": 21.5,
+          "median_tokensave_calls": 0.0,
+          "median_passed_wall_seconds": 76.757
+        },
+        "tokensave_guided": {
+          "trials": 20,
+          "passed": 8,
+          "outcomes": {
+            "agent_failed": 1,
+            "pass": 8,
+            "wrong_answer": 11
+          },
+          "harness_errors": 0,
+          "tokensave_used": 20,
+          "estimated_cost_usd": 3.5762583,
+          "estimated_cost_per_pass_usd": 0.4470322875,
+          "median_input_tokens": 601481.5,
+          "median_turns": 33.0,
+          "median_native_retrieval_calls": 4.5,
+          "median_tokensave_calls": 22.5,
+          "median_passed_wall_seconds": 89.88749999999999
+        }
+      },
+      "comparisons": [
+        {
+          "reference": "baseline",
+          "treatment": "tokensave_guided",
+          "pairs": 20,
+          "left_out": {
+            "unpaired": 0,
+            "harness_error": 0,
+            "treatment_mismatch": 0,
+            "model_mismatch": 0
+          },
+          "reference_passed": 3,
+          "treatment_passed": 8,
+          "only_reference_passed": 1,
+          "only_treatment_passed": 6,
+          "fisher_p": 0.15518744551002583,
+          "mcnemar_p": 0.125,
+          "cost": {
+            "mean": 1.0048584387768202,
+            "low": 0.8541247077569728,
+            "high": 1.182193270854651
+          },
+          "input_tokens": {
+            "mean": 1.0668850831171113,
+            "low": 0.7756841536164353,
+            "high": 1.4674062571357502
+          },
+          "wall": null,
+          "wall_with_index": null
+        }
+      ]
+    },
+    {
+      "file": "results/2026-12-22-helix-home-path-callers-sonnet-20/calibration.jsonl",
+      "kind": "calibration",
+      "task": "helix-home-path-callers",
+      "model": "claude-sonnet-5-6",
+      "planned_repetitions": 2,
+      "arms": {
+        "baseline": {
+          "trials": 2,
+          "passed": 2,
+          "outcomes": {
+            "pass": 2
+          },
+          "harness_errors": 0,
+          "tokensave_used": 0,
+          "estimated_cost_usd": 0.15745560000000003,
+          "estimated_cost_per_pass_usd": 0.07872780000000001,
+          "median_input_tokens": 43768.0,
+          "median_turns": 7.0,
+          "median_native_retrieval_calls": 6.0,
+          "median_tokensave_calls": 0.0,
+          "median_passed_wall_seconds": 12.3865
+        },
+        "tokensave_guided": {
+          "trials": 2,
+          "passed": 2,
+          "outcomes": {
+            "pass": 2
+          },
+          "harness_errors": 0,
+          "tokensave_used": 2,
+          "estimated_cost_usd": 0.11373939999999999,
+          "estimated_cost_per_pass_usd": 0.056869699999999995,
+          "median_input_tokens": 40907.5,
+          "median_turns": 4.0,
+          "median_native_retrieval_calls": 0.0,
+          "median_tokensave_calls": 3.0,
+          "median_passed_wall_seconds": 10.5
+        }
+      },
+      "comparisons": []
+    },
+    {
+      "file": "results/2026-12-22-helix-home-path-callers-sonnet-20/trials.jsonl",
+      "kind": "main",
+      "task": "helix-home-path-callers",
+      "model": "claude-sonnet-5-6",
+      "planned_repetitions": 20,
+      "arms": {
+        "baseline": {
+          "trials": 20,
+          "passed": 20,
+          "outcomes": {
+            "pass": 20
+          },
+          "harness_errors": 0,
+          "tokensave_used": 0,
+          "estimated_cost_usd": 1.313157,
+          "estimated_cost_per_pass_usd": 0.06565784999999999,
+          "median_input_tokens": 40901.5,
+          "median_turns": 7.0,
+          "median_native_retrieval_calls": 6.0,
+          "median_tokensave_calls": 0.0,
+          "median_passed_wall_seconds": 12.798
+        },
+        "tokensave_guided": {
+          "trials": 20,
+          "passed": 20,
+          "outcomes": {
+            "pass": 20
+          },
+          "harness_errors": 0,
+          "tokensave_used": 20,
+          "estimated_cost_usd": 0.8838752,
+          "estimated_cost_per_pass_usd": 0.04419376,
+          "median_input_tokens": 34845.0,
+          "median_turns": 4.0,
+          "median_native_retrieval_calls": 0.0,
+          "median_tokensave_calls": 3.0,
+          "median_passed_wall_seconds": 9.5985
+        }
+      },
+      "comparisons": [
+        {
+          "reference": "baseline",
+          "treatment": "tokensave_guided",
+          "pairs": 20,
+          "left_out": {
+            "unpaired": 0,
+            "harness_error": 0,
+            "treatment_mismatch": 0,
+            "model_mismatch": 0
+          },
+          "reference_passed": 20,
+          "treatment_passed": 20,
+          "only_reference_passed": 0,
+          "only_treatment_passed": 0,
+          "fisher_p": 1.0,
+          "mcnemar_p": 1.0,
+          "cost": {
+            "mean": 0.6711237119327518,
+            "low": 0.5900577855303794,
+            "high": 0.7633269957001624
+          },
+          "input_tokens": {
+            "mean": 0.9341460512817396,
+            "low": 0.8409861430001825,
+            "high": 1.0376257116582204
+          },
+          "wall": {
+            "mean": 0.7507309983613746,
+            "low": 0.7140253089153067,
+            "high": 0.7893236064094705
+          },
+          "wall_with_index": {
+            "mean": 1.101915457479843,
+            "low": 1.0152194511121637,
+            "high": 1.196014983856788
+          }
+        }
+      ]
+    },
+    {
+      "file": "results/2026-12-22-helix-new-tasks-calibration-2/helix-short-hex.jsonl",
+      "kind": "calibration",
+      "task": "helix-short-hex",
+      "model": "claude-haiku-4-5-20251001",
+      "planned_repetitions": 2,
+      "note": "Uses the prompt from before #63.",
+      "arms": {
+        "baseline": {
+          "trials": 2,
+          "passed": 0,
+          "outcomes": {
+            "check_failed": 2
+          },
+          "harness_errors": 0,
+          "tokensave_used": 0,
+          "estimated_cost_usd": 0.31109190000000003,
+          "estimated_cost_per_pass_usd": null,
+          "median_input_tokens": 492636.0,
+          "median_turns": 17.0,
+          "median_native_retrieval_calls": 12.5,
+          "median_tokensave_calls": 0.0,
+          "median_passed_wall_seconds": null
+        },
+        "tokensave_guided": {
+          "trials": 2,
+          "passed": 0,
+          "outcomes": {
+            "check_failed": 2
+          },
+          "harness_errors": 0,
+          "tokensave_used": 1,
+          "estimated_cost_usd": 0.275847,
+          "estimated_cost_per_pass_usd": null,
+          "median_input_tokens": 362354.5,
+          "median_turns": 15.0,
+          "median_native_retrieval_calls": 10.0,
+          "median_tokensave_calls": 2.0,
+          "median_passed_wall_seconds": null
+        }
+      },
+      "comparisons": []
+    },
+    {
+      "file": "results/2026-12-22-helix-new-tasks-calibration-2/helix-undo-branch-test.jsonl",
+      "kind": "calibration",
+      "task": "helix-undo-branch-test",
+      "model": "claude-haiku-4-5-20251001",
+      "planned_repetitions": 2,
+      "note": "Uses the prompt from before #63.",
+      "arms": {
+        "baseline": {
+          "trials": 2,
+          "passed": 0,
+          "outcomes": {
+            "fails_on_fixed": 1,
+            "grader_compile_failed": 1
+          },
+          "harness_errors": 0,
+          "tokensave_used": 0,
+          "estimated_cost_usd": 0.5128364999999999,
+          "estimated_cost_per_pass_usd": null,
+          "median_input_tokens": 836691.5,
+          "median_turns": 26.0,
+          "median_native_retrieval_calls": 23.0,
+          "median_tokensave_calls": 0.0,
+          "median_passed_wall_seconds": null
+        },
+        "tokensave_guided": {
+          "trials": 2,
+          "passed": 0,
+          "outcomes": {
+            "fails_on_fixed": 2
+          },
+          "harness_errors": 0,
+          "tokensave_used": 0,
+          "estimated_cost_usd": 0.42762750000000005,
+          "estimated_cost_per_pass_usd": null,
+          "median_input_tokens": 558013.5,
+          "median_turns": 19.5,
+          "median_native_retrieval_calls": 16.0,
+          "median_tokensave_calls": 0.0,
+          "median_passed_wall_seconds": null
+        }
+      },
+      "comparisons": []
+    },
+    {
+      "file": "results/2026-12-22-helix-new-tasks-calibration-3/helix-short-hex.jsonl",
+      "kind": "calibration",
+      "task": "helix-short-hex",
+      "model": "claude-haiku-4-5-20251001",
+      "planned_repetitions": 2,
+      "arms": {
+        "baseline": {
+          "trials": 2,
+          "passed": 0,
+          "outcomes": {
+            "check_failed": 2
+          },
+          "harness_errors": 0,
+          "tokensave_used": 0,
+          "estimated_cost_usd": 0.430141,
+          "estimated_cost_per_pass_usd": null,
+          "median_input_tokens": 534990.5,
+          "median_turns": 16.5,
+          "median_native_retrieval_calls": 12.0,
+          "median_tokensave_calls": 0.0,
+          "median_passed_wall_seconds": null
+        },
+        "tokensave_guided": {
+          "trials": 2,
+          "passed": 1,
+          "outcomes": {
+            "check_failed": 1,
+            "pass": 1
+          },
+          "harness_errors": 0,
+          "tokensave_used": 0,
+          "estimated_cost_usd": 0.3591541000000001,
+          "estimated_cost_per_pass_usd": 0.3591541000000001,
+          "median_input_tokens": 625189.5,
+          "median_turns": 21.5,
+          "median_native_retrieval_calls": 17.0,
+          "median_tokensave_calls": 0.0,
+          "median_passed_wall_seconds": 105.526
+        }
+      },
+      "comparisons": []
+    },
+    {
+      "file": "results/2026-12-22-helix-new-tasks-calibration-3/helix-undo-branch-test.jsonl",
+      "kind": "calibration",
+      "task": "helix-undo-branch-test",
+      "model": "claude-haiku-4-5-20251001",
+      "planned_repetitions": 2,
+      "arms": {
+        "baseline": {
+          "trials": 2,
+          "passed": 0,
+          "outcomes": {
+            "fails_on_fixed": 2
+          },
+          "harness_errors": 0,
+          "tokensave_used": 0,
+          "estimated_cost_usd": 0.5621225,
+          "estimated_cost_per_pass_usd": null,
+          "median_input_tokens": 847273.5,
+          "median_turns": 25.0,
+          "median_native_retrieval_calls": 19.5,
+          "median_tokensave_calls": 0.0,
+          "median_passed_wall_seconds": null
+        },
+        "tokensave_guided": {
+          "trials": 2,
+          "passed": 0,
+          "outcomes": {
+            "fails_on_fixed": 2
+          },
+          "harness_errors": 0,
+          "tokensave_used": 0,
+          "estimated_cost_usd": 0.42619880000000004,
+          "estimated_cost_per_pass_usd": null,
+          "median_input_tokens": 408909.0,
+          "median_turns": 13.5,
+          "median_native_retrieval_calls": 9.5,
+          "median_tokensave_calls": 0.0,
+          "median_passed_wall_seconds": null
+        }
+      },
+      "comparisons": []
+    },
+    {
+      "file": "results/2026-12-22-helix-new-tasks-calibration/helix-short-hex.jsonl",
+      "kind": "calibration",
+      "task": "helix-short-hex",
+      "model": "claude-haiku-4-5-20251001",
+      "planned_repetitions": 2,
+      "note": "Uses the prompt from before #63.",
+      "arms": {
+        "baseline": {
+          "trials": 2,
+          "passed": 0,
+          "outcomes": {
+            "check_failed": 2
+          },
+          "harness_errors": 0,
+          "tokensave_used": 0,
+          "estimated_cost_usd": 0.33860690000000004,
+          "estimated_cost_per_pass_usd": null,
+          "median_input_tokens": 402546.5,
+          "median_turns": 14.5,
+          "median_native_retrieval_calls": 10.5,
+          "median_tokensave_calls": 0.0,
+          "median_passed_wall_seconds": null
+        },
+        "tokensave_guided": {
+          "trials": 2,
+          "passed": 0,
+          "outcomes": {
+            "check_failed": 2
+          },
+          "harness_errors": 0,
+          "tokensave_used": 1,
+          "estimated_cost_usd": 0.295054,
+          "estimated_cost_per_pass_usd": null,
+          "median_input_tokens": 437354.5,
+          "median_turns": 15.0,
+          "median_native_retrieval_calls": 9.5,
+          "median_tokensave_calls": 1.0,
+          "median_passed_wall_seconds": null
+        }
+      },
+      "comparisons": []
+    },
+    {
+      "file": "results/2026-12-22-helix-new-tasks-calibration/helix-undo-branch-test.jsonl",
+      "kind": "calibration",
+      "task": "helix-undo-branch-test",
+      "model": "claude-haiku-4-5-20251001",
+      "planned_repetitions": 2,
+      "note": "Uses the prompt from before #63.",
+      "arms": {
+        "baseline": {
+          "trials": 2,
+          "passed": 0,
+          "outcomes": {
+            "fails_on_fixed": 2
+          },
+          "harness_errors": 0,
+          "tokensave_used": 0,
+          "estimated_cost_usd": 0.5307743000000001,
+          "estimated_cost_per_pass_usd": null,
+          "median_input_tokens": 840151.0,
+          "median_turns": 26.0,
+          "median_native_retrieval_calls": 19.0,
+          "median_tokensave_calls": 0.0,
+          "median_passed_wall_seconds": null
+        },
+        "tokensave_guided": {
+          "trials": 2,
+          "passed": 1,
+          "outcomes": {
+            "fails_on_fixed": 1,
+            "pass": 1
+          },
+          "harness_errors": 0,
+          "tokensave_used": 0,
+          "estimated_cost_usd": 0.467966,
+          "estimated_cost_per_pass_usd": 0.467966,
+          "median_input_tokens": 593596.0,
+          "median_turns": 18.0,
+          "median_native_retrieval_calls": 14.0,
+          "median_tokensave_calls": 0.0,
+          "median_passed_wall_seconds": 167.853
+        }
+      },
+      "comparisons": []
+    },
+    {
+      "file": "results/2026-12-22-helix-short-hex-20/trials.jsonl",
+      "kind": "main",
+      "task": "helix-short-hex",
+      "model": "claude-haiku-4-5-20251001",
+      "planned_repetitions": 20,
+      "arms": {
+        "baseline": {
+          "trials": 20,
+          "passed": 4,
+          "outcomes": {
+            "check_failed": 16,
+            "pass": 4
+          },
+          "harness_errors": 0,
+          "tokensave_used": 0,
+          "estimated_cost_usd": 3.3171738,
+          "estimated_cost_per_pass_usd": 0.82929345,
+          "median_input_tokens": 454451.0,
+          "median_turns": 16.0,
+          "median_native_retrieval_calls": 11.0,
+          "median_tokensave_calls": 0.0,
+          "median_passed_wall_seconds": 104.77
+        },
+        "tokensave_guided": {
+          "trials": 20,
+          "passed": 6,
+          "outcomes": {
+            "check_failed": 14,
+            "pass": 6
+          },
+          "harness_errors": 0,
+          "tokensave_used": 12,
+          "estimated_cost_usd": 3.3133685999999996,
+          "estimated_cost_per_pass_usd": 0.5522280999999999,
+          "median_input_tokens": 491354.5,
+          "median_turns": 17.5,
+          "median_native_retrieval_calls": 11.0,
+          "median_tokensave_calls": 1.0,
+          "median_passed_wall_seconds": 97.07
+        }
+      },
+      "comparisons": [
+        {
+          "reference": "baseline",
+          "treatment": "tokensave_guided",
+          "pairs": 20,
+          "left_out": {
+            "unpaired": 0,
+            "harness_error": 0,
+            "treatment_mismatch": 0,
+            "model_mismatch": 0
+          },
+          "reference_passed": 4,
+          "treatment_passed": 6,
+          "only_reference_passed": 2,
+          "only_treatment_passed": 4,
+          "fisher_p": 0.7164265551362333,
+          "mcnemar_p": 0.6875,
+          "cost": {
+            "mean": 1.0144431626069892,
+            "low": 0.8791885034394771,
+            "high": 1.1705054446619167
+          },
+          "input_tokens": {
+            "mean": 1.1720352387870219,
+            "low": 0.9764354008428147,
+            "high": 1.4068176960532819
+          },
+          "wall": null,
+          "wall_with_index": null
+        }
+      ]
+    },
+    {
+      "file": "results/2026-12-22-helix-short-hex-sonnet-20/calibration.jsonl",
+      "kind": "calibration",
+      "task": "helix-short-hex",
+      "model": "claude-sonnet-5-6",
+      "planned_repetitions": 2,
+      "arms": {
+        "baseline": {
+          "trials": 2,
+          "passed": 2,
+          "outcomes": {
+            "pass": 2
+          },
+          "harness_errors": 0,
+          "tokensave_used": 0,
+          "estimated_cost_usd": 0.2650827,
+          "estimated_cost_per_pass_usd": 0.13254135,
+          "median_input_tokens": 79133.5,
+          "median_turns": 13.5,
+          "median_native_retrieval_calls": 6.5,
+          "median_tokensave_calls": 0.0,
+          "median_passed_wall_seconds": 34.833
+        },
+        "tokensave_guided": {
+          "trials": 2,
+          "passed": 2,
+          "outcomes": {
+            "pass": 2
+          },
+          "harness_errors": 0,
+          "tokensave_used": 2,
+          "estimated_cost_usd": 0.294797,
+          "estimated_cost_per_pass_usd": 0.1473985,
+          "median_input_tokens": 92903.0,
+          "median_turns": 15.5,
+          "median_native_retrieval_calls": 5.5,
+          "median_tokensave_calls": 3.5,
+          "median_passed_wall_seconds": 32.825
+        }
+      },
+      "comparisons": []
+    },
+    {
+      "file": "results/2026-12-22-helix-short-hex-sonnet-20/trials.jsonl",
+      "kind": "main",
+      "task": "helix-short-hex",
+      "model": "claude-sonnet-5-6",
+      "planned_repetitions": 20,
+      "arms": {
+        "baseline": {
+          "trials": 20,
+          "passed": 20,
+          "outcomes": {
+            "pass": 20
+          },
+          "harness_errors": 0,
+          "tokensave_used": 0,
+          "estimated_cost_usd": 2.2465093,
+          "estimated_cost_per_pass_usd": 0.112325465,
+          "median_input_tokens": 53174.5,
+          "median_turns": 13.0,
+          "median_native_retrieval_calls": 7.0,
+          "median_tokensave_calls": 0.0,
+          "median_passed_wall_seconds": 32.278
+        },
+        "tokensave_guided": {
+          "trials": 20,
+          "passed": 20,
+          "outcomes": {
+            "pass": 20
+          },
+          "harness_errors": 0,
+          "tokensave_used": 20,
+          "estimated_cost_usd": 2.4830855000000005,
+          "estimated_cost_per_pass_usd": 0.12415427500000002,
+          "median_input_tokens": 90803.0,
+          "median_turns": 15.0,
+          "median_native_retrieval_calls": 6.0,
+          "median_tokensave_calls": 3.0,
+          "median_passed_wall_seconds": 32.881
+        }
+      },
+      "comparisons": [
+        {
+          "reference": "baseline",
+          "treatment": "tokensave_guided",
+          "pairs": 20,
+          "left_out": {
+            "unpaired": 0,
+            "harness_error": 0,
+            "treatment_mismatch": 0,
+            "model_mismatch": 0
+          },
+          "reference_passed": 20,
+          "treatment_passed": 20,
+          "only_reference_passed": 0,
+          "only_treatment_passed": 0,
+          "fisher_p": 1.0,
+          "mcnemar_p": 1.0,
+          "cost": {
+            "mean": 1.1034759628092463,
+            "low": 1.02646710122816,
+            "high": 1.1862622767362665
+          },
+          "input_tokens": {
+            "mean": 1.5611901542618267,
+            "low": 1.4013021510525092,
+            "high": 1.7393213133466001
+          },
+          "wall": {
+            "mean": 1.0526980655070344,
+            "low": 0.9687554232849687,
+            "high": 1.143914336360079
+          },
+          "wall_with_index": {
+            "mean": 1.2521349474237726,
+            "low": 1.1540387553406297,
+            "high": 1.3585695621609906
+          }
+        }
+      ]
+    },
+    {
+      "file": "results/2026-12-22-ripgrep-calibrations/ripgrep-loop-error-impact.jsonl",
+      "kind": "calibration",
+      "task": "ripgrep-loop-error-impact",
+      "model": "claude-haiku-4-5-20251001",
+      "planned_repetitions": 2,
+      "arms": {
+        "baseline": {
+          "trials": 2,
+          "passed": 2,
+          "outcomes": {
+            "pass": 2
+          },
+          "harness_errors": 0,
+          "tokensave_used": 0,
+          "estimated_cost_usd": 0.2695186,
+          "estimated_cost_per_pass_usd": 0.1347593,
+          "median_input_tokens": 356808.5,
+          "median_turns": 17.5,
+          "median_native_retrieval_calls": 16.5,
+          "median_tokensave_calls": 0.0,
+          "median_passed_wall_seconds": 76.246
+        },
+        "tokensave_guided": {
+          "trials": 2,
+          "passed": 1,
+          "outcomes": {
+            "pass": 1,
+            "wrong_answer": 1
+          },
+          "harness_errors": 0,
+          "tokensave_used": 1,
+          "estimated_cost_usd": 0.3273604,
+          "estimated_cost_per_pass_usd": 0.3273604,
+          "median_input_tokens": 539598.5,
+          "median_turns": 22.5,
+          "median_native_retrieval_calls": 18.5,
+          "median_tokensave_calls": 2.5,
+          "median_passed_wall_seconds": 62.938
+        }
+      },
+      "comparisons": []
+    },
+    {
+      "file": "results/2026-12-22-ripgrep-calibrations/ripgrep-posix-classes.jsonl",
+      "kind": "calibration",
+      "task": "ripgrep-posix-classes",
+      "model": "claude-haiku-4-5-20251001",
+      "planned_repetitions": 2,
+      "arms": {
+        "baseline": {
+          "trials": 2,
+          "passed": 0,
+          "outcomes": {
+            "check_failed": 1,
+            "grader_compile_failed": 1
+          },
+          "harness_errors": 0,
+          "tokensave_used": 0,
+          "estimated_cost_usd": 0.6495720999999999,
+          "estimated_cost_per_pass_usd": null,
+          "median_input_tokens": 574932.5,
+          "median_turns": 12.0,
+          "median_native_retrieval_calls": 7.5,
+          "median_tokensave_calls": 0.0,
+          "median_passed_wall_seconds": null
+        },
+        "tokensave_guided": {
+          "trials": 2,
+          "passed": 1,
+          "outcomes": {
+            "check_failed": 1,
+            "pass": 1
+          },
+          "harness_errors": 0,
+          "tokensave_used": 0,
+          "estimated_cost_usd": 1.0125584,
+          "estimated_cost_per_pass_usd": 1.0125584,
+          "median_input_tokens": 2048598.5,
+          "median_turns": 36.0,
+          "median_native_retrieval_calls": 26.0,
+          "median_tokensave_calls": 0.0,
+          "median_passed_wall_seconds": 217.011
+        }
+      },
+      "comparisons": []
+    },
+    {
+      "file": "results/2026-12-22-ripgrep-loop-error-impact-20/trials.jsonl",
+      "kind": "main",
+      "task": "ripgrep-loop-error-impact",
+      "model": "claude-haiku-4-5-20251001",
+      "planned_repetitions": 20,
+      "arms": {
+        "baseline": {
+          "trials": 20,
+          "passed": 18,
+          "outcomes": {
+            "pass": 18,
+            "wrong_answer": 2
+          },
+          "harness_errors": 0,
+          "tokensave_used": 0,
+          "estimated_cost_usd": 2.584876,
+          "estimated_cost_per_pass_usd": 0.14360422222222222,
+          "median_input_tokens": 357952.5,
+          "median_turns": 18.5,
+          "median_native_retrieval_calls": 17.5,
+          "median_tokensave_calls": 0.0,
+          "median_passed_wall_seconds": 63.5895
+        },
+        "tokensave_guided": {
+          "trials": 20,
+          "passed": 16,
+          "outcomes": {
+            "pass": 16,
+            "wrong_answer": 4
+          },
+          "harness_errors": 0,
+          "tokensave_used": 12,
+          "estimated_cost_usd": 2.7981601999999994,
+          "estimated_cost_per_pass_usd": 0.17488501249999996,
+          "median_input_tokens": 422549.0,
+          "median_turns": 21.5,
+          "median_native_retrieval_calls": 12.0,
+          "median_tokensave_calls": 7.0,
+          "median_passed_wall_seconds": 77.952
+        }
+      },
+      "comparisons": [
+        {
+          "reference": "baseline",
+          "treatment": "tokensave_guided",
+          "pairs": 20,
+          "left_out": {
+            "unpaired": 0,
+            "harness_error": 0,
+            "treatment_mismatch": 0,
+            "model_mismatch": 0
+          },
+          "reference_passed": 18,
+          "treatment_passed": 16,
+          "only_reference_passed": 4,
+          "only_treatment_passed": 2,
+          "fisher_p": 0.6614196614196592,
+          "mcnemar_p": 0.6875,
+          "cost": {
+            "mean": 1.063111046786158,
+            "low": 0.8939867007573651,
+            "high": 1.264230325620366
+          },
+          "input_tokens": {
+            "mean": 1.1619209365723575,
+            "low": 0.88562298178532,
+            "high": 1.5244187319118674
+          },
+          "wall": {
+            "mean": 1.0802951045710516,
+            "low": 0.8973539330001302,
+            "high": 1.3005320086561765
+          },
+          "wall_with_index": {
+            "mean": 1.1065228095385051,
+            "low": 0.9208942376377977,
+            "high": 1.329569322932999
+          }
+        }
+      ]
+    }
+  ]
+}
