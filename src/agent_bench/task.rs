@@ -242,8 +242,6 @@ const HELIX_FIELD_IMPACT: Task = Task {
     trial_budget_cents: 22,
 };
 
-/// The revision is the parent of the upstream fix, `0b16a24`. The held-out file
-/// is that commit's regression test.
 /// The error kind is the struct-like variant `Error::Loop` of `ignore::Error`
 /// in `crates/ignore/src/lib.rs`, at the revision of `ripgrep-posix-classes`.
 /// ripgrep's library crates build their types through builders, so no struct
@@ -284,6 +282,8 @@ const RIPGREP_LOOP_ERROR_IMPACT: Task = Task {
     trial_budget_cents: 45,
 };
 
+/// The revision is the parent of the upstream fix, `0b16a24`. The held-out file
+/// is that commit's regression test.
 const JAVA_ENUM_MEMBERS: Task = Task {
     id: "java-enum-members",
     repository: "https://github.com/tokensave-dev/tokensave-core.git",
