@@ -83,11 +83,12 @@ TokenSave use to passing. The `agent_failed` trial was in the second group.
 | Tool response bytes | 76,592 | 68,250 |
 | Of which TokenSave | 0 | 42,172 |
 
-The guided first call was 2,880 tokens larger in every pair (2,877 to 2,882), as in the
+The guided first call was 2,880 tokens larger on average (2,877 to 2,882 across the 20 pairs), as in the
 [feature run](../2026-12-22-helix-short-hex-20). That is the rules and the tool definitions
 loaded at start. ToolSearch was called in 15 guided trials. Tool responses were 11% smaller
 in guided trials, but guided trials had more model calls, and total input tokens did not
-fall. See the overhead analysis in #69 for the earlier runs.
+fall. See the overhead analysis in
+[#69](https://github.com/tokensave-dev/tokensave-benchmarks/pull/69) for the earlier runs.
 
 ## Summary
 
