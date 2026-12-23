@@ -260,7 +260,7 @@ jobs:
             --external-bin "$RUNNER_TEMP/tokensave" \
             --features full --db-backend patched --extraction-mode subprocess \
             --lockfile "$RUNNER_TEMP/Cargo.lock" --rustc-version 1.100.1 \
-            --baseline benchmarks/plugin-hooks/results/2026-12-23/8.0.0-rc.8.json \
+            --baseline benchmarks/plugin-hooks/results/2026-12-24/8.0.0-rc.8.json \
             --output artifacts/plugin-hooks/rc8.json
 
       - name: Compare the workspace answers to the recorded ones

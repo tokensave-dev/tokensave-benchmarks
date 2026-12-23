@@ -1742,8 +1742,15 @@ mod tests {
     fn check_controls(path: &Path) {
         let name = path.display();
         let (manifest, preflight, records) = read_records(path).unwrap();
-        let preflight = preflight.unwrap();
-        assert_eq!(preflight["preflight_verified"], true, "{name}");
+        // A run with one setup check for each arm has a list.
+        let preflights = match preflight.unwrap() {
+            Value::Array(checks) => checks,
+            check => vec![check],
+        };
+        assert!(!preflights.is_empty(), "{name}");
+        for check in preflights {
+            assert_eq!(check["preflight_verified"], true, "{name}");
+        }
         let version = manifest["claude_version"].as_str().unwrap();
         let expected_version = version.split_whitespace().next();
         let mut native_tools = None;
@@ -1763,9 +1770,10 @@ mod tests {
                     "{context}"
                 );
             }
+            // A trial whose tools were not those of its arm must not pass.
             assert_eq!(
                 metrics.treatment_matches(trial.arm),
-                Some(true),
+                Some(record.outcome != TREATMENT_MISMATCH),
                 "{context}"
             );
             assert_eq!(record.index_ms.is_some(), trial.arm.indexed(), "{context}");

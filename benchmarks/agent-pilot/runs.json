@@ -174,5 +174,38 @@
     "file": "results/2026-12-23-helix-home-path-callers-release-20/trials.jsonl",
     "kind": "main",
     "note": "Uses published release builds. The other runs since 2026-12-21 use rc.6 with a backport of tokensave-core#113, which changes the callers this task asks for."
+  },
+  {
+    "file": "results/2026-12-24-instructions/guide-page-calibration.jsonl",
+    "kind": "calibration"
+  },
+  {
+    "file": "results/2026-12-24-instructions/guide-page.jsonl",
+    "kind": "pilot"
+  },
+  {
+    "file": "results/2026-12-24-instructions/issue-triage-calibration.jsonl",
+    "kind": "calibration"
+  },
+  {
+    "file": "results/2026-12-24-instructions/issue-triage.jsonl",
+    "kind": "pilot"
+  },
+  {
+    "file": "results/2026-12-24-instructions/module-calibration.jsonl",
+    "kind": "calibration"
+  },
+  {
+    "file": "results/2026-12-24-instructions/module.jsonl",
+    "kind": "pilot"
+  },
+  {
+    "file": "results/2026-12-24-instructions/release-page-calibration.jsonl",
+    "kind": "calibration"
+  },
+  {
+    "file": "results/2026-12-24-instructions/release-page.jsonl",
+    "kind": "pilot",
+    "note": "One trial with split files counts as failed because the agent called a TokenSave tool that it did not have. The cause is not known. Its page has the right content and the same relative link as the others."
   }
 ]

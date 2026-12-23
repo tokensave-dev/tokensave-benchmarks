@@ -1,8 +1,9 @@
 # Hooks of the Claude Code plugin
 
 The Claude Code plugin in [tokensave-plugins](https://github.com/tokensave-dev/tokensave-plugins)
-starts `tokensave` before every Grep, Glob, Bash and Agent call, after each prompt and at the end of each answer. This
-benchmark checks what these hooks answer and how long they take. It uses no model and costs nothing.
+starts `tokensave` before every Grep, Glob, Bash and Agent call, after each prompt and at the end of
+each answer. This benchmark checks what these hooks answer and how long they take. It uses no model
+and costs nothing.
 
 ## Results
 
@@ -11,15 +12,15 @@ and 95th percentile in milliseconds, in an indexed project:
 
 | Hook | Answer | Django | Tokio |
 | --- | --- | ---: | ---: |
-| Grep for a symbol | advice to use `tokensave_search` | 5.8 / 9.0 | 5.7 / 7.0 |
-| `rg` for a symbol in Bash | advice to use `tokensave_search` | 5.9 / 9.1 | 5.8 / 7.7 |
-| Glob for all source files | refused, names `tokensave_files` | 4.5 / 5.8 | 4.6 / 6.0 |
-| `find` for all source files in Bash | refused, names `tokensave_files` | 4.7 / 5.9 | 4.7 / 6.3 |
-| Start of an Explore agent | refused, names `tokensave_context` | 4.5 / 6.9 | 4.4 / 5.4 |
-| 7 other tool calls | no answer | 4.5–5.6 / 5.7–7.6 | 4.4–5.5 / 5.7–7.5 |
-| After a prompt | no answer | 11.9 / 16.9 | 16.9 / 22.4 |
-| After an answer, no stored sessions | no answer | 5.6 / 9.6 | 5.5 / 6.8 |
-| *Only starting `tokensave`* | | 3.8 / 6.1 | 3.8 / 5.1 |
+| Grep for a symbol | advice to use `tokensave_search` | 5.6 / 9.1 | 5.6 / 9.0 |
+| `rg` for a symbol in Bash | advice to use `tokensave_search` | 5.7 / 9.1 | 5.7 / 8.8 |
+| Glob for all source files | refused, names `tokensave_files` | 4.4 / 7.0 | 4.4 / 6.9 |
+| `find` for all source files in Bash | refused, names `tokensave_files` | 4.7 / 9.7 | 4.6 / 7.3 |
+| Start of an Explore agent | refused, names `tokensave_context` | 4.4 / 7.0 | 4.4 / 6.8 |
+| 7 other tool calls | no answer | 4.3–5.4 / 7.1–8.3 | 4.3–5.4 / 6.7–8.5 |
+| After a prompt | no answer | 11.9 / 55.5 | 16.6 / 23.9 |
+| After an answer, no stored sessions | no answer | 5.5 / 9.1 | 5.6 / 8.5 |
+| *Only starting `tokensave`* | | 3.8 / 7.3 | 3.9 / 5.8 |
 
 - **Every answer was the expected one,** and no call failed. Without an index, no hook said
   anything.
@@ -29,13 +30,18 @@ and 95th percentile in milliseconds, in an indexed project:
 ### The first `Stop` hook reads all stored sessions
 
 After each answer, the `Stop` hook reads new Claude Code sessions to count tokens. The first time it
-reads every stored session. With 300 generated sessions that hold 60,000 answers (@MB@ MB) and no
+reads every stored session. With 300 generated sessions that hold 60,000 answers (46 MB) and no
 earlier data:
 
 | | Time |
 | --- | ---: |
-| First call, three separate histories | 7.2 s, 7.5 s and 20.8 s |
-| Later calls, after one new answer (100 calls) | 15.6 ms median, 17.6 ms 95th percentile |
+| First call, three separate histories | 7.2 s, 7.1 s and 20.2 s |
+| Later calls, after one new answer (100 calls) | 71 ms median, 87 ms 95th percentile |
+
+Two earlier runs with the same kind of sessions gave 7.2 to 21.6 s for the first call and a median of
+16 and 46 ms for later calls. The last of the three histories was the slowest each time. The disk may
+still have been writing the earlier ones, but the cause was not looked into. Read these times as an
+order of magnitude.
 
 The plugin stops this hook after 30 seconds, so a longer history could reach the limit. What happens
 then was not tested. The runner counts such a call as failed.
@@ -57,15 +63,17 @@ the source code.
 - For the first `Stop` hook, the reported cost must match 60,000 answers.
 - The run fails if an answer is wrong, a call fails or a limit is exceeded: 50 ms for tool calls and
   500 ms for the other hooks (both 95th percentile), and 1,600 bytes of advice. These limits were set
-  after a first look at a few calls (9 to 22 ms) and before the measurement. They leave room for slower machines.
+  after a first look at a few calls (9 to 22 ms) and before the measurement. They leave room for
+  slower machines.
 - CI checks only the answers, in Tokio. Its times are not compared, because hosted machines vary.
 
 ## Limits
 
-- One laptop (Intel Core i5-8350U, Linux). Other programs were running: the load average was 2.6 at
-  the start and at the end.
+- One laptop (Intel Core i5-8350U, Linux). Other programs were running: the load average was 1.1 at
+  the start and 1.7 at the end.
 - Claude Code itself is not started, so its own time for a hook is not included.
-- The sessions are generated. Real ones have larger and more varied lines.
+- The sessions are generated. Real ones have larger and more varied lines and fewer answers per
+  megabyte.
 - The plugins for other agents are not measured.
 
 ## Running it
@@ -79,4 +87,5 @@ The runner downloads the plugin and the projects at the commits in `suite.json`:
   --output target/plugin-hooks.json
 ```
 
-`--sources DIR` uses local clones instead. With `--baseline FILE` the run also fails when an answer differs from an earlier report.
+`--sources DIR` uses local clones instead. With `--baseline FILE` the run also fails when an answer
+differs from an earlier report.
