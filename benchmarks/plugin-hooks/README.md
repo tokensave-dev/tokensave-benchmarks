@@ -16,8 +16,8 @@ and 95th percentile in milliseconds, in an indexed project:
 | `rg` for a symbol in Bash | advice to use `tokensave_search` | 5.7 / 9.1 | 5.7 / 8.8 |
 | Glob for all source files | refused, names `tokensave_files` | 4.4 / 7.0 | 4.4 / 6.9 |
 | `find` for all source files in Bash | refused, names `tokensave_files` | 4.7 / 9.7 | 4.6 / 7.3 |
-| Start of an Explore agent | refused, names `tokensave_context` | 4.4 / 7.0 | 4.4 / 6.8 |
-| 7 other tool calls | no answer | 4.3–5.4 / 7.1–8.3 | 4.3–5.4 / 6.7–8.5 |
+| Start of an Explore agent | refused, names `tokensave_context` | 4.4 / 7.0 | 4.4 / 6.9 |
+| 7 other tool calls | no answer | 4.4–5.4 / 7.1–8.3 | 4.3–5.4 / 6.7–8.5 |
 | After a prompt | no answer | 11.9 / 55.5 | 16.6 / 23.9 |
 | After an answer, no stored sessions | no answer | 5.5 / 9.1 | 5.6 / 8.5 |
 | *Only starting `tokensave`* | | 3.8 / 7.3 | 3.9 / 5.8 |
@@ -38,8 +38,8 @@ earlier data:
 | First call, three separate histories | 7.2 s, 7.1 s and 20.2 s |
 | Later calls, after one new answer (100 calls) | 71 ms median, 87 ms 95th percentile |
 
-Two earlier runs with the same kind of sessions gave 7.2 to 21.6 s for the first call and a median of
-16 and 46 ms for later calls. The last of the three histories was the slowest each time. The disk may
+Two earlier runs, whose reports are not published here, gave 7.2 to 21.6 s for the first call and a
+median of 16 and 46 ms for later calls. The last of the three histories was the slowest each time. The disk may
 still have been writing the earlier ones, but the cause was not looked into. Read these times as an
 order of magnitude.
 
@@ -60,7 +60,7 @@ the source code.
 
 - Each project is measured with an index and without one, in an isolated home directory.
 - The cases run in random order, together with a plain start of the program.
-- For the first `Stop` hook, the reported cost must match 60,000 answers.
+- For the first `Stop` hook, the reported cost must match 60,000 answers within 1%.
 - The run fails if an answer is wrong, a call fails or a limit is exceeded: 50 ms for tool calls and
   500 ms for the other hooks (both 95th percentile), and 1,600 bytes of advice. These limits were set
   after a first look at a few calls (9 to 22 ms) and before the measurement. They leave room for
