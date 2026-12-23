@@ -53,6 +53,9 @@ enum Commands {
     /// Compare external MCP startup, idle resources, and version reindex.
     McpStartup(tokensave_benchmarks::mcp_startup::StartupArgs),
 
+    /// Measure the hooks of the Claude Code plugin: time, decisions and added text.
+    PluginHooks(tokensave_benchmarks::plugin_hooks::PluginHooksArgs),
+
     /// Compare profiling modes in fresh database workload processes.
     ProfileOverhead(tokensave_benchmarks::profile_overhead::ProfileArgs),
 
@@ -394,6 +397,7 @@ async fn dispatch(cli: Cli) -> Result<bool, String> {
             Ok(true)
         }
         Commands::McpProbe(args) => tokensave_benchmarks::mcp_probe::run(args).await,
+        Commands::PluginHooks(args) => tokensave_benchmarks::plugin_hooks::run(args).await,
         Commands::GraphifyCompat(args) => {
             tokensave_benchmarks::graphify_bench::run_compat(args).await?;
             Ok(true)

@@ -17,6 +17,7 @@ pub mod mcp_bench;
 pub mod mcp_footprint;
 pub mod mcp_probe;
 pub mod mcp_startup;
+pub mod plugin_hooks;
 mod proc_tree;
 mod process;
 pub mod profile_overhead;

@@ -1,0 +1,39 @@
+{
+  "plugin": {
+    "url": "https://github.com/tokensave-dev/tokensave-plugins.git",
+    "commit": "68d761919efef0040798127b1cea19fb10bb5b6b",
+    "hooks": "claude-code/hooks/hooks.json"
+  },
+  "projects": {
+    "tokio": {
+      "url": "https://github.com/tokio-rs/tokio.git",
+      "commit": "c0187b1b035d88c25f42d1fc3e60011791ad8196",
+      "symbol": "spawn_blocking",
+      "source": "tokio/src",
+      "extension": "rs"
+    },
+    "django": {
+      "url": "https://github.com/django/django.git",
+      "commit": "56b3b1bf02099ec86c6a4ef7ed17dd674689cedd",
+      "symbol": "import_string",
+      "source": "django",
+      "extension": "py"
+    }
+  },
+  "limits": {"tool_p95_ms": 50, "session_p95_ms": 500, "context_bytes": 1600},
+  "tool_cases": [
+    {"id": "grep-symbol", "tool": "Grep", "input": {"pattern": "{symbol}", "path": "{source}", "output_mode": "content"}, "expected": "advise", "contains": "tokensave_search"},
+    {"id": "grep-symbol-file-names", "tool": "Grep", "input": {"pattern": "{symbol}"}, "expected": "allow"},
+    {"id": "grep-regex", "tool": "Grep", "input": {"pattern": "return .*{symbol}", "output_mode": "content"}, "expected": "allow"},
+    {"id": "grep-unknown-word", "tool": "Grep", "input": {"pattern": "zq_not_a_symbol", "output_mode": "content"}, "expected": "allow"},
+    {"id": "grep-docs", "tool": "Grep", "input": {"pattern": "{symbol}", "glob": "*.md", "output_mode": "content"}, "expected": "allow"},
+    {"id": "bash-rg-symbol", "tool": "Bash", "input": {"command": "rg {symbol} {source}"}, "expected": "advise", "contains": "tokensave_search"},
+    {"id": "bash-find-sources", "tool": "Bash", "input": {"command": "find {source} -name '*.{extension}'"}, "expected": "deny", "contains": "tokensave_files"},
+    {"id": "bash-other", "tool": "Bash", "input": {"command": "git status --short"}, "expected": "allow"},
+    {"id": "glob-sources", "tool": "Glob", "input": {"pattern": "**/*.{extension}"}, "expected": "deny", "contains": "tokensave_files"},
+    {"id": "glob-docs", "tool": "Glob", "input": {"pattern": "docs/*.txt"}, "expected": "allow"},
+    {"id": "agent-explore", "tool": "Agent", "input": {"subagent_type": "Explore", "description": "Find a function", "prompt": "Find where {symbol} is defined and who calls it"}, "expected": "deny", "contains": "tokensave_context"},
+    {"id": "agent-other", "tool": "Agent", "input": {"subagent_type": "general-purpose", "description": "Write a note", "prompt": "Write a short release note in NOTES.md"}, "expected": "allow"}
+  ],
+  "history": {"sessions": 300, "lines": 200}
+}

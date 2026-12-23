@@ -124,6 +124,10 @@ No benchmark release has been tagged yet. The changes below are on `main`.
 
 ### Added
 
+- **Plugin hook benchmark.** `tokensave-bench plugin-hooks` runs the hooks of the Claude Code plugin
+  and checks their answers, time and added text. With 8.0.0-rc.8 every answer is the expected one,
+  and a hook before a tool call takes about 4 to 6 ms. The first `Stop` hook takes several seconds
+  with a long session history. CI checks the answers (Refs #47).
 - **Comparison of agent instruction files.** Four `agent run` tasks, `instructions-module`,
   `instructions-release-page`, `instructions-guide-page` and `instructions-issue-triage`, compare
   one large `AGENTS.md` with the same rules split into task-specific files. They check the result
