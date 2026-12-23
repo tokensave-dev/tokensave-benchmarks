@@ -66,5 +66,26 @@
       "cost_ratio": 1.204617477714796
     }
   ],
-  "comparisons": []
+  "comparisons": [
+    {
+      "file": "results/2026-12-23-helix-home-path-callers-release-20/trials.jsonl",
+      "task": "helix-home-path-callers",
+      "model": "claude-haiku-4-5-20251001",
+      "previous": "tokensave 8.0.0-rc.5",
+      "candidate": "tokensave 8.0.0-rc.7",
+      "pairs": 20,
+      "left_out": 0,
+      "previous_passed": 14,
+      "candidate_passed": 15,
+      "mcnemar_p": 1.0,
+      "pass_result": "no_regression_shown",
+      "cost": {
+        "mean": 1.1630995932512114,
+        "low": 0.9782000731588862,
+        "high": 1.3829488475221179
+      },
+      "cost_threshold": 1.274808320223132,
+      "cost_result": "inconclusive"
+    }
+  ]
 }

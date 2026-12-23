@@ -47,6 +47,9 @@ Ratios are the first arm divided by the second: geometric means of the paired ra
 | `helix-home-path-callers` | Haiku 4.5 | [2026-12-23-helix-home-path-callers-skill-20](results/2026-12-23-helix-home-path-callers-skill-20) | TokenSave vs Baseline | 20 | 19 vs 20 | 1.000 | 1.000 | 0.50 (0.42 to 0.61) | lower | 0.28 (0.21 to 0.38) | 0.46 (0.37 to 0.57) | 0.56 (0.46 to 0.68) |
 | `helix-home-path-callers` | Haiku 4.5 | [2026-12-23-helix-home-path-callers-skill-20](results/2026-12-23-helix-home-path-callers-skill-20) | With skill vs Baseline | 20 | 18 vs 20 | 0.487 | 0.500 | 0.49 (0.40 to 0.60) | lower | 0.29 (0.21 to 0.40) | 0.50 (0.41 to 0.61) | 0.60 (0.50 to 0.72) |
 | `helix-home-path-callers` | Haiku 4.5 | [2026-12-23-helix-home-path-callers-skill-20](results/2026-12-23-helix-home-path-callers-skill-20) | With skill vs TokenSave | 20 | 18 vs 19 | 1.000 | 1.000 | 0.98 (0.76 to 1.25) | no difference shown | 1.02 (0.67 to 1.55) | 1.18 (0.85 to 1.64) | 1.15 (0.87 to 1.52) |
+| `helix-home-path-callers` | Haiku 4.5 | [2026-12-23-helix-home-path-callers-release-20](results/2026-12-23-helix-home-path-callers-release-20) | Guided vs Baseline | 20 | 15 vs 20 | 0.047 | 0.062 | 0.60 (0.49 to 0.72) | lower | 0.36 (0.27 to 0.46) | 0.75 (0.62 to 0.92) | 0.94 (0.78 to 1.13) |
+| `helix-home-path-callers` | Haiku 4.5 | [2026-12-23-helix-home-path-callers-release-20](results/2026-12-23-helix-home-path-callers-release-20) | Previous release vs Baseline | 20 | 14 vs 20 | 0.020 | 0.031 | 0.51 (0.45 to 0.59) | lower | 0.30 (0.25 to 0.37) | 0.66 (0.52 to 0.84) | 0.84 (0.68 to 1.03) |
+| `helix-home-path-callers` | Haiku 4.5 | [2026-12-23-helix-home-path-callers-release-20](results/2026-12-23-helix-home-path-callers-release-20) | Guided vs Previous release | 20 | 15 vs 14 | 1.000 | 1.000 | 1.16 (0.98 to 1.38) | no difference shown | 1.19 (0.90 to 1.57) | 1.19 (0.74 to 1.91) | 1.11 (0.77 to 1.61) |
 
 ### Main runs: outcomes and metrics per arm
 
@@ -73,6 +76,9 @@ Ratios are the first arm divided by the second: geometric means of the paired ra
 | `helix-home-path-callers` | Haiku 4.5 | [2026-12-23-helix-home-path-callers-skill-20](results/2026-12-23-helix-home-path-callers-skill-20) | Baseline | 20 of 20 | 20 `pass` | n/a | $1.916 | $0.096 | 274,614 | 15.0 | 14.0 | 39.2 |
 | `helix-home-path-callers` | Haiku 4.5 | [2026-12-23-helix-home-path-callers-skill-20](results/2026-12-23-helix-home-path-callers-skill-20) | TokenSave | 19 of 20 | 19 `pass`, 1 `wrong_answer` | 19 of 20 | $0.974 | $0.051 | 68,330 | 5.0 | 1.0 | 17.6 |
 | `helix-home-path-callers` | Haiku 4.5 | [2026-12-23-helix-home-path-callers-skill-20](results/2026-12-23-helix-home-path-callers-skill-20) | With skill | 18 of 20 | 18 `pass`, 2 `wrong_answer` | 20 of 20 | $0.967 | $0.054 | 75,190 | 5.5 | 2.0 | 19.3 |
+| `helix-home-path-callers` | Haiku 4.5 | [2026-12-23-helix-home-path-callers-release-20](results/2026-12-23-helix-home-path-callers-release-20) | Baseline | 20 of 20 | 20 `pass` | n/a | $1.764 | $0.088 | 270,302 | 15.0 | 14.0 | 41.9 |
+| `helix-home-path-callers` | Haiku 4.5 | [2026-12-23-helix-home-path-callers-release-20](results/2026-12-23-helix-home-path-callers-release-20) | Guided | 15 of 20 | 15 `pass`, 5 `wrong_answer` | 20 of 20 | $1.122 | $0.075 | 95,758 | 7.5 | 0.0 | 28.0 |
+| `helix-home-path-callers` | Haiku 4.5 | [2026-12-23-helix-home-path-callers-release-20](results/2026-12-23-helix-home-path-callers-release-20) | Previous release | 14 of 20 | 14 `pass`, 6 `wrong_answer` | 20 of 20 | $0.931 | $0.067 | 85,964 | 6.0 | 0.0 | 25.5 |
 
 ## Pilots
 
@@ -165,6 +171,9 @@ These check a task and its limits. They do not compare the arms.
 | `helix-home-path-callers` | Haiku 4.5 | [2026-12-23-helix-home-path-callers-skill-20](results/2026-12-23-helix-home-path-callers-skill-20), `calibration` | With skill | 1 of 2 | 1 `pass`, 1 `wrong_answer` | 2 of 2 | $0.095 | $0.095 | 89,708 | 6.0 | 2.0 | 11.9 |
 | `ripgrep-sibling-root-test` | Haiku 4.5 | [2026-12-23-ripgrep-sibling-root-test-calibration](results/2026-12-23-ripgrep-sibling-root-test-calibration), `ripgrep-sibling-root-test` | Baseline | 0 of 2 | 2 `patch_out_of_scope` | n/a | $0.666 | n/a | 977,958 | 26.0 | 19.5 | n/a |
 | `ripgrep-sibling-root-test` | Haiku 4.5 | [2026-12-23-ripgrep-sibling-root-test-calibration](results/2026-12-23-ripgrep-sibling-root-test-calibration), `ripgrep-sibling-root-test` | Guided | 0 of 2 | 1 `agent_failed`, 1 `fails_on_fixed` | 0 of 2 | $0.724 | n/a | 1,430,368 | 37.5 | 28.0 | n/a |
+| `helix-home-path-callers` | Haiku 4.5 | [2026-12-23-helix-home-path-callers-release-20](results/2026-12-23-helix-home-path-callers-release-20), `calibration` | Baseline | 2 of 2 | 2 `pass` | n/a | $0.192 | $0.096 | 296,694 | 15.5 | 14.5 | 43.1 |
+| `helix-home-path-callers` | Haiku 4.5 | [2026-12-23-helix-home-path-callers-release-20](results/2026-12-23-helix-home-path-callers-release-20), `calibration` | Guided | 1 of 2 | 1 `pass`, 1 `wrong_answer` | 2 of 2 | $0.178 | $0.178 | 176,248 | 11.5 | 1.5 | 21.3 |
+| `helix-home-path-callers` | Haiku 4.5 | [2026-12-23-helix-home-path-callers-release-20](results/2026-12-23-helix-home-path-callers-release-20), `calibration` | Previous release | 1 of 2 | 1 `pass`, 1 `wrong_answer` | 2 of 2 | $0.115 | $0.115 | 75,696 | 5.0 | 1.0 | 15.5 |
 
 ## Notes on single runs
 
@@ -181,6 +190,8 @@ These check a task and its limits. They do not compare the arms.
 - [2026-12-22-helix-new-tasks-calibration](results/2026-12-22-helix-new-tasks-calibration), `helix-undo-branch-test`: Uses the prompt from before #63.
 - [2026-12-23-helix-home-path-callers-skill-20](results/2026-12-23-helix-home-path-callers-skill-20), `calibration`: Every arm had the Skill tool, so do not compare the arms with other runs.
 - [2026-12-23-helix-home-path-callers-skill-20](results/2026-12-23-helix-home-path-callers-skill-20): Every arm had the Skill tool, so do not compare the arms with other runs.
+- [2026-12-23-helix-home-path-callers-release-20](results/2026-12-23-helix-home-path-callers-release-20), `calibration`: Uses published release builds. The other runs since 2026-12-21 use rc.6 with a backport of tokensave-core#113, which changes the callers this task asks for.
+- [2026-12-23-helix-home-path-callers-release-20](results/2026-12-23-helix-home-path-callers-release-20): Uses published release builds. The other runs since 2026-12-21 use rc.6 with a backport of tokensave-core#113, which changes the callers this task asks for.
 
 ## What the records do not hold
 

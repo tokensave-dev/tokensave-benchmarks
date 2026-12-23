@@ -16,7 +16,9 @@ login. The results are for information and never fail a check.
 
 ## Results
 
-No release run is published yet.
+| Task | Model | Run | Previous | Candidate | Pairs | Passed, candidate vs previous | McNemar p | Pass result | Cost ratio | Threshold | Cost result |
+|---|---|---|---|---|---:|---:|---:|---|---:|---:|---|
+| `helix-home-path-callers` | Haiku 4.5 | [2026-12-23-helix-home-path-callers-release-20](results/2026-12-23-helix-home-path-callers-release-20) | tokensave 8.0.0-rc.5 | tokensave 8.0.0-rc.7 | 20 | 15 vs 14 | 1.000 | no regression shown | 1.16 (0.98 to 1.38) | 1.27 | inconclusive |
 
 - **Cost ratio:** the candidate divided by the previous release, over all pairs, with a 95%
   interval. Below 1.00, the candidate cost less.

@@ -164,5 +164,15 @@
   {
     "file": "results/2026-12-23-ripgrep-sibling-root-test-calibration/ripgrep-sibling-root-test.jsonl",
     "kind": "calibration"
+  },
+  {
+    "file": "results/2026-12-23-helix-home-path-callers-release-20/calibration.jsonl",
+    "kind": "calibration",
+    "note": "Uses published release builds. The other runs since 2026-12-21 use rc.6 with a backport of tokensave-core#113, which changes the callers this task asks for."
+  },
+  {
+    "file": "results/2026-12-23-helix-home-path-callers-release-20/trials.jsonl",
+    "kind": "main",
+    "note": "Uses published release builds. The other runs since 2026-12-21 use rc.6 with a backport of tokensave-core#113, which changes the callers this task asks for."
   }
 ]
