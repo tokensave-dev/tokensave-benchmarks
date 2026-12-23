@@ -1,0 +1,847 @@
+{
+  "schema": 3,
+  "language": "rust",
+  "binary": "tokensave 8.0.0-rc.8",
+  "binary_sha256": "332de0b0c3114fd54bdcadef960e2486693f9b3e1fab6c5e1995f594f5e75cc8",
+  "lock_sha256": "b23b5aad5cd31519fd43dae2fac7a88f4c2c691f3dc5a3d349033c0f6ea0dcdb",
+  "build_features": "full",
+  "db_backend": "patched",
+  "extraction_mode": "subprocess",
+  "rustc": "1.100.1",
+  "hardware": {
+    "os": "Linux 26.04 Ubuntu",
+    "cpu": "Intel(R) Core(TM) i5-8350U CPU @ 1.70GHz",
+    "logical_cpus": 8
+  },
+  "corpus_sha256": "f908b9376535a5bd9e2562079a131f776a35a281d48a13c4738ff8993096fb61",
+  "cpu_usage": "balanced",
+  "index_repetitions": 3,
+  "query_warmup": 1,
+  "query_repetitions": 5,
+  "repos": {
+    "tokio": {
+      "commit": "c0187b1b035d88c25f42d1fc3e60011791ad8196",
+      "paths": [],
+      "index": {
+        "seconds": 8.800621713,
+        "peak_process_rss_kib": 168400,
+        "database_bytes": 72278016,
+        "rust_tracked_files": 816,
+        "rust_indexed_files": 816,
+        "rust_missing_files": [],
+        "rust_files_without_nodes": [],
+        "rust_nodes": 22294,
+        "reported_warnings_and_errors": [
+          "warning:\u001b[0m skipped 5 tracked files in hidden directories (.github: 5) — add \".github\" and \".github/**\" to include[] in .tokensave/config.json, then run `tokensave sync -f` to index them (or add \".github/**\" to exclude[] to silence this warning)"
+        ]
+      },
+      "index_trials": [
+        {
+          "seconds": 8.800621713,
+          "peak_process_rss_kib": 168400,
+          "database_bytes": 72278016,
+          "rust_tracked_files": 816,
+          "rust_indexed_files": 816,
+          "rust_missing_files": [],
+          "rust_files_without_nodes": [],
+          "rust_nodes": 22294,
+          "reported_warnings_and_errors": [
+            "warning:\u001b[0m skipped 5 tracked files in hidden directories (.github: 5) — add \".github\" and \".github/**\" to include[] in .tokensave/config.json, then run `tokensave sync -f` to index them (or add \".github/**\" to exclude[] to silence this warning)"
+          ]
+        },
+        {
+          "seconds": 8.878975323,
+          "peak_process_rss_kib": 168964,
+          "database_bytes": 72278016,
+          "rust_tracked_files": 816,
+          "rust_indexed_files": 816,
+          "rust_missing_files": [],
+          "rust_files_without_nodes": [],
+          "rust_nodes": 22294,
+          "reported_warnings_and_errors": [
+            "warning:\u001b[0m skipped 5 tracked files in hidden directories (.github: 5) — add \".github\" and \".github/**\" to include[] in .tokensave/config.json, then run `tokensave sync -f` to index them (or add \".github/**\" to exclude[] to silence this warning)"
+          ]
+        },
+        {
+          "seconds": 9.901460256,
+          "peak_process_rss_kib": 168992,
+          "database_bytes": 72278016,
+          "rust_tracked_files": 816,
+          "rust_indexed_files": 816,
+          "rust_missing_files": [],
+          "rust_files_without_nodes": [],
+          "rust_nodes": 22294,
+          "reported_warnings_and_errors": [
+            "warning:\u001b[0m skipped 5 tracked files in hidden directories (.github: 5) — add \".github\" and \".github/**\" to include[] in .tokensave/config.json, then run `tokensave sync -f` to index them (or add \".github/**\" to exclude[] to silence this warning)"
+          ]
+        }
+      ],
+      "edge_sample": {
+        "tp": 5,
+        "fp": 3,
+        "fn": 2,
+        "precision": 0.625,
+        "recall": 0.7142857142857143
+      },
+      "edge_checks": {
+        "import-through-reexport": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            123
+          ]
+        },
+        "import-does-not-reach-test-function": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [
+            "tokio/src/time/sleep.rs"
+          ],
+          "same_file_target_lines": []
+        },
+        "crate-root-reexport": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 0,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "module-path-reexport": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 0,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "other-crate-same-name": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "aliased-module-constructor": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            278
+          ]
+        },
+        "cross-crate-method": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            114
+          ]
+        },
+        "method-on-local-value": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            64
+          ]
+        },
+        "integer-method-is-not-instant-method": {
+          "expected": false,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            133
+          ]
+        },
+        "trait-implementation": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": []
+        },
+        "trait-not-implemented": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": []
+        },
+        "macro-call-is-not-method-call": {
+          "expected": false,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            334
+          ]
+        },
+        "macro-quoted-tokens-are-not-calls": {
+          "expected": false,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            293
+          ]
+        }
+      },
+      "symbol_checks": {
+        "plain-function": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "function",
+              "qualified_name": "tokio/src/time/sleep.rs::sleep",
+              "file": "tokio/src/time/sleep.rs",
+              "line": 123
+            }
+          ]
+        },
+        "function-in-item-macro": {
+          "expected": true,
+          "observed": false,
+          "matches": []
+        },
+        "struct-in-item-macro": {
+          "expected": true,
+          "observed": false,
+          "matches": []
+        },
+        "method-in-item-macro": {
+          "expected": true,
+          "observed": false,
+          "matches": []
+        },
+        "binary-main": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "function",
+              "qualified_name": "examples/hello_world.rs::main",
+              "file": "examples/hello_world.rs",
+              "line": 20
+            }
+          ]
+        },
+        "doc-comment-example-is-not-a-symbol": {
+          "expected": false,
+          "observed": false,
+          "matches": []
+        }
+      },
+      "queries": [
+        {
+          "id": "cross-crate-function-definition",
+          "grep_correct": true,
+          "mcp_correct": true,
+          "grep_samples_ms": [
+            5.030018,
+            4.322741,
+            5.384243000000001,
+            3.5441119999999997,
+            3.699868
+          ],
+          "grep_median_ms": 4.322741,
+          "mcp_samples_ms": [
+            57.290875,
+            41.579179,
+            31.819699,
+            37.768342000000004,
+            34.477301000000004
+          ],
+          "mcp_median_ms": 37.768342000000004,
+          "grep_bytes": 76.0,
+          "mcp_bytes": 211.0,
+          "grep_tokens_est": 19.0,
+          "mcp_tokens_est": 52.75,
+          "mcp_vs_grep_savings_pct": -177.6315789473684,
+          "failures": []
+        },
+        {
+          "id": "macro-wrapped-function-definition",
+          "grep_correct": true,
+          "mcp_correct": false,
+          "grep_samples_ms": [
+            4.335299,
+            4.057999,
+            3.083014,
+            3.737022,
+            3.8110359999999996
+          ],
+          "grep_median_ms": 3.8110359999999996,
+          "mcp_samples_ms": [],
+          "mcp_median_ms": null,
+          "grep_bytes": 84.0,
+          "mcp_bytes": null,
+          "grep_tokens_est": 21.0,
+          "mcp_tokens_est": null,
+          "mcp_vs_grep_savings_pct": null,
+          "failures": [
+            {
+              "trial": -1,
+              "kind": "missing_evidence",
+              "missing": [
+                "^tokio/src/task/spawn\\.rs:17[34](?:-\\d+)?: spawn \\(function\\)"
+              ]
+            },
+            {
+              "trial": 0,
+              "kind": "missing_evidence",
+              "missing": [
+                "^tokio/src/task/spawn\\.rs:17[34](?:-\\d+)?: spawn \\(function\\)"
+              ]
+            },
+            {
+              "trial": 1,
+              "kind": "missing_evidence",
+              "missing": [
+                "^tokio/src/task/spawn\\.rs:17[34](?:-\\d+)?: spawn \\(function\\)"
+              ]
+            },
+            {
+              "trial": 2,
+              "kind": "missing_evidence",
+              "missing": [
+                "^tokio/src/task/spawn\\.rs:17[34](?:-\\d+)?: spawn \\(function\\)"
+              ]
+            },
+            {
+              "trial": 3,
+              "kind": "missing_evidence",
+              "missing": [
+                "^tokio/src/task/spawn\\.rs:17[34](?:-\\d+)?: spawn \\(function\\)"
+              ]
+            },
+            {
+              "trial": 4,
+              "kind": "missing_evidence",
+              "missing": [
+                "^tokio/src/task/spawn\\.rs:17[34](?:-\\d+)?: spawn \\(function\\)"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "cross-crate-method-callers",
+          "grep_correct": true,
+          "mcp_correct": true,
+          "grep_samples_ms": [
+            3.651811,
+            4.139942,
+            4.424504,
+            3.469906,
+            3.439343
+          ],
+          "grep_median_ms": 3.651811,
+          "mcp_samples_ms": [
+            23.142295999999998,
+            23.213383,
+            23.181294,
+            32.481224000000005,
+            36.939471000000005
+          ],
+          "mcp_median_ms": 23.213383,
+          "grep_bytes": 70.0,
+          "mcp_bytes": 1996.0,
+          "grep_tokens_est": 17.5,
+          "mcp_tokens_est": 499.0,
+          "mcp_vs_grep_savings_pct": -2751.4285714285716,
+          "failures": []
+        },
+        {
+          "id": "reexported-import-callees",
+          "grep_correct": true,
+          "mcp_correct": true,
+          "grep_samples_ms": [
+            3.655636,
+            6.405625,
+            6.01978,
+            5.078443,
+            3.353255
+          ],
+          "grep_median_ms": 5.078443,
+          "mcp_samples_ms": [
+            23.800808999999997,
+            30.017519,
+            35.203509000000004,
+            25.698534,
+            26.626182
+          ],
+          "mcp_median_ms": 26.626182,
+          "grep_bytes": 117.0,
+          "mcp_bytes": 800.0,
+          "grep_tokens_est": 29.25,
+          "mcp_tokens_est": 200.0,
+          "mcp_vs_grep_savings_pct": -583.7606837606837,
+          "failures": []
+        }
+      ]
+    },
+    "rust-library": {
+      "commit": "d86925bfe1319e9ebbc307d00853e12f38dd7103",
+      "paths": [
+        "library"
+      ],
+      "index": {
+        "seconds": 48.16803572,
+        "peak_process_rss_kib": 863520,
+        "database_bytes": 426041344,
+        "rust_tracked_files": 2098,
+        "rust_indexed_files": 2092,
+        "rust_missing_files": [
+          "library/stdarch/crates/core_arch/src/aarch64/neon/generated.rs",
+          "library/stdarch/crates/core_arch/src/aarch64/sve/generated.rs",
+          "library/stdarch/crates/core_arch/src/aarch64/sve2/generated.rs",
+          "library/stdarch/crates/core_arch/src/arm_shared/neon/generated.rs",
+          "library/stdarch/crates/core_arch/src/x86/avx512f.rs",
+          "library/stdarch/crates/core_arch/src/x86/avx512fp16.rs"
+        ],
+        "rust_files_without_nodes": [],
+        "rust_nodes": 150758,
+        "reported_warnings_and_errors": [
+          "warning:\u001b[0m skipped 4 tracked files in hidden directories (library/portable-simd/.github: 4) — add \"library/portable-simd/.github\" and \"library/portable-simd/.github/**\" to include[] in .tokensave/config.json, then run `tokensave sync -f` to index them (or add \"library/portable-simd/.github/**\" to exclude[] to silence this warning)"
+        ]
+      },
+      "index_trials": [
+        {
+          "seconds": 48.16803572,
+          "peak_process_rss_kib": 863520,
+          "database_bytes": 426041344,
+          "rust_tracked_files": 2098,
+          "rust_indexed_files": 2092,
+          "rust_missing_files": [
+            "library/stdarch/crates/core_arch/src/aarch64/neon/generated.rs",
+            "library/stdarch/crates/core_arch/src/aarch64/sve/generated.rs",
+            "library/stdarch/crates/core_arch/src/aarch64/sve2/generated.rs",
+            "library/stdarch/crates/core_arch/src/arm_shared/neon/generated.rs",
+            "library/stdarch/crates/core_arch/src/x86/avx512f.rs",
+            "library/stdarch/crates/core_arch/src/x86/avx512fp16.rs"
+          ],
+          "rust_files_without_nodes": [],
+          "rust_nodes": 150758,
+          "reported_warnings_and_errors": [
+            "warning:\u001b[0m skipped 4 tracked files in hidden directories (library/portable-simd/.github: 4) — add \"library/portable-simd/.github\" and \"library/portable-simd/.github/**\" to include[] in .tokensave/config.json, then run `tokensave sync -f` to index them (or add \"library/portable-simd/.github/**\" to exclude[] to silence this warning)"
+          ]
+        },
+        {
+          "seconds": 40.988577751,
+          "peak_process_rss_kib": 867540,
+          "database_bytes": 426041344,
+          "rust_tracked_files": 2098,
+          "rust_indexed_files": 2092,
+          "rust_missing_files": [
+            "library/stdarch/crates/core_arch/src/aarch64/neon/generated.rs",
+            "library/stdarch/crates/core_arch/src/aarch64/sve/generated.rs",
+            "library/stdarch/crates/core_arch/src/aarch64/sve2/generated.rs",
+            "library/stdarch/crates/core_arch/src/arm_shared/neon/generated.rs",
+            "library/stdarch/crates/core_arch/src/x86/avx512f.rs",
+            "library/stdarch/crates/core_arch/src/x86/avx512fp16.rs"
+          ],
+          "rust_files_without_nodes": [],
+          "rust_nodes": 150758,
+          "reported_warnings_and_errors": [
+            "warning:\u001b[0m skipped 4 tracked files in hidden directories (library/portable-simd/.github: 4) — add \"library/portable-simd/.github\" and \"library/portable-simd/.github/**\" to include[] in .tokensave/config.json, then run `tokensave sync -f` to index them (or add \"library/portable-simd/.github/**\" to exclude[] to silence this warning)"
+          ]
+        },
+        {
+          "seconds": 55.124895787,
+          "peak_process_rss_kib": 863868,
+          "database_bytes": 426041344,
+          "rust_tracked_files": 2098,
+          "rust_indexed_files": 2092,
+          "rust_missing_files": [
+            "library/stdarch/crates/core_arch/src/aarch64/neon/generated.rs",
+            "library/stdarch/crates/core_arch/src/aarch64/sve/generated.rs",
+            "library/stdarch/crates/core_arch/src/aarch64/sve2/generated.rs",
+            "library/stdarch/crates/core_arch/src/arm_shared/neon/generated.rs",
+            "library/stdarch/crates/core_arch/src/x86/avx512f.rs",
+            "library/stdarch/crates/core_arch/src/x86/avx512fp16.rs"
+          ],
+          "rust_files_without_nodes": [],
+          "rust_nodes": 150758,
+          "reported_warnings_and_errors": [
+            "warning:\u001b[0m skipped 4 tracked files in hidden directories (library/portable-simd/.github: 4) — add \"library/portable-simd/.github\" and \"library/portable-simd/.github/**\" to include[] in .tokensave/config.json, then run `tokensave sync -f` to index them (or add \"library/portable-simd/.github/**\" to exclude[] to silence this warning)"
+          ]
+        }
+      ],
+      "edge_sample": {
+        "tp": 7,
+        "fp": 2,
+        "fn": 2,
+        "precision": 0.7777777777777778,
+        "recall": 0.7777777777777778
+      },
+      "edge_checks": {
+        "reexported-module-replace": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            963
+          ]
+        },
+        "reexported-module-replace-not-ptr": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [
+            "library/core/src/mem/mod.rs"
+          ],
+          "same_file_target_lines": []
+        },
+        "reexported-module-take": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "reexported-module-take-not-method": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "reexported-function-import": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "same-name-in-ptr-module": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            1587
+          ]
+        },
+        "same-name-in-mem-module": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [
+            "library/core/src/ptr/mod.rs"
+          ],
+          "same_file_target_lines": []
+        },
+        "self-method": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [
+            "library/std/src/sync/nonpoison/mutex.rs"
+          ],
+          "same_file_target_lines": [
+            468
+          ]
+        },
+        "self-method-not-sibling-type": {
+          "expected": false,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [
+            "library/std/src/sync/poison/mutex.rs"
+          ],
+          "same_file_target_lines": [
+            267
+          ]
+        },
+        "trait-impl-method-calls-inherent": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            56
+          ]
+        },
+        "inherent-method-is-not-option-take": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [
+            "library/std/src/sys/sync/once_box.rs"
+          ],
+          "same_file_target_lines": []
+        },
+        "cross-crate-slice-method": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            372
+          ]
+        },
+        "binary-calls-library": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            702
+          ]
+        },
+        "iterator-any-is-not-simd-mask-any": {
+          "expected": false,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            284
+          ]
+        },
+        "trait-implementation": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            1120
+          ]
+        },
+        "trait-not-implemented": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        }
+      },
+      "symbol_checks": {
+        "generic-function": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "function",
+              "qualified_name": "library/core/src/mem/mod.rs::replace",
+              "file": "library/core/src/mem/mod.rs",
+              "line": 963
+            }
+          ]
+        },
+        "const-trait-bound-function": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "function",
+              "qualified_name": "library/core/src/mem/mod.rs::take",
+              "file": "library/core/src/mem/mod.rs",
+              "line": 896
+            }
+          ]
+        },
+        "trait": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "trait",
+              "qualified_name": "library/core/src/fmt/mod.rs::Debug",
+              "file": "library/core/src/fmt/mod.rs",
+              "line": 1120
+            }
+          ]
+        },
+        "binary-function": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "function",
+              "qualified_name": "library/compiler-builtins/crates/symcheck/src/main.rs::exec_cargo_with_args",
+              "file": "library/compiler-builtins/crates/symcheck/src/main.rs",
+              "line": 361
+            }
+          ]
+        },
+        "doc-comment-example-is-not-a-symbol": {
+          "expected": false,
+          "observed": false,
+          "matches": []
+        }
+      },
+      "queries": [
+        {
+          "id": "generic-function-definition",
+          "grep_correct": true,
+          "mcp_correct": true,
+          "grep_samples_ms": [
+            29.417272,
+            23.266756,
+            22.587202,
+            22.744443,
+            28.936262
+          ],
+          "grep_median_ms": 23.266756,
+          "mcp_samples_ms": [
+            21.271783999999997,
+            32.182507,
+            18.836209,
+            31.388643000000002,
+            63.78041499999999
+          ],
+          "mcp_median_ms": 31.388643000000002,
+          "grep_bytes": 79.0,
+          "mcp_bytes": 527.0,
+          "grep_tokens_est": 19.75,
+          "mcp_tokens_est": 131.75,
+          "mcp_vs_grep_savings_pct": -567.0886075949367,
+          "failures": []
+        },
+        {
+          "id": "reexported-module-callees",
+          "grep_correct": true,
+          "mcp_correct": false,
+          "grep_samples_ms": [
+            20.610629,
+            23.893461000000002,
+            21.696034,
+            20.757336000000002,
+            19.708843
+          ],
+          "grep_median_ms": 20.757336000000002,
+          "mcp_samples_ms": [],
+          "mcp_median_ms": null,
+          "grep_bytes": 82.0,
+          "mcp_bytes": null,
+          "grep_tokens_est": 20.5,
+          "mcp_tokens_est": null,
+          "mcp_vs_grep_savings_pct": null,
+          "failures": [
+            {
+              "trial": -1,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "library/core/src/mem/mod.rs",
+                  "name": "take"
+                }
+              ]
+            },
+            {
+              "trial": 0,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "library/core/src/mem/mod.rs",
+                  "name": "take"
+                }
+              ]
+            },
+            {
+              "trial": 1,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "library/core/src/mem/mod.rs",
+                  "name": "take"
+                }
+              ]
+            },
+            {
+              "trial": 2,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "library/core/src/mem/mod.rs",
+                  "name": "take"
+                }
+              ]
+            },
+            {
+              "trial": 3,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "library/core/src/mem/mod.rs",
+                  "name": "take"
+                }
+              ]
+            },
+            {
+              "trial": 4,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "library/core/src/mem/mod.rs",
+                  "name": "take"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "same-name-function-callees",
+          "grep_correct": true,
+          "mcp_correct": true,
+          "grep_samples_ms": [
+            23.045747,
+            19.367762,
+            25.78416,
+            19.945045,
+            23.451651000000002
+          ],
+          "grep_median_ms": 23.045747,
+          "mcp_samples_ms": [
+            43.811885000000004,
+            42.940647,
+            24.212155,
+            67.913141,
+            39.642307
+          ],
+          "mcp_median_ms": 42.940647,
+          "grep_bytes": 137.0,
+          "mcp_bytes": 1586.0,
+          "grep_tokens_est": 34.25,
+          "mcp_tokens_est": 396.5,
+          "mcp_vs_grep_savings_pct": -1057.6642335766423,
+          "failures": []
+        }
+      ]
+    }
+  }
+}

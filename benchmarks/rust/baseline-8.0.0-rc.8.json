@@ -1,0 +1,47 @@
+{
+  "binary": "tokensave 8.0.0-rc.8",
+  "binary_sha256": "332de0b0c3114fd54bdcadef960e2486693f9b3e1fab6c5e1995f594f5e75cc8",
+  "corpus_sha256": "f908b9376535a5bd9e2562079a131f776a35a281d48a13c4738ff8993096fb61",
+  "known_misses": {
+    "tokio": {
+      "edges": [
+        "crate-root-reexport",
+        "module-path-reexport",
+        "integer-method-is-not-instant-method",
+        "macro-call-is-not-method-call",
+        "macro-quoted-tokens-are-not-calls"
+      ],
+      "target_endpoints": [
+        "crate-root-reexport",
+        "module-path-reexport"
+      ],
+      "symbols": [
+        "function-in-item-macro",
+        "struct-in-item-macro",
+        "method-in-item-macro"
+      ],
+      "queries": [
+        "macro-wrapped-function-definition"
+      ]
+    },
+    "rust-library": {
+      "missing_files": [
+        "library/stdarch/crates/core_arch/src/aarch64/neon/generated.rs",
+        "library/stdarch/crates/core_arch/src/aarch64/sve/generated.rs",
+        "library/stdarch/crates/core_arch/src/aarch64/sve2/generated.rs",
+        "library/stdarch/crates/core_arch/src/arm_shared/neon/generated.rs",
+        "library/stdarch/crates/core_arch/src/x86/avx512f.rs",
+        "library/stdarch/crates/core_arch/src/x86/avx512fp16.rs"
+      ],
+      "edges": [
+        "reexported-module-take",
+        "reexported-function-import",
+        "self-method-not-sibling-type",
+        "iterator-any-is-not-simd-mask-any"
+      ],
+      "queries": [
+        "reexported-module-callees"
+      ]
+    }
+  }
+}

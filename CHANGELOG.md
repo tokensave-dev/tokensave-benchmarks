@@ -11,6 +11,10 @@ No benchmark release has been tagged yet. The changes below are on `main`.
 
 ### Changed
 
+- **Rust corpus.** `tokensave-bench corpus --language rust` checks imports, re-exports, methods,
+  trait implementations and macros on Tokio and the Rust standard library. The first run, with
+  8.0.0-rc.8, shows that items written inside macros are missing from the index. CI checks Tokio on
+  every pull request. A corpus can now limit a large repository with `paths` (Refs #8).
 - **Agent pilot release run.** Publish 20 repetitions of the caller search with 8.0.0-rc.7,
   rc.5 and native tools. The cost comparison of the releases is inconclusive. Both releases cost
   less than native tools but passed less often, mostly because of one wrong call link that
