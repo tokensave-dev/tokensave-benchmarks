@@ -36,6 +36,8 @@ const PLUGIN_PROGRAM: &str = "tokensave";
 const PROJECT_PLACEHOLDER: &str = "/project";
 /// New histories for timing the first `Stop` hook.
 const HISTORY_BUILDS: usize = 3;
+/// Allowed error when answers are counted by their cost.
+const MAX_COUNT_ERROR: f64 = 0.01;
 /// Name of the process start that every hook includes.
 const PROCESS_START: &str = "process-start";
 
@@ -107,7 +109,8 @@ struct Project {
     extension: String,
 }
 
-/// What a user would notice. Set before the first measurement.
+/// What a user would notice. Set after a first look at a few calls and before
+/// the measurement.
 #[derive(Deserialize)]
 struct Limits {
     /// For a hook that runs before a tool call.
@@ -122,7 +125,7 @@ struct ToolCase {
     id: String,
     tool: String,
     input: Value,
-    /// The documented decision in an indexed project.
+    /// The expected decision in an indexed project.
     expected: Decision,
     /// A text that the added context must have.
     contains: Option<String>,
@@ -191,31 +194,36 @@ struct Answer {
 }
 
 impl Answer {
+    /// Fails for an answer that the hooks are not known to give, so that a new
+    /// kind of answer does not count as silence.
     fn parse(stdout: &str) -> Result<Self> {
+        let allow = Self {
+            decision: Decision::Allow,
+            context: String::new(),
+        };
         if stdout.trim().is_empty() {
-            return Ok(Self {
-                decision: Decision::Allow,
-                context: String::new(),
-            });
+            return Ok(allow);
         }
         let value: Value = serde_json::from_str(stdout)?;
-        let output = &value["hookSpecificOutput"];
-        let text = |field: &str| output[field].as_str().unwrap_or_default().to_owned();
-        if output["permissionDecision"] == "deny" {
-            return Ok(Self {
-                decision: Decision::Deny,
-                context: text("permissionDecisionReason"),
-            });
+        if value == json!({"permission": "allow"}) {
+            return Ok(allow);
         }
-        let context = text("additionalContext");
-        Ok(Self {
-            decision: if context.is_empty() {
-                Decision::Allow
-            } else {
-                Decision::Advise
-            },
-            context,
-        })
+        let output = &value["hookSpecificOutput"];
+        let only_output = value.as_object().is_some_and(|fields| fields.len() == 1);
+        let (decision, context) = match output["permissionDecision"].as_str() {
+            Some("deny") => (Decision::Deny, &output["permissionDecisionReason"]),
+            None if output["permissionDecision"].is_null() => {
+                (Decision::Advise, &output["additionalContext"])
+            }
+            _ => return Err(format!("unknown answer {value}").into()),
+        };
+        match context.as_str() {
+            Some(text) if only_output && !text.is_empty() => Ok(Self {
+                decision,
+                context: text.to_owned(),
+            }),
+            _ => Err(format!("unknown answer {value}").into()),
+        }
     }
 }
 
@@ -336,10 +344,7 @@ async fn execute(args: PluginHooksArgs) -> Result<bool> {
         fs::create_dir_all(parent)?;
     }
     fs::write(&args.output, serde_json::to_string_pretty(&report)? + "\n")?;
-    Ok(match baseline {
-        Some(_) => differences.is_empty(),
-        None => true,
-    })
+    Ok(problems.is_empty() && differences.is_empty())
 }
 
 /// Replaces the placeholders of a case with the names of the project.
@@ -449,11 +454,12 @@ async fn run_project(
         shuffle(&mut order, args.seed.wrapping_add(u64::from(round)));
         for index in order {
             let call = &calls[index];
-            let (elapsed, output) = start_hook(&iso, binary, call).await?;
-            let checked = check_answer(call, &output);
+            let checked = start_hook(&iso, binary, call)
+                .await?
+                .and_then(|(elapsed, output)| Ok((elapsed, check_answer(call, &output)?)));
             let sample = &mut samples[index];
             match checked {
-                Ok(answer) => {
+                Ok((elapsed, answer)) => {
                     sample.answer = Some(answer);
                     if round >= args.warmup {
                         sample.times.push(elapsed);
@@ -534,14 +540,15 @@ fn check_answer(call: &Call, output: &Output) -> std::result::Result<(Decision, 
     Ok((answer.decision, context.len()))
 }
 
-/// A home directory with stored sessions, after the first `Stop` hook read them.
+/// A home directory with stored sessions, after the first `Stop` hook ran.
 struct SessionHistory {
     iso: IsolatedEnv,
     /// Holds the session files.
     directory: PathBuf,
     call: Call,
     bytes: usize,
-    first_call: Duration,
+    /// Time and reported cost of the first call, or why it failed.
+    first_call: std::result::Result<(Duration, f64), String>,
 }
 
 impl SessionHistory {
@@ -571,11 +578,7 @@ impl SessionHistory {
             expected: Decision::Allow,
             contains: None,
         };
-        let (first_call, output) = start_hook(&iso, binary, &call).await?;
-        check_answer(&call, &output)?;
-        if !has_receipt(&output) {
-            return Err("the first Stop hook did not read the sessions".into());
-        }
+        let first_call = stop_with_cost(&iso, binary, &call).await?;
         Ok(Self {
             iso,
             directory,
@@ -598,48 +601,91 @@ async fn run_history(
     for _ in 1..HISTORY_BUILDS {
         first_calls.push(SessionHistory::new(suite, hooks, binary).await?.first_call);
     }
-    let SessionHistory {
-        iso,
-        directory,
-        call,
-        bytes,
-        first_call,
-    } = SessionHistory::new(suite, hooks, binary).await?;
-    first_calls.push(first_call);
+    let history = SessionHistory::new(suite, hooks, binary).await?;
+    // Without a complete first call, a later one would read old sessions too.
+    let later_rounds = match history.first_call {
+        Ok(_) => args.warmup + args.repetitions,
+        Err(_) => 0,
+    };
+    first_calls.push(history.first_call);
+
     let mut sample = Samples::default();
-    for round in 0..args.warmup + args.repetitions {
+    let mut answer_cost = None;
+    for round in 0..later_rounds {
         let mut current = File::options()
             .append(true)
-            .open(directory.join("session-0.jsonl"))?;
+            .open(history.directory.join("session-0.jsonl"))?;
         let line = suite.history.lines + round as usize;
         current.write_all(transcript_line(0, line).as_bytes())?;
         drop(current);
-        let (elapsed, output) = start_hook(&iso, binary, &call).await?;
-        match check_answer(&call, &output) {
-            Ok(_) if !has_receipt(&output) => {
-                sample
-                    .failures
-                    .push("no summary of the new answer".to_owned());
+        match stop_with_cost(&history.iso, binary, &history.call).await? {
+            Ok((elapsed, cost)) => {
+                answer_cost = Some(cost);
+                if round >= args.warmup {
+                    sample.times.push(elapsed);
+                }
             }
-            Ok(_) if round >= args.warmup => sample.times.push(elapsed),
-            Ok(_) => {}
             Err(failure) => sample.failures.push(failure),
+        }
+    }
+
+    let answers = suite.history.sessions * suite.history.lines;
+    let mut first_call_ms = Vec::new();
+    for first_call in first_calls {
+        let checked = first_call.and_then(|(elapsed, cost)| {
+            let answer_cost = answer_cost.ok_or("no later call to compare the first one with")?;
+            check_answers_read(cost, answer_cost, answers).map(|()| elapsed)
+        });
+        match checked {
+            // Whole milliseconds, far below the differences between calls.
+            Ok(elapsed) => first_call_ms.push(json!(elapsed.as_millis() as u64)),
+            Err(failure) => sample.failures.push(format!("first call: {failure}")),
         }
     }
     let mut report = describe(&sample, None);
     report["sessions"] = json!(suite.history.sessions);
-    report["bytes"] = json!(bytes);
-    // Whole milliseconds, far below the differences between calls.
-    report["first_call_ms"] = first_calls
-        .iter()
-        .map(|time| json!(time.as_millis() as u64))
-        .collect();
+    report["answers"] = json!(answers);
+    report["bytes"] = json!(history.bytes);
+    report["first_call_ms"] = json!(first_call_ms);
     Ok(report)
 }
 
-/// The hook prints the session's cost for the user, on stderr.
-fn has_receipt(output: &Output) -> bool {
-    String::from_utf8_lossy(&output.stderr).contains("Session: $")
+/// Runs the `Stop` hook once. Returns its time and the cost that it reports for
+/// the answers it read, or why the call does not count.
+async fn stop_with_cost(
+    iso: &IsolatedEnv,
+    binary: &Path,
+    call: &Call,
+) -> Result<std::result::Result<(Duration, f64), String>> {
+    Ok(match start_hook(iso, binary, call).await? {
+        Err(failure) => Err(failure),
+        Ok((elapsed, output)) => check_answer(call, &output).and_then(|_| {
+            let stderr = String::from_utf8_lossy(&output.stderr);
+            let cost = reported_cost(&stderr).ok_or("no summary of new answers")?;
+            Ok((elapsed, cost))
+        }),
+    })
+}
+
+/// The hook prints the cost of the answers that it read for the user.
+fn reported_cost(stderr: &str) -> Option<f64> {
+    let (_, rest) = stderr.split_once("Session: $")?;
+    rest.split_whitespace().next()?.parse().ok()
+}
+
+/// All generated answers cost the same, so the total shows how many were read.
+fn check_answers_read(
+    total: f64,
+    answer_cost: f64,
+    expected: usize,
+) -> std::result::Result<(), String> {
+    let read = total / answer_cost;
+    // The printed costs are rounded to cents.
+    if (read / expected as f64 - 1.0).abs() <= MAX_COUNT_ERROR {
+        Ok(())
+    } else {
+        Err(format!("read about {read:.0} of {expected} answers"))
+    }
 }
 
 /// An assistant message as Claude Code stores it, with invented content.
@@ -657,15 +703,21 @@ fn transcript_line(session: usize, line: usize) -> String {
                 {"type": "tool_use", "id": format!("toolu_{session}_{line}"), "name": "Read",
                  "input": {"file_path": "/project/src/lib.rs"}},
             ],
-            "usage": {"input_tokens": 12, "output_tokens": 400,
+            // Large enough that the printed cost, in cents, is precise.
+            "usage": {"input_tokens": 12, "output_tokens": 100_000,
                 "cache_read_input_tokens": 42_000, "cache_creation_input_tokens": 900},
         },
     });
     format!("{message}\n")
 }
 
-/// Starts one hook and waits for it. The time covers the whole process.
-async fn start_hook(iso: &IsolatedEnv, binary: &Path, call: &Call) -> Result<(Duration, Output)> {
+/// Starts one hook and waits for it. The time covers the whole process. The inner
+/// error is a hook that the plugin would have stopped.
+async fn start_hook(
+    iso: &IsolatedEnv,
+    binary: &Path,
+    call: &Call,
+) -> Result<std::result::Result<(Duration, Output), String>> {
     let mut command = isolated(iso, &call.project, binary);
     command
         .args(&call.args)
@@ -682,10 +734,10 @@ async fn start_hook(iso: &IsolatedEnv, binary: &Path, call: &Call) -> Result<(Du
         drop(stdin);
         child.wait_with_output().await
     };
-    let output = time::timeout(HOOK_DEADLINE, finished)
-        .await
-        .map_err(|_| format!("{} took longer than the plugin allows", call.id))??;
-    Ok((started.elapsed(), output))
+    match time::timeout(HOOK_DEADLINE, finished).await {
+        Ok(output) => Ok(Ok((started.elapsed(), output?))),
+        Err(_) => Ok(Err("took longer than the plugin allows".to_owned())),
+    }
 }
 
 /// A command that gets none of the caller's variables except `PATH`.
@@ -875,7 +927,25 @@ mod tests {
             (refusal.decision, refusal.context.as_str()),
             (Decision::Deny, "no")
         );
-        assert!(Answer::parse("not JSON").is_err());
+        for unknown in [
+            "not JSON",
+            r#"{"decision":"block","reason":"x"}"#,
+            r#"{"continue":false}"#,
+            r#"{"hookSpecificOutput":{"permissionDecision":"ask"}}"#,
+            r#"{"hookSpecificOutput":{"additionalContext":""}}"#,
+            r#"{"continue":false,"hookSpecificOutput":{"additionalContext":"x"}}"#,
+        ] {
+            assert!(Answer::parse(unknown).is_err(), "{unknown}");
+        }
+    }
+
+    #[test]
+    fn counts_the_answers_by_their_cost() {
+        let summary = "\u{1b}[36mSession: $90000.12 spent | 0 saved | 0% efficiency\u{1b}[0m\n";
+        assert_eq!(reported_cost(summary), Some(90_000.12));
+        assert_eq!(reported_cost("nothing new"), None);
+        assert!(check_answers_read(90_000.12, 1.5, 60_000).is_ok());
+        assert!(check_answers_read(300.0, 1.5, 60_000).is_err());
     }
 
     #[test]
@@ -894,6 +964,9 @@ mod tests {
         let good = report("deny", 90, 10.0, 0);
         assert!(problems(&good, &limits).is_empty());
         assert_eq!(problems(&report("deny", 101, 51.0, 1), &limits).len(), 3);
+        let mut failed_stop = good.clone();
+        failed_stop["stop_with_history"]["failed_calls"] = json!(1);
+        assert_eq!(problems(&failed_stop, &limits).len(), 1);
         let changes = |other: &Value| changed_answers(&good["projects"], &other["projects"]).len();
         // A slower call is no change of the answer.
         assert_eq!(changes(&report("deny", 90, 99.0, 0)), 0);
