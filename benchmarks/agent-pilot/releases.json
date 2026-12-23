@@ -1,0 +1,70 @@
+{
+  "schema": "tokensave-agent-releases/1",
+  "thresholds": [
+    {
+      "task": "helix-field-impact",
+      "model": "claude-haiku-4-5-20251001",
+      "trials": 20,
+      "log_cost_deviation": 0.27685340958930393,
+      "pairs": 20,
+      "cost_ratio": 1.29294745751517
+    },
+    {
+      "task": "helix-home-path-callers",
+      "model": "claude-haiku-4-5-20251001",
+      "trials": 40,
+      "log_cost_deviation": 0.2616288565327643,
+      "pairs": 20,
+      "cost_ratio": 1.274808320223132
+    },
+    {
+      "task": "helix-home-path-callers",
+      "model": "claude-sonnet-5-6",
+      "trials": 20,
+      "log_cost_deviation": 0.15743814968597986,
+      "pairs": 20,
+      "cost_ratio": 1.1573178866088702
+    },
+    {
+      "task": "helix-short-hex",
+      "model": "claude-haiku-4-5-20251001",
+      "trials": 20,
+      "log_cost_deviation": 0.20190885551887938,
+      "pairs": 20,
+      "cost_ratio": 1.2060791168658787
+    },
+    {
+      "task": "helix-short-hex",
+      "model": "claude-sonnet-5-6",
+      "trials": 20,
+      "log_cost_deviation": 0.1207306410576903,
+      "pairs": 20,
+      "cost_ratio": 1.1185575983933842
+    },
+    {
+      "task": "ripgrep-loop-error-impact",
+      "model": "claude-haiku-4-5-20251001",
+      "trials": 20,
+      "log_cost_deviation": 0.27880553758370324,
+      "pairs": 20,
+      "cost_ratio": 1.2952918924891466
+    },
+    {
+      "task": "source-reader-callers",
+      "model": "claude-haiku-4-5-20251001",
+      "trials": 20,
+      "log_cost_deviation": 0.30640130421648465,
+      "pairs": 20,
+      "cost_ratio": 1.328891836404507
+    },
+    {
+      "task": "undecided-calls",
+      "model": "claude-haiku-4-5-20251001",
+      "trials": 16,
+      "log_cost_deviation": 0.20060216698234148,
+      "pairs": 20,
+      "cost_ratio": 1.204617477714796
+    }
+  ],
+  "comparisons": []
+}

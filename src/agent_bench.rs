@@ -3,6 +3,7 @@
 
 mod footprint;
 mod grader;
+mod releases;
 mod skill;
 mod summary;
 mod task;
@@ -100,6 +101,15 @@ pub enum AgentCommand {
         #[arg(long, value_enum, default_value_t = SummaryFormat::Markdown)]
         format: SummaryFormat,
     },
+    /// Compare TokenSave releases from the published records, with cost thresholds
+    /// from the variation in earlier runs. Starts no agent.
+    Releases {
+        /// JSON list of the record files, each with its kind, notes and exclusions.
+        #[arg(long)]
+        runs: PathBuf,
+        #[arg(long, value_enum, default_value_t = SummaryFormat::Markdown)]
+        format: SummaryFormat,
+    },
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, clap::ValueEnum)]
@@ -126,8 +136,14 @@ pub struct PlanOptions {
     #[arg(long, value_name = "FILE", conflicts_with_all = ["guided", "compare_rules"])]
     #[serde(skip)]
     skill: Option<PathBuf>,
+    /// Compare the release from `--tokensave` with this previous release. Runs three
+    /// arms: native tools, and each release with the rules text that it installs.
+    #[arg(long, value_name = "BINARY", conflicts_with_all = ["guided", "compare_rules", "skill"])]
+    #[serde(skip)]
+    previous_tokensave: Option<PathBuf>,
     /// Run only these arms, as a comma-separated list of at least two.
-    #[arg(long, value_enum, value_delimiter = ',', conflicts_with_all = ["guided", "compare_rules"])]
+    #[arg(long, value_enum, value_delimiter = ',',
+        conflicts_with_all = ["guided", "compare_rules", "previous_tokensave"])]
     #[serde(skip_serializing_if = "Option::is_none")]
     arms: Option<Vec<Arm>>,
     #[arg(long, default_value_t = 3, value_parser = clap::value_parser!(u32).range(1..=1000))]
@@ -183,6 +199,9 @@ enum Arm {
     TokensaveCandidate,
     /// TokenSave plus the skill from `--skill`.
     TokensaveSkill,
+    /// The release from `--previous-tokensave` plus the rules text that it installs.
+    #[value(skip)]
+    TokensavePrevious,
 }
 
 impl Arm {
@@ -201,6 +220,9 @@ impl PlanOptions {
     fn arms(&self) -> Vec<Arm> {
         if self.compare_rules.is_some() {
             return vec![Arm::TokensaveGuided, Arm::TokensaveCandidate];
+        }
+        if self.previous_tokensave.is_some() {
+            return vec![Arm::Baseline, Arm::TokensaveGuided, Arm::TokensavePrevious];
         }
         if let Some(selected) = &self.arms {
             // The order on the command line must not change the schedule.
@@ -346,6 +368,13 @@ async fn execute(command: AgentCommand) -> PilotResult<()> {
             match format {
                 SummaryFormat::Markdown => print!("{}", report.markdown()?),
                 SummaryFormat::Json => println!("{}", serde_json::to_string_pretty(&report)?),
+            }
+        }
+        AgentCommand::Releases { runs, format } => {
+            let releases = releases::compare(&runs)?;
+            match format {
+                SummaryFormat::Markdown => print!("{}", releases.markdown()?),
+                SummaryFormat::Json => println!("{}", serde_json::to_string_pretty(&releases)?),
             }
         }
     }
@@ -661,6 +690,7 @@ fn index_error(output: &Output) -> Box<dyn std::error::Error> {
 /// Measures the TokenSave server on an indexed copy of the task.
 async fn server_footprint(
     pilot: &Pilot,
+    tokensave: &Path,
     setup: &IsolatedEnv,
     source: &Path,
     revision: &str,
@@ -669,13 +699,13 @@ async fn server_footprint(
     let directory = TempDir::with_prefix("tokensave-agent-footprint-")?;
     let cwd = directory.path();
     checkout(setup, cwd, source.as_os_str(), revision)?;
-    let mut init = isolated(&pilot.tokensave, &env, cwd);
+    let mut init = isolated(tokensave, &env, cwd);
     init.args(["init", "--no-git-hook"]);
     let indexed = process::output(init, process::STEP_DEADLINE).await?;
     if !indexed.status.success() {
         return Err(index_error(&indexed));
     }
-    let mut server = isolated(&pilot.tokensave, &env, cwd);
+    let mut server = isolated(tokensave, &env, cwd);
     server
         .arg("serve")
         .env("TOKENSAVE_CAVEMAN_COMPATIBILITY", "0");
@@ -686,6 +716,56 @@ async fn server_footprint(
         pilot.task.mcp_denied,
     )
     .await
+}
+
+/// The release that the candidate is compared with.
+struct PreviousRelease {
+    program: PathBuf,
+    version: String,
+    sha256: String,
+    rules: String,
+    footprint: Value,
+}
+
+impl PreviousRelease {
+    async fn prepare(
+        pilot: &Pilot,
+        program: &Path,
+        candidate_sha256: &str,
+        setup: &IsolatedEnv,
+        source: &Path,
+        revision: &str,
+    ) -> PilotResult<Self> {
+        let program = pinned(&std::path::absolute(program)?);
+        let sha256 = program_sha256(&program)?;
+        if sha256 == candidate_sha256 {
+            return Err("--tokensave and --previous-tokensave are the same program".into());
+        }
+        let timeout = Duration::from_secs(pilot.timeout_seconds);
+        Ok(Self {
+            version: version(&program, setup, source)?,
+            rules: install_rules(&program, timeout).await?,
+            footprint: server_footprint(pilot, &program, setup, source, revision).await?,
+            program,
+            sha256,
+        })
+    }
+
+    fn manifest(&self) -> Value {
+        json!({
+            "version": self.version, "sha256": self.sha256,
+            "rules": rules_manifest("tokensave install --agent claude", &self.rules),
+            "footprint": self.footprint,
+        })
+    }
+}
+
+fn rules_manifest(source: &str, text: &str) -> Value {
+    json!({
+        "source": source,
+        "delivery": "--append-system-prompt",
+        "bytes": text.len(), "sha256": hex::encode(Sha256::digest(text)),
+    })
 }
 
 async fn run(mut pilot: Pilot) -> PilotResult<()> {
@@ -776,9 +856,32 @@ async fn run(mut pilot: Pilot) -> PilotResult<()> {
         None
     };
     let footprint = if pilot.plan.arms().into_iter().any(Arm::indexed) {
-        Some(server_footprint(&pilot, &setup, source.path(), &snapshot_revision).await?)
+        Some(
+            server_footprint(
+                &pilot,
+                &pilot.tokensave,
+                &setup,
+                source.path(),
+                &snapshot_revision,
+            )
+            .await?,
+        )
     } else {
         None
+    };
+    let previous = match &pilot.plan.previous_tokensave {
+        Some(program) => Some(
+            PreviousRelease::prepare(
+                &pilot,
+                program,
+                &tokensave_sha256,
+                &setup,
+                source.path(),
+                &snapshot_revision,
+            )
+            .await?,
+        ),
+        None => None,
     };
     let mut out = File::options()
         .write(true)
@@ -797,16 +900,13 @@ async fn run(mut pilot: Pilot) -> PilotResult<()> {
             "file_access": "checkout only",
             "grader_rustc": grader_rustc, "build": BuildInfo::current(), "hardware": HardwareInfo::collect(),
             "plan": pilot.plan, "reserved_cents": reserved, "trials": schedule,
-            "guided_rules": rules.as_ref().map(|text| json!({
-                "source": "tokensave install --agent claude",
-                "delivery": "--append-system-prompt",
-                "bytes": text.len(), "sha256": hex::encode(Sha256::digest(text)),
-            })),
-            "candidate_rules": candidate_rules.as_ref().map(|text| json!({
-                "source": "--compare-rules",
-                "delivery": "--append-system-prompt",
-                "bytes": text.len(), "sha256": hex::encode(Sha256::digest(text)),
-            })),
+            "guided_rules": rules
+                .as_ref()
+                .map(|text| rules_manifest("tokensave install --agent claude", text)),
+            "candidate_rules": candidate_rules
+                .as_ref()
+                .map(|text| rules_manifest("--compare-rules", text)),
+            "previous_release": previous.as_ref().map(PreviousRelease::manifest),
             "skill": skill.as_ref().map(Skill::manifest),
             "tokensave_footprint": footprint,
             "login": login.variable, "bare": login.bare(),
@@ -856,17 +956,24 @@ async fn run(mut pilot: Pilot) -> PilotResult<()> {
         let checkout_dir = TempDir::with_prefix("tokensave-agent-trial-")?;
         let cwd = checkout_dir.path();
         checkout(&setup, cwd, source.path().as_os_str(), &snapshot_revision)?;
-        let indexed = trial.arm.indexed();
-        if indexed && program_sha256(&pilot.tokensave)? != tokensave_sha256 {
-            return Err(
-                "the TokenSave binary changed during the run; completed records are in \
-                 the output file"
-                    .into(),
-            );
-        }
-        let index_ms = if indexed {
+        let release = match (trial.arm, &previous) {
+            (Arm::Baseline, _) => None,
+            (Arm::TokensavePrevious, Some(previous)) => {
+                Some((previous.program.as_path(), &previous.sha256))
+            }
+            (Arm::TokensavePrevious, None) => return Err("missing previous release".into()),
+            _ => Some((pilot.tokensave.as_path(), &tokensave_sha256)),
+        };
+        let index_ms = if let Some((program, sha256)) = release {
+            if program_sha256(program)? != *sha256 {
+                return Err(
+                    "the TokenSave binary changed during the run; completed records are in \
+                     the output file"
+                        .into(),
+                );
+            }
             let started = Instant::now();
-            let mut init = isolated(&pilot.tokensave, &env, cwd);
+            let mut init = isolated(program, &env, cwd);
             init.args(["init", "--no-git-hook"]);
             let output = process::output(init, process::STEP_DEADLINE).await?;
             if !output.status.success() {
@@ -880,9 +987,10 @@ async fn run(mut pilot: Pilot) -> PilotResult<()> {
             Arm::Baseline | Arm::Tokensave | Arm::TokensaveSkill => None,
             Arm::TokensaveGuided => rules.as_deref(),
             Arm::TokensaveCandidate => candidate_rules.as_deref(),
+            Arm::TokensavePrevious => previous.as_ref().map(|release| release.rules.as_str()),
         };
         let session = Session {
-            indexed,
+            tokensave: release.map(|(program, _)| program),
             preflight: false,
             rules: arm_rules,
             skills_enabled: skill.is_some(),
@@ -1058,15 +1166,15 @@ async fn run_agent(
     session: Session<'_>,
 ) -> PilotResult<Trace> {
     let Session {
-        indexed,
+        tokensave,
         preflight,
         rules,
         skills_enabled,
         skill,
     } = session;
     let config = env.root().join("mcp.json");
-    let servers = if indexed {
-        json!({"tokensave": {"type": "stdio", "command": pilot.tokensave, "args": ["serve"], "env": {
+    let servers = if let Some(tokensave) = tokensave {
+        json!({"tokensave": {"type": "stdio", "command": tokensave, "args": ["serve"], "env": {
             "TOKENSAVE_CAVEMAN_COMPATIBILITY": "0", "ANTHROPIC_API_KEY": "",
             "CLAUDE_CODE_OAUTH_TOKEN": ""
         }}})
@@ -1190,7 +1298,8 @@ const ALLOWED_BUILT_IN_TOOLS: [&str; 1] = ["ToolSearch"];
 /// What one agent session gets besides the task.
 #[derive(Default)]
 struct Session<'a> {
-    indexed: bool,
+    /// The TokenSave program that serves the checkout, if the arm has one.
+    tokensave: Option<&'a Path>,
     preflight: bool,
     rules: Option<&'a str>,
     /// Offers the `Skill` tool. The same in every arm of a run.
@@ -1243,6 +1352,7 @@ fn report(input: &Path) -> PilotResult<Value> {
         Arm::TokensaveGuided,
         Arm::TokensaveCandidate,
         Arm::TokensaveSkill,
+        Arm::TokensavePrevious,
     ] {
         let (errors, trials): (Vec<_>, Vec<_>) = records
             .values()
@@ -1303,6 +1413,11 @@ fn report(input: &Path) -> PilotResult<Value> {
             }
         }
         result["guided_comparisons"] = comparisons.into();
+    }
+    if manifest["previous_release"].is_object() {
+        // The release and the rules text that it installs are the only difference.
+        let (pairs, summary) = compare(&records, Arm::TokensavePrevious, Arm::TokensaveGuided);
+        result["release_comparison"] = json!({"complete_pairs": pairs, "paired_summary": summary});
     }
     if manifest["skill"].is_object() {
         // Against `tokensave`, the skill is the only difference.
@@ -1679,6 +1794,7 @@ mod tests {
             guided: false,
             compare_rules: None,
             skill: None,
+            previous_tokensave: None,
             arms: None,
             repetitions: 3,
             seed: 948,
@@ -1755,6 +1871,15 @@ mod tests {
         options.arms = Some(arms.into());
         assert!(options.schedule().is_err(), "the arm needs a skill");
         options.arms = None;
+        options.previous_tokensave = Some("tokensave".into());
+        let (schedule, _) = options.schedule().unwrap();
+        let first: std::collections::BTreeSet<_> = schedule
+            .chunks_exact(3)
+            .map(|trials| trials[0].arm)
+            .collect();
+        let releases = [Arm::Baseline, Arm::TokensaveGuided, Arm::TokensavePrevious];
+        assert_eq!(first, releases.into(), "each arm takes each position");
+        options.previous_tokensave = None;
         options.trial_budget_cents = Some(10);
         let resolved = options.resolve();
         assert_eq!(resolved.trial_budget_cents, Some(10));
@@ -2123,6 +2248,10 @@ mod tests {
         }
         // The candidate arm needs a rules file, which only `--compare-rules` takes.
         assert!(parse_plan(&["--arms", "baseline,tokensave_candidate"]).is_err());
+        // The same holds for the previous release and `--previous-tokensave`.
+        assert!(parse_plan(&["--arms", "baseline,tokensave_previous"]).is_err());
+        assert!(parse_plan(&["--previous-tokensave", "old"]).is_ok());
+        assert!(parse_plan(&["--previous-tokensave", "old", "--guided"]).is_err());
         assert!(parse_plan(&["--guided", "--arms", "baseline,tokensave"]).is_err());
         assert!(parse_plan(&["--compare-rules", "f", "--arms", "baseline,tokensave"]).is_err());
     }

@@ -11,6 +11,10 @@ No benchmark release has been tagged yet. The changes below are on `main`.
 
 ### Changed
 
+- **Agent pilot release comparison.** `agent run --previous-tokensave BINARY` runs a candidate
+  release, the previous one and native tools. `agent releases` compares published release runs
+  with cost thresholds from the variation in earlier runs, in `RELEASES.md`. CI shows the page
+  and checks that the generated pages match the records. It never starts a paid run (Refs #3).
 - **Agent pilot test-writing calibration.** `ripgrep-sibling-root-test` (#82) passed 0 of 4
   calibration trials, so it is removed again. Its records are published (Refs #3).
 - **Agent pilot skill run.** Publish 20 repetitions of the caller search with TokenSave's Claude

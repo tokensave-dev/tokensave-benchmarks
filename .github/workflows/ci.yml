@@ -118,6 +118,17 @@ jobs:
         run: cargo build --locked --bin tokensave-bench
       - name: Run the library tests on the published pins
         run: cargo test --locked --lib
+      # Reads committed records only. Agent runs cost money, so a person starts
+      # them. No workflow here has a model login, and none may call `agent run`.
+      - name: Report agent results and release comparisons
+        run: |
+          pilot=benchmarks/agent-pilot
+          for page in summary:RESULTS trajectories:TRAJECTORIES releases:RELEASES; do
+            ./target/debug/tokensave-bench agent "${page%%:*}" --runs "$pilot/runs.json" \
+              > "$RUNNER_TEMP/page.md"
+            diff -u "$pilot/${page##*:}.md" "$RUNNER_TEMP/page.md"
+          done
+          cat "$pilot/RELEASES.md" >> "$GITHUB_STEP_SUMMARY"
 
   process-cleanup-macos:
     # Child processes are stopped through Unix process groups. The other jobs
