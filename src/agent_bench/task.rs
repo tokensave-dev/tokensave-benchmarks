@@ -30,6 +30,7 @@ pub(super) enum TaskId {
     /// Implement a small parser feature in a second unrelated repository.
     /// The change is local, so a code graph has no obvious advantage.
     RipgrepPosixClasses,
+    /// Write a regression test for a fixed bug. The public API reaches the private fix
     RipgrepSiblingRootTest,
 }
 
