@@ -39,7 +39,7 @@
     "symbols": [
       {"id": "partial-class-main-part", "name": "ParameterBinder", "kind": "class", "file": "src/Mvc/Mvc.Core/src/ModelBinding/ParameterBinder.cs", "line": 15, "expected": true},
       {"id": "partial-class-other-part", "name": "ParameterBinder", "kind": "class", "file": "src/Mvc/Mvc.Core/src/ModelBinding/ParameterBinder.Log.cs", "line": 11, "expected": true},
-      {"id": "nested-partial-class", "name": "Log", "kind": "class", "file": "src/Mvc/Mvc.Core/src/ModelBinding/ParameterBinder.Log.cs", "line": 13, "expected": true},
+      {"id": "nested-partial-class", "name": "Log", "kind": "inner_class", "file": "src/Mvc/Mvc.Core/src/ModelBinding/ParameterBinder.Log.cs", "line": 13, "expected": true},
       {"id": "partial-method-without-body", "name": "AttemptingToBindParameter", "kind": "method", "file": "src/Mvc/Mvc.Core/src/ModelBinding/ParameterBinder.Log.cs", "line": 56, "expected": true}
     ],
     "edges": [
@@ -165,7 +165,7 @@
     ],
     "symbols": [
       {"id": "record-struct", "name": "ClosureDebugInfo", "file": "src/Compilers/Core/Portable/CodeGen/ClosureDebugInfo.cs", "line": 16, "expected": true},
-      {"id": "method-in-extension-block", "name": "IsPathFullyQualified", "kind": "method", "file": "src/Compilers/Core/Portable/InternalUtilities/PathExtensions.cs", "line": 19, "expected": true},
+      {"id": "method-in-extension-block", "name": "IsPathFullyQualified", "file": "src/Compilers/Core/Portable/InternalUtilities/PathExtensions.cs", "line": 19, "expected": true},
       {"id": "local-function", "name": "bindExpressionInternal", "file": "src/Compilers/CSharp/Portable/Binder/Binder_Expressions.cs", "line": 633, "expected": true},
       {"id": "static-local-function", "name": "isStackallocTargetTyped", "file": "src/Compilers/CSharp/Portable/Binder/Binder_Expressions.cs", "line": 4735, "expected": true},
       {"id": "local-function-not-its-method", "name": "BindExpressionInternal", "kind": "method", "file": "src/Compilers/CSharp/Portable/Binder/Binder_Expressions.cs", "line": 617, "expected": true}
