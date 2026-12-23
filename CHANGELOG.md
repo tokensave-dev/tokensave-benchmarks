@@ -11,6 +11,11 @@ No benchmark release has been tagged yet. The changes below are on `main`.
 
 ### Changed
 
+- **Agent pilot release run.** Publish 20 repetitions of the caller search with 8.0.0-rc.7,
+  rc.5 and native tools. The cost comparison of the releases is inconclusive. Both releases cost
+  less than native tools but passed less often, mostly because of one wrong call link that
+  `tokensave-core` 0.1.11 fixes. Two reports of 2026-12-23 now say that their TokenSave build has
+  that fix (Refs #3).
 - **Agent pilot release comparison.** `agent run --previous-tokensave BINARY` runs a candidate
   release, the previous one and native tools. `agent releases` compares published release runs
   with cost thresholds from the variation in earlier runs, in `RELEASES.md`. CI shows the page

@@ -55,8 +55,10 @@ Nothing changed between the two runs.
 - **Runner:** `a73a571` (#80), debug build. `build` in the records describes the runner
 - **Skill:** tokensave-dev/tokensave-plugins#31 at `c5384fea700f`, SHA-256
   `c0f6f29136b8978e661e5c63ae21aaf7ad9e3377e2282d98b08c0cfa19508e71`
-- **TokenSave under test:** `tokensave 8.0.0-rc.6`, SHA-256
-  `5b270c273338e34dfbe0e25fa7df57fee3f64feaae7ffe9611e6b0203843d53c`
+- **TokenSave under test:** the binary of the
+  [isolated caller-search run](../2026-12-21-helix-home-path-callers-isolated-20), SHA-256
+  `5b270c273338e34dfbe0e25fa7df57fee3f64feaae7ffe9611e6b0203843d53c`. It is `tokensave 8.0.0-rc.6`
+  plus a backport of tokensave-core#113, not the published build
 - **Claude Code** 2.1.354, seed 948, 30 turns, isolated home, token login
 - **Charged against the limits,** including the preflights: $4.17 of $13.42, and $0.46 of $1.54 for
   the calibration

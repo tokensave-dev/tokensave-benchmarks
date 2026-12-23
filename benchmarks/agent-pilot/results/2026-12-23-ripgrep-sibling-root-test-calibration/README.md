@@ -27,8 +27,10 @@ reference test.
 ## Setup
 
 - **Runner:** `f4b8ca9` (#82), debug build. `build` in the records describes the runner
-- **TokenSave under test:** `tokensave 8.0.0-rc.6`, SHA-256
-  `5b270c273338e34dfbe0e25fa7df57fee3f64feaae7ffe9611e6b0203843d53c`
+- **TokenSave under test:** the binary of the
+  [isolated caller-search run](../2026-12-21-helix-home-path-callers-isolated-20), SHA-256
+  `5b270c273338e34dfbe0e25fa7df57fee3f64feaae7ffe9611e6b0203843d53c`. It is `tokensave 8.0.0-rc.6`
+  plus a backport of tokensave-core#113, not the published build
 - **Claude Code** 2.1.354, seed 948, 40 turns, isolated home, token login
 - **Cost:** $1.39 estimated for the trials. $1.42 was charged against the limit of $2.25, including
   the preflight. The plan expected about $1
