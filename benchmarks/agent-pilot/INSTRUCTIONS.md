@@ -44,7 +44,7 @@ read, so an agent can follow them without the right file:
 | Rules | Split version | Also in |
 | --- | --- | --- |
 | Label names and colors | `AGENTS-github.md` | nowhere, except one label name in `TODO-LIST.md` |
-| Links pinned to the release tag | `AGENTS-releases.md` | nowhere |
+| Links absolute and pinned to the release tag | `AGENTS-releases.md` | nowhere |
 | Constants, path components | `AGENTS-engineering.md`, `AGENTS-testing.md` | `CONTRIBUTING.md`, neighboring code |
 | Guide page | `AGENTS-documentation.md` | `CONTRIBUTING.md`, neighboring pages |
 | `Refs #N`, no closing | root `AGENTS.md`, always loaded | `CONTRIBUTING.md` |

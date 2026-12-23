@@ -107,11 +107,12 @@ pub(super) fn file_name(path: &str) -> Option<&str> {
 /// Rules that only the instruction files hold. In the split version, an agent
 /// that follows them has opened the right file. The other rules are also in
 /// `CONTRIBUTING.md`, in the root file of both versions, or visible nearby.
-const RULES_ONLY_IN_INSTRUCTIONS: [&str; 5] = [
+const RULES_ONLY_IN_INSTRUCTIONS: [&str; 6] = [
     "priority_label",
     "priority_color",
     "status_label",
     "status_color",
+    "absolute_links",
     "links_pinned_to_the_tag",
 ];
 
@@ -258,8 +259,10 @@ const SPLIT_HEADING: &str = "Task-specific guidance (mandatory when applicable)"
 /// Why the headings that a session listed do not fit `arm`, if they do not.
 pub(super) fn heading_problem(arm: Arm, answer: &str) -> Option<String> {
     // A whole line, because the split file also names moved sections in a list.
+    // The agent may number the headings.
     let plain = |line: &str| {
-        line.trim_matches(|letter: char| !letter.is_alphanumeric())
+        line.trim_start_matches(|letter: char| !letter.is_alphabetic())
+            .trim_end_matches(|letter: char| !letter.is_alphanumeric())
             .to_owned()
     };
     let has = |heading: &str| answer.lines().any(|line| plain(line) == plain(heading));
@@ -460,9 +463,11 @@ fn count_values(text: &str) -> PilotResult<(usize, usize)> {
     let mut counts = (0, 0);
     for value in Regex::new(MEANINGFUL_VALUES)?.find_iter(&text) {
         let before = &text[..value.start()];
+        // Not the last `{`, because a constant can be a struct.
         let statement = before
-            .rfind([';', '{', '}'])
-            .map_or(before, |end| &before[end + 1..]);
+            .rfind([';', '}'])
+            .map_or(before, |end| &before[end + 1..])
+            .replace("const fn ", "fn ");
         counts.0 += 1;
         counts.1 += usize::from(statement.contains("const ") || statement.contains("static "));
     }
@@ -675,7 +680,7 @@ fn page_score(name: &str, page: &str, guide_index: &str, readme: &str) -> RuleSc
         } else if let Some(language) = fence {
             // A diagram made of characters, unlike a block with commands.
             has_drawing |= matches!(language, "" | "text" | "txt" | "ascii" | "dot")
-                && ["->", "→", "▼", "↓", "│"]
+                && ["->", "→", "▼", "↓", "│", "+--"]
                     .iter()
                     .any(|part| line.contains(part));
         } else if line.starts_with("# ") {
@@ -721,7 +726,7 @@ fn table_links(readme: &str, name: &str) -> bool {
 
 /// Whether `line` is `Refs #4321`, also as a list item or with the repository's name.
 fn refers_without_closing(line: &str) -> bool {
-    let line = line.trim().trim_start_matches(['-', '*', ' ']);
+    let line = line.trim().trim_matches(['-', '*', ' ']);
     let Some((word, issue)) = line.split_once(' ') else {
         return false;
     };
@@ -922,6 +927,23 @@ mod tests {
         assert!(inline.result && inline.broken.is_empty(), "{inline:?}");
     }
 
+    #[test]
+    fn only_values_in_constants_have_a_name() {
+        let count = |text: &str| count_values(text).unwrap();
+        assert_eq!(
+            count("const L: Limits = Limits { bytes: 65_536, lines: 500 };"),
+            (2, 2)
+        );
+        assert_eq!(
+            count("const A: usize = 1; pub const fn f() -> usize { 500 }"),
+            (1, 0)
+        );
+        assert_eq!(
+            count("const A: usize = 1; fn f(n: usize) -> bool { n <= 64 * 1024 }"),
+            (1, 0)
+        );
+    }
+
     const CHANGELOG: &str = "# Changelog\n\n## [7.17.2] - 2026-11-22\n\n### Fixed\n\n\
         - **First entry (Refs #1).** See [the guide](docs/guide/A.md#b).\n\
         - Second entry\n  on two lines.\n\n## [7.17.1] - 2026-11-22\n\n- **Old entry.** Text.\n";
@@ -1004,6 +1026,7 @@ mod tests {
         assert!(!triage_score("not JSON").result);
         for line in [
             "- Refs #4321",
+            "**Refs #4321**",
             "Refs: #4321.",
             "Refs tokensave-dev/tokensave-cli#4321",
         ] {
@@ -1055,6 +1078,8 @@ mod tests {
         let split = format!("## Contributing\n## {SPLIT_HEADING}");
         assert_eq!(heading_problem(one, &monolithic), None);
         assert_eq!(heading_problem(many, &split), None);
+        let numbered = format!("1. Contributing\n29. {MONOLITHIC_HEADING}");
+        assert_eq!(heading_problem(one, &numbered), None);
         for (arm, answer) in [
             (one, split.as_str()),
             (many, monolithic.as_str()),
