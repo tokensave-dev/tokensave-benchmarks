@@ -1,0 +1,223 @@
+{
+  "tokio": {
+    "url": "https://github.com/tokio-rs/tokio.git",
+    "commit": "c0187b1b035d88c25f42d1fc3e60011791ad8196",
+    "queries": [
+      {
+        "id": "cross-crate-function-definition",
+        "tool": "tokensave_search",
+        "args": {"query": "sleep_until", "path_include": ["tokio/src/time/sleep.rs"], "limit": 5},
+        "grep": "pub fn sleep_until\\(",
+        "grep_paths": ["tokio/src/time/sleep.rs"],
+        "grep_expected": ["sleep\\.rs:62:"],
+        "mcp_expected": ["^tokio/src/time/sleep\\.rs:62(?:-\\d+)?: sleep_until \\(function\\)"]
+      },
+      {
+        "id": "macro-wrapped-function-definition",
+        "tool": "tokensave_search",
+        "args": {"query": "spawn", "path_include": ["tokio/src/task/spawn.rs"], "limit": 10},
+        "grep": "pub fn spawn<F>",
+        "grep_paths": ["tokio/src/task/spawn.rs"],
+        "grep_expected": ["spawn\\.rs:174:"],
+        "mcp_expected": ["^tokio/src/task/spawn\\.rs:17[34](?:-\\d+)?: spawn \\(function\\)"]
+      },
+      {
+        "id": "cross-crate-method-callers",
+        "tool": "tokensave_callers",
+        "args": {"symbol": "poll_next_line", "limit": 20},
+        "grep": "\\.poll_next_line\\(cx\\)",
+        "grep_paths": ["tokio-stream/src/wrappers/lines.rs"],
+        "grep_expected": ["lines\\.rs:62:"],
+        "mcp_subject": {"file": "tokio/src/io/util/lines.rs"},
+        "mcp_records": [{"file": "tokio-stream/src/wrappers/lines.rs", "name": "poll_next", "kind": "method"}]
+      },
+      {
+        "id": "reexported-import-callees",
+        "tool": "tokensave_callees",
+        "args": {"symbol": "poll_next", "max_depth": 1, "limit": 100, "max_matches": 20, "path_include": ["stream_ext/chunks_timeout.rs"]},
+        "grep": "Some\\(sleep\\(\\*me\\.duration\\)\\)",
+        "grep_paths": ["tokio-stream/src/stream_ext/chunks_timeout.rs"],
+        "grep_expected": ["chunks_timeout\\.rs:55:"],
+        "mcp_subject": {"file": "tokio-stream/src/stream_ext/chunks_timeout.rs"},
+        "mcp_records": [{"file": "tokio/src/time/sleep.rs", "name": "sleep"}],
+        "mcp_forbidden": [{"file": "tokio/tests/time_alt.rs", "name": "sleep"}]
+      }
+    ],
+    "symbols": [
+      {"id": "plain-function", "name": "sleep", "kind": "function", "file": "tokio/src/time/sleep.rs", "line": 123, "expected": true},
+      {"id": "function-in-item-macro", "name": "spawn", "kind": "function", "file": "tokio/src/task/spawn.rs", "line": 174, "expected": true},
+      {"id": "struct-in-item-macro", "name": "Peekable", "kind": "struct", "file": "tokio-stream/src/stream_ext/peekable.rs", "line": 12, "expected": true},
+      {"id": "method-in-item-macro", "name": "timeout", "kind": "method", "file": "tokio-util/src/future.rs", "line": 30, "expected": true},
+      {"id": "binary-main", "name": "main", "kind": "function", "file": "examples/hello_world.rs", "line": 20, "expected": true},
+      {"id": "doc-comment-example-is-not-a-symbol", "name": "spawn", "kind": "method", "file": "tokio/src/task/local.rs", "line": 184, "expected": false}
+    ],
+    "edges": [
+      {"id": "import-through-reexport", "source": ["tokio-stream/src/stream_ext/chunks_timeout.rs", "poll_next"], "source_line": 48, "target": ["tokio/src/time/sleep.rs", "sleep"], "target_line": 123, "kind": "calls", "expected": true},
+      {
+        "id": "import-does-not-reach-test-function",
+        "source": ["tokio-stream/src/stream_ext/chunks_timeout.rs", "poll_next"],
+        "source_line": 48,
+        "target": ["tokio/tests/time_alt.rs", "sleep"],
+        "target_line": 53,
+        "kind": "calls",
+        "expected": false
+      },
+      {"id": "crate-root-reexport", "source": ["tokio-util/src/task/join_queue.rs", "spawn"], "source_line": 64, "target": ["tokio/src/task/spawn.rs", "spawn"], "target_line": 174, "kind": "calls", "expected": true},
+      {"id": "module-path-reexport", "source": ["tokio-util/src/task/task_tracker.rs", "spawn"], "source_line": 381, "target": ["tokio/src/task/spawn.rs", "spawn"], "target_line": 174, "kind": "calls", "expected": true},
+      {"id": "other-crate-same-name", "source": ["tokio-util/src/task/join_queue.rs", "spawn"], "source_line": 64, "target": ["tokio-test/src/task.rs", "spawn"], "target_line": 42, "kind": "calls", "expected": false},
+      {"id": "aliased-module-constructor", "source": ["tokio-test/src/lib.rs", "block_on"], "source_line": 27, "target": ["tokio/src/runtime/builder.rs", "new_current_thread"], "target_line": 278, "kind": "calls", "expected": true},
+      {"id": "cross-crate-method", "source": ["tokio-stream/src/wrappers/lines.rs", "poll_next"], "source_line": 59, "target": ["tokio/src/io/util/lines.rs", "poll_next_line"], "target_line": 114, "kind": "calls", "expected": true},
+      {"id": "method-on-local-value", "source": ["tokio-util/src/task/join_queue.rs", "from_iter"], "source_line": 408, "target": ["tokio-util/src/task/join_queue.rs", "spawn"], "target_line": 64, "kind": "calls", "expected": true},
+      {
+        "id": "integer-method-is-not-instant-method",
+        "source": ["tokio-stream/src/stream_ext/peekable.rs", "size_hint"],
+        "source_line": 78,
+        "target": ["tokio/src/time/instant.rs", "checked_add"],
+        "target_line": 133,
+        "kind": "calls",
+        "expected": false
+      },
+      {"id": "trait-implementation", "source": ["tokio-test/src/io.rs", "Mock"], "source_line": 359, "target": ["tokio/src/io/async_read.rs", "AsyncRead"], "kind": "implements", "expected": true},
+      {"id": "trait-not-implemented", "source": ["tokio-test/src/io.rs", "Mock"], "source_line": 359, "target": ["tokio/src/io/async_buf_read.rs", "AsyncBufRead"], "kind": "implements", "expected": false},
+      {"id": "macro-call-is-not-method-call", "source": ["tokio-util/src/codec/framed_impl.rs", "poll_next"], "source_line": 125, "target": ["tokio/src/runtime/dump.rs", "trace"], "target_line": 334, "kind": "calls", "expected": false},
+      {
+        "id": "macro-quoted-tokens-are-not-calls",
+        "source": ["tokio-macros/src/entry.rs", "parse_knobs"],
+        "source_line": 440,
+        "target": ["tokio/src/runtime/builder.rs", "new_multi_thread"],
+        "target_line": 293,
+        "kind": "calls",
+        "expected": false
+      }
+    ]
+  },
+  "rust-library": {
+    "url": "https://github.com/rust-lang/rust.git",
+    "commit": "d86925bfe1319e9ebbc307d00853e12f38dd7103",
+    "paths": [
+      "library"
+    ],
+    "queries": [
+      {
+        "id": "generic-function-definition",
+        "tool": "tokensave_search",
+        "args": {"query": "needs_drop", "path_include": ["core/src/mem/mod.rs"], "limit": 5},
+        "grep": "pub const fn needs_drop<",
+        "grep_paths": ["library/core/src/mem/mod.rs"],
+        "grep_expected": ["mod\\.rs:706:"],
+        "mcp_expected": ["^library/core/src/mem/mod\\.rs:\\d+(?:-\\d+)?: needs_drop \\(function\\)"]
+      },
+      {
+        "id": "reexported-module-callees",
+        "tool": "tokensave_callees",
+        "args": {"symbol": "update_hook", "max_depth": 1, "limit": 40},
+        "grep": "mem::take\\(&mut \\*hook\\)",
+        "grep_paths": ["library/std/src/panicking.rs"],
+        "grep_expected": ["panicking\\.rs:241:"],
+        "mcp_subject": {"file": "library/std/src/panicking.rs"},
+        "mcp_records": [{"file": "library/core/src/mem/mod.rs", "name": "take"}],
+        "mcp_forbidden": [{"file": "library/std/src/sys/sync/once_box.rs", "name": "take"}]
+      },
+      {
+        "id": "same-name-function-callees",
+        "tool": "tokensave_callees",
+        "args": {"symbol": "push", "max_depth": 1, "limit": 40, "max_matches": 20, "path_include": ["sync/unsafe_list.rs"]},
+        "grep": "ptr::replace\\(",
+        "grep_paths": ["library/std/src/sys/sync/unsafe_list.rs"],
+        "grep_expected": ["unsafe_list\\.rs:197:"],
+        "mcp_subject": {"file": "library/std/src/sys/sync/unsafe_list.rs"},
+        "mcp_records": [{"file": "library/core/src/ptr/mod.rs", "name": "replace"}],
+        "mcp_forbidden": [{"file": "library/core/src/mem/mod.rs", "name": "replace"}]
+      }
+    ],
+    "symbols": [
+      {"id": "generic-function", "name": "replace", "kind": "function", "file": "library/core/src/mem/mod.rs", "line": 963, "expected": true},
+      {"id": "const-trait-bound-function", "name": "take", "kind": "function", "file": "library/core/src/mem/mod.rs", "line": 896, "expected": true},
+      {"id": "trait", "name": "Debug", "kind": "trait", "file": "library/core/src/fmt/mod.rs", "line": 1120, "expected": true},
+      {"id": "binary-function", "name": "exec_cargo_with_args", "kind": "function", "file": "library/compiler-builtins/crates/symcheck/src/main.rs", "line": 361, "expected": true},
+      {"id": "doc-comment-example-is-not-a-symbol", "name": "drop", "kind": "function", "file": "library/core/src/mem/mod.rs", "line": 992, "expected": false}
+    ],
+    "edges": [
+      {"id": "reexported-module-replace", "source": ["library/std/src/sync/poison/mutex.rs", "replace"], "source_line": 468, "target": ["library/core/src/mem/mod.rs", "replace"], "target_line": 963, "kind": "calls", "expected": true},
+      {
+        "id": "reexported-module-replace-not-ptr",
+        "source": ["library/std/src/sync/poison/mutex.rs", "replace"],
+        "source_line": 468,
+        "target": ["library/core/src/ptr/mod.rs", "replace"],
+        "target_line": 1587,
+        "kind": "calls",
+        "expected": false
+      },
+      {"id": "reexported-module-take", "source": ["library/std/src/panicking.rs", "update_hook"], "source_line": 229, "target": ["library/core/src/mem/mod.rs", "take"], "target_line": 896, "kind": "calls", "expected": true},
+      {
+        "id": "reexported-module-take-not-method",
+        "source": ["library/std/src/panicking.rs", "update_hook"],
+        "source_line": 229,
+        "target": ["library/std/src/sys/sync/once_box.rs", "take"],
+        "target_line": 56,
+        "kind": "calls",
+        "expected": false
+      },
+      {"id": "reexported-function-import", "source": ["library/std/src/sys/sync/once_box.rs", "take"], "source_line": 56, "target": ["library/core/src/mem/mod.rs", "replace"], "target_line": 963, "kind": "calls", "expected": true},
+      {"id": "same-name-in-ptr-module", "source": ["library/std/src/sys/sync/unsafe_list.rs", "push"], "source_line": 176, "target": ["library/core/src/ptr/mod.rs", "replace"], "target_line": 1587, "kind": "calls", "expected": true},
+      {"id": "same-name-in-mem-module", "source": ["library/std/src/sys/sync/unsafe_list.rs", "push"], "source_line": 176, "target": ["library/core/src/mem/mod.rs", "replace"], "target_line": 963, "kind": "calls", "expected": false},
+      {"id": "self-method", "source": ["library/std/src/sync/poison/mutex.rs", "set"], "source_line": 430, "target": ["library/std/src/sync/poison/mutex.rs", "replace"], "target_line": 468, "kind": "calls", "expected": true},
+      {
+        "id": "self-method-not-sibling-type",
+        "source": ["library/std/src/sync/poison/mutex.rs", "set"],
+        "source_line": 430,
+        "target": ["library/std/src/sync/nonpoison/mutex.rs", "replace"],
+        "target_line": 267,
+        "kind": "calls",
+        "expected": false
+      },
+      {
+        "id": "trait-impl-method-calls-inherent",
+        "source": ["library/std/src/sys/sync/once_box.rs", "drop"],
+        "source_line": 80,
+        "target": ["library/std/src/sys/sync/once_box.rs", "take"],
+        "target_line": 56,
+        "kind": "calls",
+        "expected": true
+      },
+      {"id": "inherent-method-is-not-option-take", "source": ["library/std/src/sys/sync/once_box.rs", "drop"], "source_line": 80, "target": ["library/core/src/option.rs", "take"], "target_line": 1902, "kind": "calls", "expected": false},
+      {"id": "cross-crate-slice-method", "source": ["library/std/src/sys/env/unix.rs", "getenv"], "source_line": 112, "target": ["library/alloc/src/slice.rs", "to_vec"], "target_line": 372, "kind": "calls", "expected": true},
+      {
+        "id": "binary-calls-library",
+        "source": ["library/compiler-builtins/crates/symcheck/src/main.rs", "exec_cargo_with_args"],
+        "source_line": 361,
+        "target": ["library/std/src/process.rs", "new"],
+        "target_line": 702,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "iterator-any-is-not-simd-mask-any",
+        "source": ["library/compiler-builtins/crates/symcheck/src/main.rs", "exec_cargo_with_args"],
+        "source_line": 361,
+        "target": ["library/portable-simd/crates/core_simd/src/masks.rs", "any"],
+        "target_line": 284,
+        "kind": "calls",
+        "expected": false
+      },
+      {
+        "id": "trait-implementation",
+        "source": ["library/std/src/thread/join_handle.rs", "JoinHandle<T>"],
+        "source_line": 182,
+        "target": ["library/core/src/fmt/mod.rs", "Debug"],
+        "target_line": 1120,
+        "kind": "implements",
+        "expected": true
+      },
+      {
+        "id": "trait-not-implemented",
+        "source": ["library/std/src/thread/join_handle.rs", "JoinHandle<T>"],
+        "source_line": 182,
+        "target": ["library/core/src/fmt/mod.rs", "Display"],
+        "target_line": 1254,
+        "kind": "implements",
+        "expected": false
+      }
+    ]
+  }
+}

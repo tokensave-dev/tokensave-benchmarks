@@ -2,7 +2,7 @@ use super::*;
 
 #[test]
 fn embedded_fixtures_have_exact_pins_unique_cases_and_valid_patterns() {
-    for language in [Language::Abap, Language::Java] {
+    for language in [Language::Abap, Language::Java, Language::Rust] {
         let corpus: Map<String, Value> = serde_json::from_slice(language.corpus()).unwrap();
         for repository in corpus.values() {
             let spec: Repository = serde_json::from_value(repository.clone()).unwrap();
@@ -24,6 +24,15 @@ fn embedded_fixtures_have_exact_pins_unique_cases_and_valid_patterns() {
             }
         }
     }
+}
+
+#[test]
+fn corpus_paths_select_whole_directories() {
+    let paths = ["library".to_owned()];
+    assert!(is_selected("library/core/src/lib.rs", &paths));
+    assert!(!is_selected("library-extra/src/lib.rs", &paths));
+    assert!(!is_selected("compiler/library/lib.rs", &paths));
+    assert!(is_selected("compiler/lib.rs", &[]));
 }
 
 #[test]
