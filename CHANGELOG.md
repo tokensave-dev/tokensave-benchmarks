@@ -11,6 +11,10 @@ No benchmark release has been tagged yet. The changes below are on `main`.
 
 ### Changed
 
+- **Agent instruction file pilot.** Publish five trials per task of one `AGENTS.md` against split
+  files. Split files cost about half as much in two short tasks, and no difference is shown in a
+  longer one. Only 2 of 20 agents opened the file for their task, and those that did not open it in
+  the triage task broke its label rules. The comparison uses Claude Code only (Refs #26).
 - **Agent pilot release run.** Publish 20 repetitions of the caller search with 8.0.0-rc.7,
   rc.5 and native tools. The cost comparison of the releases is inconclusive. Both releases cost
   less than native tools but passed less often, mostly because of one wrong call link that

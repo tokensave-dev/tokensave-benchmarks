@@ -97,6 +97,10 @@ Too few trials for most questions. The columns are the same.
 | `undecided-calls` | Haiku 4.5 | [2026-12-20-undecided-calls](results/2026-12-20-undecided-calls) | TokenSave vs Baseline | 5 | 2 vs 2 | 1.000 | 1.000 | 1.33 (0.63 to 2.83) | no difference shown | 1.51 (0.61 to 3.76) | n/a | n/a |
 | `undecided-calls` | Haiku 4.5 | [2026-12-20-undecided-calls](results/2026-12-20-undecided-calls) | Guided vs Baseline | 5 | 4 vs 2 | 0.524 | 0.625 | 1.06 (0.59 to 1.88) | no difference shown | 1.13 (0.53 to 2.43) | n/a | n/a |
 | `build-lock-package-fields` | Haiku 4.5 | [2026-12-20](results/2026-12-20) | TokenSave vs Baseline | 3 | 2 vs 0 | 0.400 | 0.500 | n/a | n/a | n/a | n/a | n/a |
+| `instructions-guide-page` | Haiku 4.5 | [2026-12-24-instructions](results/2026-12-24-instructions), `guide-page` | Split instructions vs One instruction file | 5 | 5 vs 5 | 1.000 | 1.000 | 0.88 (0.72 to 1.08) | no difference shown | 0.92 (0.66 to 1.29) | 1.06 (0.81 to 1.39) | 1.06 (0.81 to 1.39) |
+| `instructions-issue-triage` | Haiku 4.5 | [2026-12-24-instructions](results/2026-12-24-instructions), `issue-triage` | Split instructions vs One instruction file | 5 | 5 vs 5 | 1.000 | 1.000 | 0.59 (0.44 to 0.81) | lower | 0.67 (0.36 to 1.25) | 1.16 (0.91 to 1.48) | 1.16 (0.91 to 1.48) |
+| `instructions-module` | Haiku 4.5 | [2026-12-24-instructions](results/2026-12-24-instructions), `module` | Split instructions vs One instruction file | 5 | 5 vs 5 | 1.000 | 1.000 | 0.48 (0.41 to 0.55) | lower | 0.63 (0.39 to 1.03) | 1.13 (0.69 to 1.84) | 1.13 (0.69 to 1.84) |
+| `instructions-release-page` | Haiku 4.5 | [2026-12-24-instructions](results/2026-12-24-instructions), `release-page` | Split instructions vs One instruction file | 4 (1 left out) | 4 vs 4 | 1.000 | 1.000 | n/a | n/a | n/a | n/a | n/a |
 
 ### Pilots: outcomes and metrics per arm
 
@@ -120,6 +124,14 @@ Too few trials for most questions. The columns are the same.
 | `undecided-calls` | Haiku 4.5 | [2026-12-20-undecided-calls](results/2026-12-20-undecided-calls) | Guided | 4 of 5 | 1 `check_failed`, 4 `pass` | 1 of 5 | $1.293 | $0.323 | 985,601 | 30.0 | 26.0 | 78.1 |
 | `build-lock-package-fields` | Haiku 4.5 | [2026-12-20](results/2026-12-20) | Baseline | 0 of 3 | 2 `check_failed`, 1 `grader_compile_failed` | n/a | $0.179 | n/a | 35,233 | 3.0 | 1.0 | n/a |
 | `build-lock-package-fields` | Haiku 4.5 | [2026-12-20](results/2026-12-20) | TokenSave | 2 of 3 | 1 `check_failed`, 2 `pass` | 0 of 3 | $0.154 | $0.077 | 41,138 | 3.0 | 1.0 | 31.3 |
+| `instructions-guide-page` | Haiku 4.5 | [2026-12-24-instructions](results/2026-12-24-instructions), `guide-page` | One instruction file | 5 of 5 | 5 `pass` | n/a | $0.653 | $0.131 | 326,337 | 10.0 | 7.0 | 42.3 |
+| `instructions-guide-page` | Haiku 4.5 | [2026-12-24-instructions](results/2026-12-24-instructions), `guide-page` | Split instructions | 5 of 5 | 5 `pass` | n/a | $0.576 | $0.115 | 293,099 | 12.0 | 9.0 | 44.9 |
+| `instructions-issue-triage` | Haiku 4.5 | [2026-12-24-instructions](results/2026-12-24-instructions), `issue-triage` | One instruction file | 5 of 5 | 5 `pass` | n/a | $0.276 | $0.055 | 51,768 | 2.0 | 0.0 | 19.8 |
+| `instructions-issue-triage` | Haiku 4.5 | [2026-12-24-instructions](results/2026-12-24-instructions), `issue-triage` | Split instructions | 5 of 5 | 5 `pass` | n/a | $0.168 | $0.034 | 25,901 | 2.0 | 0.0 | 24.9 |
+| `instructions-module` | Haiku 4.5 | [2026-12-24-instructions](results/2026-12-24-instructions), `module` | One instruction file | 5 of 5 | 5 `pass` | n/a | $0.248 | $0.050 | 50,825 | 2.0 | 0.0 | 9.0 |
+| `instructions-module` | Haiku 4.5 | [2026-12-24-instructions](results/2026-12-24-instructions), `module` | Split instructions | 5 of 5 | 5 `pass` | n/a | $0.119 | $0.024 | 24,764 | 2.0 | 0.0 | 11.4 |
+| `instructions-release-page` | Haiku 4.5 | [2026-12-24-instructions](results/2026-12-24-instructions), `release-page` | One instruction file | 5 of 5 | 5 `pass` | n/a | $0.484 | $0.097 | 235,138 | 8.0 | 6.0 | 23.1 |
+| `instructions-release-page` | Haiku 4.5 | [2026-12-24-instructions](results/2026-12-24-instructions), `release-page` | Split instructions | 4 of 5 | 1 `mcp_treatment_mismatch`, 4 `pass` | n/a | $0.209 | $0.052 | 75,551 | 6.0 | 4.0 | 19.2 |
 
 ## Calibrations
 
@@ -174,6 +186,14 @@ These check a task and its limits. They do not compare the arms.
 | `helix-home-path-callers` | Haiku 4.5 | [2026-12-23-helix-home-path-callers-release-20](results/2026-12-23-helix-home-path-callers-release-20), `calibration` | Baseline | 2 of 2 | 2 `pass` | n/a | $0.192 | $0.096 | 296,694 | 15.5 | 14.5 | 43.1 |
 | `helix-home-path-callers` | Haiku 4.5 | [2026-12-23-helix-home-path-callers-release-20](results/2026-12-23-helix-home-path-callers-release-20), `calibration` | Guided | 1 of 2 | 1 `pass`, 1 `wrong_answer` | 2 of 2 | $0.178 | $0.178 | 176,248 | 11.5 | 1.5 | 21.3 |
 | `helix-home-path-callers` | Haiku 4.5 | [2026-12-23-helix-home-path-callers-release-20](results/2026-12-23-helix-home-path-callers-release-20), `calibration` | Previous release | 1 of 2 | 1 `pass`, 1 `wrong_answer` | 2 of 2 | $0.115 | $0.115 | 75,696 | 5.0 | 1.0 | 15.5 |
+| `instructions-guide-page` | Haiku 4.5 | [2026-12-24-instructions](results/2026-12-24-instructions), `guide-page-calibration` | One instruction file | 2 of 2 | 2 `pass` | n/a | $0.265 | $0.132 | 374,552 | 11.0 | 8.0 | 43.2 |
+| `instructions-guide-page` | Haiku 4.5 | [2026-12-24-instructions](results/2026-12-24-instructions), `guide-page-calibration` | Split instructions | 2 of 2 | 2 `pass` | n/a | $0.213 | $0.106 | 254,524 | 11.0 | 8.0 | 46.7 |
+| `instructions-issue-triage` | Haiku 4.5 | [2026-12-24-instructions](results/2026-12-24-instructions), `issue-triage-calibration` | One instruction file | 2 of 2 | 2 `pass` | n/a | $0.110 | $0.055 | 51,855 | 2.0 | 0.0 | 21.3 |
+| `instructions-issue-triage` | Haiku 4.5 | [2026-12-24-instructions](results/2026-12-24-instructions), `issue-triage-calibration` | Split instructions | 2 of 2 | 2 `pass` | n/a | $0.068 | $0.034 | 33,282 | 2.5 | 0.5 | 27.1 |
+| `instructions-module` | Haiku 4.5 | [2026-12-24-instructions](results/2026-12-24-instructions), `module-calibration` | One instruction file | 2 of 2 | 2 `pass` | n/a | $0.103 | $0.052 | 51,125 | 2.0 | 0.0 | 12.5 |
+| `instructions-module` | Haiku 4.5 | [2026-12-24-instructions](results/2026-12-24-instructions), `module-calibration` | Split instructions | 2 of 2 | 2 `pass` | n/a | $0.046 | $0.023 | 37,004 | 3.0 | 1.0 | 11.0 |
+| `instructions-release-page` | Haiku 4.5 | [2026-12-24-instructions](results/2026-12-24-instructions), `release-page-calibration` | One instruction file | 2 of 2 | 2 `pass` | n/a | $0.218 | $0.109 | 236,311 | 7.0 | 5.0 | 23.0 |
+| `instructions-release-page` | Haiku 4.5 | [2026-12-24-instructions](results/2026-12-24-instructions), `release-page-calibration` | Split instructions | 2 of 2 | 2 `pass` | n/a | $0.082 | $0.041 | 78,586 | 6.5 | 4.5 | 18.0 |
 
 ## Notes on single runs
 
@@ -192,6 +212,7 @@ These check a task and its limits. They do not compare the arms.
 - [2026-12-23-helix-home-path-callers-skill-20](results/2026-12-23-helix-home-path-callers-skill-20): Every arm had the Skill tool, so do not compare the arms with other runs.
 - [2026-12-23-helix-home-path-callers-release-20](results/2026-12-23-helix-home-path-callers-release-20), `calibration`: Uses published release builds. The other runs since 2026-12-21 use rc.6 with a backport of tokensave-core#113, which changes the callers this task asks for.
 - [2026-12-23-helix-home-path-callers-release-20](results/2026-12-23-helix-home-path-callers-release-20): Uses published release builds. The other runs since 2026-12-21 use rc.6 with a backport of tokensave-core#113, which changes the callers this task asks for.
+- [2026-12-24-instructions](results/2026-12-24-instructions), `release-page`: One trial with split files counts as failed because the agent called a TokenSave tool that it did not have. The repository's own instructions name these tools. Its page has the right content and the same relative link as the others.
 
 ## What the records do not hold
 

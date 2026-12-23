@@ -65,6 +65,42 @@ publish anything or reach GitHub.
 `agent report` shows these for each arm. `instructions_comparison` has the paired differences in
 cost, tokens, calls and time, but not in the rules.
 
+## Results of 2026-12-24
+
+Pilot with five trials per version and task, Claude Haiku 4.5 and Claude Code 2.1.354. The cost
+ratio compares split files with the single file. Below 1.00, split files cost less.
+
+| Task | Right results, one file / split | Rules followed, one file / split | Cost ratio (95% interval) |
+| --- | --- | --- | --- |
+| `instructions-module` | 5 of 5 / 5 of 5 | 3 of 15 / 3 of 15 | 0.48 (0.41 to 0.55) |
+| `instructions-issue-triage` | 5 of 5 / 5 of 5 | 30 of 30 / 18 of 30 | 0.59 (0.44 to 0.81) |
+| `instructions-guide-page` | 5 of 5 / 5 of 5 | 20 of 25 / 20 of 25 | 0.88 (0.72 to 1.08), no difference shown |
+| `instructions-release-page` | 5 of 5 / 4 of 5 | 0 of 10 / 0 of 8 | not calculated, see below |
+
+- **Split files start smaller.** The first model call had about 11,400 input tokens instead of
+  24,900. The two tasks with very few calls cost about half as much. In the guide task, which has
+  many calls, no difference is shown.
+- **Agents rarely open the file for their task.** Only 2 of 20 agents with split files did, both in
+  the triage task, although the root file calls this mandatory.
+- **This can cost rules.** In the triage task, the four rules about labels are only in the
+  instruction files. All 5 agents with the single file followed them. With split files, the 2 that
+  opened the file did too, and the 3 that did not open it followed none. They used invented labels or none. With
+  so few trials, 5 of 5 against 2 of 5 can be chance (Fisher's exact test, p = 0.17).
+- **Having a rule in the context is not enough.** All 10 agents with the single file broke the link
+  rules of the release task or the constant rules of the module task. All 5 in the guide task forgot
+  the table in the root `README.md`.
+- **One failed trial.** In the release task, an agent with split files called a TokenSave tool that
+  it did not have, because the repository's instructions name these tools. The runner counts this
+  as failed and calculates no ratio. The mean cost of all five trials was $0.042 with split files
+  and $0.097 with the single file.
+
+I read all 40 outputs. Every rule was graded correctly. The
+[calibration](results/2026-12-24-instructions) with two trials per version looked the same and is not
+part of these numbers. Together the runs cost about $4.80, estimated by Claude Code.
+
+**What this suggests:** splitting saves money in short tasks, but rules that must always hold belong
+in the root file. A larger run or a stronger model could change this.
+
 ## Running it
 
 ```bash
@@ -78,7 +114,8 @@ runner uses `--bare`, which does not load `CLAUDE.md`. Without `--model` they us
 
 ## Limits
 
-- One repository, four small tasks and one agent. Codex is not supported yet.
+- One repository, four small tasks and one agent, Claude Code with Claude
+  Haiku 4.5.
 - The checks show that a result follows a rule, not that the agent read it.
 - The rule about constants is checked with the two limits and the file name of the task, not for all
   code. Test code is not checked.
