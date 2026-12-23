@@ -3331,6 +3331,609 @@
           }
         }
       ]
+    },
+    {
+      "file": "results/2026-12-23-helix-home-path-callers-skill-20/trials.jsonl",
+      "kind": "main",
+      "task": "helix-home-path-callers",
+      "model": "claude-haiku-4-5-20251001",
+      "arms": {
+        "baseline": {
+          "trials": 20,
+          "first_retrieval": {
+            "native": 20
+          },
+          "used_tokensave": {
+            "trials": 0,
+            "passed": 0
+          },
+          "never_used_tokensave": {
+            "trials": 20,
+            "passed": 20
+          },
+          "median_tokensave_calls": 0.0,
+          "median_native_calls": 14.0,
+          "native_calls": 302,
+          "native_repeats": 0,
+          "native_after_tokensave": 0,
+          "native_errors": 19,
+          "tokensave_errors": 0,
+          "unprefixed_calls": 0
+        },
+        "tokensave": {
+          "trials": 20,
+          "first_retrieval": {
+            "tokensave": 19,
+            "native": 1
+          },
+          "used_tokensave": {
+            "trials": 19,
+            "passed": 18
+          },
+          "never_used_tokensave": {
+            "trials": 1,
+            "passed": 1
+          },
+          "median_tokensave_calls": 3.0,
+          "median_native_calls": 1.0,
+          "native_calls": 56,
+          "native_repeats": 0,
+          "native_after_tokensave": 43,
+          "native_errors": 2,
+          "tokensave_errors": 2,
+          "unprefixed_calls": 0
+        },
+        "tokensave_skill": {
+          "trials": 20,
+          "first_retrieval": {
+            "tokensave": 20
+          },
+          "used_tokensave": {
+            "trials": 20,
+            "passed": 18
+          },
+          "never_used_tokensave": {
+            "trials": 0,
+            "passed": 0
+          },
+          "median_tokensave_calls": 3.0,
+          "median_native_calls": 2.0,
+          "native_calls": 65,
+          "native_repeats": 0,
+          "native_after_tokensave": 65,
+          "native_errors": 1,
+          "tokensave_errors": 4,
+          "unprefixed_calls": 0
+        }
+      },
+      "examples": [
+        {
+          "selected_as": [
+            "median_cost"
+          ],
+          "repetition": 13,
+          "reference": {
+            "arm": "baseline",
+            "outcome": "pass",
+            "estimated_cost_usd": 0.08230839999999999,
+            "input_tokens": 262344,
+            "steps": [
+              {
+                "tool": "Glob",
+                "calls": 1,
+                "errors": 0,
+                "repeats": 0
+              },
+              {
+                "tool": "Grep",
+                "calls": 2,
+                "errors": 1,
+                "repeats": 0
+              },
+              {
+                "tool": "Read",
+                "calls": 1,
+                "errors": 0,
+                "repeats": 0
+              },
+              {
+                "tool": "Grep",
+                "calls": 1,
+                "errors": 0,
+                "repeats": 0
+              },
+              {
+                "tool": "Read",
+                "calls": 7,
+                "errors": 0,
+                "repeats": 0
+              },
+              {
+                "tool": "Grep",
+                "calls": 1,
+                "errors": 0,
+                "repeats": 0
+              }
+            ]
+          },
+          "treatment": {
+            "arm": "tokensave",
+            "outcome": "pass",
+            "estimated_cost_usd": 0.0413266,
+            "input_tokens": 73426,
+            "steps": [
+              {
+                "tool": "mcp__tokensave__tokensave_context",
+                "calls": 1,
+                "errors": 0,
+                "repeats": 0
+              },
+              {
+                "tool": "mcp__tokensave__tokensave_search",
+                "calls": 2,
+                "errors": 0,
+                "repeats": 0
+              },
+              {
+                "tool": "Read",
+                "calls": 1,
+                "errors": 0,
+                "repeats": 0
+              },
+              {
+                "tool": "mcp__tokensave__tokensave_callers",
+                "calls": 1,
+                "errors": 0,
+                "repeats": 0
+              }
+            ]
+          }
+        },
+        {
+          "selected_as": [
+            "only_reference_passed"
+          ],
+          "repetition": 3,
+          "reference": {
+            "arm": "baseline",
+            "outcome": "pass",
+            "estimated_cost_usd": 0.096012,
+            "input_tokens": 323479,
+            "steps": [
+              {
+                "tool": "Glob",
+                "calls": 1,
+                "errors": 0,
+                "repeats": 0
+              },
+              {
+                "tool": "Grep",
+                "calls": 3,
+                "errors": 1,
+                "repeats": 0
+              },
+              {
+                "tool": "Read",
+                "calls": 1,
+                "errors": 0,
+                "repeats": 0
+              },
+              {
+                "tool": "Grep",
+                "calls": 1,
+                "errors": 0,
+                "repeats": 0
+              },
+              {
+                "tool": "Read",
+                "calls": 7,
+                "errors": 0,
+                "repeats": 0
+              },
+              {
+                "tool": "Grep",
+                "calls": 3,
+                "errors": 0,
+                "repeats": 0
+              }
+            ]
+          },
+          "treatment": {
+            "arm": "tokensave",
+            "outcome": "wrong_answer",
+            "estimated_cost_usd": 0.0423111,
+            "input_tokens": 79566,
+            "steps": [
+              {
+                "tool": "mcp__tokensave__tokensave_search",
+                "calls": 1,
+                "errors": 0,
+                "repeats": 0
+              },
+              {
+                "tool": "Read",
+                "calls": 1,
+                "errors": 0,
+                "repeats": 0
+              },
+              {
+                "tool": "mcp__tokensave__tokensave_callers",
+                "calls": 1,
+                "errors": 0,
+                "repeats": 0
+              },
+              {
+                "tool": "Read",
+                "calls": 2,
+                "errors": 0,
+                "repeats": 0
+              }
+            ]
+          }
+        },
+        {
+          "selected_as": [
+            "median_cost"
+          ],
+          "repetition": 19,
+          "reference": {
+            "arm": "baseline",
+            "outcome": "pass",
+            "estimated_cost_usd": 0.0737634,
+            "input_tokens": 217661,
+            "steps": [
+              {
+                "tool": "Glob",
+                "calls": 1,
+                "errors": 0,
+                "repeats": 0
+              },
+              {
+                "tool": "Grep",
+                "calls": 2,
+                "errors": 1,
+                "repeats": 0
+              },
+              {
+                "tool": "Read",
+                "calls": 1,
+                "errors": 0,
+                "repeats": 0
+              },
+              {
+                "tool": "Grep",
+                "calls": 1,
+                "errors": 0,
+                "repeats": 0
+              },
+              {
+                "tool": "Read",
+                "calls": 6,
+                "errors": 0,
+                "repeats": 0
+              }
+            ]
+          },
+          "treatment": {
+            "arm": "tokensave_skill",
+            "outcome": "pass",
+            "estimated_cost_usd": 0.0367474,
+            "input_tokens": 65451,
+            "steps": [
+              {
+                "tool": "mcp__tokensave__tokensave_context",
+                "calls": 1,
+                "errors": 0,
+                "repeats": 0
+              },
+              {
+                "tool": "mcp__tokensave__tokensave_search",
+                "calls": 1,
+                "errors": 0,
+                "repeats": 0
+              },
+              {
+                "tool": "Read",
+                "calls": 1,
+                "errors": 0,
+                "repeats": 0
+              },
+              {
+                "tool": "mcp__tokensave__tokensave_callers",
+                "calls": 1,
+                "errors": 0,
+                "repeats": 0
+              }
+            ]
+          }
+        },
+        {
+          "selected_as": [
+            "only_reference_passed"
+          ],
+          "repetition": 6,
+          "reference": {
+            "arm": "baseline",
+            "outcome": "pass",
+            "estimated_cost_usd": 0.1227036,
+            "input_tokens": 453600,
+            "steps": [
+              {
+                "tool": "Glob",
+                "calls": 1,
+                "errors": 0,
+                "repeats": 0
+              },
+              {
+                "tool": "Grep",
+                "calls": 3,
+                "errors": 1,
+                "repeats": 0
+              },
+              {
+                "tool": "Read",
+                "calls": 9,
+                "errors": 0,
+                "repeats": 0
+              },
+              {
+                "tool": "Grep",
+                "calls": 5,
+                "errors": 0,
+                "repeats": 0
+              }
+            ]
+          },
+          "treatment": {
+            "arm": "tokensave_skill",
+            "outcome": "wrong_answer",
+            "estimated_cost_usd": 0.0554872,
+            "input_tokens": 97534,
+            "steps": [
+              {
+                "tool": "mcp__tokensave__tokensave_search",
+                "calls": 1,
+                "errors": 0,
+                "repeats": 0
+              },
+              {
+                "tool": "mcp__tokensave__tokensave_read",
+                "calls": 1,
+                "errors": 1,
+                "repeats": 0
+              },
+              {
+                "tool": "Read",
+                "calls": 1,
+                "errors": 0,
+                "repeats": 0
+              },
+              {
+                "tool": "mcp__tokensave__tokensave_callers",
+                "calls": 1,
+                "errors": 0,
+                "repeats": 0
+              },
+              {
+                "tool": "Read",
+                "calls": 2,
+                "errors": 0,
+                "repeats": 0
+              }
+            ]
+          }
+        },
+        {
+          "selected_as": [
+            "median_cost"
+          ],
+          "repetition": 7,
+          "reference": {
+            "arm": "tokensave",
+            "outcome": "pass",
+            "estimated_cost_usd": 0.035396300000000006,
+            "input_tokens": 54047,
+            "steps": [
+              {
+                "tool": "mcp__tokensave__tokensave_search",
+                "calls": 2,
+                "errors": 0,
+                "repeats": 0
+              },
+              {
+                "tool": "Read",
+                "calls": 1,
+                "errors": 0,
+                "repeats": 0
+              },
+              {
+                "tool": "mcp__tokensave__tokensave_callers",
+                "calls": 1,
+                "errors": 0,
+                "repeats": 0
+              }
+            ]
+          },
+          "treatment": {
+            "arm": "tokensave_skill",
+            "outcome": "pass",
+            "estimated_cost_usd": 0.035431199999999996,
+            "input_tokens": 55308,
+            "steps": [
+              {
+                "tool": "mcp__tokensave__tokensave_context",
+                "calls": 1,
+                "errors": 0,
+                "repeats": 0
+              },
+              {
+                "tool": "mcp__tokensave__tokensave_callers",
+                "calls": 1,
+                "errors": 0,
+                "repeats": 0
+              },
+              {
+                "tool": "Read",
+                "calls": 3,
+                "errors": 0,
+                "repeats": 0
+              }
+            ]
+          }
+        },
+        {
+          "selected_as": [
+            "only_reference_passed"
+          ],
+          "repetition": 6,
+          "reference": {
+            "arm": "tokensave",
+            "outcome": "pass",
+            "estimated_cost_usd": 0.083678,
+            "input_tokens": 291107,
+            "steps": [
+              {
+                "tool": "Glob",
+                "calls": 1,
+                "errors": 0,
+                "repeats": 0
+              },
+              {
+                "tool": "Grep",
+                "calls": 2,
+                "errors": 1,
+                "repeats": 0
+              },
+              {
+                "tool": "Read",
+                "calls": 1,
+                "errors": 0,
+                "repeats": 0
+              },
+              {
+                "tool": "Grep",
+                "calls": 1,
+                "errors": 0,
+                "repeats": 0
+              },
+              {
+                "tool": "Read",
+                "calls": 7,
+                "errors": 0,
+                "repeats": 0
+              },
+              {
+                "tool": "Grep",
+                "calls": 1,
+                "errors": 0,
+                "repeats": 0
+              }
+            ]
+          },
+          "treatment": {
+            "arm": "tokensave_skill",
+            "outcome": "wrong_answer",
+            "estimated_cost_usd": 0.0554872,
+            "input_tokens": 97534,
+            "steps": [
+              {
+                "tool": "mcp__tokensave__tokensave_search",
+                "calls": 1,
+                "errors": 0,
+                "repeats": 0
+              },
+              {
+                "tool": "mcp__tokensave__tokensave_read",
+                "calls": 1,
+                "errors": 1,
+                "repeats": 0
+              },
+              {
+                "tool": "Read",
+                "calls": 1,
+                "errors": 0,
+                "repeats": 0
+              },
+              {
+                "tool": "mcp__tokensave__tokensave_callers",
+                "calls": 1,
+                "errors": 0,
+                "repeats": 0
+              },
+              {
+                "tool": "Read",
+                "calls": 2,
+                "errors": 0,
+                "repeats": 0
+              }
+            ]
+          }
+        },
+        {
+          "selected_as": [
+            "only_treatment_passed"
+          ],
+          "repetition": 3,
+          "reference": {
+            "arm": "tokensave",
+            "outcome": "wrong_answer",
+            "estimated_cost_usd": 0.0423111,
+            "input_tokens": 79566,
+            "steps": [
+              {
+                "tool": "mcp__tokensave__tokensave_search",
+                "calls": 1,
+                "errors": 0,
+                "repeats": 0
+              },
+              {
+                "tool": "Read",
+                "calls": 1,
+                "errors": 0,
+                "repeats": 0
+              },
+              {
+                "tool": "mcp__tokensave__tokensave_callers",
+                "calls": 1,
+                "errors": 0,
+                "repeats": 0
+              },
+              {
+                "tool": "Read",
+                "calls": 2,
+                "errors": 0,
+                "repeats": 0
+              }
+            ]
+          },
+          "treatment": {
+            "arm": "tokensave_skill",
+            "outcome": "pass",
+            "estimated_cost_usd": 0.032479,
+            "input_tokens": 54241,
+            "steps": [
+              {
+                "tool": "mcp__tokensave__tokensave_search",
+                "calls": 2,
+                "errors": 0,
+                "repeats": 0
+              },
+              {
+                "tool": "mcp__tokensave__tokensave_callers",
+                "calls": 1,
+                "errors": 0,
+                "repeats": 0
+              },
+              {
+                "tool": "Read",
+                "calls": 1,
+                "errors": 0,
+                "repeats": 0
+              }
+            ]
+          }
+        }
+      ]
     }
   ]
 }
