@@ -505,7 +505,7 @@ fn describe(sample: &Samples, expected: Option<Decision>) -> Value {
 }
 
 /// `None` without samples, because a time of zero would look like a result.
-fn milliseconds(times: &[Duration]) -> Option<Value> {
+pub(crate) fn milliseconds(times: &[Duration]) -> Option<Value> {
     if times.is_empty() {
         return None;
     }
@@ -748,7 +748,7 @@ async fn start_hook(
 }
 
 /// A command that gets none of the caller's variables except `PATH`.
-fn isolated(iso: &IsolatedEnv, cwd: &Path, program: &Path) -> Command {
+pub(crate) fn isolated(iso: &IsolatedEnv, cwd: &Path, program: &Path) -> Command {
     let mut command = Command::new(program);
     command.env_clear().current_dir(cwd);
     if let Some(path) = std::env::var_os("PATH") {
@@ -758,7 +758,7 @@ fn isolated(iso: &IsolatedEnv, cwd: &Path, program: &Path) -> Command {
     command
 }
 
-async fn checked(iso: &IsolatedEnv, cwd: &Path, program: &Path, args: &[&str]) -> Result<String> {
+pub(crate) async fn checked(iso: &IsolatedEnv, cwd: &Path, program: &Path, args: &[&str]) -> Result<String> {
     let mut command = isolated(iso, cwd, program);
     command.args(args);
     let output = process::output(command, process::STEP_DEADLINE).await?;
@@ -769,7 +769,7 @@ async fn checked(iso: &IsolatedEnv, cwd: &Path, program: &Path, args: &[&str]) -
     Ok(String::from_utf8_lossy(&output.stdout).into_owned())
 }
 
-async fn check_out(
+pub(crate) async fn check_out(
     iso: &IsolatedEnv,
     directory: &Path,
     source: Option<&Path>,
