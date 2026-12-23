@@ -828,6 +828,13 @@ async fn run(mut pilot: Pilot) -> PilotResult<()> {
     let (schedule, reserved) = pilot.plan.schedule()?;
     let task = pilot.task;
     let login = Login::from_env()?;
+    if pilot.plan.instructions().is_some() && login.bare() {
+        return Err(
+            "instruction tasks need CLAUDE_CODE_OAUTH_TOKEN, because an API key uses --bare, \
+             which does not load CLAUDE.md"
+                .into(),
+        );
+    }
     let skill = pilot.plan.skill.as_deref().map(Skill::read).transpose()?;
     if skill.is_some() && login.bare() {
         return Err(
@@ -879,13 +886,6 @@ async fn run(mut pilot: Pilot) -> PilotResult<()> {
     )?;
     let versions = match pilot.plan.instructions() {
         Some(kind) => {
-            if login.bare() {
-                return Err(
-                    "instruction tasks need CLAUDE_CODE_OAUTH_TOKEN, because an API key uses \
-                     --bare, which does not load CLAUDE.md"
-                        .into(),
-                );
-            }
             let earlier = TempDir::with_prefix("tokensave-agent-earlier-")?;
             checkout(
                 &setup,
@@ -1459,7 +1459,15 @@ fn read_records(input: &Path) -> PilotResult<(Value, Option<Value>, Records)> {
     for line in lines {
         let value: Value = serde_json::from_str(&line?)?;
         if value.get("preflight_verified").is_some() {
-            preflight = Some(value);
+            // Runs that compare instructions have one for each arm.
+            preflight = Some(match preflight.take() {
+                None => value,
+                Some(Value::Array(mut earlier)) => {
+                    earlier.push(value);
+                    earlier.into()
+                }
+                Some(earlier) => json!([earlier, value]),
+            });
             continue;
         }
         let mut record: Record = serde_json::from_value(value)?;

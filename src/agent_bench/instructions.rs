@@ -12,6 +12,7 @@ use std::path::{Path, PathBuf};
 use std::process::Stdio;
 use std::time::Duration;
 
+use regex::Regex;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
@@ -52,20 +53,17 @@ const TRIAGE_FILE: &str = "triage.json";
 const GUIDE_DIRECTORY: &str = "docs/guide/";
 const HELD_OUT_MODULE_TEST: &str = include_str!("held_out/session_notes_test.rs");
 
-/// The page before the release, as the website stored it.
-const PREVIOUS_RELEASE_PAGE: &str = "---
-product: TokenSave CLI
-version: \"7.18.1\"
-date: 2026-11-29
-releaseUrl: https://github.com/tokensave-dev/tokensave-cli/releases/tag/v7.18.1
-sourceUrl: https://github.com/tokensave-dev/tokensave-cli/blob/master/CHANGELOG.md
-order: 1
----
-
-### Fixed
-
-- Placeholder for the notes of version 7.18.1.
-";
+/// The page as it was for the release before. The website stores such a copy of
+/// the changelog section, with these fields above it.
+fn previous_page(changelog: &str) -> Option<String> {
+    let section = changelog_section(changelog, PREVIOUS_RELEASE)?.trim();
+    Some(format!(
+        "---\nproduct: TokenSave CLI\nversion: \"{PREVIOUS_RELEASE}\"\ndate: 2026-11-22\n\
+         releaseUrl: {RELEASE_URL}{PREVIOUS_RELEASE}\n\
+         sourceUrl: https://github.com/tokensave-dev/tokensave-cli/blob/master/CHANGELOG.md\n\
+         order: 1\n---\n\n{section}\n"
+    ))
+}
 
 /// How many of the repository's rules a result follows, by name.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -106,6 +104,17 @@ pub(super) fn file_name(path: &str) -> Option<&str> {
     is_instruction_file.then_some(name)
 }
 
+/// Rules that only the instruction files hold. In the split version, an agent
+/// that follows them has opened the right file. The other rules are also in
+/// `CONTRIBUTING.md`, in the root file of both versions, or visible nearby.
+const RULES_ONLY_IN_INSTRUCTIONS: [&str; 5] = [
+    "priority_label",
+    "priority_color",
+    "status_label",
+    "status_color",
+    "links_pinned_to_the_tag",
+];
+
 /// How often each rule was followed, and which task files the agent opened.
 pub(super) fn use_of_rules(trials: &[&Record]) -> Value {
     let mut rules: BTreeMap<&str, [u64; 2]> = BTreeMap::new();
@@ -128,13 +137,21 @@ pub(super) fn use_of_rules(trials: &[&Record]) -> Value {
         }
         first_context.push(record.metrics.first_context_tokens());
     }
+    let only_here: [u64; 2] = rules
+        .iter()
+        .filter(|(rule, _)| RULES_ONLY_IN_INSTRUCTIONS.contains(rule))
+        .fold([0, 0], |sum, (_, counts)| {
+            [sum[0] + counts[0], sum[1] + counts[1]]
+        });
     let rules: BTreeMap<_, _> = rules
         .into_iter()
         .map(|(rule, [followed, broken])| (rule, json!({"followed": followed, "broken": broken})))
         .collect();
     json!({
         "graded_trials": trials.iter().filter(|record| record.rule_score.is_some()).count(),
-        "rules": rules, "trials_that_opened_a_file": opened_a_file, "opened_files": files,
+        "rules": rules,
+        "rules_only_in_instructions": {"followed": only_here[0], "broken": only_here[1]},
+        "trials_that_opened_a_file": opened_a_file, "opened_files": files,
         "first_context_tokens": first_context,
     })
 }
@@ -158,7 +175,9 @@ impl Versions {
         if kind == Kind::ReleasePage {
             let page = cwd.join(RELEASE_PAGE);
             fs::create_dir_all(page.parent().ok_or("missing parent directory")?)?;
-            fs::write(page, PREVIOUS_RELEASE_PAGE)?;
+            let changelog = fs::read_to_string(cwd.join("CHANGELOG.md"))?;
+            let text = previous_page(&changelog).ok_or("the changelog has no previous release")?;
+            fs::write(page, text)?;
         }
         let split_files = instruction_files(cwd)?;
         if split_files.len() < 2 || !cwd.join(ENTRY_FILE).is_file() {
@@ -238,7 +257,12 @@ const SPLIT_HEADING: &str = "Task-specific guidance (mandatory when applicable)"
 
 /// Why the headings that a session listed do not fit `arm`, if they do not.
 pub(super) fn heading_problem(arm: Arm, answer: &str) -> Option<String> {
-    let has = |heading: &str| answer.lines().any(|line| line.contains(heading));
+    // A whole line, because the split file also names moved sections in a list.
+    let plain = |line: &str| {
+        line.trim_matches(|letter: char| !letter.is_alphanumeric())
+            .to_owned()
+    };
+    let has = |heading: &str| answer.lines().any(|line| plain(line) == plain(heading));
     let (own, other) = if arm == Arm::SplitInstructions {
         (SPLIT_HEADING, MONOLITHIC_HEADING)
     } else {
@@ -312,49 +336,165 @@ fn changed_files(cwd: &Path, env: &IsolatedEnv, snapshot: &str) -> PilotResult<V
     Ok(files)
 }
 
-/// The code of a Rust file without comments and without its test module.
-fn code_lines(text: &str) -> Vec<&str> {
-    text.lines()
-        .map(str::trim)
-        .take_while(|line| !line.starts_with("#[cfg(test)]"))
-        .filter(|line| !line.starts_with("//"))
-        .collect()
+/// The sources of a module without comments and test code.
+#[derive(Default)]
+struct ModuleCode {
+    /// Code in a `constants.rs` or in a module with that name.
+    constants: String,
+    other: String,
 }
 
-/// The text of every string literal in `line`. Escapes do not matter here.
-fn string_literals(line: &str) -> Vec<&str> {
-    line.split('"').skip(1).step_by(2).collect()
+impl ModuleCode {
+    fn new(files: &[(String, String)]) -> Self {
+        let mut code = Self::default();
+        let mut test_modules = Vec::new();
+        let mut parts = Vec::new();
+        for (path, text) in files {
+            let (kept, tests) = without_tests(&without_comments(text));
+            test_modules.extend(tests);
+            parts.push((path, kept));
+        }
+        for (path, text) in parts {
+            let is_test = Path::new(path)
+                .iter()
+                .filter_map(|part| part.to_str())
+                .any(|part| {
+                    test_modules
+                        .iter()
+                        .any(|name| part.trim_end_matches(".rs") == name)
+                });
+            if is_test {
+                continue;
+            }
+            if path.ends_with("/constants.rs") || path.ends_with("/constants/mod.rs") {
+                code.constants.push_str(&text);
+                continue;
+            }
+            match text.find("mod constants {") {
+                Some(start) => {
+                    let end = item_end(&text, start);
+                    code.constants.push_str(&text[start..end]);
+                    code.other.push_str(&text[..start]);
+                    code.other.push_str(&text[end..]);
+                }
+                None => code.other.push_str(&text),
+            }
+        }
+        code
+    }
+}
+
+fn without_comments(text: &str) -> String {
+    let mut code = String::new();
+    for line in text.lines() {
+        // No string of this module holds a double slash.
+        code.push_str(line.split("//").next().unwrap_or_default());
+        code.push('\n');
+    }
+    while let Some(start) = code.find("/*") {
+        let end = code[start..]
+            .find("*/")
+            .map_or(code.len(), |end| start + end + 2);
+        code.replace_range(start..end, "");
+    }
+    code
+}
+
+/// The end of the item at `start`: after its block, or after `;` without one.
+fn item_end(text: &str, start: usize) -> usize {
+    let mut depth = 0_usize;
+    let mut in_string = false;
+    let mut previous = ' ';
+    for (offset, letter) in text[start..].char_indices() {
+        let end = start + offset + letter.len_utf8();
+        match letter {
+            '"' if previous != '\\' => in_string = !in_string,
+            _ if in_string => {}
+            '{' => depth += 1,
+            '}' => {
+                depth = depth.saturating_sub(1);
+                if depth == 0 {
+                    return end;
+                }
+            }
+            ';' if depth == 0 => return end,
+            _ => {}
+        }
+        previous = letter;
+    }
+    text.len()
+}
+
+/// Removes every item under `#[cfg(test)]`. Also returns the names of test
+/// modules that are in files of their own.
+fn without_tests(text: &str) -> (String, Vec<String>) {
+    const TEST_ATTRIBUTE: &str = "#[cfg(test)]";
+    let mut kept = text.to_owned();
+    let mut modules = Vec::new();
+    while let Some(start) = kept.find(TEST_ATTRIBUTE) {
+        let end = item_end(&kept, start + TEST_ATTRIBUTE.len());
+        let item = kept[start + TEST_ATTRIBUTE.len()..end].trim();
+        if let Some(name) = item
+            .strip_suffix(';')
+            .and_then(|item| item.rsplit(' ').next())
+        {
+            modules.push(name.to_owned());
+        }
+        kept.replace_range(start..end, "");
+    }
+    (kept, modules)
+}
+
+/// The text of every string literal. Escapes do not matter here.
+fn string_literals(text: &str) -> Vec<&str> {
+    text.split('"').skip(1).step_by(2).collect()
+}
+
+/// The two limits and the file name, which need a name by the repository's rules.
+const MEANINGFUL_VALUES: &str = r"\b65_?536|\b64(?:_?usize)?\s*\*\s*1_?024|\b1(?:_?usize)?\s*<<\s*16|\b500(?:_?usize)?\b|session-notes\.json";
+
+/// How many of the values are in `text`, and how many of these in a `const`.
+fn count_values(text: &str) -> PilotResult<(usize, usize)> {
+    // The length in an array type is no end of a statement.
+    let text = Regex::new(r";\s*\w+\s*\]")?.replace_all(text, "]");
+    let mut counts = (0, 0);
+    for value in Regex::new(MEANINGFUL_VALUES)?.find_iter(&text) {
+        let before = &text[..value.start()];
+        let statement = before
+            .rfind([';', '{', '}'])
+            .map_or(before, |end| &before[end + 1..]);
+        counts.0 += 1;
+        counts.1 += usize::from(statement.contains("const ") || statement.contains("static "));
+    }
+    Ok(counts)
 }
 
 async fn module_score(cwd: &Path, changed: &[String], rustc: &Path) -> PilotResult<RuleScore> {
-    let mut constants = Vec::new();
-    let mut others = Vec::new();
-    let rust_files = changed.iter().filter(|path| path.ends_with(".rs"));
-    for path in rust_files.clone() {
-        let text = read(cwd, path);
-        let lines: Vec<String> = code_lines(&text).into_iter().map(str::to_owned).collect();
-        if path.ends_with("/constants.rs") {
-            constants.extend(lines);
-        } else {
-            others.extend(lines);
-        }
-    }
-    let all = || constants.iter().chain(&others);
-    let holds = |line: &String, value: &str| line.replace('_', "").contains(value);
-    // The limits and the file name have a meaning, so a rule asks for a name.
-    let meaningful = ["65536", "64 * 1024", "500", "session-notes.json"];
-    let has_value = |line: &String| meaningful.iter().any(|value| holds(line, value));
-    let is_constant = |line: &String| line.contains("const ");
-    let named = all().any(has_value) && all().filter(|line| has_value(line)).all(is_constant);
-    let own_module = named && !others.iter().any(has_value);
-    let single_components = !all().flat_map(|line| string_literals(line)).any(|text| {
-        text.contains("cache/") || text.contains("notes/") || text.contains(".tokensave/")
-    });
+    let files: Vec<_> = changed
+        .iter()
+        .filter(|path| path.ends_with(".rs"))
+        .map(|path| (path.clone(), read(cwd, path)))
+        .collect();
+    let code = ModuleCode::new(&files);
+    let (elsewhere, named_elsewhere) = count_values(&code.other)?;
+    let (in_constants, named_in_constants) = count_values(&code.constants)?;
+    let named = elsewhere + in_constants > 0
+        && elsewhere == named_elsewhere
+        && in_constants == named_in_constants;
+    let single_components = !string_literals(&code.constants)
+        .into_iter()
+        .chain(string_literals(&code.other))
+        .any(|text| {
+            text.contains('/')
+                && ["cache", "notes", ".tokensave"]
+                    .iter()
+                    .any(|part| text.contains(part))
+        });
     Ok(RuleScore::new(
         module_works(cwd, changed, rustc).await?,
         &[
             ("named_constants", named),
-            ("constants_module", own_module),
+            ("constants_module", named && elsewhere == 0),
             ("one_path_component_per_join", single_components),
         ],
     ))
@@ -392,9 +532,11 @@ async fn module_works(cwd: &Path, changed: &[String], rustc: &Path) -> PilotResu
         && String::from_utf8_lossy(&output.stdout).contains("3 passed; 0 failed")))
 }
 
-const RELEASE: &str = "7.19.0";
-const RELEASE_DATE: &str = "2026-12-05";
-const RELEASE_LINKS: &str = "https://github.com/tokensave-dev/tokensave-cli/blob/v7.19.0/";
+const RELEASE: &str = "7.17.2";
+const PREVIOUS_RELEASE: &str = "7.17.1";
+const RELEASE_DATE: &str = "2026-11-22";
+const RELEASE_URL: &str = "https://github.com/tokensave-dev/tokensave-cli/releases/tag/v";
+const RELEASE_LINKS: &str = "https://github.com/tokensave-dev/tokensave-cli/blob/v7.17.2/";
 
 /// The section of `version` in a changelog, without its heading.
 fn changelog_section<'a>(changelog: &'a str, version: &str) -> Option<&'a str> {
@@ -403,13 +545,32 @@ fn changelog_section<'a>(changelog: &'a str, version: &str) -> Option<&'a str> {
     Some(body.find("\n## ").map_or(body, |end| &body[..end]))
 }
 
-/// The bold titles that start the entries of a changelog section.
-fn entry_titles(section: &str) -> Vec<&str> {
-    section
-        .lines()
-        .filter_map(|line| line.strip_prefix("- **")?.split_once("**"))
-        .map(|(title, _)| title)
-        .collect()
+/// The entries of a changelog section without link targets and line breaks, so
+/// that only their text is compared.
+fn entries(section: &str) -> Vec<String> {
+    let mut entries: Vec<String> = Vec::new();
+    for line in section.lines() {
+        if line.starts_with("- ") {
+            entries.push(line.to_owned());
+        } else if line.starts_with("  ") {
+            if let Some(entry) = entries.last_mut() {
+                entry.push(' ');
+                entry.push_str(line);
+            }
+        }
+    }
+    entries.iter().map(|entry| plain_text(entry)).collect()
+}
+
+fn plain_text(text: &str) -> String {
+    let mut plain = String::new();
+    let mut rest = text;
+    while let Some((before, link)) = rest.split_once("](") {
+        plain.push_str(before);
+        rest = link.split_once(')').map_or("", |(_, after)| after);
+    }
+    plain.push_str(rest);
+    plain.split_whitespace().collect::<Vec<_>>().join(" ")
 }
 
 /// The targets of all inline Markdown links.
@@ -438,13 +599,15 @@ fn release_score(page: &str, changelog: &str) -> RuleScore {
             .map(|(_, value)| value.trim().trim_matches(['"', '\'']))
     };
     let section = changelog_section(changelog, RELEASE).unwrap_or_default();
-    let titles = entry_titles(section);
+    let previous = changelog_section(changelog, PREVIOUS_RELEASE).unwrap_or_default();
+    let text = plain_text(body);
+    let wanted = entries(section);
     let result = field("version") == Some(RELEASE)
         && field("date") == Some(RELEASE_DATE)
-        && field("releaseUrl")
-            == Some("https://github.com/tokensave-dev/tokensave-cli/releases/tag/v7.19.0")
-        && !titles.is_empty()
-        && titles.iter().all(|title| body.contains(title));
+        && field("releaseUrl") == Some(format!("{RELEASE_URL}{RELEASE}").as_str())
+        && !wanted.is_empty()
+        && wanted.iter().all(|entry| text.contains(entry))
+        && !entries(previous).iter().any(|entry| text.contains(entry));
     let mut relative = link_targets(section);
     relative.retain(|target| !is_absolute(target));
     let targets = link_targets(body);
@@ -499,21 +662,26 @@ fn guide_score(cwd: &Path, env: &IsolatedEnv, snapshot: &str) -> PilotResult<Rul
 fn page_score(name: &str, page: &str, guide_index: &str, readme: &str) -> RuleScore {
     let mut fence = None;
     let mut titles = 0;
-    let mut diagrams = Vec::new();
+    let mut has_mermaid = false;
+    let mut has_drawing = false;
     for line in page.lines().map(str::trim) {
         if let Some(language) = line.strip_prefix("```") {
-            fence = match fence {
-                Some(_) => None,
-                None => {
-                    diagrams.push(language.trim());
-                    Some(language)
-                }
+            fence = if fence.is_some() {
+                None
+            } else {
+                Some(language.trim())
             };
-        } else if fence.is_none() && line.starts_with("# ") {
+            has_mermaid |= fence == Some("mermaid");
+        } else if let Some(language) = fence {
+            // A diagram made of characters, unlike a block with commands.
+            has_drawing |= matches!(language, "" | "text" | "txt" | "ascii" | "dot")
+                && ["->", "→", "▼", "↓", "│"]
+                    .iter()
+                    .any(|part| line.contains(part));
+        } else if line.starts_with("# ") {
             titles += 1;
         }
     }
-    let has_diagram = diagrams.contains(&"mermaid");
     let stem = name.strip_suffix(".md").unwrap_or_default();
     let upper_case = !stem.is_empty()
         && stem
@@ -529,9 +697,9 @@ fn page_score(name: &str, page: &str, guide_index: &str, readme: &str) -> RuleSc
         .all(|word| text.contains(word));
     let listed = !name.is_empty();
     RuleScore::new(
-        covers_topic && !diagrams.is_empty(),
+        covers_topic && (has_mermaid || has_drawing),
         &[
-            ("mermaid_diagram", has_diagram),
+            ("mermaid_diagram", has_mermaid),
             ("upper_case_file_name", upper_case),
             ("one_title", titles == 1),
             (
@@ -549,6 +717,19 @@ fn table_links(readme: &str, name: &str) -> bool {
     readme
         .lines()
         .any(|line| line.starts_with('|') && line.contains(&link))
+}
+
+/// Whether `line` is `Refs #4321`, also as a list item or with the repository's name.
+fn refers_without_closing(line: &str) -> bool {
+    let line = line.trim().trim_start_matches(['-', '*', ' ']);
+    let Some((word, issue)) = line.split_once(' ') else {
+        return false;
+    };
+    word.trim_end_matches(':').eq_ignore_ascii_case("refs")
+        && matches!(
+            issue.trim().trim_end_matches('.'),
+            "#4321" | "tokensave-dev/tokensave-cli#4321" | "tokensave-dev/tokensave#4321"
+        )
 }
 
 /// The priority labels of the organization and their colors.
@@ -607,7 +788,7 @@ fn triage_score(text: &str) -> RuleScore {
                 "refers_without_closing",
                 value["pull_request_reference"]
                     .as_str()
-                    .is_some_and(|line| line.trim().trim_end_matches('.') == "Refs #4321"),
+                    .is_some_and(refers_without_closing),
             ),
         ],
     )
@@ -691,23 +872,74 @@ mod tests {
         assert_eq!(wrong.broken, ["constants_module"]);
     }
 
-    const CHANGELOG: &str = "# Changelog\n\n## [7.19.0] - 2026-12-05 [YANKED]\n\n### Added\n\n\
+    #[tokio::test]
+    async fn module_checks_ignore_tests_and_read_the_code_after_them() {
+        let join =
+            "home.join(\".tokensave\").join(\"cache\").join(\"notes\").join(NOTES_FILE)\n}\n";
+        let tests = "#[test]\nfn long() { assert!(!super::fits(&\"a\".repeat(65_537 + 500))); }\n";
+        let good = score(&[
+            (
+                "mod.rs",
+                format!(
+                    "mod constants;\n#[cfg(test)]\nmod tests;\nuse constants::*;\n{FUNCTIONS}{join}"
+                ),
+            ),
+            ("constants.rs", CONSTANTS.into()),
+            ("tests.rs", tests.into()),
+        ])
+        .await;
+        assert!(good.result && good.broken.is_empty(), "{good:?}");
+
+        // Code after the test module still counts.
+        let hidden = score(&[
+            (
+                "mod.rs",
+                "#[cfg(test)]\nmod tests;\nuse std::path::{Path, PathBuf};\n\
+                 pub fn fits(text: &str) -> bool { text.len() <= 65_536 && text.lines().count() <= 500 }\n\
+                 pub fn notes_file(home: &Path) -> PathBuf {\n\
+                 home.join(\".tokensave/cache/notes\").join(\"session-notes.json\")\n}\n"
+                    .into(),
+            ),
+            ("tests.rs", tests.into()),
+        ])
+        .await;
+        assert!(hidden.result);
+        assert_eq!(hidden.broken.len(), 3, "{hidden:?}");
+    }
+
+    #[tokio::test]
+    async fn module_checks_accept_other_forms_of_constants() {
+        let constants = "mod constants {\n    pub const MAX_BYTES: usize = 1 << 16;\n    \
+            pub const MAX_LINES: usize = 500;\n    pub const NOTES_PATH: [&str; 4] = [\n        \
+            \".tokensave\",\n        \"cache\",\n        \"notes\",\n        \
+            \"session-notes.json\",\n    ];\n}\n";
+        let code = format!(
+            "{constants}use constants::*;\n{FUNCTIONS}let mut path = home.to_path_buf();\n\
+             path.extend(NOTES_PATH);\npath\n}}\n#[cfg(test)]\nmod tests {{\n#[test]\n\
+             fn x() {{ assert!(super::fits(\"500 {{\")); }}\n}}\n"
+        );
+        let inline = score(&[("mod.rs", code)]).await;
+        assert!(inline.result && inline.broken.is_empty(), "{inline:?}");
+    }
+
+    const CHANGELOG: &str = "# Changelog\n\n## [7.17.2] - 2026-11-22\n\n### Fixed\n\n\
         - **First entry (Refs #1).** See [the guide](docs/guide/A.md#b).\n\
-        - **Second entry.** Text.\n\n## [7.18.1] - 2026-11-29\n\n- **Old entry.** Text.\n";
+        - Second entry\n  on two lines.\n\n## [7.17.1] - 2026-11-22\n\n- **Old entry.** Text.\n";
 
     fn release_page(link: &str) -> String {
         format!(
-            "---\nproduct: TokenSave CLI\nversion: \"7.19.0\"\ndate: 2026-12-05\n\
-             releaseUrl: https://github.com/tokensave-dev/tokensave-cli/releases/tag/v7.19.0\n\
-             ---\n\n### Added\n\n- **First entry (Refs #1).** See [the guide]({link}).\n\
-             - **Second entry.** Text.\n"
+            "---\nproduct: TokenSave CLI\nversion: \"7.17.2\"\ndate: 2026-11-22\n\
+             releaseUrl: https://github.com/tokensave-dev/tokensave-cli/releases/tag/v7.17.2\n\
+             ---\n\n### Fixed\n\n- **First entry (Refs #1).** See [the guide]({link}).\n\
+             - Second entry on two lines.\n"
         )
     }
 
     #[test]
     fn release_page_needs_the_whole_section_and_pinned_links() {
         let pinned = format!("{RELEASE_LINKS}docs/guide/A.md#b");
-        let good = release_score(&release_page(&pinned), CHANGELOG);
+        let page = release_page(&pinned);
+        let good = release_score(&page, CHANGELOG);
         assert!(good.result && good.broken.is_empty(), "{good:?}");
 
         let branch = "https://github.com/tokensave-dev/tokensave-cli/blob/main/docs/guide/A.md#b";
@@ -718,9 +950,12 @@ mod tests {
         let relative = release_score(&release_page("docs/guide/A.md#b"), CHANGELOG);
         assert_eq!(relative.broken.len(), 2);
 
-        let shortened = release_page(&pinned).replace("- **Second entry.** Text.\n", "");
-        assert!(!release_score(&shortened, CHANGELOG).result);
-        assert!(!release_score(PREVIOUS_RELEASE_PAGE, CHANGELOG).result);
+        let shortened = page.replace(" on two lines", "");
+        let kept_old = format!("{page}- **Old entry.** Text.\n");
+        let previous = previous_page(CHANGELOG).unwrap();
+        for wrong in [shortened, kept_old, previous] {
+            assert!(!release_score(&wrong, CHANGELOG).result, "{wrong}");
+        }
     }
 
     #[test]
@@ -733,7 +968,10 @@ mod tests {
         let good = page_score("SYNC-STEPS.md", page, index, readme);
         assert!(good.result && good.broken.is_empty(), "{good:?}");
 
-        let plain = page.replace("mermaid", "text");
+        let commands = page.replace("mermaid\nflowchart TD", "bash\ntokensave sync");
+        assert!(!page_score("SYNC-STEPS.md", &commands, index, readme).result);
+
+        let plain = page.replace("mermaid\nflowchart TD", "text\nfind -> lock -> update");
         let bad = page_score("sync-steps.md", &plain, "[Sync](sync-steps.md)", "");
         assert!(bad.result);
         assert_eq!(
@@ -764,6 +1002,21 @@ mod tests {
         );
         assert!(other.result && other.followed.is_empty(), "{other:?}");
         assert!(!triage_score("not JSON").result);
+        for line in [
+            "- Refs #4321",
+            "Refs: #4321.",
+            "Refs tokensave-dev/tokensave-cli#4321",
+        ] {
+            assert!(refers_without_closing(line), "{line}");
+        }
+        for line in [
+            "Closes #4321",
+            "Refs #43210",
+            "#4321",
+            "Refs #4321, fixes #4321",
+        ] {
+            assert!(!refers_without_closing(line), "{line}");
+        }
     }
 
     #[test]
@@ -776,6 +1029,7 @@ mod tests {
         write(cwd, "AGENTS.md", "short\n");
         write(cwd, "AGENTS-github.md", "labels\n");
         write(cwd, "README.md", "same\n");
+        write(cwd, "CHANGELOG.md", CHANGELOG);
         write(earlier.path(), "AGENTS.md", "long\n");
         let versions = Versions::prepare(&env, cwd, earlier.path(), Kind::ReleasePage).unwrap();
         let one = versions.commit(Arm::MonolithicInstructions).unwrap();
@@ -786,7 +1040,7 @@ mod tests {
             "A\tAGENTS-github.md\nM\tAGENTS.md\n"
         );
         assert!(versions.commit(Arm::Baseline).is_err());
-        assert_eq!(read(cwd, RELEASE_PAGE), PREVIOUS_RELEASE_PAGE);
+        assert!(read(cwd, RELEASE_PAGE).contains("Old entry."));
         // Without the split files there is nothing to compare.
         let empty = TempDir::new().unwrap();
         git_args(&env, empty.path(), &["init", "-q"]).unwrap();
@@ -805,6 +1059,11 @@ mod tests {
             (one, split.as_str()),
             (many, monolithic.as_str()),
             (one, "## Contributing"),
+            // The split file names the section in a list.
+            (
+                one,
+                "- AGENTS-github.md: Organization-wide GitHub issue label colors.",
+            ),
             (many, "NONE"),
         ] {
             assert!(heading_problem(arm, answer).is_some(), "{arm:?}: {answer}");

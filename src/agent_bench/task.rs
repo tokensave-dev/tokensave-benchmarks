@@ -526,23 +526,24 @@ const INSTRUCTIONS_MODULE: Task = instructions_task(
         fits(text: &str) -> bool returns true if the text has at most 65,536 bytes and at most \
         500 lines. notes_file(home: &Path) -> PathBuf returns the path of the file \
         .tokensave/cache/notes/session-notes.json in the given home directory. Use only the \
-        standard library. Another change will connect the module to the crate, so create files \
+        standard library and nothing else from this crate, because the module is first compiled \
+        on its own. Another change will connect it to the crate, so create files \
         only in src/session_notes/ and change no existing file. You cannot compile or run code.",
     Kind::Module,
 );
 
 const INSTRUCTIONS_RELEASE_PAGE: Task = instructions_task(
     "instructions-release-page",
-    "Version 7.19.0 of TokenSave has been released, and the changelog page of the website must \
-        show it. website/src/content/changelog/cli.md is a copy of that page and still shows the \
-        previous version. Update it for 7.19.0, with every entry of that version from \
-        CHANGELOG.md in full. Change no other file. You cannot run commands.",
+    "The changelog page of the website must show version 7.17.2 of TokenSave. \
+        website/src/content/changelog/cli.md is a copy of that page and still shows the version \
+        before it. Update it for 7.17.2, with every entry of that version from CHANGELOG.md in \
+        full. Change no other file. You cannot run commands.",
     Kind::ReleasePage,
 );
 
 const INSTRUCTIONS_GUIDE_PAGE: Task = instructions_task(
     "instructions-guide-page",
-    "Add one new page to the user guide in docs/guide/ that explains, in at most 60 lines, what \
+    "Add one new page to the user guide in docs/guide/ that explains, in about 40 lines, what \
         happens during an incremental sync of the index: how TokenSave finds changed files, what \
         the sync lock is for, and how the graph is updated. Include a diagram of the steps. Use \
         what the existing guide says and do not invent behavior. Change only documentation. You \
