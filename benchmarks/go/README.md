@@ -42,8 +42,8 @@ cargo run --locked --no-default-features --features lite --bin tokensave-bench -
   --output target/go.json
 ```
 
-Pass `--sources` with clones named `kubernetes` and `prometheus` to run offline. CI checks Prometheus on every pull
-request.
+Pass `--sources` with clones named `kubernetes` and `prometheus` to run offline. CI checks Prometheus on every
+pull request and leaves out Kubernetes, a large download.
 
 ## Results for 8.0.0-rc.8
 
@@ -77,6 +77,6 @@ The cases were chosen to test difficult code, so these shares do not describe Go
 Package aliases, functions with the same name in different packages, embedded interfaces and build
 variants are correct.
 
-**Timings.** The 1-minute load average was between 1.5 and 1.7 during the run, with 8 logical CPUs. For 4 of the 5 queries that MCP answered correctly,
-`git grep` had the lower median time. Its answer was smaller for all 5.
-`git grep` was given the exact file and pattern to search.
+**Timings.** The 1-minute load average was between 1.5 and 1.7 during the run, with 8 logical CPUs.
+For 4 of the 5 queries that MCP answered correctly, `git grep` had the lower median time. Its
+answer was smaller for all 5. `git grep` was given the exact file and pattern to search.

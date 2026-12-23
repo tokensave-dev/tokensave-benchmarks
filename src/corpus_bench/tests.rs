@@ -89,7 +89,9 @@ async fn checkouts_and_copies_contain_only_the_corpus_paths() {
         fs::create_dir_all(origin.join(directory)).unwrap();
         fs::write(origin.join(directory).join("lib.rs"), "fn f() {}\n").unwrap();
     }
-    fs::write(origin.join("go.mod"), "module m\n").unwrap();
+    for file in ["go.mod", "tests/go.mod"] {
+        fs::write(origin.join(file), "module m\n").unwrap();
+    }
     git(&iso, &origin, ["init", "-q"]).await.unwrap();
     git(&iso, &origin, ["add", "."]).await.unwrap();
     let author = ["-c", "user.name=test", "-c", "user.email=test@example.com"];
@@ -127,7 +129,9 @@ async fn checkouts_and_copies_contain_only_the_corpus_paths() {
             check_out(&iso, &dest, &spec.commit, &spec).await.unwrap();
             assert!(dest.join("library/lib.rs").is_file());
             assert!(dest.join("go.mod").is_file());
-            assert_eq!(dest.join("tests/lib.rs").is_file(), has_tests);
+            for file in ["tests/lib.rs", "tests/go.mod"] {
+                assert_eq!(dest.join(file).is_file(), has_tests, "{file}");
+            }
             from = dest;
         }
     }

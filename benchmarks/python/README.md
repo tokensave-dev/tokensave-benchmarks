@@ -40,7 +40,7 @@ cargo run --locked --no-default-features --features lite --bin tokensave-bench -
 ```
 
 Pass `--sources` with clones named `django` and `numpy` to run offline. CI checks NumPy on every pull
-request.
+request and leaves out Django to keep the job short.
 
 ## Results for 8.0.0-rc.8
 
@@ -63,11 +63,12 @@ The cases were chosen to test difficult code, so these shares do not describe Py
 **What goes wrong**
 
 - **Calls through an import alias are often not linked.** `get_namespace` calls `import_string`
-  under the name `import_dotted_path`. The graph has only a `uses` link, and `tokensave_callers`
-  does not list the call. The same happens with `_setup_databases`, `tz_now`, and `pu._add` and
-  `pu._fromroots` in NumPy. For `pu._fromroots`, `tokensave_callers` still finds the caller.
+  under the name `import_dotted_path`. `tokensave_callers` does not list this call. The link is also
+  missing for `_setup_databases`, `tz_now`, and `pu._add` and `pu._fromroots` in NumPy. For
+  `pu._fromroots`, `tokensave_callers` still finds the caller.
 - **A base class imported under another name is not linked.** `Serializer` in `json.py` has no
-  `extends` link to `PythonSerializer`, and its `super()` call is not linked either.
+  `extends` link to `PythonSerializer`. The `super()` call in `Deserializer.__init__`, whose base
+  class is also imported under another name, is not linked either.
 - **Methods of built-in types and the standard library link to methods in the repository.**
   `append` on a list links to the runner's own `append`, `select.select` to a method of the MySQL
   GIS backend, and `pool.terminate` to a method in `testcases.py`.
@@ -77,6 +78,6 @@ Module calls such as `timezone.now()`, calls on `self`, a function passed as an 
 `fnb._ureduce` and all symbol positions are correct. The 3 missing files are in hidden directories
 or are hidden files.
 
-**Timings.** The 1-minute load average was between 1.0 and 1.7 during the run, with 8 logical CPUs. For all 4 queries that MCP answered correctly, `git grep` had
-the lower median time and the smaller answer.
-`git grep` was given the exact file and pattern to search.
+**Timings.** The 1-minute load average was between 1.0 and 1.7 during the run, with 8 logical CPUs.
+For all 4 queries that MCP answered correctly, `git grep` had the lower median time and the smaller
+answer. `git grep` was given the exact file and pattern to search.

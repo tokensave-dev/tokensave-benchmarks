@@ -39,7 +39,7 @@ cargo run --locked --no-default-features --features lite --bin tokensave-bench -
 ```
 
 Pass `--sources` with clones named `git` and `linux` to run offline. CI checks Git on every pull
-request.
+request and leaves out Linux, a large download.
 
 ## Results for 8.0.0-rc.8
 
@@ -59,7 +59,7 @@ its misses. Pass it with `--baseline` to fail only on new ones.
 
 The cases were chosen to test difficult code, so these shares do not describe C code in general.
 
-**What goes wrong in Linux**
+**What goes wrong in Linux** (details that are not in the results file were read from the index)
 
 - **Part of a file can be missing from the index.** `mm/madvise.c` counts as indexed, but the index
   has no function after line 361 of about 2,270. `madvise_vma_behavior` is missing, so its call to
@@ -73,8 +73,8 @@ The cases were chosen to test difficult code, so these shares do not describe C 
   not for the assumed configuration.
 
 One more link is counted as wrong because it cannot be checked without the `set_track_prepare` that
-lost its name. All Git cases are correct, including every static function.
+lost its name. All Git cases are correct, including every tested static function.
 
-**Timings.** The 1-minute load average was between 1.3 and 1.7 during the run, with 8 logical CPUs. For 3 of the 4 queries that MCP answered correctly,
-`git grep` had the lower median time. Its answer was smaller for all 4.
-`git grep` was given the exact file and pattern to search.
+**Timings.** The 1-minute load average was between 1.3 and 1.7 during the run, with 8 logical CPUs.
+For 3 of the 4 queries that MCP answered correctly, `git grep` had the lower median time. Its
+answer was smaller for all 4. `git grep` was given the exact file and pattern to search.

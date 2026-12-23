@@ -73,6 +73,7 @@ jobs:
             db_backend: patched
             extraction_mode: subprocess
             rustc_version: 1.100.1
+          # Django is left out: see benchmarks/python/README.md.
           - language: python
             only: numpy
             binary_label: rc8
@@ -86,6 +87,7 @@ jobs:
             db_backend: patched
             extraction_mode: subprocess
             rustc_version: 1.100.1
+          # Kubernetes is left out: see benchmarks/go/README.md.
           - language: go
             only: prometheus
             binary_label: rc8
@@ -99,6 +101,7 @@ jobs:
             db_backend: patched
             extraction_mode: subprocess
             rustc_version: 1.100.1
+          # Linux is left out: see benchmarks/c/README.md.
           - language: c
             only: git
             binary_label: rc8
