@@ -18,7 +18,8 @@ were read from the pinned sources.
 ## What it checks
 
 - **Imports between packages.** `@typescript/typescript/vscode` is defined by `exports` in a
-  `package.json`. It must lead to the source file behind it.
+  `package.json`. It must lead to the source file behind it. `exports` names that file only under
+  the condition `@typescript/source`. The default entry is a build result.
 - **Re-exports.** A call must reach the function, not the file that re-exports it.
 - **Type-only imports.** A type in a signature is a use, not a call.
 - **Same names.** The `sync` and `async` APIs declare the same types, and VS Code has two copies of
@@ -27,8 +28,9 @@ were read from the pinned sources.
 - **Classes and interfaces** across files, with a class that is only an indirect parent.
 - **TSX.** Positions of a component, its `render` method, a function and an arrow function.
 
-**Not covered:** aliases from `paths` in `tsconfig.json`, which the issue also asks for. In the
-selected parts, such aliases exist only for the external modules `vscode` and `electron`.
+**Not covered:** aliases from `paths` in `tsconfig.json`, which the issue also asks for. The
+selected parts have two. `electron` points to generated files that are not in the repository, and
+`vscode` points to a replacement that is only used to run tests. Neither has a clear right answer.
 The link from `<FindMatch />` to the component is not checked either, because TokenSave has no
 documented relationship for it.
 
@@ -74,7 +76,7 @@ general.
   `tokensave_callers` still lists the call, because it also searches for unresolved references.
   It marks it as `unresolved`, so the agent has to read the line.
 - **Methods can link to the wrong copy of a type,** although the import is clear. `isTupleType` of
-  the `sync` API links to the `async` type. `store.add(...)` in VS Code links to the
+  the `sync` API links to the `async` type, besides a class of its own API. `store.add(...)` in VS Code links to the
   `DisposableStore` of the `copilot` extension.
 - **Methods of built-in types link to classes in the repository.** `set` on a `Map` links to
   `SourceFileCache.set`.
