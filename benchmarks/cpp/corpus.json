@@ -140,13 +140,57 @@
         "kind": "calls",
         "expected": true
       },
-      {"id": "overload-across-files", "source": ["modules/core/src/matrix_sparse.cpp", "normalize"], "source_line": 843, "target": ["modules/core/src/matrix_sparse.cpp", "norm"], "target_line": 711, "kind": "calls", "expected": true},
       {
-        "id": "overload-across-files-not-other",
+        "id": "overload-with-competitor-in-other-file",
+        "source": ["modules/core/src/matrix_sparse.cpp", "normalize"],
+        "source_line": 843,
+        "target": ["modules/core/src/matrix_sparse.cpp", "norm"],
+        "target_line": 711,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "overload-not-in-other-file",
         "source": ["modules/core/src/matrix_sparse.cpp", "normalize"],
         "source_line": 843,
         "target": ["modules/core/src/norm.dispatch.cpp", "norm"],
         "target_line": 302,
+        "kind": "calls",
+        "expected": false
+      },
+      {
+        "id": "static-overload-is-not-recursion",
+        "source": ["modules/core/src/lda.cpp", "sortMatrixColumnsByIndices"],
+        "source_line": 104,
+        "target": ["modules/core/src/lda.cpp", "sortMatrixColumnsByIndices"],
+        "target_line": 104,
+        "kind": "calls",
+        "expected": false
+      },
+      {
+        "id": "header-declaration-to-definition",
+        "source": ["modules/core/src/matrix_expressions.cpp", "assign"],
+        "source_line": 1635,
+        "target": ["modules/core/src/lapack.dispatch.cpp", "invert"],
+        "target_line": 542,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "namespace-qualified-call",
+        "source": ["modules/core/src/matrix_expressions.cpp", "assign"],
+        "source_line": 1525,
+        "target": ["modules/core/src/matrix_transform.cpp", "transpose"],
+        "target_line": 524,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "namespace-qualified-call-not-other-overload",
+        "source": ["modules/core/src/matrix_expressions.cpp", "assign"],
+        "source_line": 1525,
+        "target": ["modules/core/src/matrix_transform.cpp", "transpose"],
+        "target_line": 573,
         "kind": "calls",
         "expected": false
       }
@@ -184,8 +228,8 @@
     "symbols": [
       {"id": "class-with-export-macro", "name": "raw_fd_ostream", "kind": "class", "file": "llvm/include/llvm/Support/raw_ostream.h", "line": 463, "expected": true},
       {"id": "function-template", "name": "ComputeEditDistance", "file": "llvm/include/llvm/ADT/edit_distance.h", "line": 106, "expected": true},
-      {"id": "variant-no-threads", "name": "uninstallExceptionOrSignalHandlers", "kind": "function", "file": "llvm/lib/Support/CrashRecoveryContext.cpp", "line": 202, "expected": true},
-      {"id": "variant-windows", "name": "uninstallExceptionOrSignalHandlers", "kind": "function", "file": "llvm/lib/Support/CrashRecoveryContext.cpp", "line": 327, "expected": true},
+      {"id": "variant-msvc", "name": "uninstallExceptionOrSignalHandlers", "kind": "function", "file": "llvm/lib/Support/CrashRecoveryContext.cpp", "line": 202, "expected": true},
+      {"id": "variant-windows-not-msvc", "name": "uninstallExceptionOrSignalHandlers", "kind": "function", "file": "llvm/lib/Support/CrashRecoveryContext.cpp", "line": 327, "expected": true},
       {"id": "variant-unix", "name": "uninstallExceptionOrSignalHandlers", "kind": "function", "file": "llvm/lib/Support/CrashRecoveryContext.cpp", "line": 423, "expected": true}
     ],
     "edges": [

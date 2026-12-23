@@ -164,6 +164,8 @@
       }
     ],
     "symbols": [
+      {"id": "record-struct", "name": "ClosureDebugInfo", "file": "src/Compilers/Core/Portable/CodeGen/ClosureDebugInfo.cs", "line": 16, "expected": true},
+      {"id": "method-in-extension-block", "name": "IsPathFullyQualified", "kind": "method", "file": "src/Compilers/Core/Portable/InternalUtilities/PathExtensions.cs", "line": 19, "expected": true},
       {"id": "local-function", "name": "bindExpressionInternal", "file": "src/Compilers/CSharp/Portable/Binder/Binder_Expressions.cs", "line": 633, "expected": true},
       {"id": "static-local-function", "name": "isStackallocTargetTyped", "file": "src/Compilers/CSharp/Portable/Binder/Binder_Expressions.cs", "line": 4735, "expected": true},
       {"id": "local-function-not-its-method", "name": "BindExpressionInternal", "kind": "method", "file": "src/Compilers/CSharp/Portable/Binder/Binder_Expressions.cs", "line": 617, "expected": true}

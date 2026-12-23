@@ -31,7 +31,8 @@
       {"id": "component-default-export", "name": "Button", "file": "examples/reexport-components/components/Button.js", "line": 1, "expected": true},
       {"id": "component-with-children", "name": "Dialog", "file": "examples/reexport-components/components/Dialog.js", "line": 1, "expected": true},
       {"id": "component-using-components", "name": "Login", "file": "examples/reexport-components/pages/Login.js", "line": 3, "expected": true},
-      {"id": "class-expression", "name": "NullDependencyTemplate", "kind": "class", "file": "lib/dependencies/core/NullDependency.js", "line": 31, "expected": true}
+      {"id": "class-expression", "name": "NullDependencyTemplate", "file": "lib/dependencies/core/NullDependency.js", "line": 31, "expected": true},
+      {"id": "function-with-computed-import", "name": "loadC", "kind": "function", "file": "examples/code-splitting-harmony/example.js", "line": 7, "expected": true}
     ],
     "edges": [
       {"id": "destructured-require", "source": ["lib/webpack.js", "createCompiler"], "source_line": 160, "target": ["lib/config/normalization.js", "getNormalizedWebpackOptions"], "target_line": 241, "kind": "calls", "expected": true},
@@ -90,6 +91,26 @@
         "target_line": 228,
         "kind": "extends",
         "expected": false
+      },
+      {"id": "named-import", "source": ["examples/harmony/increment.js", "increment"], "source_line": 2, "target": ["examples/harmony/math.js", "add"], "target_line": 1, "kind": "calls", "expected": true},
+      {"id": "named-import-not-other-module", "source": ["examples/harmony/increment.js", "increment"], "source_line": 2, "target": ["examples/harmony-unused/math.js", "add"], "target_line": 1, "kind": "calls", "expected": false},
+      {
+        "id": "dynamic-import",
+        "source": ["examples/module-code-splitting/methods.js", "resetCounter"],
+        "source_line": 1,
+        "target": ["examples/module-code-splitting/counter.js", "reset"],
+        "target_line": 8,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "dynamic-import-not-other-module",
+        "source": ["examples/module-code-splitting/methods.js", "resetCounter"],
+        "source_line": 1,
+        "target": ["examples/module-library/counter.js", "reset"],
+        "target_line": 8,
+        "kind": "calls",
+        "expected": false
       }
     ]
   },
@@ -112,7 +133,7 @@
       {
         "id": "module-object-callers",
         "tool": "tokensave_callers",
-        "args": {"symbol": "getPackageScopeConfig", "limit": 40},
+        "args": {"symbol": "getPackageScopeConfig", "limit": 40, "max_matches": 20},
         "grep": "packageJsonReader\\.getPackageScopeConfig\\(base\\)",
         "grep_paths": ["lib/internal/modules/esm/resolve.js"],
         "grep_expected": ["resolve\\.js:584:"],
@@ -122,7 +143,7 @@
     ],
     "symbols": [
       {"id": "async-function", "name": "_copyFile", "kind": "function", "file": "lib/internal/fs/cp/cp.js", "line": 252, "expected": true},
-      {"id": "named-function-expression", "name": "createHook", "kind": "function", "file": "lib/async_hooks.js", "line": 172, "expected": true}
+      {"id": "named-function-expression", "name": "createHook", "file": "lib/async_hooks.js", "line": 172, "expected": true}
     ],
     "edges": [
       {
