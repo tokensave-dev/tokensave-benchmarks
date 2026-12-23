@@ -69,8 +69,11 @@ The cases were chosen to test difficult code, so these shares do not describe Ja
   another CommonJS module, the graph has 1. `tokensave_callers` still lists the caller in both
   tested cases.
 - **Base classes are not linked.** `ConstDependency` has no link to `NullDependency`. The whole
-  webpack index has only `calls` and `uses` links.
+  webpack index has only `calls` and `uses` links, so the check that an indirect base class has no
+  direct link passes for this reason alone.
 - **A class expression loses its own name.** `NullDependencyTemplate` is not indexed.
+- **A named function expression counts as found through its constant.** `createHook` is indexed
+  only as the `const` that holds the function.
 
 ES module imports, the dynamic import, local functions and all JSX components are correct. Of the
 50 missing files, 48 are in `node_modules` directories of the examples. The others are a minified

@@ -65,10 +65,16 @@ The cases were chosen to test difficult code, so these shares do not describe C#
 **What goes wrong** (details that are not in the results file were read from the index)
 
 - **Extension methods called on an object are not linked.** `_request.EnableRewind(...)` and
-  `Platform.IsValid()` have no link. In ASP.NET Core `tokensave_callers` still finds the caller, in
-  Roslyn it does not. A direct call, `BufferingHelper.EnableRewind(request)`, is linked.
-- **Overloads are mixed up.** `Map` and `BindExpression` call another overload, but the graph shows a
-  call to themselves. `BindValue` links to the wrong `BindExpression`. The tracker lists this too.
+  `Platform.IsValid()` have no link. A direct call, `BufferingHelper.EnableRewind(request)`, is
+  linked. `tokensave_callers` also searches for calls without a link, so it still finds the caller
+  in ASP.NET Core.
+- **A large MCP answer can come back empty.** Roslyn has 15 indexed methods named `IsValid`. With
+  the arguments of this case, the server left out all 15 matches because the answer was too large,
+  and returned only `"omitted": 15`. The command-line tool, which has no such limit, does list the
+  caller.
+- **Overloads are mixed up.** `Map` and `BindExpression` call another overload, but the graph shows
+  a call to themselves. The tracker lists this too. `BindValue` links to the wrong
+  `BindExpression`.
 
 Partial types, local functions, base classes and interfaces are correct, and so are the
 `record struct` and the method in an `extension` block. Both missing files are larger than 1 MiB, the
