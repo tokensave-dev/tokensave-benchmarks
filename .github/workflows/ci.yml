@@ -115,6 +115,48 @@ jobs:
             db_backend: patched
             extraction_mode: subprocess
             rustc_version: 1.100.1
+          # LLVM is left out: see benchmarks/cpp/README.md.
+          - language: cpp
+            only: opencv
+            binary_label: rc8
+            release_tag: v8.0.0-rc.8
+            archive: tokensave-beta-v8.0.0-rc.8-x86_64-linux.tar.gz
+            archive_sha256: f0c8bfed1f611cce3847963c348f780365dcb2ae1317aeceb7b4552e29313964
+            lockfile_commit: 011f031a8965b99c333e9afe56b2c011987841f8
+            lockfile_sha256: b23b5aad5cd31519fd43dae2fac7a88f4c2c691f3dc5a3d349033c0f6ea0dcdb
+            baseline: benchmarks/cpp/baseline-8.0.0-rc.8.json
+            features: full
+            db_backend: patched
+            extraction_mode: subprocess
+            rustc_version: 1.100.1
+          # Node.js is left out: see benchmarks/javascript/README.md.
+          - language: javascript
+            only: webpack
+            binary_label: rc8
+            release_tag: v8.0.0-rc.8
+            archive: tokensave-beta-v8.0.0-rc.8-x86_64-linux.tar.gz
+            archive_sha256: f0c8bfed1f611cce3847963c348f780365dcb2ae1317aeceb7b4552e29313964
+            lockfile_commit: 011f031a8965b99c333e9afe56b2c011987841f8
+            lockfile_sha256: b23b5aad5cd31519fd43dae2fac7a88f4c2c691f3dc5a3d349033c0f6ea0dcdb
+            baseline: benchmarks/javascript/baseline-8.0.0-rc.8.json
+            features: full
+            db_backend: patched
+            extraction_mode: subprocess
+            rustc_version: 1.100.1
+          # Roslyn is left out: see benchmarks/csharp/README.md.
+          - language: csharp
+            only: aspnetcore
+            binary_label: rc8
+            release_tag: v8.0.0-rc.8
+            archive: tokensave-beta-v8.0.0-rc.8-x86_64-linux.tar.gz
+            archive_sha256: f0c8bfed1f611cce3847963c348f780365dcb2ae1317aeceb7b4552e29313964
+            lockfile_commit: 011f031a8965b99c333e9afe56b2c011987841f8
+            lockfile_sha256: b23b5aad5cd31519fd43dae2fac7a88f4c2c691f3dc5a3d349033c0f6ea0dcdb
+            baseline: benchmarks/csharp/baseline-8.0.0-rc.8.json
+            features: full
+            db_backend: patched
+            extraction_mode: subprocess
+            rustc_version: 1.100.1
     steps:
       - uses: actions/checkout@v4
         with:
