@@ -263,6 +263,15 @@ has the TokenSave tools and the skill, and gives every arm the `Skill` tool. Com
 the only difference. [`SKILLS.md`](benchmarks/agent-pilot/SKILLS.md) lists TokenSave's skills and
 explains the arms.
 
+Use `--previous-tokensave BINARY` to compare two TokenSave releases. `--tokensave` is the
+candidate. The run has three arms: native tools (`baseline`), the candidate (`tokensave_guided`)
+and the previous release (`tokensave_previous`), each release with the rules text that it
+installs. The manifest records the version, SHA-256, rules size and tool footprint of both. The
+report adds `release_comparison` (candidate minus previous). `agent releases --runs FILE` compares
+all published release runs with thresholds from the variation in earlier runs, without starting an
+agent. CI runs only that command and never a paid run. The result is in
+[`RELEASES.md`](benchmarks/agent-pilot/RELEASES.md).
+
 Each trajectory includes `response_sizes`: the total, maximum, mean and
 nearest-rank p95 bytes of tool results, overall and per tool. Both arms use the
 same measurement.

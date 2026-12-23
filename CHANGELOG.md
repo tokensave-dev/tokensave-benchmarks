@@ -13,6 +13,10 @@ No benchmark release has been tagged yet. The changes below are on `main`.
 
 - **Agent pilot test-writing task.** `ripgrep-sibling-root-test` asks for a regression test for
   a fixed path bug in ripgrep's `ignore` crate, graded with and without the fix (Refs #3).
+- **Agent pilot release comparison.** `agent run --previous-tokensave BINARY` runs a candidate
+  release, the previous one and native tools. `agent releases` compares published release runs
+  with cost thresholds from the variation in earlier runs, in `RELEASES.md`. CI shows the page
+  and checks that the generated pages match the records. It never starts a paid run (Refs #3).
 - **Agent pilot skill run.** Publish 20 repetitions of the caller search with TokenSave's Claude
   Code skill. The agent never activated it, and no cost difference is shown against the tools
   alone. The tools alone cost about half as much as native tools (Refs #3).

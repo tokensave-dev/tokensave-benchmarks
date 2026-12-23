@@ -58,16 +58,26 @@ pub(super) struct LoadedRun {
     pub(super) task: String,
     pub(super) model: String,
     planned_repetitions: u64,
+    /// Set if the run compares two TokenSave releases.
+    pub(super) releases: Option<ReleaseVersions>,
     pub(super) records: Records,
 }
 
+/// What each release reports as its version.
+pub(super) struct ReleaseVersions {
+    pub(super) previous: String,
+    pub(super) candidate: String,
+}
+
 /// The arms that are compared, as reference and treatment.
-const COMPARED_ARMS: [(Arm, Arm); 5] = [
+const COMPARED_ARMS: [(Arm, Arm); 7] = [
     (Arm::Baseline, Arm::Tokensave),
     (Arm::Baseline, Arm::TokensaveGuided),
     (Arm::TokensaveGuided, Arm::TokensaveCandidate),
     (Arm::Baseline, Arm::TokensaveSkill),
     (Arm::Tokensave, Arm::TokensaveSkill),
+    (Arm::Baseline, Arm::TokensavePrevious),
+    (Arm::TokensavePrevious, Arm::TokensaveGuided),
 ];
 
 /// The two arms of one comparison and the repetitions it can use.
@@ -76,6 +86,13 @@ pub(super) struct Pairs<'a> {
     pub(super) treatment: Arm,
     pub(super) usable: Vec<(&'a Record, &'a Record)>,
     left_out: LeftOut,
+}
+
+impl Pairs<'_> {
+    /// Repetitions that the comparison cannot use.
+    pub(super) fn left_out_count(&self) -> usize {
+        self.left_out.total()
+    }
 }
 
 #[derive(Debug, Serialize)]
@@ -225,7 +242,15 @@ fn load_run(root: &Path, run: Run) -> Result<LoadedRun, Box<dyn Error>> {
             .map(str::to_owned)
             .ok_or_else(|| context(format!("manifest has no {key}").into()))
     };
+    let releases = match manifest["previous_release"]["version"].as_str() {
+        Some(previous) => Some(ReleaseVersions {
+            previous: previous.to_owned(),
+            candidate: text("tokensave_version")?,
+        }),
+        None => None,
+    };
     Ok(LoadedRun {
+        releases,
         task: text("task")?,
         model: text("requested_model")?,
         planned_repetitions: manifest["plan"]["repetitions"]
@@ -413,7 +438,7 @@ fn compare(pairs: Pairs) -> Comparison {
 
 /// `None` with too few pairs, or if any trial lacks the metric. Dropping only
 /// the incomplete pairs could favor one arm.
-fn ratio(
+pub(super) fn ratio(
     pairs: &[(&Record, &Record)],
     metric: impl Fn(&Record) -> Option<f64>,
 ) -> Option<stats::RatioInterval> {
@@ -434,6 +459,7 @@ pub(super) fn arm_name(arm: Arm) -> &'static str {
         Arm::TokensaveGuided => "Guided",
         Arm::TokensaveCandidate => "Candidate rules",
         Arm::TokensaveSkill => "With skill",
+        Arm::TokensavePrevious => "Previous release",
     }
 }
 
@@ -465,7 +491,7 @@ pub(super) fn grouped(value: Option<f64>) -> String {
     text
 }
 
-fn p_value(p: Option<f64>) -> String {
+pub(super) fn p_value(p: Option<f64>) -> String {
     match p {
         None => "n/a".into(),
         Some(p) if p < 0.001 => "<0.001".into(),
@@ -477,7 +503,7 @@ pub(super) fn dollars(value: Option<f64>) -> String {
     value.map_or_else(|| "n/a".into(), |value| format!("${value:.3}"))
 }
 
-fn interval(ratio: Option<&stats::RatioInterval>) -> String {
+pub(super) fn interval(ratio: Option<&stats::RatioInterval>) -> String {
     ratio.map_or_else(
         || "n/a".into(),
         |ratio| format!("{:.2} ({:.2} to {:.2})", ratio.mean, ratio.low, ratio.high),

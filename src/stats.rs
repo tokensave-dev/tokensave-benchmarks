@@ -160,6 +160,20 @@ pub(crate) fn geometric_mean_interval(ratios: &[f64]) -> Option<RatioInterval> {
     })
 }
 
+/// The smallest ratio above 1.0 whose 95% interval excludes 1.0 in about four of
+/// five runs, if the logarithms of the paired ratios have this deviation.
+/// `None` with fewer than two pairs.
+pub(crate) fn detectable_ratio(log_deviation: f64, pairs: usize) -> Option<f64> {
+    /// 80% quantile of the standard normal distribution.
+    const POWER_80: f64 = 0.841_621;
+
+    if pairs < 2 {
+        return None;
+    }
+    let error = log_deviation / (pairs as f64).sqrt();
+    Some(((t_critical_95(pairs - 1) + POWER_80) * error).exp())
+}
+
 /// Two-sided 95% critical value of Student's t distribution. Integrates the
 /// density with Simpson's rule and bisects.
 fn t_critical_95(degrees: usize) -> f64 {
@@ -266,6 +280,15 @@ mod tests {
         assert_eq!(mcnemar_exact(1, 6), 0.125);
         assert_eq!(mcnemar_exact(0, 0), 1.0);
         assert_eq!(mcnemar_exact(3, 3), 1.0);
+    }
+
+    #[test]
+    fn detectable_ratio_matches_a_hand_calculation() {
+        assert_eq!(detectable_ratio(0.4, 1), None);
+        // (2.093 + 0.842) * 0.4 / sqrt(20) = 0.2625
+        let ratio = detectable_ratio(0.4, 20).unwrap();
+        assert!((ratio - 1.300).abs() < 0.001, "{ratio}");
+        assert_eq!(detectable_ratio(0.0, 20), Some(1.0));
     }
 
     #[test]

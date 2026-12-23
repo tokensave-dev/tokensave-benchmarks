@@ -604,7 +604,8 @@ impl Trace {
             Arm::Tokensave
             | Arm::TokensaveGuided
             | Arm::TokensaveCandidate
-            | Arm::TokensaveSkill => {
+            | Arm::TokensaveSkill
+            | Arm::TokensavePrevious => {
                 connected && (self.visible_tokensave_tools > 0 || self.tool_search)
             }
         })
