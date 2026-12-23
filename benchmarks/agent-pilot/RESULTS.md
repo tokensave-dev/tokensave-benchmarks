@@ -15,7 +15,8 @@ tokensave-bench agent summary --runs benchmarks/agent-pilot/runs.json --format j
 - **Isolation:** in the runs of 2026-12-20, Claude Code used the operator's real `HOME`. Later
   runs use an isolated one.
 - **Arms:** Baseline has native tools only. TokenSave adds the TokenSave tools. Guided also
-  adds the rules text that `tokensave install` writes.
+  adds the rules text that `tokensave install` writes. With skill adds a TokenSave skill to the
+  tools, without the rules ([`SKILLS.md`](SKILLS.md)).
 
 ## Main runs
 
@@ -43,6 +44,9 @@ Ratios are the first arm divided by the second: geometric means of the paired ra
 | `helix-short-hex` | Haiku 4.5 | [2026-12-22-helix-short-hex-20](results/2026-12-22-helix-short-hex-20) | Guided vs Baseline | 20 | 6 vs 4 | 0.716 | 0.688 | 1.01 (0.88 to 1.17) | no difference shown | 1.17 (0.98 to 1.41) | n/a | n/a |
 | `helix-short-hex` | Sonnet 5.6 | [2026-12-22-helix-short-hex-sonnet-20](results/2026-12-22-helix-short-hex-sonnet-20) | Guided vs Baseline | 20 | 20 vs 20 | 1.000 | 1.000 | 1.10 (1.03 to 1.19) | higher | 1.56 (1.40 to 1.74) | 1.05 (0.97 to 1.14) | 1.25 (1.15 to 1.36) |
 | `ripgrep-loop-error-impact` | Haiku 4.5 | [2026-12-22-ripgrep-loop-error-impact-20](results/2026-12-22-ripgrep-loop-error-impact-20) | Guided vs Baseline | 20 | 16 vs 18 | 0.661 | 0.688 | 1.06 (0.89 to 1.26) | no difference shown | 1.16 (0.89 to 1.52) | 1.08 (0.90 to 1.30) | 1.11 (0.92 to 1.33) |
+| `helix-home-path-callers` | Haiku 4.5 | [2026-12-23-helix-home-path-callers-skill-20](results/2026-12-23-helix-home-path-callers-skill-20) | TokenSave vs Baseline | 20 | 19 vs 20 | 1.000 | 1.000 | 0.50 (0.42 to 0.61) | lower | 0.28 (0.21 to 0.38) | 0.46 (0.37 to 0.57) | 0.56 (0.46 to 0.68) |
+| `helix-home-path-callers` | Haiku 4.5 | [2026-12-23-helix-home-path-callers-skill-20](results/2026-12-23-helix-home-path-callers-skill-20) | With skill vs Baseline | 20 | 18 vs 20 | 0.487 | 0.500 | 0.49 (0.40 to 0.60) | lower | 0.29 (0.21 to 0.40) | 0.50 (0.41 to 0.61) | 0.60 (0.50 to 0.72) |
+| `helix-home-path-callers` | Haiku 4.5 | [2026-12-23-helix-home-path-callers-skill-20](results/2026-12-23-helix-home-path-callers-skill-20) | With skill vs TokenSave | 20 | 18 vs 19 | 1.000 | 1.000 | 0.98 (0.76 to 1.25) | no difference shown | 1.02 (0.67 to 1.55) | 1.18 (0.85 to 1.64) | 1.15 (0.87 to 1.52) |
 
 ### Main runs: outcomes and metrics per arm
 
@@ -66,6 +70,9 @@ Ratios are the first arm divided by the second: geometric means of the paired ra
 | `helix-short-hex` | Sonnet 5.6 | [2026-12-22-helix-short-hex-sonnet-20](results/2026-12-22-helix-short-hex-sonnet-20) | Guided | 20 of 20 | 20 `pass` | 20 of 20 | $2.483 | $0.124 | 90,803 | 15.0 | 6.0 | 32.9 |
 | `ripgrep-loop-error-impact` | Haiku 4.5 | [2026-12-22-ripgrep-loop-error-impact-20](results/2026-12-22-ripgrep-loop-error-impact-20) | Baseline | 18 of 20 | 18 `pass`, 2 `wrong_answer` | n/a | $2.585 | $0.144 | 357,952 | 18.5 | 17.5 | 63.6 |
 | `ripgrep-loop-error-impact` | Haiku 4.5 | [2026-12-22-ripgrep-loop-error-impact-20](results/2026-12-22-ripgrep-loop-error-impact-20) | Guided | 16 of 20 | 16 `pass`, 4 `wrong_answer` | 12 of 20 | $2.798 | $0.175 | 422,549 | 21.5 | 12.0 | 78.0 |
+| `helix-home-path-callers` | Haiku 4.5 | [2026-12-23-helix-home-path-callers-skill-20](results/2026-12-23-helix-home-path-callers-skill-20) | Baseline | 20 of 20 | 20 `pass` | n/a | $1.916 | $0.096 | 274,614 | 15.0 | 14.0 | 39.2 |
+| `helix-home-path-callers` | Haiku 4.5 | [2026-12-23-helix-home-path-callers-skill-20](results/2026-12-23-helix-home-path-callers-skill-20) | TokenSave | 19 of 20 | 19 `pass`, 1 `wrong_answer` | 19 of 20 | $0.974 | $0.051 | 68,330 | 5.0 | 1.0 | 17.6 |
+| `helix-home-path-callers` | Haiku 4.5 | [2026-12-23-helix-home-path-callers-skill-20](results/2026-12-23-helix-home-path-callers-skill-20) | With skill | 18 of 20 | 18 `pass`, 2 `wrong_answer` | 20 of 20 | $0.967 | $0.054 | 75,190 | 5.5 | 2.0 | 19.3 |
 
 ## Pilots
 
@@ -153,6 +160,9 @@ These check a task and its limits. They do not compare the arms.
 | `ripgrep-loop-error-impact` | Haiku 4.5 | [2026-12-22-ripgrep-calibrations](results/2026-12-22-ripgrep-calibrations), `ripgrep-loop-error-impact` | Guided | 1 of 2 | 1 `pass`, 1 `wrong_answer` | 1 of 2 | $0.327 | $0.327 | 539,598 | 22.5 | 18.5 | 62.9 |
 | `ripgrep-posix-classes` | Haiku 4.5 | [2026-12-22-ripgrep-calibrations](results/2026-12-22-ripgrep-calibrations), `ripgrep-posix-classes` | Baseline | 0 of 2 | 1 `check_failed`, 1 `grader_compile_failed` | n/a | $0.650 | n/a | 574,932 | 12.0 | 7.5 | n/a |
 | `ripgrep-posix-classes` | Haiku 4.5 | [2026-12-22-ripgrep-calibrations](results/2026-12-22-ripgrep-calibrations), `ripgrep-posix-classes` | Guided | 1 of 2 | 1 `check_failed`, 1 `pass` | 0 of 2 | $1.013 | $1.013 | 2,048,598 | 36.0 | 26.0 | 217.0 |
+| `helix-home-path-callers` | Haiku 4.5 | [2026-12-23-helix-home-path-callers-skill-20](results/2026-12-23-helix-home-path-callers-skill-20), `calibration` | Baseline | 2 of 2 | 2 `pass` | n/a | $0.228 | $0.114 | 397,192 | 19.0 | 18.0 | 49.6 |
+| `helix-home-path-callers` | Haiku 4.5 | [2026-12-23-helix-home-path-callers-skill-20](results/2026-12-23-helix-home-path-callers-skill-20), `calibration` | TokenSave | 2 of 2 | 2 `pass` | 2 of 2 | $0.100 | $0.050 | 77,614 | 6.0 | 2.0 | 21.2 |
+| `helix-home-path-callers` | Haiku 4.5 | [2026-12-23-helix-home-path-callers-skill-20](results/2026-12-23-helix-home-path-callers-skill-20), `calibration` | With skill | 1 of 2 | 1 `pass`, 1 `wrong_answer` | 2 of 2 | $0.095 | $0.095 | 89,708 | 6.0 | 2.0 | 11.9 |
 
 ## Notes on single runs
 
@@ -167,6 +177,8 @@ These check a task and its limits. They do not compare the arms.
 - [2026-12-22-helix-new-tasks-calibration-2](results/2026-12-22-helix-new-tasks-calibration-2), `helix-undo-branch-test`: Uses the prompt from before #63.
 - [2026-12-22-helix-new-tasks-calibration](results/2026-12-22-helix-new-tasks-calibration), `helix-short-hex`: Uses the prompt from before #63.
 - [2026-12-22-helix-new-tasks-calibration](results/2026-12-22-helix-new-tasks-calibration), `helix-undo-branch-test`: Uses the prompt from before #63.
+- [2026-12-23-helix-home-path-callers-skill-20](results/2026-12-23-helix-home-path-callers-skill-20), `calibration`: Every arm had the Skill tool, so do not compare the arms with other runs.
+- [2026-12-23-helix-home-path-callers-skill-20](results/2026-12-23-helix-home-path-callers-skill-20): Every arm had the Skill tool, so do not compare the arms with other runs.
 
 ## What the records do not hold
 
