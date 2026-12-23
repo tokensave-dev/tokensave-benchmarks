@@ -163,6 +163,8 @@ These check a task and its limits. They do not compare the arms.
 | `helix-home-path-callers` | Haiku 4.5 | [2026-12-23-helix-home-path-callers-skill-20](results/2026-12-23-helix-home-path-callers-skill-20), `calibration` | Baseline | 2 of 2 | 2 `pass` | n/a | $0.228 | $0.114 | 397,192 | 19.0 | 18.0 | 49.6 |
 | `helix-home-path-callers` | Haiku 4.5 | [2026-12-23-helix-home-path-callers-skill-20](results/2026-12-23-helix-home-path-callers-skill-20), `calibration` | TokenSave | 2 of 2 | 2 `pass` | 2 of 2 | $0.100 | $0.050 | 77,614 | 6.0 | 2.0 | 21.2 |
 | `helix-home-path-callers` | Haiku 4.5 | [2026-12-23-helix-home-path-callers-skill-20](results/2026-12-23-helix-home-path-callers-skill-20), `calibration` | With skill | 1 of 2 | 1 `pass`, 1 `wrong_answer` | 2 of 2 | $0.095 | $0.095 | 89,708 | 6.0 | 2.0 | 11.9 |
+| `ripgrep-sibling-root-test` | Haiku 4.5 | [2026-12-23-ripgrep-sibling-root-test-calibration](results/2026-12-23-ripgrep-sibling-root-test-calibration), `ripgrep-sibling-root-test` | Baseline | 0 of 2 | 2 `patch_out_of_scope` | n/a | $0.666 | n/a | 977,958 | 26.0 | 19.5 | n/a |
+| `ripgrep-sibling-root-test` | Haiku 4.5 | [2026-12-23-ripgrep-sibling-root-test-calibration](results/2026-12-23-ripgrep-sibling-root-test-calibration), `ripgrep-sibling-root-test` | Guided | 0 of 2 | 1 `agent_failed`, 1 `fails_on_fixed` | 0 of 2 | $0.724 | n/a | 1,430,368 | 37.5 | 28.0 | n/a |
 
 ## Notes on single runs
 
