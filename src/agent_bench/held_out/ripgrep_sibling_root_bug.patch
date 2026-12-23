@@ -1,0 +1,23 @@
+diff --git a/crates/ignore/src/pathutil.rs b/crates/ignore/src/pathutil.rs
+index 7160011..cfbb5a8 100644
+--- a/crates/ignore/src/pathutil.rs
++++ b/crates/ignore/src/pathutil.rs
+@@ -103,14 +103,11 @@ pub(crate) fn strip_prefix<'a, P: AsRef<Path> + ?Sized>(
+ 
+         let prefix = prefix.as_os_str().as_bytes();
+         let path = path.as_os_str().as_bytes();
+-        let rest = path.strip_prefix(prefix)?;
+-        // Don't strip a partial component, e.g., "/foo" from "/foobar".
+-        if prefix.last().is_some_and(|&b| b != b'/')
+-            && rest.first().is_some_and(|&b| b != b'/')
+-        {
+-            return None;
++        if prefix.len() > path.len() || prefix != &path[0..prefix.len()] {
++            None
++        } else {
++            Some(&Path::new(OsStr::from_bytes(&path[prefix.len()..])))
+         }
+-        Some(Path::new(OsStr::from_bytes(rest)))
+     }
+ 
+     #[cfg(not(unix))]
