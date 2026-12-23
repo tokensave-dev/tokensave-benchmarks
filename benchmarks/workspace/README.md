@@ -38,16 +38,16 @@ Workspace `5768853da60b` with cli, core, mcp, benchmarks and plugins, TokenSave 
 
 | | Shared | Separate |
 | --- | ---: | ---: |
-| Index everything (median of 3) | 10.9 s | 11.8 s |
+| Index everything (median of 3) | 11.4 s | 11.5 s |
 | Size of the indexes | 184 MB | 195 MB |
-| Sync without a change | 585 ms / 593 ms | 183 ms / 198 ms |
-| Sync after a change in one file of core | 1,673 ms / 1,756 ms | 525 ms / 537 ms |
+| Sync without a change | 585 ms / 598 ms | 184 ms / 197 ms |
+| Sync after a change in one file of core | 1,683 ms / 1,696 ms | 529 ms / 545 ms |
 
 | Search from the MCP server of cli | Time |
 | --- | ---: |
-| In cli | 6.0 ms / 6.7 ms |
-| In one other project | 5.7 ms / 6.4 ms |
-| In all five projects | 42.4 ms / 54.6 ms |
+| In cli | 6.0 ms / 6.5 ms |
+| In one other project | 5.5 ms / 5.9 ms |
+| In all five projects | 40.5 ms / 50.4 ms |
 
 Where a cell has two times, they are the median and the 95th percentile. Syncs have 50 samples of
 each kind, and searches have 100 or 150. The separate syncs are those of core alone.
@@ -77,7 +77,7 @@ workspace pins the commit of each project.
 ## Limits
 
 - One workspace, mostly Rust, and one laptop (Intel Core i5-8350U, Linux). Other programs were
-  running: the load average was 1.7 at the start and 1.4 at the end.
+  running: the load average was 1.0 at the start and at the end.
 - `lite-treesitters` and `tui` are left out. The first is a single Rust file whose grammars
   are submodules of its own. The second has no source files at this commit.
 - The projects in the workspace are older than their `main` branches. Some also depend on older
