@@ -1,0 +1,28 @@
+{
+  "binary": "tokensave 8.0.0-rc.8",
+  "binary_sha256": "332de0b0c3114fd54bdcadef960e2486693f9b3e1fab6c5e1995f594f5e75cc8",
+  "corpus_sha256": "662e00fb3ede072114f95cd33fca7cc7f75efa94c002770a8f1a908ba81f5aef",
+  "known_misses": {
+    "git": {},
+    "linux": {
+      "edges": [
+        "call-from-switch",
+        "inline-header-function-to-definition",
+        "static-variant-same-configuration",
+        "definition-in-included-source-file"
+      ],
+      "source_endpoints": [
+        "call-from-switch"
+      ],
+      "target_endpoints": [
+        "static-with-variants-not-other-file"
+      ],
+      "symbols": [
+        "static-noinline-function"
+      ],
+      "queries": [
+        "kernel-function-callers"
+      ]
+    }
+  }
+}

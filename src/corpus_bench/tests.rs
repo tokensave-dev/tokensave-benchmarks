@@ -2,18 +2,13 @@ use super::*;
 
 #[test]
 fn embedded_fixtures_have_exact_pins_unique_cases_and_valid_patterns() {
-    for language in [
-        Language::Abap,
-        Language::Java,
-        Language::Rust,
-        Language::TypeScript,
-    ] {
+    for &language in Language::value_variants() {
         let corpus: Map<String, Value> = serde_json::from_slice(language.corpus()).unwrap();
         for repository in corpus.values() {
             let spec: Repository = serde_json::from_value(repository.clone()).unwrap();
             assert_eq!(spec.commit.len(), 40);
             assert!(spec.commit.bytes().all(|b| b.is_ascii_hexdigit()));
-            assert!(spec.paths.iter().all(|path| is_plain_directory(path)));
+            assert!(spec.paths.iter().all(|path| is_plain_path(path)));
             for edge in &repository["edges"].as_array().cloned().unwrap_or_default() {
                 for endpoint in ["source", "target"] {
                     let file = edge[endpoint][0].as_str().unwrap();
@@ -75,13 +70,14 @@ async fn indexed_files_cover_every_extension_once() {
 }
 
 #[test]
-fn corpus_paths_must_be_plain_directories() {
-    assert!(is_plain_directory("library"));
-    assert!(is_plain_directory("extensions/copilot/src"));
+fn corpus_paths_must_be_plain() {
+    assert!(is_plain_path("library"));
+    assert!(is_plain_path("go.mod"));
+    assert!(is_plain_path("extensions/copilot/src"));
     for path in [
         "", ".", "..", "/library", "library/", "a/../b", "lib*", "a//b",
     ] {
-        assert!(!is_plain_directory(path), "{path:?} was accepted");
+        assert!(!is_plain_path(path), "{path:?} was accepted");
     }
 }
 
@@ -93,6 +89,9 @@ async fn checkouts_and_copies_contain_only_the_corpus_paths() {
         fs::create_dir_all(origin.join(directory)).unwrap();
         fs::write(origin.join(directory).join("lib.rs"), "fn f() {}\n").unwrap();
     }
+    for file in ["go.mod", "tests/go.mod"] {
+        fs::write(origin.join(file), "module m\n").unwrap();
+    }
     git(&iso, &origin, ["init", "-q"]).await.unwrap();
     git(&iso, &origin, ["add", "."]).await.unwrap();
     let author = ["-c", "user.name=test", "-c", "user.email=test@example.com"];
@@ -102,7 +101,8 @@ async fn checkouts_and_copies_contain_only_the_corpus_paths() {
         .unwrap();
     let head = git(&iso, &origin, ["rev-parse", "HEAD"]).await.unwrap();
 
-    for (paths, has_tests) in [(vec!["library".to_owned()], false), (vec![], true)] {
+    let selected = vec!["library".to_owned(), "go.mod".to_owned()];
+    for (paths, has_tests) in [(selected, false), (vec![], true)] {
         let spec = Repository {
             url: String::new(),
             commit: head.trim().to_owned(),
@@ -128,7 +128,10 @@ async fn checkouts_and_copies_contain_only_the_corpus_paths() {
             .unwrap();
             check_out(&iso, &dest, &spec.commit, &spec).await.unwrap();
             assert!(dest.join("library/lib.rs").is_file());
-            assert_eq!(dest.join("tests/lib.rs").is_file(), has_tests);
+            assert!(dest.join("go.mod").is_file());
+            for file in ["tests/lib.rs", "tests/go.mod"] {
+                assert_eq!(dest.join(file).is_file(), has_tests, "{file}");
+            }
             from = dest;
         }
     }

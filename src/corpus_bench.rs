@@ -33,6 +33,9 @@ enum Language {
     Rust,
     #[value(name = "typescript")]
     TypeScript,
+    Python,
+    Go,
+    C,
 }
 
 impl Language {
@@ -42,6 +45,9 @@ impl Language {
             Self::Java => "java",
             Self::Rust => "rust",
             Self::TypeScript => "typescript",
+            Self::Python => "python",
+            Self::Go => "go",
+            Self::C => "c",
         }
     }
 
@@ -51,6 +57,9 @@ impl Language {
             Self::Java => include_bytes!("../benchmarks/java/corpus.json"),
             Self::Rust => include_bytes!("../benchmarks/rust/corpus.json"),
             Self::TypeScript => include_bytes!("../benchmarks/typescript/corpus.json"),
+            Self::Python => include_bytes!("../benchmarks/python/corpus.json"),
+            Self::Go => include_bytes!("../benchmarks/go/corpus.json"),
+            Self::C => include_bytes!("../benchmarks/c/corpus.json"),
         }
     }
 
@@ -60,6 +69,9 @@ impl Language {
             Self::Java => &["*.java"],
             Self::Rust => &["*.rs"],
             Self::TypeScript => &["*.ts", "*.tsx", "*.mts", "*.cts"],
+            Self::Python => &["*.py"],
+            Self::Go => &["*.go"],
+            Self::C => &["*.c", "*.h"],
         }
     }
 
@@ -109,7 +121,7 @@ pub struct CorpusArgs {
 struct Repository {
     url: String,
     commit: String,
-    /// Directories to check out when the whole repository is too large to index.
+    /// Files and directories to check out when the whole repository is too large to index.
     #[serde(default)]
     paths: Vec<String>,
     queries: Vec<query::Case>,
@@ -214,8 +226,8 @@ async fn run_repository(
     {
         return Err("repository key must be a single path component".into());
     }
-    if let Some(path) = spec.paths.iter().find(|path| !is_plain_directory(path)) {
-        return Err(format!("corpus path {path:?} must be a plain relative directory").into());
+    if let Some(path) = spec.paths.iter().find(|path| !is_plain_path(path)) {
+        return Err(format!("corpus path {path:?} must be a plain relative path").into());
     }
     let source = match &args.sources {
         Some(sources) => sources.join(name).canonicalize()?.into_os_string(),
@@ -318,8 +330,8 @@ async fn run_repository(
     Ok(result)
 }
 
-/// Whether `path` means the same directory to Git's sparse checkout and to [`is_selected`].
-fn is_plain_directory(path: &str) -> bool {
+/// Whether `path` means the same file or directory to Git's sparse checkout and to [`is_selected`].
+fn is_plain_path(path: &str) -> bool {
     !path.is_empty()
         && !path.contains(['*', '?', '[', '\\'])
         && path.split('/').all(|part| !matches!(part, "" | "." | ".."))
@@ -342,7 +354,7 @@ async fn check_out(
             "set".to_owned(),
             "--no-cone".to_owned(),
         ];
-        args.extend(spec.paths.iter().map(|path| format!("/{path}/")));
+        args.extend(spec.paths.iter().map(|path| format!("/{path}")));
         git(iso, project, &args).await?;
     }
     git(iso, project, ["checkout", "-q", "--detach", revision]).await?;

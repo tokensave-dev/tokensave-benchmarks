@@ -120,6 +120,13 @@ No benchmark release has been tagged yet. The changes below are on `main`.
 
 ### Added
 
+- **Python, Go and C corpora.** `tokensave-bench corpus` accepts `--language python`, `go` and `c`.
+  They check import and package aliases, methods with common names, interfaces, static functions,
+  headers and conditional variants on Django, NumPy, Kubernetes, Prometheus, Git and Linux. The
+  first run, with 8.0.0-rc.8, shows that calls through Python import aliases are often not linked,
+  Go interface methods are not indexed, and part of a Linux file is missing from the index. CI
+  checks NumPy, Prometheus and Git on every pull request. `paths` in a corpus can now also name
+  single files (Refs #8).
 - **TypeScript corpus.** `tokensave-bench corpus --language typescript` checks package exports,
   re-exports, type-only imports, same-named declarations, classes and TSX on the TypeScript and
   VS Code repositories. The first run, with 8.0.0-rc.8, shows that imports through `exports` in a
