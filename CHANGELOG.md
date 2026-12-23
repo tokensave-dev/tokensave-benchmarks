@@ -120,6 +120,12 @@ No benchmark release has been tagged yet. The changes below are on `main`.
 
 ### Added
 
+- **C++, JavaScript and C# corpora.** `tokensave-bench corpus` accepts `--language cpp`,
+  `javascript` and `csharp`. They check overloads, headers, templates, CommonJS and ES modules,
+  partial types and extension methods on OpenCV, LLVM, webpack, Node.js, ASP.NET Core and Roslyn.
+  The first run, with 8.0.0-rc.8, shows that C++ definitions outside a class lose the class name,
+  functions from `require(...)` are often not linked, and calls to C# extension methods on an object
+  are not linked. CI checks OpenCV, webpack and ASP.NET Core on every pull request (Refs #8).
 - **Python, Go and C corpora.** `tokensave-bench corpus` accepts `--language python`, `go` and `c`.
   They check import and package aliases, methods with common names, interfaces, static functions,
   headers and conditional variants on Django, NumPy, Kubernetes, Prometheus, Git and Linux. The
