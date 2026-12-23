@@ -2713,6 +2713,480 @@
           }
         }
       ]
+    },
+    {
+      "file": "results/2026-12-24-instructions/guide-page-calibration.jsonl",
+      "kind": "calibration",
+      "task": "instructions-guide-page",
+      "model": "claude-haiku-4-5-20251001",
+      "planned_repetitions": 2,
+      "arms": {
+        "monolithic_instructions": {
+          "trials": 2,
+          "passed": 2,
+          "outcomes": {
+            "pass": 2
+          },
+          "harness_errors": 0,
+          "tokensave_used": 0,
+          "estimated_cost_usd": 0.2646234,
+          "estimated_cost_per_pass_usd": 0.1323117,
+          "median_input_tokens": 374552.5,
+          "median_turns": 11.0,
+          "median_native_retrieval_calls": 8.0,
+          "median_tokensave_calls": 0.0,
+          "median_passed_wall_seconds": 43.1785
+        },
+        "split_instructions": {
+          "trials": 2,
+          "passed": 2,
+          "outcomes": {
+            "pass": 2
+          },
+          "harness_errors": 0,
+          "tokensave_used": 0,
+          "estimated_cost_usd": 0.212644,
+          "estimated_cost_per_pass_usd": 0.106322,
+          "median_input_tokens": 254524.0,
+          "median_turns": 11.0,
+          "median_native_retrieval_calls": 8.0,
+          "median_tokensave_calls": 0.0,
+          "median_passed_wall_seconds": 46.7385
+        }
+      },
+      "comparisons": []
+    },
+    {
+      "file": "results/2026-12-24-instructions/guide-page.jsonl",
+      "kind": "pilot",
+      "task": "instructions-guide-page",
+      "model": "claude-haiku-4-5-20251001",
+      "planned_repetitions": 5,
+      "arms": {
+        "monolithic_instructions": {
+          "trials": 5,
+          "passed": 5,
+          "outcomes": {
+            "pass": 5
+          },
+          "harness_errors": 0,
+          "tokensave_used": 0,
+          "estimated_cost_usd": 0.6529864000000001,
+          "estimated_cost_per_pass_usd": 0.13059728,
+          "median_input_tokens": 326337.0,
+          "median_turns": 10.0,
+          "median_native_retrieval_calls": 7.0,
+          "median_tokensave_calls": 0.0,
+          "median_passed_wall_seconds": 42.318
+        },
+        "split_instructions": {
+          "trials": 5,
+          "passed": 5,
+          "outcomes": {
+            "pass": 5
+          },
+          "harness_errors": 0,
+          "tokensave_used": 0,
+          "estimated_cost_usd": 0.5761629,
+          "estimated_cost_per_pass_usd": 0.11523258,
+          "median_input_tokens": 293099.0,
+          "median_turns": 12.0,
+          "median_native_retrieval_calls": 9.0,
+          "median_tokensave_calls": 0.0,
+          "median_passed_wall_seconds": 44.898
+        }
+      },
+      "comparisons": [
+        {
+          "reference": "monolithic_instructions",
+          "treatment": "split_instructions",
+          "pairs": 5,
+          "left_out": {
+            "unpaired": 0,
+            "harness_error": 0,
+            "treatment_mismatch": 0,
+            "model_mismatch": 0
+          },
+          "reference_passed": 5,
+          "treatment_passed": 5,
+          "only_reference_passed": 0,
+          "only_treatment_passed": 0,
+          "fisher_p": 1.0,
+          "mcnemar_p": 1.0,
+          "cost": {
+            "mean": 0.8803863839332597,
+            "low": 0.7208821949582539,
+            "high": 1.0751828668205152
+          },
+          "input_tokens": {
+            "mean": 0.9245990400116757,
+            "low": 0.6634128074010724,
+            "high": 1.2886145326912337
+          },
+          "wall": {
+            "mean": 1.0592430052963029,
+            "low": 0.8055126849979214,
+            "high": 1.3928964312610908
+          },
+          "wall_with_index": {
+            "mean": 1.0592430052963029,
+            "low": 0.8055126849979214,
+            "high": 1.3928964312610908
+          }
+        }
+      ]
+    },
+    {
+      "file": "results/2026-12-24-instructions/issue-triage-calibration.jsonl",
+      "kind": "calibration",
+      "task": "instructions-issue-triage",
+      "model": "claude-haiku-4-5-20251001",
+      "planned_repetitions": 2,
+      "arms": {
+        "monolithic_instructions": {
+          "trials": 2,
+          "passed": 2,
+          "outcomes": {
+            "pass": 2
+          },
+          "harness_errors": 0,
+          "tokensave_used": 0,
+          "estimated_cost_usd": 0.1101677,
+          "estimated_cost_per_pass_usd": 0.05508385,
+          "median_input_tokens": 51855.0,
+          "median_turns": 2.0,
+          "median_native_retrieval_calls": 0.0,
+          "median_tokensave_calls": 0.0,
+          "median_passed_wall_seconds": 21.262
+        },
+        "split_instructions": {
+          "trials": 2,
+          "passed": 2,
+          "outcomes": {
+            "pass": 2
+          },
+          "harness_errors": 0,
+          "tokensave_used": 0,
+          "estimated_cost_usd": 0.0681722,
+          "estimated_cost_per_pass_usd": 0.0340861,
+          "median_input_tokens": 33282.5,
+          "median_turns": 2.5,
+          "median_native_retrieval_calls": 0.5,
+          "median_tokensave_calls": 0.0,
+          "median_passed_wall_seconds": 27.106
+        }
+      },
+      "comparisons": []
+    },
+    {
+      "file": "results/2026-12-24-instructions/issue-triage.jsonl",
+      "kind": "pilot",
+      "task": "instructions-issue-triage",
+      "model": "claude-haiku-4-5-20251001",
+      "planned_repetitions": 5,
+      "arms": {
+        "monolithic_instructions": {
+          "trials": 5,
+          "passed": 5,
+          "outcomes": {
+            "pass": 5
+          },
+          "harness_errors": 0,
+          "tokensave_used": 0,
+          "estimated_cost_usd": 0.2755028,
+          "estimated_cost_per_pass_usd": 0.05510056,
+          "median_input_tokens": 51768.0,
+          "median_turns": 2.0,
+          "median_native_retrieval_calls": 0.0,
+          "median_tokensave_calls": 0.0,
+          "median_passed_wall_seconds": 19.75
+        },
+        "split_instructions": {
+          "trials": 5,
+          "passed": 5,
+          "outcomes": {
+            "pass": 5
+          },
+          "harness_errors": 0,
+          "tokensave_used": 0,
+          "estimated_cost_usd": 0.1677697,
+          "estimated_cost_per_pass_usd": 0.03355394,
+          "median_input_tokens": 25901.0,
+          "median_turns": 2.0,
+          "median_native_retrieval_calls": 0.0,
+          "median_tokensave_calls": 0.0,
+          "median_passed_wall_seconds": 24.867
+        }
+      },
+      "comparisons": [
+        {
+          "reference": "monolithic_instructions",
+          "treatment": "split_instructions",
+          "pairs": 5,
+          "left_out": {
+            "unpaired": 0,
+            "harness_error": 0,
+            "treatment_mismatch": 0,
+            "model_mismatch": 0
+          },
+          "reference_passed": 5,
+          "treatment_passed": 5,
+          "only_reference_passed": 0,
+          "only_treatment_passed": 0,
+          "fisher_p": 1.0,
+          "mcnemar_p": 1.0,
+          "cost": {
+            "mean": 0.5935210744870717,
+            "low": 0.43542774130021794,
+            "high": 0.8090142920347548
+          },
+          "input_tokens": {
+            "mean": 0.6700559256232589,
+            "low": 0.35885438866324304,
+            "high": 1.2511340466959435
+          },
+          "wall": {
+            "mean": 1.1586893165714425,
+            "low": 0.9056138970734103,
+            "high": 1.4824871136313476
+          },
+          "wall_with_index": {
+            "mean": 1.1586893165714425,
+            "low": 0.9056138970734103,
+            "high": 1.4824871136313476
+          }
+        }
+      ]
+    },
+    {
+      "file": "results/2026-12-24-instructions/module-calibration.jsonl",
+      "kind": "calibration",
+      "task": "instructions-module",
+      "model": "claude-haiku-4-5-20251001",
+      "planned_repetitions": 2,
+      "arms": {
+        "monolithic_instructions": {
+          "trials": 2,
+          "passed": 2,
+          "outcomes": {
+            "pass": 2
+          },
+          "harness_errors": 0,
+          "tokensave_used": 0,
+          "estimated_cost_usd": 0.1030258,
+          "estimated_cost_per_pass_usd": 0.0515129,
+          "median_input_tokens": 51125.0,
+          "median_turns": 2.0,
+          "median_native_retrieval_calls": 0.0,
+          "median_tokensave_calls": 0.0,
+          "median_passed_wall_seconds": 12.4815
+        },
+        "split_instructions": {
+          "trials": 2,
+          "passed": 2,
+          "outcomes": {
+            "pass": 2
+          },
+          "harness_errors": 0,
+          "tokensave_used": 0,
+          "estimated_cost_usd": 0.04642669999999999,
+          "estimated_cost_per_pass_usd": 0.023213349999999994,
+          "median_input_tokens": 37004.0,
+          "median_turns": 3.0,
+          "median_native_retrieval_calls": 1.0,
+          "median_tokensave_calls": 0.0,
+          "median_passed_wall_seconds": 10.999500000000001
+        }
+      },
+      "comparisons": []
+    },
+    {
+      "file": "results/2026-12-24-instructions/module.jsonl",
+      "kind": "pilot",
+      "task": "instructions-module",
+      "model": "claude-haiku-4-5-20251001",
+      "planned_repetitions": 5,
+      "arms": {
+        "monolithic_instructions": {
+          "trials": 5,
+          "passed": 5,
+          "outcomes": {
+            "pass": 5
+          },
+          "harness_errors": 0,
+          "tokensave_used": 0,
+          "estimated_cost_usd": 0.24834099999999998,
+          "estimated_cost_per_pass_usd": 0.049668199999999996,
+          "median_input_tokens": 50825.0,
+          "median_turns": 2.0,
+          "median_native_retrieval_calls": 0.0,
+          "median_tokensave_calls": 0.0,
+          "median_passed_wall_seconds": 9.049
+        },
+        "split_instructions": {
+          "trials": 5,
+          "passed": 5,
+          "outcomes": {
+            "pass": 5
+          },
+          "harness_errors": 0,
+          "tokensave_used": 0,
+          "estimated_cost_usd": 0.11870969999999999,
+          "estimated_cost_per_pass_usd": 0.023741939999999996,
+          "median_input_tokens": 24764.0,
+          "median_turns": 2.0,
+          "median_native_retrieval_calls": 0.0,
+          "median_tokensave_calls": 0.0,
+          "median_passed_wall_seconds": 11.351
+        }
+      },
+      "comparisons": [
+        {
+          "reference": "monolithic_instructions",
+          "treatment": "split_instructions",
+          "pairs": 5,
+          "left_out": {
+            "unpaired": 0,
+            "harness_error": 0,
+            "treatment_mismatch": 0,
+            "model_mismatch": 0
+          },
+          "reference_passed": 5,
+          "treatment_passed": 5,
+          "only_reference_passed": 0,
+          "only_treatment_passed": 0,
+          "fisher_p": 1.0,
+          "mcnemar_p": 1.0,
+          "cost": {
+            "mean": 0.476002756531095,
+            "low": 0.4125908148797396,
+            "high": 0.5491606115643731
+          },
+          "input_tokens": {
+            "mean": 0.6346383072330145,
+            "low": 0.3905823150411824,
+            "high": 1.0311930814510102
+          },
+          "wall": {
+            "mean": 1.1275754006405192,
+            "low": 0.6922095760621741,
+            "high": 1.836764945325501
+          },
+          "wall_with_index": {
+            "mean": 1.1275754006405192,
+            "low": 0.6922095760621741,
+            "high": 1.836764945325501
+          }
+        }
+      ]
+    },
+    {
+      "file": "results/2026-12-24-instructions/release-page-calibration.jsonl",
+      "kind": "calibration",
+      "task": "instructions-release-page",
+      "model": "claude-haiku-4-5-20251001",
+      "planned_repetitions": 2,
+      "arms": {
+        "monolithic_instructions": {
+          "trials": 2,
+          "passed": 2,
+          "outcomes": {
+            "pass": 2
+          },
+          "harness_errors": 0,
+          "tokensave_used": 0,
+          "estimated_cost_usd": 0.2178035,
+          "estimated_cost_per_pass_usd": 0.10890175,
+          "median_input_tokens": 236311.0,
+          "median_turns": 7.0,
+          "median_native_retrieval_calls": 5.0,
+          "median_tokensave_calls": 0.0,
+          "median_passed_wall_seconds": 23.043
+        },
+        "split_instructions": {
+          "trials": 2,
+          "passed": 2,
+          "outcomes": {
+            "pass": 2
+          },
+          "harness_errors": 0,
+          "tokensave_used": 0,
+          "estimated_cost_usd": 0.0821992,
+          "estimated_cost_per_pass_usd": 0.0410996,
+          "median_input_tokens": 78585.5,
+          "median_turns": 6.5,
+          "median_native_retrieval_calls": 4.5,
+          "median_tokensave_calls": 0.0,
+          "median_passed_wall_seconds": 17.9615
+        }
+      },
+      "comparisons": []
+    },
+    {
+      "file": "results/2026-12-24-instructions/release-page.jsonl",
+      "kind": "pilot",
+      "task": "instructions-release-page",
+      "model": "claude-haiku-4-5-20251001",
+      "planned_repetitions": 5,
+      "note": "One trial with split files counts as failed because the agent called a TokenSave tool that it did not have. The cause is not known. Its page has the right content and the same relative link as the others.",
+      "arms": {
+        "monolithic_instructions": {
+          "trials": 5,
+          "passed": 5,
+          "outcomes": {
+            "pass": 5
+          },
+          "harness_errors": 0,
+          "tokensave_used": 0,
+          "estimated_cost_usd": 0.484157,
+          "estimated_cost_per_pass_usd": 0.0968314,
+          "median_input_tokens": 235138.0,
+          "median_turns": 8.0,
+          "median_native_retrieval_calls": 6.0,
+          "median_tokensave_calls": 0.0,
+          "median_passed_wall_seconds": 23.127
+        },
+        "split_instructions": {
+          "trials": 5,
+          "passed": 4,
+          "outcomes": {
+            "mcp_treatment_mismatch": 1,
+            "pass": 4
+          },
+          "harness_errors": 0,
+          "tokensave_used": 1,
+          "estimated_cost_usd": 0.20908970000000004,
+          "estimated_cost_per_pass_usd": 0.05227242500000001,
+          "median_input_tokens": 75551.0,
+          "median_turns": 6.0,
+          "median_native_retrieval_calls": 4.0,
+          "median_tokensave_calls": 0.0,
+          "median_passed_wall_seconds": 19.203000000000003
+        }
+      },
+      "comparisons": [
+        {
+          "reference": "monolithic_instructions",
+          "treatment": "split_instructions",
+          "pairs": 4,
+          "left_out": {
+            "unpaired": 0,
+            "harness_error": 0,
+            "treatment_mismatch": 1,
+            "model_mismatch": 0
+          },
+          "reference_passed": 4,
+          "treatment_passed": 4,
+          "only_reference_passed": 0,
+          "only_treatment_passed": 0,
+          "fisher_p": 1.0,
+          "mcnemar_p": 1.0,
+          "cost": null,
+          "input_tokens": null,
+          "wall": null,
+          "wall_with_index": null
+        }
+      ]
     }
   ]
 }

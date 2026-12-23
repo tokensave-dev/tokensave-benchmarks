@@ -103,6 +103,14 @@ Medians are per trial. The other columns are totals for the arm.
 | `undecided-calls` | Haiku 4.5 | [2026-12-20-undecided-calls](results/2026-12-20-undecided-calls) | Guided | 0.0 | 26.0 | 121 | 0 | 25 | 10 | 0 |
 | `build-lock-package-fields` | Haiku 4.5 | [2026-12-20](results/2026-12-20) | Baseline | n/a | 1.0 | 3 | 0 | n/a | 0 | n/a |
 | `build-lock-package-fields` | Haiku 4.5 | [2026-12-20](results/2026-12-20) | TokenSave | 0.0 | 1.0 | 3 | 0 | 0 | 0 | 0 |
+| `instructions-guide-page` | Haiku 4.5 | [2026-12-24-instructions](results/2026-12-24-instructions), `guide-page` | One instruction file | n/a | 7.0 | 34 | 0 | n/a | 1 | n/a |
+| `instructions-guide-page` | Haiku 4.5 | [2026-12-24-instructions](results/2026-12-24-instructions), `guide-page` | Split instructions | n/a | 9.0 | 44 | 0 | n/a | 1 | n/a |
+| `instructions-issue-triage` | Haiku 4.5 | [2026-12-24-instructions](results/2026-12-24-instructions), `issue-triage` | One instruction file | n/a | 0.0 | 0 | 0 | n/a | 0 | n/a |
+| `instructions-issue-triage` | Haiku 4.5 | [2026-12-24-instructions](results/2026-12-24-instructions), `issue-triage` | Split instructions | n/a | 0.0 | 4 | 0 | n/a | 1 | n/a |
+| `instructions-module` | Haiku 4.5 | [2026-12-24-instructions](results/2026-12-24-instructions), `module` | One instruction file | n/a | 0.0 | 0 | 0 | n/a | 0 | n/a |
+| `instructions-module` | Haiku 4.5 | [2026-12-24-instructions](results/2026-12-24-instructions), `module` | Split instructions | n/a | 0.0 | 4 | 0 | n/a | 2 | n/a |
+| `instructions-release-page` | Haiku 4.5 | [2026-12-24-instructions](results/2026-12-24-instructions), `release-page` | One instruction file | n/a | 6.0 | 27 | 0 | n/a | 0 | n/a |
+| `instructions-release-page` | Haiku 4.5 | [2026-12-24-instructions](results/2026-12-24-instructions), `release-page` | Split instructions | n/a | 4.0 | 20 | 0 | n/a | 4 | n/a |
 
 ## Representative pairs
 
