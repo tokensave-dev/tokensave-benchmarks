@@ -71,16 +71,18 @@ pub(super) async fn indexed_files(
     db: &Connection,
     language: Language,
 ) -> Result<BTreeMap<String, i64>> {
-    let pattern = format!("%{}", &language.pathspec()[1..]);
-    let mut rows = db
-        .query(
-            "SELECT path, node_count FROM files WHERE lower(path) LIKE ?",
-            [pattern],
-        )
-        .await?;
     let mut files = BTreeMap::new();
-    while let Some(row) = rows.next().await? {
-        files.insert(row.get(0)?, row.get(1)?);
+    for pathspec in language.pathspecs() {
+        let pattern = pathspec.replacen('*', "%", 1);
+        let mut rows = db
+            .query(
+                "SELECT path, node_count FROM files WHERE lower(path) LIKE ?",
+                [pattern],
+            )
+            .await?;
+        while let Some(row) = rows.next().await? {
+            files.insert(row.get(0)?, row.get(1)?);
+        }
     }
     Ok(files)
 }

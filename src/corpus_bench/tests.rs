@@ -2,7 +2,12 @@ use super::*;
 
 #[test]
 fn embedded_fixtures_have_exact_pins_unique_cases_and_valid_patterns() {
-    for language in [Language::Abap, Language::Java, Language::Rust] {
+    for language in [
+        Language::Abap,
+        Language::Java,
+        Language::Rust,
+        Language::TypeScript,
+    ] {
         let corpus: Map<String, Value> = serde_json::from_slice(language.corpus()).unwrap();
         for repository in corpus.values() {
             let spec: Repository = serde_json::from_value(repository.clone()).unwrap();
@@ -40,6 +45,33 @@ fn corpus_paths_select_whole_directories() {
     assert!(!is_selected("library-extra/src/lib.rs", &paths));
     assert!(!is_selected("compiler/library/lib.rs", &paths));
     assert!(is_selected("compiler/lib.rs", &[]));
+}
+
+#[tokio::test]
+async fn indexed_files_cover_every_extension_once() {
+    let database = libsql::Builder::new_local(":memory:")
+        .build()
+        .await
+        .unwrap();
+    let db = database.connect().unwrap();
+    db.execute("CREATE TABLE files (path TEXT, node_count INTEGER)", ())
+        .await
+        .unwrap();
+    let paths = ["a.ts", "b.tsx", "c.mts", "d.cts", "e.d.ts", "f.js", "g.rs"];
+    for path in paths {
+        db.execute("INSERT INTO files VALUES (?, 1)", [path])
+            .await
+            .unwrap();
+    }
+
+    let typescript = graph::indexed_files(&db, Language::TypeScript)
+        .await
+        .unwrap();
+    assert!(typescript
+        .keys()
+        .eq(["a.ts", "b.tsx", "c.mts", "d.cts", "e.d.ts"]));
+    let rust = graph::indexed_files(&db, Language::Rust).await.unwrap();
+    assert!(rust.keys().eq(["g.rs"]));
 }
 
 #[test]

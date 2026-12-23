@@ -120,6 +120,11 @@ No benchmark release has been tagged yet. The changes below are on `main`.
 
 ### Added
 
+- **TypeScript corpus.** `tokensave-bench corpus --language typescript` checks package exports,
+  re-exports, type-only imports, same-named declarations, classes and TSX on the TypeScript and
+  VS Code repositories. The first run, with 8.0.0-rc.8, shows that imports through `exports` in a
+  `package.json` are not linked. CI checks the TypeScript packages on every pull request. A corpus
+  language can now have several file extensions (Refs #8).
 - **Rust corpus.** `tokensave-bench corpus --language rust` checks imports, re-exports, methods,
   trait implementations and macros on Tokio and the Rust standard library. The first run, with
   8.0.0-rc.8, shows that items written inside macros are missing from the index. CI checks Tokio on
