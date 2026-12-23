@@ -1,0 +1,598 @@
+{
+  "schema": 3,
+  "language": "c",
+  "binary": "tokensave 8.0.0-rc.8",
+  "binary_sha256": "332de0b0c3114fd54bdcadef960e2486693f9b3e1fab6c5e1995f594f5e75cc8",
+  "lock_sha256": "b23b5aad5cd31519fd43dae2fac7a88f4c2c691f3dc5a3d349033c0f6ea0dcdb",
+  "build_features": "full",
+  "db_backend": "patched",
+  "extraction_mode": "subprocess",
+  "rustc": "1.100.1",
+  "hardware": {
+    "os": "Linux 26.04 Ubuntu",
+    "cpu": "Intel(R) Core(TM) i5-8350U CPU @ 1.70GHz",
+    "logical_cpus": 8
+  },
+  "corpus_sha256": "662e00fb3ede072114f95cd33fca7cc7f75efa94c002770a8f1a908ba81f5aef",
+  "cpu_usage": "balanced",
+  "index_repetitions": 3,
+  "query_warmup": 1,
+  "query_repetitions": 5,
+  "repos": {
+    "git": {
+      "commit": "effcdde351a5f37d13f21ce6d2af9c61f156cfe6",
+      "paths": [],
+      "index": {
+        "seconds": 6.132735283,
+        "peak_process_rss_kib": 177216,
+        "database_bytes": 98721792,
+        "c_tracked_files": 991,
+        "c_indexed_files": 991,
+        "c_missing_files": [],
+        "c_files_without_nodes": [],
+        "c_nodes": 38760,
+        "reported_warnings_and_errors": [
+          "warning:\u001b[0m skipped 2 tracked files in hidden directories (.github: 2) — add \".github\" and \".github/**\" to include[] in .tokensave/config.json, then run `tokensave sync -f` to index them (or add \".github/**\" to exclude[] to silence this warning)"
+        ]
+      },
+      "index_trials": [
+        {
+          "seconds": 6.132735283,
+          "peak_process_rss_kib": 177216,
+          "database_bytes": 98721792,
+          "c_tracked_files": 991,
+          "c_indexed_files": 991,
+          "c_missing_files": [],
+          "c_files_without_nodes": [],
+          "c_nodes": 38760,
+          "reported_warnings_and_errors": [
+            "warning:\u001b[0m skipped 2 tracked files in hidden directories (.github: 2) — add \".github\" and \".github/**\" to include[] in .tokensave/config.json, then run `tokensave sync -f` to index them (or add \".github/**\" to exclude[] to silence this warning)"
+          ]
+        },
+        {
+          "seconds": 6.123557235,
+          "peak_process_rss_kib": 177252,
+          "database_bytes": 98721792,
+          "c_tracked_files": 991,
+          "c_indexed_files": 991,
+          "c_missing_files": [],
+          "c_files_without_nodes": [],
+          "c_nodes": 38760,
+          "reported_warnings_and_errors": [
+            "warning:\u001b[0m skipped 2 tracked files in hidden directories (.github: 2) — add \".github\" and \".github/**\" to include[] in .tokensave/config.json, then run `tokensave sync -f` to index them (or add \".github/**\" to exclude[] to silence this warning)"
+          ]
+        },
+        {
+          "seconds": 6.264639225,
+          "peak_process_rss_kib": 177240,
+          "database_bytes": 98721792,
+          "c_tracked_files": 991,
+          "c_indexed_files": 991,
+          "c_missing_files": [],
+          "c_files_without_nodes": [],
+          "c_nodes": 38760,
+          "reported_warnings_and_errors": [
+            "warning:\u001b[0m skipped 2 tracked files in hidden directories (.github: 2) — add \".github\" and \".github/**\" to include[] in .tokensave/config.json, then run `tokensave sync -f` to index them (or add \".github/**\" to exclude[] to silence this warning)"
+          ]
+        }
+      ],
+      "edge_sample": {
+        "tp": 6,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "edge_checks": {
+        "static-in-same-file": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            928
+          ]
+        },
+        "static-not-in-other-file": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [
+            "config.c"
+          ],
+          "same_file_target_lines": []
+        },
+        "static-in-other-file": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            385
+          ]
+        },
+        "static-not-in-builtin": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [
+            "parse-options.c"
+          ],
+          "same_file_target_lines": []
+        },
+        "static-process-tree": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            43
+          ]
+        },
+        "static-process-tree-not-other-file": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [
+            "walker.c"
+          ],
+          "same_file_target_lines": []
+        },
+        "header-declaration-to-definition": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            121
+          ]
+        },
+        "widely-used-function": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            77
+          ]
+        },
+        "same-file-public-function": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            2142
+          ]
+        }
+      },
+      "symbol_checks": {
+        "static-function": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "function",
+              "qualified_name": "config.c::get_value",
+              "file": "config.c",
+              "line": 928
+            }
+          ]
+        },
+        "function-in-header": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "function",
+              "qualified_name": "hash.h::oidcpy",
+              "file": "hash.h",
+              "line": 446
+            }
+          ]
+        },
+        "function-with-conditional-body": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "function",
+              "qualified_name": "thread-utils.c::online_cpus",
+              "file": "thread-utils.c",
+              "line": 21
+            }
+          ]
+        }
+      },
+      "queries": [
+        {
+          "id": "static-function-definition",
+          "grep_correct": true,
+          "mcp_correct": true,
+          "grep_samples_ms": [
+            2.9468799999999997,
+            10.787052000000001,
+            7.404115999999999,
+            3.7155690000000003,
+            3.472466
+          ],
+          "grep_median_ms": 3.7155690000000003,
+          "mcp_samples_ms": [
+            51.670956,
+            45.283597,
+            57.243756,
+            68.338792,
+            64.874462
+          ],
+          "mcp_median_ms": 57.243756,
+          "grep_bytes": 86.0,
+          "mcp_bytes": 365.0,
+          "grep_tokens_est": 21.5,
+          "mcp_tokens_est": 91.25,
+          "mcp_vs_grep_savings_pct": -324.4186046511628,
+          "failures": []
+        },
+        {
+          "id": "static-function-callers",
+          "grep_correct": true,
+          "mcp_correct": true,
+          "grep_samples_ms": [
+            10.541279000000001,
+            10.944483,
+            10.404878,
+            10.801025000000001,
+            10.626496
+          ],
+          "grep_median_ms": 10.626496,
+          "mcp_samples_ms": [
+            60.113158999999996,
+            62.213892,
+            68.963988,
+            63.087086,
+            70.694772
+          ],
+          "mcp_median_ms": 63.087086,
+          "grep_bytes": 70.0,
+          "mcp_bytes": 13618.0,
+          "grep_tokens_est": 17.5,
+          "mcp_tokens_est": 3404.5,
+          "mcp_vs_grep_savings_pct": -19354.285714285714,
+          "failures": []
+        },
+        {
+          "id": "header-to-definition-callees",
+          "grep_correct": true,
+          "mcp_correct": true,
+          "grep_samples_ms": [
+            5.159775,
+            12.178963,
+            11.501097,
+            11.619157,
+            11.596024
+          ],
+          "grep_median_ms": 11.596024,
+          "mcp_samples_ms": [
+            35.591536,
+            45.818562,
+            40.179899,
+            47.577151,
+            40.953254
+          ],
+          "mcp_median_ms": 40.953254,
+          "grep_bytes": 90.0,
+          "mcp_bytes": 1172.0,
+          "grep_tokens_est": 22.5,
+          "mcp_tokens_est": 293.0,
+          "mcp_vs_grep_savings_pct": -1202.2222222222222,
+          "failures": []
+        }
+      ]
+    },
+    "linux": {
+      "commit": "e1a93c1918306748a44cba93fdb3acc0cbfc2c68",
+      "paths": [
+        "mm",
+        "lib",
+        "include/linux"
+      ],
+      "index": {
+        "seconds": 19.158031259,
+        "peak_process_rss_kib": 562404,
+        "database_bytes": 280256512,
+        "c_tracked_files": 3816,
+        "c_indexed_files": 3816,
+        "c_missing_files": [],
+        "c_files_without_nodes": [],
+        "c_nodes": 272442,
+        "reported_warnings_and_errors": []
+      },
+      "index_trials": [
+        {
+          "seconds": 19.158031259,
+          "peak_process_rss_kib": 562404,
+          "database_bytes": 280256512,
+          "c_tracked_files": 3816,
+          "c_indexed_files": 3816,
+          "c_missing_files": [],
+          "c_files_without_nodes": [],
+          "c_nodes": 272442,
+          "reported_warnings_and_errors": []
+        },
+        {
+          "seconds": 18.569035204,
+          "peak_process_rss_kib": 562904,
+          "database_bytes": 280256512,
+          "c_tracked_files": 3816,
+          "c_indexed_files": 3816,
+          "c_missing_files": [],
+          "c_files_without_nodes": [],
+          "c_nodes": 272442,
+          "reported_warnings_and_errors": []
+        },
+        {
+          "seconds": 19.012411278,
+          "peak_process_rss_kib": 565808,
+          "database_bytes": 280256512,
+          "c_tracked_files": 3816,
+          "c_indexed_files": 3816,
+          "c_missing_files": [],
+          "c_files_without_nodes": [],
+          "c_nodes": 272442,
+          "reported_warnings_and_errors": []
+        }
+      ],
+      "edge_sample": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 4,
+        "precision": 1.0,
+        "recall": 0.2
+      },
+      "edge_checks": {
+        "header-declaration-to-definition": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            3023
+          ]
+        },
+        "call-from-switch": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 0,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "inline-header-function-to-definition": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [
+            "include/linux/ksm.h"
+          ],
+          "same_file_target_lines": []
+        },
+        "static-variant-same-configuration": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            1112
+          ]
+        },
+        "static-variant-other-configuration": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            1112
+          ]
+        },
+        "static-with-variants-not-other-file": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 0,
+          "same_name_targets_in_other_files": [
+            "mm/slub.c"
+          ],
+          "same_file_target_lines": []
+        },
+        "definition-in-included-source-file": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [
+            "mm/percpu.c"
+          ],
+          "same_file_target_lines": []
+        }
+      },
+      "symbol_checks": {
+        "static-noinline-function": {
+          "expected": true,
+          "observed": false,
+          "matches": []
+        },
+        "variant-ksm-enabled": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "function",
+              "qualified_name": "include/linux/ksm.h::ksm_exit",
+              "file": "include/linux/ksm.h",
+              "line": 77
+            }
+          ]
+        },
+        "variant-ksm-disabled": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "function",
+              "qualified_name": "include/linux/ksm.h::ksm_exit",
+              "file": "include/linux/ksm.h",
+              "line": 126
+            }
+          ]
+        },
+        "variant-percpu-pages": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "function",
+              "qualified_name": "mm/percpu-vm.c::pcpu_create_chunk",
+              "file": "mm/percpu-vm.c",
+              "line": 354
+            }
+          ]
+        },
+        "variant-percpu-contiguous": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "function",
+              "qualified_name": "mm/percpu-km.c::pcpu_create_chunk",
+              "file": "mm/percpu-km.c",
+              "line": 53
+            }
+          ]
+        }
+      },
+      "queries": [
+        {
+          "id": "kernel-function-definition",
+          "grep_correct": true,
+          "mcp_correct": true,
+          "grep_samples_ms": [
+            15.666773,
+            16.915967000000002,
+            17.147758,
+            17.062226,
+            18.297071000000003
+          ],
+          "grep_median_ms": 17.062226,
+          "mcp_samples_ms": [
+            5.475062,
+            6.222136,
+            5.563468,
+            5.650003,
+            5.705798
+          ],
+          "mcp_median_ms": 5.650003,
+          "grep_bytes": 79.0,
+          "mcp_bytes": 175.0,
+          "grep_tokens_est": 19.75,
+          "mcp_tokens_est": 43.75,
+          "mcp_vs_grep_savings_pct": -121.51898734177213,
+          "failures": []
+        },
+        {
+          "id": "kernel-function-callers",
+          "grep_correct": true,
+          "mcp_correct": false,
+          "grep_samples_ms": [
+            18.349928000000002,
+            16.779805,
+            16.327278,
+            17.129007,
+            17.819747
+          ],
+          "grep_median_ms": 17.129007,
+          "mcp_samples_ms": [],
+          "mcp_median_ms": null,
+          "grep_bytes": 71.0,
+          "mcp_bytes": null,
+          "grep_tokens_est": 17.75,
+          "mcp_tokens_est": null,
+          "mcp_vs_grep_savings_pct": null,
+          "failures": [
+            {
+              "trial": -1,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "mm/madvise.c",
+                  "name": "madvise_vma_behavior"
+                }
+              ]
+            },
+            {
+              "trial": 0,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "mm/madvise.c",
+                  "name": "madvise_vma_behavior"
+                }
+              ]
+            },
+            {
+              "trial": 1,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "mm/madvise.c",
+                  "name": "madvise_vma_behavior"
+                }
+              ]
+            },
+            {
+              "trial": 2,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "mm/madvise.c",
+                  "name": "madvise_vma_behavior"
+                }
+              ]
+            },
+            {
+              "trial": 3,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "mm/madvise.c",
+                  "name": "madvise_vma_behavior"
+                }
+              ]
+            },
+            {
+              "trial": 4,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "mm/madvise.c",
+                  "name": "madvise_vma_behavior"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

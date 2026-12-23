@@ -379,7 +379,7 @@ made fewer native and TokenSave calls in total but used more input tokens.
 | MCP startup, idle & footprint probes | `tokensave-bench mcp-startup`, `tokensave-bench mcp-footprint` | External TokenSave CLI |
 | MCP tool matrix on pinned repositories | `tokensave-bench mcp-probe` ([`scripts/mcp_probe/`](scripts/mcp_probe/)) | External TokenSave CLI |
 | Resolver precision (LSP oracle) | `tokensave-bench resolver-precision` ([`scripts/resolver-precision/`](scripts/resolver-precision/)) | External TokenSave CLI + language servers |
-| ABAP, Java, Rust and TypeScript indexing, graph quality and retrieval | [`benchmarks/abap/`](benchmarks/abap/), [`benchmarks/java/`](benchmarks/java/), [`benchmarks/rust/`](benchmarks/rust/), [`benchmarks/typescript/`](benchmarks/typescript/) | `tokensave-bench corpus` + external TokenSave CLI |
+| ABAP, C, Go, Java, Python, Rust and TypeScript indexing, graph quality and retrieval | [`benchmarks/abap/`](benchmarks/abap/), [`benchmarks/c/`](benchmarks/c/), [`benchmarks/go/`](benchmarks/go/), [`benchmarks/java/`](benchmarks/java/), [`benchmarks/python/`](benchmarks/python/), [`benchmarks/rust/`](benchmarks/rust/), [`benchmarks/typescript/`](benchmarks/typescript/) | `tokensave-bench corpus` + external TokenSave CLI |
 | MCP client lifecycle tests | `src/stdio_mcp.rs` ([`MCP-LIFECYCLE.md`](benchmarks/MCP-LIFECYCLE.md)) | Real child processes |
 | Graphify coexistence & export probes | `tokensave-bench graphify-compat`, `tokensave-bench graphify-coexistence` ([`scripts/graphify/`](scripts/graphify/)) | External TokenSave CLI + Graphify |
 | Token-Savior comparison | `tokensave-bench token-savior` ([`benchmarks/token-savior/`](benchmarks/token-savior/)) | External TokenSave CLI + Token-Savior |
