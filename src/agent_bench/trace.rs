@@ -1,9 +1,10 @@
-use std::collections::{BTreeMap, HashMap, HashSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::hash::{DefaultHasher, Hash, Hasher};
 
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 
+use super::instructions;
 use super::skill::SKILL_PREFIX;
 use super::{Arm, Record};
 
@@ -377,6 +378,21 @@ impl Trace {
             .any(|skill| skill.starts_with(SKILL_PREFIX))
     }
 
+    /// The instruction files that the agent opened itself, without repeats.
+    pub(super) fn opened_instructions(&self) -> BTreeSet<&str> {
+        self.events
+            .iter()
+            .filter_map(|event| event["instruction_file"].as_str())
+            .collect()
+    }
+
+    /// Input tokens of the first model call: the system prompt, the tools, the
+    /// instructions and the task.
+    pub(super) fn first_context_tokens(&self) -> Option<u64> {
+        let first = self.events.iter().find(|e| e["event"] == "assistant")?;
+        first["context_tokens"].as_u64()
+    }
+
     /// Whether the session reported any skill at its start.
     pub(super) fn has_skills(&self) -> bool {
         self.events.iter().any(|event| {
@@ -422,6 +438,10 @@ impl Trace {
                 .as_str()
                 .is_some_and(|skill| skill.starts_with(SKILL_PREFIX));
             event["skill"] = json!(if tested { TESTED_SKILL } else { "other" });
+        }
+        let path = &block["input"][if name == "Read" { "file_path" } else { "path" }];
+        if let Some(file) = path.as_str().and_then(instructions::file_name) {
+            event["instruction_file"] = json!(file);
         }
         self.events.push(event);
     }
@@ -593,14 +613,16 @@ impl Trace {
     }
 
     pub(super) fn treatment_matches(&self, arm: Arm) -> Option<bool> {
-        if arm == Arm::Baseline && self.tokensave_calls > 0 {
+        if !arm.indexed() && self.tokensave_calls > 0 {
             return Some(false);
         }
         if self.offers_tested_skill() != (arm == Arm::TokensaveSkill) {
             return self.connected.map(|_| false);
         }
         self.connected.map(|connected| match arm {
-            Arm::Baseline => !connected && self.visible_tokensave_tools == 0,
+            Arm::Baseline | Arm::MonolithicInstructions | Arm::SplitInstructions => {
+                !connected && self.visible_tokensave_tools == 0
+            }
             Arm::Tokensave
             | Arm::TokensaveGuided
             | Arm::TokensaveCandidate
@@ -1187,6 +1209,7 @@ mod tests {
                 charged_cents: 0,
                 answer_score: None,
                 test_score: None,
+                rule_score: None,
                 metrics,
             }
         };

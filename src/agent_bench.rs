@@ -3,6 +3,7 @@
 
 mod footprint;
 mod grader;
+mod instructions;
 mod releases;
 mod skill;
 mod summary;
@@ -202,11 +203,20 @@ enum Arm {
     /// The release from `--previous-tokensave` plus the rules text that it installs.
     #[value(skip)]
     TokensavePrevious,
+    /// No TokenSave. The repository's instructions are one large `AGENTS.md`.
+    #[value(skip)]
+    MonolithicInstructions,
+    /// No TokenSave. The same instructions are split into files for each kind of work.
+    #[value(skip)]
+    SplitInstructions,
 }
 
 impl Arm {
     fn indexed(self) -> bool {
-        self != Self::Baseline
+        !matches!(
+            self,
+            Self::Baseline | Self::MonolithicInstructions | Self::SplitInstructions
+        )
     }
 }
 
@@ -218,6 +228,9 @@ struct Trial {
 
 impl PlanOptions {
     fn arms(&self) -> Vec<Arm> {
+        if self.instructions().is_some() {
+            return vec![Arm::MonolithicInstructions, Arm::SplitInstructions];
+        }
         if self.compare_rules.is_some() {
             return vec![Arm::TokensaveGuided, Arm::TokensaveCandidate];
         }
@@ -241,9 +254,28 @@ impl PlanOptions {
         arms
     }
 
+    /// Set for the tasks that compare two versions of a repository's instructions.
+    fn instructions(&self) -> Option<instructions::Kind> {
+        match self.task.task().check {
+            Check::Instructions(kind) => Some(kind),
+            _ => None,
+        }
+    }
+
+    /// Agent calls that check the setup before the trials. Each version of the
+    /// instructions needs its own.
+    fn preflights(&self) -> u64 {
+        if self.instructions().is_some() {
+            self.arms().len() as u64
+        } else {
+            1
+        }
+    }
+
     /// Three repetitions of every arm and the preflight.
     fn default_total(&self) -> u64 {
-        self.task.task().trial_budget_cents * (3 * self.arms().len() as u64 + 1)
+        let trials = 3 * self.arms().len() as u64;
+        self.task.task().trial_budget_cents * (trials + self.preflights())
     }
 
     /// Fills unset limits from the task so that output records the values used.
@@ -270,8 +302,17 @@ impl PlanOptions {
         if self.skill.is_some() != self.arms().contains(&Arm::TokensaveSkill) {
             return Err("--skill and the arm tokensave_skill need each other".into());
         }
-        let reserved =
-            (u64::from(self.repetitions) * self.arms().len() as u64 + 1) * self.trial_budget();
+        if self.instructions().is_some()
+            && (self.guided
+                || self.compare_rules.is_some()
+                || self.skill.is_some()
+                || self.previous_tokensave.is_some()
+                || self.arms.is_some())
+        {
+            return Err("a task that compares instructions has its own two arms".into());
+        }
+        let trials = u64::from(self.repetitions) * self.arms().len() as u64;
+        let reserved = (trials + self.preflights()) * self.trial_budget();
         if reserved > self.total_budget() {
             return Err(format!(
                 "plan reserves {reserved} cents including preflight, above the total budget"
@@ -408,6 +449,9 @@ struct Record {
     /// names of the task's own tests only.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     test_score: Option<grader::TestScore>,
+    /// Set for tasks that compare instructions, when the agent left a result.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    rule_score: Option<instructions::RuleScore>,
     metrics: Trace,
 }
 
@@ -494,11 +538,23 @@ fn snapshot(env: &IsolatedEnv, cwd: &Path) -> PilotResult<String> {
             Err(error) => return Err(error.into()),
         }
     }
+    start_history(env, cwd)?;
+    commit(env, cwd)
+}
+
+/// Replaces the upstream history with an empty one. Also removes the
+/// repository's agent settings and hooks, which could change what the agent does.
+fn start_history(env: &IsolatedEnv, cwd: &Path) -> PilotResult<()> {
     if cwd.join(".claude").exists() {
         fs::remove_dir_all(cwd.join(".claude"))?;
     }
     fs::remove_dir_all(cwd.join(".git"))?;
     git_args(env, cwd, &["init", "-q"])?;
+    Ok(())
+}
+
+/// Commits every file and returns the commit.
+fn commit(env: &IsolatedEnv, cwd: &Path) -> PilotResult<String> {
     git_args(env, cwd, &["add", "-A"])?;
     let mut command = isolated("git", env, cwd);
     let result = command
@@ -821,7 +877,36 @@ async fn run(mut pilot: Pilot) -> PilotResult<()> {
         OsStr::new(&pilot.repo_source),
         task.revision,
     )?;
-    let snapshot_revision = snapshot(&setup, source.path())?;
+    let versions = match pilot.plan.instructions() {
+        Some(kind) => {
+            if login.bare() {
+                return Err(
+                    "instruction tasks need CLAUDE_CODE_OAUTH_TOKEN, because an API key uses \
+                     --bare, which does not load CLAUDE.md"
+                        .into(),
+                );
+            }
+            let earlier = TempDir::with_prefix("tokensave-agent-earlier-")?;
+            checkout(
+                &setup,
+                earlier.path(),
+                OsStr::new(&pilot.repo_source),
+                instructions::MONOLITHIC_REVISION,
+            )?;
+            start_history(&setup, source.path())?;
+            Some(instructions::Versions::prepare(
+                &setup,
+                source.path(),
+                earlier.path(),
+                kind,
+            )?)
+        }
+        None => None,
+    };
+    let snapshot_revision = match &versions {
+        Some(versions) => versions.commit(Arm::SplitInstructions)?.to_owned(),
+        None => snapshot(&setup, source.path())?,
+    };
     let cargo_grader = match &task.check {
         Check::CargoTests(tests) => {
             eprintln!("building the grader and checking it against the unpatched revision");
@@ -908,6 +993,7 @@ async fn run(mut pilot: Pilot) -> PilotResult<()> {
                 .map(|text| rules_manifest("--compare-rules", text)),
             "previous_release": previous.as_ref().map(PreviousRelease::manifest),
             "skill": skill.as_ref().map(Skill::manifest),
+            "instructions": versions.as_ref().map(instructions::Versions::manifest),
             "tokensave_footprint": footprint,
             "login": login.variable, "bare": login.bare(),
             "index_condition": "fresh index before each treatment trial",
@@ -915,36 +1001,40 @@ async fn run(mut pilot: Pilot) -> PilotResult<()> {
         }),
     )?;
 
-    let preflight_env = IsolatedEnv::new("balanced")?;
-    let preflight_checkout = TempDir::with_prefix("tokensave-agent-preflight-")?;
-    checkout(
-        &setup,
-        preflight_checkout.path(),
-        source.path().as_os_str(),
-        &snapshot_revision,
-    )?;
-    let preflight = run_agent(
-        &pilot,
-        &preflight_env,
-        preflight_checkout.path(),
-        &login,
-        Session {
-            preflight: true,
-            ..Default::default()
-        },
-    )
-    .await?;
-    let mut charged = preflight.charge(pilot.plan.trial_budget());
-    let problem = preflight_problem(&preflight).map(|text| login.redact(&text));
-    write_record(
-        &mut out,
-        &preflight_record(&preflight, problem.is_none(), charged),
-    )?;
-    if let Some(problem) = problem {
-        return Err(format!("preflight failed: {problem}").into());
-    }
     let expected_version = pilot.expect_claude_version.as_deref();
-    check_session_version(expected_version, pilot.plan.model, &preflight)?;
+    let mut charged = 0_u64;
+    let preflight_arms = if versions.is_some() {
+        pilot.plan.arms().into_iter().map(Some).collect()
+    } else {
+        vec![None]
+    };
+    for arm in preflight_arms {
+        let env = IsolatedEnv::new("balanced")?;
+        let checkout_dir = TempDir::with_prefix("tokensave-agent-preflight-")?;
+        let revision = arm_commit(versions.as_ref(), arm, &snapshot_revision)?;
+        checkout(
+            &setup,
+            checkout_dir.path(),
+            source.path().as_os_str(),
+            revision,
+        )?;
+        let session = Session {
+            preflight: true,
+            instructions: arm.is_some(),
+            ..Default::default()
+        };
+        let preflight = run_agent(&pilot, &env, checkout_dir.path(), &login, session).await?;
+        charged = charged.saturating_add(preflight.charge(pilot.plan.trial_budget()));
+        let problem = preflight_problem(&preflight, arm).map(|text| login.redact(&text));
+        write_record(
+            &mut out,
+            &preflight_record(&preflight, arm, problem.is_none(), charged),
+        )?;
+        if let Some(problem) = problem {
+            return Err(format!("preflight failed: {problem}").into());
+        }
+        check_session_version(expected_version, pilot.plan.model, &preflight)?;
+    }
     for trial in schedule {
         if pilot.plan.total_budget().saturating_sub(charged) < pilot.plan.trial_budget() {
             return Err(
@@ -955,9 +1045,10 @@ async fn run(mut pilot: Pilot) -> PilotResult<()> {
         let env = IsolatedEnv::new("balanced")?;
         let checkout_dir = TempDir::with_prefix("tokensave-agent-trial-")?;
         let cwd = checkout_dir.path();
-        checkout(&setup, cwd, source.path().as_os_str(), &snapshot_revision)?;
+        let revision = arm_commit(versions.as_ref(), Some(trial.arm), &snapshot_revision)?;
+        checkout(&setup, cwd, source.path().as_os_str(), revision)?;
         let release = match (trial.arm, &previous) {
-            (Arm::Baseline, _) => None,
+            (arm, _) if !arm.indexed() => None,
             (Arm::TokensavePrevious, Some(previous)) => {
                 Some((previous.program.as_path(), &previous.sha256))
             }
@@ -984,7 +1075,11 @@ async fn run(mut pilot: Pilot) -> PilotResult<()> {
             None
         };
         let arm_rules = match trial.arm {
-            Arm::Baseline | Arm::Tokensave | Arm::TokensaveSkill => None,
+            Arm::Baseline
+            | Arm::Tokensave
+            | Arm::TokensaveSkill
+            | Arm::MonolithicInstructions
+            | Arm::SplitInstructions => None,
             Arm::TokensaveGuided => rules.as_deref(),
             Arm::TokensaveCandidate => candidate_rules.as_deref(),
             Arm::TokensavePrevious => previous.as_ref().map(|release| release.rules.as_str()),
@@ -995,11 +1090,13 @@ async fn run(mut pilot: Pilot) -> PilotResult<()> {
             rules: arm_rules,
             skills_enabled: skill.is_some(),
             skill: skill.as_ref().filter(|_| trial.arm == Arm::TokensaveSkill),
+            instructions: versions.is_some(),
         };
         let metrics = run_agent(&pilot, &env, cwd, &login, session).await?;
         charged = charged.saturating_add(metrics.charge(pilot.plan.trial_budget()));
         let mut answer_score = None;
         let mut test_score = None;
+        let mut rule_score = None;
         let version_check = check_session_version(expected_version, pilot.plan.model, &metrics);
         let service_error = metrics.service_error();
         let failure = (!metrics.finished()).then(|| login.redact(&metrics.failure_message()));
@@ -1037,6 +1134,12 @@ async fn run(mut pilot: Pilot) -> PilotResult<()> {
                     test_score = score;
                     outcome
                 }
+                Check::Instructions(kind) => {
+                    let (outcome, score) =
+                        instructions::grade(kind, cwd, &setup, revision, &pilot.rustc).await?;
+                    rule_score = score;
+                    outcome
+                }
             }
         };
         write_record(
@@ -1048,6 +1151,7 @@ async fn run(mut pilot: Pilot) -> PilotResult<()> {
                 charged_cents: charged,
                 answer_score,
                 test_score,
+                rule_score,
                 metrics,
             },
         )?;
@@ -1080,11 +1184,28 @@ async fn run(mut pilot: Pilot) -> PilotResult<()> {
     Ok(())
 }
 
+/// The commit that `arm` works on. Only versions of the instructions differ by arm.
+fn arm_commit<'a>(
+    versions: Option<&'a instructions::Versions>,
+    arm: Option<Arm>,
+    snapshot: &'a str,
+) -> PilotResult<&'a str> {
+    match (versions, arm) {
+        (Some(versions), Some(arm)) => versions.commit(arm),
+        _ => Ok(snapshot),
+    }
+}
+
 /// Why the preflight does not allow trials to start, or `None` if it does.
-fn preflight_problem(preflight: &Trace) -> Option<String> {
+/// `arm` is set if its instructions must be loaded.
+fn preflight_problem(preflight: &Trace, arm: Option<Arm>) -> Option<String> {
     if !preflight.finished() {
-        Some(preflight.failure_message())
-    } else if preflight.answer.trim() != "NONE" {
+        return Some(preflight.failure_message());
+    }
+    let loaded = arm.and_then(|arm| instructions::heading_problem(arm, preflight.answer.trim()));
+    if loaded.is_some() {
+        loaded
+    } else if arm.is_none() && preflight.answer.trim() != "NONE" {
         Some(format!(
             "expected the answer NONE, which means that no instructions were loaded. \
              Check managed settings. The agent answered: {}",
@@ -1100,8 +1221,17 @@ fn preflight_problem(preflight: &Trace) -> Option<String> {
 }
 
 /// The preflight's line in the result file. Holds no message text.
-fn preflight_record(preflight: &Trace, verified: bool, charged_cents: u64) -> Value {
+fn preflight_record(
+    preflight: &Trace,
+    arm: Option<Arm>,
+    verified: bool,
+    charged_cents: u64,
+) -> Value {
     let mut record = json!({"preflight_verified": verified, "charged_cents": charged_cents});
+    if let Some(arm) = arm {
+        record["arm"] = json!(arm);
+        record["first_context_tokens"] = json!(preflight.first_context_tokens());
+    }
     if let Some(failure) = &preflight.failure {
         record["failure"] = json!(failure);
     }
@@ -1171,6 +1301,7 @@ async fn run_agent(
         rules,
         skills_enabled,
         skill,
+        instructions,
     } = session;
     let config = env.root().join("mcp.json");
     let servers = if let Some(tokensave) = tokensave {
@@ -1185,7 +1316,9 @@ async fn run_agent(
         &config,
         serde_json::to_vec(&json!({"mcpServers": servers}))?,
     )?;
-    let prompt = if preflight {
+    let prompt = if preflight && instructions {
+        instructions::PREFLIGHT_PROMPT
+    } else if preflight {
         "List the headings of any rules, CLAUDE.md, AGENTS.md or memory files loaded into your context. If there are none reply exactly NONE. Use no tools."
     } else {
         pilot.task.prompt
@@ -1204,7 +1337,6 @@ async fn run_agent(
     command
         .env(login.variable, &login.value)
         .env("CLAUDE_CODE_DISABLE_AUTO_MEMORY", "1")
-        .env("CLAUDE_CODE_DISABLE_CLAUDE_MDS", "1")
         .env("DISABLE_AUTOUPDATER", "1")
         .env("CLAUDE_CONFIG_DIR", env.root().join("claude"))
         .env("CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC", "1")
@@ -1213,7 +1345,7 @@ async fn run_agent(
             "-p",
             prompt,
             "--setting-sources",
-            "",
+            if instructions { "project" } else { "" },
             "--no-session-persistence",
             "--model",
             pilot.plan.model.id(),
@@ -1244,6 +1376,9 @@ async fn run_agent(
             .env("CLAUDE_CODE_DISABLE_BUNDLED_SKILLS", "1");
     } else {
         command.arg("--disable-slash-commands");
+    }
+    if !instructions {
+        command.env("CLAUDE_CODE_DISABLE_CLAUDE_MDS", "1");
     }
     if let Some(skill) = skill {
         command
@@ -1305,6 +1440,8 @@ struct Session<'a> {
     /// Offers the `Skill` tool. The same in every arm of a run.
     skills_enabled: bool,
     skill: Option<&'a Skill>,
+    /// Loads the `CLAUDE.md` of the checkout, as for any user.
+    instructions: bool,
 }
 
 /// Trials by repetition and arm.
@@ -1343,6 +1480,7 @@ fn read_records(input: &Path) -> PilotResult<(Value, Option<Value>, Records)> {
 fn report(input: &Path) -> PilotResult<Value> {
     let (manifest, preflight, records) = read_records(input)?;
     let compares_rules = manifest["candidate_rules"].is_object();
+    let compares_instructions = manifest["instructions"].is_object();
     // Null unless the run used `--arms`.
     let selected: Option<Vec<Arm>> = serde_json::from_value(manifest["plan"]["arms"].clone())?;
     let mut summaries = BTreeMap::new();
@@ -1353,13 +1491,17 @@ fn report(input: &Path) -> PilotResult<Value> {
         Arm::TokensaveCandidate,
         Arm::TokensaveSkill,
         Arm::TokensavePrevious,
+        Arm::MonolithicInstructions,
+        Arm::SplitInstructions,
     ] {
         let (errors, trials): (Vec<_>, Vec<_>) = records
             .values()
             .filter_map(|pair| pair.get(&arm))
             .partition(|record| record.outcome == HARNESS_ERROR);
-        let optional =
-            compares_rules || selected.is_some() || !matches!(arm, Arm::Baseline | Arm::Tokensave);
+        let optional = compares_rules
+            || compares_instructions
+            || selected.is_some()
+            || !matches!(arm, Arm::Baseline | Arm::Tokensave);
         if optional && trials.is_empty() && errors.is_empty() {
             continue;
         }
@@ -1377,6 +1519,9 @@ fn report(input: &Path) -> PilotResult<Value> {
         });
         if arm == Arm::TokensaveSkill {
             summary["skill"] = trace::skill_use(trials.iter().map(|record| &record.metrics));
+        }
+        if compares_instructions {
+            summary["instructions"] = instructions::use_of_rules(&trials);
         }
         summaries.insert(arm, summary);
     }
@@ -1413,6 +1558,16 @@ fn report(input: &Path) -> PilotResult<Value> {
             }
         }
         result["guided_comparisons"] = comparisons.into();
+    }
+    if compares_instructions {
+        // The version of the instructions is the only difference.
+        let (pairs, summary) = compare(
+            &records,
+            Arm::MonolithicInstructions,
+            Arm::SplitInstructions,
+        );
+        result["instructions_comparison"] =
+            json!({"complete_pairs": pairs, "paired_summary": summary});
     }
     if manifest["previous_release"].is_object() {
         // The release and the rules text that it installs are the only difference.
@@ -1548,10 +1703,10 @@ mod tests {
             trace.exit_ok = true;
             trace
         };
-        assert_eq!(preflight_problem(&session(json!([]))), None);
+        assert_eq!(preflight_problem(&session(json!([])), None), None);
         // Older versions of Claude Code do not report the list.
-        assert_eq!(preflight_problem(&session(Value::Null)), None);
-        let problem = preflight_problem(&session(json!(["review"]))).unwrap();
+        assert_eq!(preflight_problem(&session(Value::Null), None), None);
+        let problem = preflight_problem(&session(json!(["review"])), None).unwrap();
         assert!(problem.contains("loaded skills"), "{problem}");
     }
 
@@ -1660,7 +1815,7 @@ mod tests {
         let mut trace = Trace::default();
         trace.stderr = "error: unknown option".into();
         assert_eq!(
-            preflight_problem(&trace).as_deref(),
+            preflight_problem(&trace, None).as_deref(),
             Some("error: unknown option")
         );
         trace.exit_ok = true;
@@ -1668,18 +1823,22 @@ mod tests {
             json!({"type": "result", "subtype": "success", "result": "# Rules"}),
             1,
         );
-        assert!(preflight_problem(&trace).unwrap().ends_with("# Rules"));
+        assert!(preflight_problem(&trace, None)
+            .unwrap()
+            .ends_with("# Rules"));
         trace.answer = "NONE\n".into();
-        assert!(preflight_problem(&trace).unwrap().contains("TokenSave"));
+        assert!(preflight_problem(&trace, None)
+            .unwrap()
+            .contains("TokenSave"));
         trace.observe(json!({"type": "system", "subtype": "init"}), 2);
-        assert_eq!(preflight_problem(&trace), None);
+        assert_eq!(preflight_problem(&trace, None), None);
     }
 
     #[test]
     fn preflight_record_keeps_retries_and_codes_without_text() {
         let mut trace = Trace::default();
         assert_eq!(
-            preflight_record(&trace, true, 1),
+            preflight_record(&trace, None, true, 1),
             json!({"preflight_verified": true, "charged_cents": 1})
         );
         trace.observe(
@@ -1693,7 +1852,7 @@ mod tests {
                 "result": "private limit text", "errors": ["private detail"]}),
             9,
         );
-        let record = preflight_record(&trace, false, 0);
+        let record = preflight_record(&trace, None, false, 0);
         assert_eq!(
             record["api_retries"],
             json!([{"event": "api_retry", "t_ms": 5, "attempt": 1,
@@ -1924,6 +2083,7 @@ mod tests {
                     charged_cents: 1,
                     answer_score: None,
                     test_score: None,
+                    rule_score: None,
                     metrics,
                 },
             )
@@ -1998,6 +2158,7 @@ mod tests {
                         charged_cents: 2,
                         answer_score: None,
                         test_score: None,
+                        rule_score: None,
                         metrics,
                     },
                 )
@@ -2058,6 +2219,7 @@ mod tests {
                     charged_cents: 1,
                     answer_score: None,
                     test_score: None,
+                    rule_score: None,
                     metrics,
                 },
             )
@@ -2103,6 +2265,7 @@ mod tests {
                     charged_cents: 1,
                     answer_score: None,
                     test_score: None,
+                    rule_score: None,
                     metrics,
                 },
             )
@@ -2153,6 +2316,7 @@ mod tests {
                 charged_cents: 1,
                 answer_score: None,
                 test_score: None,
+                rule_score: None,
                 metrics,
             };
             write_record(&mut file, &record).unwrap();
@@ -2196,6 +2360,7 @@ mod tests {
                 charged_cents: 1,
                 answer_score: None,
                 test_score: None,
+                rule_score: None,
                 metrics: Trace::default(),
             },
         )
@@ -2280,6 +2445,7 @@ mod tests {
                 charged_cents: 1,
                 answer_score: None,
                 test_score: None,
+                rule_score: None,
                 metrics: Trace::default(),
             };
             write_record(&mut file, &record).unwrap();

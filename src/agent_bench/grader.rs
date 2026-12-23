@@ -73,7 +73,11 @@ source = "registry+https://example.invalid/index"
 "##;
 
 /// NUL-separated tracked changes and untracked files.
-fn changes(cwd: &Path, env: &IsolatedEnv, revision: &str) -> PilotResult<(Vec<u8>, Vec<u8>)> {
+pub(super) fn changes(
+    cwd: &Path,
+    env: &IsolatedEnv,
+    revision: &str,
+) -> PilotResult<(Vec<u8>, Vec<u8>)> {
     let tracked = git_args(
         env,
         cwd,
@@ -1065,7 +1069,7 @@ fn new_tests(
     })
 }
 
-async fn passes(mut command: std::process::Command) -> PilotResult<bool> {
+pub(super) async fn passes(mut command: std::process::Command) -> PilotResult<bool> {
     command.stdout(Stdio::null()).stderr(Stdio::null());
     let mut child = tokio::process::Command::from(command)
         .kill_on_drop(true)

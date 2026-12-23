@@ -120,6 +120,12 @@ No benchmark release has been tagged yet. The changes below are on `main`.
 
 ### Added
 
+- **Comparison of agent instruction files.** Four `agent run` tasks, `instructions-module`,
+  `instructions-release-page`, `instructions-guide-page` and `instructions-issue-triage`, compare
+  one large `AGENTS.md` with the same rules split into task-specific files. They check the result
+  and the rules followed separately, without TokenSave.
+  [`INSTRUCTIONS.md`](benchmarks/agent-pilot/INSTRUCTIONS.md) describes the method. There are no
+  results yet (Refs #26).
 - **C++, JavaScript and C# corpora.** `tokensave-bench corpus` accepts `--language cpp`,
   `javascript` and `csharp`. They check overloads, headers, templates, CommonJS and ES modules,
   partial types and extension methods on OpenCV, LLVM, webpack, Node.js, ASP.NET Core and Roslyn.
