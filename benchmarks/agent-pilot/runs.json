@@ -206,6 +206,6 @@
   {
     "file": "results/2026-12-24-instructions/release-page.jsonl",
     "kind": "pilot",
-    "note": "One trial with split files counts as failed because the agent called a TokenSave tool that it did not have. The repository's own instructions name these tools. Its page has the right content and the same relative link as the others."
+    "note": "One trial with split files counts as failed because the agent called a TokenSave tool that it did not have. The cause is not known. Its page has the right content and the same relative link as the others."
   }
 ]

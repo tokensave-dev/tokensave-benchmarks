@@ -2,7 +2,7 @@
 
 `tokensave-cli`, `tokensave-core` and `tokensave-mcp` moved most of their `AGENTS.md` into files for
 each kind of work, such as `AGENTS-testing.md`. The root file now lists them and says when to read
-each one. This benchmark compares both versions for issue #26. **There are no results yet.**
+each one. This benchmark compares both versions for issue #26. **See the [results of 2026-12-24](#results-of-2026-12-24).**
 
 This is the first stage: small tasks that code can grade. The
 [evaluation protocol](../../docs/AGENT-GUIDANCE-BENCHMARK.md) also has six planning questions in three
@@ -78,28 +78,35 @@ ratio compares split files with the single file. Below 1.00, split files cost le
 | `instructions-release-page` | 5 of 5 / 4 of 5 | 0 of 10 / 0 of 8 | not calculated, see below |
 
 - **Split files start smaller.** The first model call had about 11,400 input tokens instead of
-  24,900. The two tasks with very few calls cost about half as much. In the guide task, which has
-  many calls, no difference is shown.
+  24,900. The two tasks with the fewest calls cost 41% to 52% less. In the guide task no difference
+  is shown.
 - **Agents rarely open the file for their task.** Only 2 of 20 agents with split files did, both in
   the triage task, although the root file calls this mandatory.
 - **This can cost rules.** In the triage task, the four rules about labels are only in the
-  instruction files. All 5 agents with the single file followed them. With split files, the 2 that
-  opened the file did too, and the 3 that did not open it followed none. They used invented labels or none. With
-  so few trials, 5 of 5 against 2 of 5 can be chance (Fisher's exact test, p = 0.17).
-- **Having a rule in the context is not enough.** All 10 agents with the single file broke the link
-  rules of the release task or the constant rules of the module task. All 5 in the guide task forgot
-  the table in the root `README.md`.
-- **One failed trial.** In the release task, an agent with split files called a TokenSave tool that
-  it did not have, because the repository's instructions name these tools. The runner counts this
-  as failed and calculates no ratio. The mean cost of all five trials was $0.042 with split files
-  and $0.097 with the single file.
+  instruction files. They were followed 20 of 20 times with the single file and 8 of 20 times with
+  split files. The 2 agents that opened the file followed all four. The 3 that did not followed
+  none and used invented labels or no priority label. With so few trials, 5 of 5 agents against 2 of
+  5 can be chance (Fisher's exact test, p = 0.17).
+- **Having a rule in the context is not enough.** With the single file, all 5 agents broke the link
+  rules of the release task, all 5 left the numbers of the module task unnamed, and all 5 forgot
+  the table in the root `README.md` in the guide task.
+- **One failed trial.** In the release task, an agent with split files first called a TokenSave tool
+  that it did not have. The root file mentions TokenSave tools in general, which may be why, but the
+  cause is not known. The runner counts this as failed and calculates no ratio. The mean cost of
+  all five trials was $0.042 with split files and $0.097 with the single file.
 
-I read all 40 outputs. Every rule was graded correctly. The
-[calibration](results/2026-12-24-instructions) with two trials per version looked the same and is not
-part of these numbers. Together the runs cost about $4.80, estimated by Claude Code.
+I read all 40 outputs. The rules of the 39 graded trials were graded correctly. The failed trial was
+not graded. Its page keeps the same relative link as the others.
 
-**What this suggests:** splitting saves money in short tasks, but rules that must always hold belong
-in the root file. A larger run or a stronger model could change this.
+The [calibration](results/2026-12-24-instructions) with two trials per version is not part of these
+numbers. Its results were similar. Rules followed, one file / split: module 2 of 6 / 1 of 6, triage
+11 of 12 / 8 of 12, guide 8 of 10 / 8 of 10, release 0 of 4 / 0 of 4. One of its 8 agents with split
+files opened the file for its task. Both runs with their setup checks cost about $4.80, estimated by
+Claude Code.
+
+**What this suggests:** in these tasks, splitting lowered the cost of short work. Rules in a separate
+file may be missed, so keeping essential rules in the root file looks safer. It does not guarantee
+that they are followed. A larger run or a stronger model could change this.
 
 ## Running it
 
