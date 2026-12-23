@@ -124,6 +124,10 @@ No benchmark release has been tagged yet. The changes below are on `main`.
 
 ### Added
 
+- **Workspace benchmark.** `tokensave-bench workspace` indexes the projects of `tokensave-workspace`
+  in one shared index and in separate ones. It checks discovery, separation, links between
+  projects, sync and search. With 8.0.0-rc.8 the projects stay separate, but 12% of the links between
+  them contradict their dependencies. CI checks the answers (Refs #47).
 - **Plugin hook benchmark.** `tokensave-bench plugin-hooks` runs the hooks of the Claude Code plugin
   and checks their answers, time and added text. With 8.0.0-rc.8 every answer is the expected one,
   and a hook before a tool call takes about 4 to 6 ms. The first `Stop` hook takes several seconds

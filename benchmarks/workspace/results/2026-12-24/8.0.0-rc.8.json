@@ -1,0 +1,246 @@
+{
+  "schema": 1,
+  "binary": "tokensave 8.0.0-rc.8",
+  "binary_sha256": "332de0b0c3114fd54bdcadef960e2486693f9b3e1fab6c5e1995f594f5e75cc8",
+  "lock_sha256": "b23b5aad5cd31519fd43dae2fac7a88f4c2c691f3dc5a3d349033c0f6ea0dcdb",
+  "build_features": "full",
+  "db_backend": "patched",
+  "extraction_mode": "subprocess",
+  "rustc": "1.100.1",
+  "hardware": {
+    "os": "Linux 26.04 Ubuntu",
+    "cpu": "Intel(R) Core(TM) i5-8350U CPU @ 1.70GHz",
+    "logical_cpus": 8
+  },
+  "suite_sha256": "2b43f175fd2af5ae88098784496fd188defeabebde3567070f1196d341289fcf",
+  "workspace_commit": "5768853da60b5f109af9ed63b4480d5dc1cc4664",
+  "project_commits": {
+    "benchmarks": "29a9ce1f6f0a2c4760be90533ca67d69f3b1f892",
+    "cli": "d7cf0330d943f05e1b0e9560b5f3efe26fc8a286",
+    "core": "c06311af1888d8ede4be52b642c0f3694e2bcd48",
+    "mcp": "cc116f057e3756b81d1af7c43585ae696d986725",
+    "plugins": "83d01af9d9fbe572f20c1503de7986484ee27e79"
+  },
+  "builds": 3,
+  "warmup": 3,
+  "repetitions": 50,
+  "seed": 47,
+  "answers": {
+    "shared_index_lists_only_the_workspace": true,
+    "submodule_without_index_is_refused": {
+      "benchmarks": true,
+      "cli": true,
+      "core": true,
+      "mcp": true,
+      "plugins": true
+    },
+    "links_between_projects": {
+      "possible": 8328,
+      "impossible": 1087,
+      "impossible_by_pair": {
+        "benchmarks -> cli": 197,
+        "benchmarks -> plugins": 2,
+        "cli -> benchmarks": 234,
+        "cli -> plugins": 27,
+        "core -> benchmarks": 181,
+        "core -> cli": 156,
+        "core -> mcp": 58,
+        "mcp -> benchmarks": 64,
+        "mcp -> cli": 165,
+        "plugins -> cli": 3
+      }
+    },
+    "separate_indexes_are_listed": true,
+    "files_in_own_and_shared_index": {
+      "benchmarks": {
+        "own": 291,
+        "shared": 244,
+        "vendored_only_in_own": 47,
+        "only_in_own": [],
+        "only_in_shared": []
+      },
+      "cli": {
+        "own": 913,
+        "shared": 864,
+        "vendored_only_in_own": 47,
+        "only_in_own": [
+          "build/constants.rs",
+          "build/provenance.rs"
+        ],
+        "only_in_shared": []
+      },
+      "core": {
+        "own": 323,
+        "shared": 253,
+        "vendored_only_in_own": 69,
+        "only_in_own": [
+          "build/constants.rs"
+        ],
+        "only_in_shared": []
+      },
+      "mcp": {
+        "own": 78,
+        "shared": 78,
+        "vendored_only_in_own": 0,
+        "only_in_own": [],
+        "only_in_shared": []
+      },
+      "plugins": {
+        "own": 27,
+        "shared": 27,
+        "vendored_only_in_own": 0,
+        "only_in_own": [],
+        "only_in_shared": []
+      }
+    },
+    "sync_stays_in_its_project": {
+      "new_function_found_in": [
+        "core"
+      ],
+      "other_indexes_unchanged": true
+    },
+    "searches": {
+      "all_projects": {
+        "McpServer": {
+          "definition_at": 3,
+          "hits": 13,
+          "hits_name_their_project": false
+        },
+        "maintainability_index": {
+          "definition_at": 2,
+          "hits": 4,
+          "hits_name_their_project": false
+        },
+        "print_session_receipt": {
+          "definition_at": 1,
+          "hits": 1,
+          "hits_name_their_project": false
+        }
+      },
+      "one_other_project": {
+        "McpServer": {
+          "definition_at": 1,
+          "hits": 5
+        },
+        "maintainability_index": {
+          "definition_at": 1,
+          "hits": 2
+        }
+      },
+      "served_project": {
+        "McpServer": {
+          "definition_at": null,
+          "hits": 5
+        },
+        "maintainability_index": {
+          "definition_at": null,
+          "hits": 2
+        },
+        "print_session_receipt": {
+          "definition_at": 1,
+          "hits": 1
+        }
+      }
+    }
+  },
+  "times": {
+    "shared_index": {
+      "build": {
+        "samples": 3,
+        "p50_ms": 10855.03,
+        "p95_ms": null,
+        "max_ms": 10996.38
+      },
+      "bytes": 184123392,
+      "sync": {
+        "unchanged": {
+          "samples": 50,
+          "p50_ms": 584.51,
+          "p95_ms": 593.09,
+          "max_ms": 597.48
+        },
+        "one_file": {
+          "samples": 50,
+          "p50_ms": 1672.67,
+          "p95_ms": 1755.82,
+          "max_ms": 1778.4
+        }
+      }
+    },
+    "separate_indexes": {
+      "build_all": {
+        "samples": 3,
+        "p50_ms": 11825.07,
+        "p95_ms": null,
+        "max_ms": 13131.79
+      },
+      "build": {
+        "benchmarks": {
+          "samples": 3,
+          "p50_ms": 1008.86,
+          "p95_ms": null,
+          "max_ms": 1333.3
+        },
+        "cli": {
+          "samples": 3,
+          "p50_ms": 5770.32,
+          "p95_ms": null,
+          "max_ms": 6564.24
+        },
+        "core": {
+          "samples": 3,
+          "p50_ms": 3604.35,
+          "p95_ms": null,
+          "max_ms": 3745.12
+        },
+        "mcp": {
+          "samples": 3,
+          "p50_ms": 1157.79,
+          "p95_ms": null,
+          "max_ms": 1194.37
+        },
+        "plugins": {
+          "samples": 3,
+          "p50_ms": 294.75,
+          "p95_ms": null,
+          "max_ms": 302.1
+        }
+      },
+      "bytes": 195125248,
+      "sync": {
+        "unchanged": {
+          "samples": 50,
+          "p50_ms": 182.97,
+          "p95_ms": 197.85,
+          "max_ms": 207.48
+        },
+        "one_file": {
+          "samples": 50,
+          "p50_ms": 525.49,
+          "p95_ms": 537.18,
+          "max_ms": 601.39
+        }
+      },
+      "search": {
+        "all_projects": {
+          "samples": 150,
+          "p50_ms": 42.44,
+          "p95_ms": 54.64,
+          "max_ms": 60.79
+        },
+        "one_other_project": {
+          "samples": 100,
+          "p50_ms": 5.65,
+          "p95_ms": 6.36,
+          "max_ms": 7.32
+        },
+        "served_project": {
+          "samples": 150,
+          "p50_ms": 6.03,
+          "p95_ms": 6.73,
+          "max_ms": 7.9
+        }
+      }
+    }
+  }
+}
