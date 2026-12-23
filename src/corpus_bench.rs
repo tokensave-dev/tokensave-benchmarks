@@ -36,6 +36,11 @@ enum Language {
     Python,
     Go,
     C,
+    Cpp,
+    #[value(name = "javascript")]
+    JavaScript,
+    #[value(name = "csharp")]
+    CSharp,
 }
 
 impl Language {
@@ -48,6 +53,9 @@ impl Language {
             Self::Python => "python",
             Self::Go => "go",
             Self::C => "c",
+            Self::Cpp => "cpp",
+            Self::JavaScript => "javascript",
+            Self::CSharp => "csharp",
         }
     }
 
@@ -60,6 +68,9 @@ impl Language {
             Self::Python => include_bytes!("../benchmarks/python/corpus.json"),
             Self::Go => include_bytes!("../benchmarks/go/corpus.json"),
             Self::C => include_bytes!("../benchmarks/c/corpus.json"),
+            Self::Cpp => include_bytes!("../benchmarks/cpp/corpus.json"),
+            Self::JavaScript => include_bytes!("../benchmarks/javascript/corpus.json"),
+            Self::CSharp => include_bytes!("../benchmarks/csharp/corpus.json"),
         }
     }
 
@@ -72,6 +83,9 @@ impl Language {
             Self::Python => &["*.py"],
             Self::Go => &["*.go"],
             Self::C => &["*.c", "*.h"],
+            Self::Cpp => &["*.cpp", "*.cc", "*.cxx", "*.hpp", "*.hh", "*.hxx", "*.h"],
+            Self::JavaScript => &["*.js", "*.mjs", "*.cjs", "*.jsx"],
+            Self::CSharp => &["*.cs"],
         }
     }
 

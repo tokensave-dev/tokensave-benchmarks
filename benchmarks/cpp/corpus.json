@@ -1,0 +1,258 @@
+{
+  "opencv": {
+    "url": "https://github.com/opencv/opencv.git",
+    "commit": "6d24c76749657d234964e39dd9a0bee852177e31",
+    "paths": [
+      "modules/core"
+    ],
+    "queries": [
+      {
+        "id": "overload-definition",
+        "tool": "tokensave_search",
+        "args": {"query": "merge", "path_include": ["modules/core/src/merge.dispatch.cpp"], "limit": 10},
+        "grep": "^void merge\\(const Mat\\* mv",
+        "grep_paths": ["modules/core/src/merge.dispatch.cpp"],
+        "grep_expected": ["merge\\.dispatch\\.cpp:126:"],
+        "mcp_expected": ["^modules/core/src/merge\\.dispatch\\.cpp:126(?:-\\d+)?: merge \\(function\\)"]
+      },
+      {
+        "id": "overload-callers",
+        "tool": "tokensave_callers",
+        "args": {"symbol": "sortMatrixColumnsByIndices", "limit": 40, "max_matches": 20},
+        "grep": "^\\s+sortMatrixColumnsByIndices\\(src, indices, dst\\)",
+        "grep_paths": ["modules/core/src/lda.cpp"],
+        "grep_expected": ["lda\\.cpp:106:"],
+        "mcp_subject": {"file": "modules/core/src/lda.cpp"},
+        "mcp_records": [{"file": "modules/core/src/lda.cpp", "name": "sortMatrixColumnsByIndices"}]
+      }
+    ],
+    "symbols": [
+      {"id": "declaration-in-header", "name": "MatOp", "kind": "class", "file": "modules/core/include/opencv2/core/mat.hpp", "line": 4038, "expected": true},
+      {"id": "qualified-method-definition", "name": "makeExpr", "file": "modules/core/src/matrix_expressions.cpp", "line": 1553, "expected": true},
+      {"id": "function-overload", "name": "merge", "kind": "function", "file": "modules/core/src/merge.dispatch.cpp", "line": 271, "expected": true}
+    ],
+    "edges": [
+      {
+        "id": "qualified-static-member",
+        "source": ["modules/core/src/matrix_expressions.cpp", "transpose"],
+        "source_line": 537,
+        "target": ["modules/core/src/matrix_expressions.cpp", "makeExpr"],
+        "target_line": 1553,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "qualified-static-member-not-other-class",
+        "source": ["modules/core/src/matrix_expressions.cpp", "transpose"],
+        "source_line": 537,
+        "target": ["modules/core/src/matrix_expressions.cpp", "makeExpr"],
+        "target_line": 1654,
+        "kind": "calls",
+        "expected": false
+      },
+      {
+        "id": "qualified-static-member-other-class",
+        "source": ["modules/core/src/matrix_expressions.cpp", "invert"],
+        "source_line": 590,
+        "target": ["modules/core/src/matrix_expressions.cpp", "makeExpr"],
+        "target_line": 1654,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "overload-by-argument-type",
+        "source": ["modules/core/src/matrix_expressions.cpp", "abs"],
+        "source_line": 527,
+        "target": ["modules/core/src/matrix_expressions.cpp", "makeExpr"],
+        "target_line": 1488,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "overload-by-argument-type-not-other",
+        "source": ["modules/core/src/matrix_expressions.cpp", "abs"],
+        "source_line": 527,
+        "target": ["modules/core/src/matrix_expressions.cpp", "makeExpr"],
+        "target_line": 1493,
+        "kind": "calls",
+        "expected": false
+      },
+      {
+        "id": "overload-by-argument-count",
+        "source": ["modules/core/src/matrix_expressions.cpp", "zeros"],
+        "source_line": 1754,
+        "target": ["modules/core/src/matrix_expressions.cpp", "makeExpr"],
+        "target_line": 1705,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "overload-by-argument-count-not-other",
+        "source": ["modules/core/src/matrix_expressions.cpp", "zeros"],
+        "source_line": 1754,
+        "target": ["modules/core/src/matrix_expressions.cpp", "makeExpr"],
+        "target_line": 1710,
+        "kind": "calls",
+        "expected": false
+      },
+      {
+        "id": "explicit-base-method",
+        "source": ["modules/core/src/matrix_expressions.cpp", "multiply"],
+        "source_line": 1465,
+        "target": ["modules/core/src/matrix_expressions.cpp", "multiply"],
+        "target_line": 465,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "explicit-base-method-not-other-overload",
+        "source": ["modules/core/src/matrix_expressions.cpp", "multiply"],
+        "source_line": 1465,
+        "target": ["modules/core/src/matrix_expressions.cpp", "multiply"],
+        "target_line": 412,
+        "kind": "calls",
+        "expected": false
+      },
+      {
+        "id": "function-overload-in-same-file",
+        "source": ["modules/core/src/merge.dispatch.cpp", "merge"],
+        "source_line": 271,
+        "target": ["modules/core/src/merge.dispatch.cpp", "merge"],
+        "target_line": 126,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "function-overload-is-not-recursion",
+        "source": ["modules/core/src/merge.dispatch.cpp", "merge"],
+        "source_line": 271,
+        "target": ["modules/core/src/merge.dispatch.cpp", "merge"],
+        "target_line": 271,
+        "kind": "calls",
+        "expected": false
+      },
+      {
+        "id": "static-overload",
+        "source": ["modules/core/src/lda.cpp", "sortMatrixColumnsByIndices"],
+        "source_line": 104,
+        "target": ["modules/core/src/lda.cpp", "sortMatrixColumnsByIndices"],
+        "target_line": 89,
+        "kind": "calls",
+        "expected": true
+      },
+      {"id": "overload-across-files", "source": ["modules/core/src/matrix_sparse.cpp", "normalize"], "source_line": 843, "target": ["modules/core/src/matrix_sparse.cpp", "norm"], "target_line": 711, "kind": "calls", "expected": true},
+      {
+        "id": "overload-across-files-not-other",
+        "source": ["modules/core/src/matrix_sparse.cpp", "normalize"],
+        "source_line": 843,
+        "target": ["modules/core/src/norm.dispatch.cpp", "norm"],
+        "target_line": 302,
+        "kind": "calls",
+        "expected": false
+      }
+    ]
+  },
+  "llvm": {
+    "url": "https://github.com/llvm/llvm-project.git",
+    "commit": "f08b8b0ace1f902eb6e5dc6f967ea221910ea027",
+    "paths": [
+      "llvm/lib/Support",
+      "llvm/include/llvm/Support",
+      "llvm/include/llvm/ADT"
+    ],
+    "queries": [
+      {
+        "id": "static-function-definition",
+        "tool": "tokensave_search",
+        "args": {"query": "startsWith", "path_include": ["llvm/lib/Support/PrefixMapper.cpp"], "limit": 10},
+        "grep": "^static bool startsWith\\(",
+        "grep_paths": ["llvm/lib/Support/PrefixMapper.cpp"],
+        "grep_expected": ["PrefixMapper\\.cpp:87:"],
+        "mcp_expected": ["^llvm/lib/Support/PrefixMapper\\.cpp:87(?:-\\d+)?: startsWith \\(function\\)"]
+      },
+      {
+        "id": "template-callers",
+        "tool": "tokensave_callers",
+        "args": {"symbol": "ComputeMappedEditDistance", "limit": 40},
+        "grep": "llvm::ComputeMappedEditDistance\\(",
+        "grep_paths": ["llvm/lib/Support/StringRef.cpp"],
+        "grep_expected": ["StringRef\\.cpp:98:"],
+        "mcp_subject": {"file": "llvm/include/llvm/ADT/edit_distance.h"},
+        "mcp_records": [{"file": "llvm/lib/Support/StringRef.cpp", "name": "edit_distance_insensitive"}]
+      }
+    ],
+    "symbols": [
+      {"id": "class-with-export-macro", "name": "raw_fd_ostream", "kind": "class", "file": "llvm/include/llvm/Support/raw_ostream.h", "line": 463, "expected": true},
+      {"id": "function-template", "name": "ComputeEditDistance", "file": "llvm/include/llvm/ADT/edit_distance.h", "line": 106, "expected": true},
+      {"id": "variant-no-threads", "name": "uninstallExceptionOrSignalHandlers", "kind": "function", "file": "llvm/lib/Support/CrashRecoveryContext.cpp", "line": 202, "expected": true},
+      {"id": "variant-windows", "name": "uninstallExceptionOrSignalHandlers", "kind": "function", "file": "llvm/lib/Support/CrashRecoveryContext.cpp", "line": 327, "expected": true},
+      {"id": "variant-unix", "name": "uninstallExceptionOrSignalHandlers", "kind": "function", "file": "llvm/lib/Support/CrashRecoveryContext.cpp", "line": 423, "expected": true}
+    ],
+    "edges": [
+      {"id": "static-in-same-file", "source": ["llvm/lib/Support/PrefixMapper.cpp", "mapImpl"], "source_line": 112, "target": ["llvm/lib/Support/PrefixMapper.cpp", "startsWith"], "target_line": 87, "kind": "calls", "expected": true},
+      {
+        "id": "static-not-in-other-file",
+        "source": ["llvm/lib/Support/PrefixMapper.cpp", "mapImpl"],
+        "source_line": 112,
+        "target": ["llvm/lib/Support/UnicodeNameToCodepoint.cpp", "startsWith"],
+        "target_line": 120,
+        "kind": "calls",
+        "expected": false
+      },
+      {
+        "id": "function-template",
+        "source": ["llvm/lib/Support/StringRef.cpp", "edit_distance"],
+        "source_line": 88,
+        "target": ["llvm/include/llvm/ADT/edit_distance.h", "ComputeEditDistance"],
+        "target_line": 106,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "function-template-callback",
+        "source": ["llvm/lib/Support/StringRef.cpp", "edit_distance_insensitive"],
+        "source_line": 96,
+        "target": ["llvm/include/llvm/ADT/edit_distance.h", "ComputeMappedEditDistance"],
+        "target_line": 45,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "template-calls-template",
+        "source": ["llvm/include/llvm/ADT/edit_distance.h", "ComputeEditDistance"],
+        "source_line": 106,
+        "target": ["llvm/include/llvm/ADT/edit_distance.h", "ComputeMappedEditDistance"],
+        "target_line": 45,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "method-of-local-variable",
+        "source": ["llvm/lib/Support/StringRef.cpp", "find_insensitive"],
+        "source_line": 187,
+        "target": ["llvm/lib/Support/StringRef.cpp", "starts_with_insensitive"],
+        "target_line": 41,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "base-class",
+        "source": ["llvm/include/llvm/Support/raw_ostream.h", "raw_fd_stream"],
+        "source_line": 631,
+        "target": ["llvm/include/llvm/Support/raw_ostream.h", "raw_fd_ostream"],
+        "target_line": 463,
+        "kind": "extends",
+        "expected": true
+      },
+      {
+        "id": "indirect-base-class",
+        "source": ["llvm/include/llvm/Support/raw_ostream.h", "raw_fd_stream"],
+        "source_line": 631,
+        "target": ["llvm/include/llvm/Support/raw_ostream.h", "raw_pwrite_stream"],
+        "target_line": 437,
+        "kind": "extends",
+        "expected": false
+      }
+    ]
+  }
+}
