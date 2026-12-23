@@ -209,7 +209,14 @@ impl Answer {
             return Ok(allow);
         }
         let output = &value["hookSpecificOutput"];
-        let only_output = value.as_object().is_some_and(|fields| fields.len() == 1);
+        // Refusals repeat the reason in the fields that Cursor reads.
+        let known_fields = value.as_object().is_some_and(|fields| {
+            fields.iter().all(|(name, field)| match name.as_str() {
+                "hookSpecificOutput" | "user_message" | "agent_message" => true,
+                "permission" => *field == output["permissionDecision"],
+                _ => false,
+            })
+        });
         let (decision, context) = match output["permissionDecision"].as_str() {
             Some("deny") => (Decision::Deny, &output["permissionDecisionReason"]),
             None if output["permissionDecision"].is_null() => {
@@ -218,7 +225,7 @@ impl Answer {
             _ => return Err(format!("unknown answer {value}").into()),
         };
         match context.as_str() {
-            Some(text) if only_output && !text.is_empty() => Ok(Self {
+            Some(text) if known_fields && !text.is_empty() => Ok(Self {
                 decision,
                 context: text.to_owned(),
             }),
@@ -921,7 +928,7 @@ mod tests {
             (Decision::Advise, "use x")
         );
         let refusal = parse(
-            r#"{"hookSpecificOutput":{"permissionDecision":"deny","permissionDecisionReason":"no"}}"#,
+            r#"{"permission":"deny","user_message":"no","agent_message":"no","hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"no"}}"#,
         );
         assert_eq!(
             (refusal.decision, refusal.context.as_str()),
@@ -933,6 +940,7 @@ mod tests {
             r#"{"continue":false}"#,
             r#"{"hookSpecificOutput":{"permissionDecision":"ask"}}"#,
             r#"{"hookSpecificOutput":{"additionalContext":""}}"#,
+            r#"{"permission":"allow","hookSpecificOutput":{"permissionDecision":"deny","permissionDecisionReason":"no"}}"#,
             r#"{"continue":false,"hookSpecificOutput":{"additionalContext":"x"}}"#,
         ] {
             assert!(Answer::parse(unknown).is_err(), "{unknown}");
