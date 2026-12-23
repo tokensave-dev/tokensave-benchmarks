@@ -38,7 +38,7 @@
       {"id": "decorated-nested-function", "name": "_wrapped_sync_view", "kind": "function", "file": "django/views/decorators/csp.py", "line": 23, "expected": true},
       {"id": "decorated-nested-async-function", "name": "_wrapped_async_view", "kind": "function", "file": "django/views/decorators/csp.py", "line": 15, "expected": true},
       {"id": "nested-decorator", "name": "decorator", "kind": "function", "file": "django/views/decorators/csp.py", "line": 11, "expected": true},
-      {"id": "function-attached-at-runtime", "name": "get_placeholder_sql", "kind": "function", "file": "django/db/models/fields/__init__.py", "line": 211, "expected": true},
+      {"id": "function-later-attached-to-class", "name": "get_placeholder_sql", "kind": "function", "file": "django/db/models/fields/__init__.py", "line": 210, "expected": true},
       {"id": "class", "name": "Deserializer", "kind": "class", "file": "django/core/serializers/python.py", "line": 117, "expected": true}
     ],
     "edges": [

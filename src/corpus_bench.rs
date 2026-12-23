@@ -121,7 +121,7 @@ pub struct CorpusArgs {
 struct Repository {
     url: String,
     commit: String,
-    /// Directories to check out when the whole repository is too large to index.
+    /// Files and directories to check out when the whole repository is too large to index.
     #[serde(default)]
     paths: Vec<String>,
     queries: Vec<query::Case>,
@@ -226,8 +226,8 @@ async fn run_repository(
     {
         return Err("repository key must be a single path component".into());
     }
-    if let Some(path) = spec.paths.iter().find(|path| !is_plain_directory(path)) {
-        return Err(format!("corpus path {path:?} must be a plain relative directory").into());
+    if let Some(path) = spec.paths.iter().find(|path| !is_plain_path(path)) {
+        return Err(format!("corpus path {path:?} must be a plain relative path").into());
     }
     let source = match &args.sources {
         Some(sources) => sources.join(name).canonicalize()?.into_os_string(),
@@ -330,8 +330,8 @@ async fn run_repository(
     Ok(result)
 }
 
-/// Whether `path` means the same directory to Git's sparse checkout and to [`is_selected`].
-fn is_plain_directory(path: &str) -> bool {
+/// Whether `path` means the same file or directory to Git's sparse checkout and to [`is_selected`].
+fn is_plain_path(path: &str) -> bool {
     !path.is_empty()
         && !path.contains(['*', '?', '[', '\\'])
         && path.split('/').all(|part| !matches!(part, "" | "." | ".."))
@@ -354,7 +354,7 @@ async fn check_out(
             "set".to_owned(),
             "--no-cone".to_owned(),
         ];
-        args.extend(spec.paths.iter().map(|path| format!("/{path}/")));
+        args.extend(spec.paths.iter().map(|path| format!("/{path}")));
         git(iso, project, &args).await?;
     }
     git(iso, project, ["checkout", "-q", "--detach", revision]).await?;

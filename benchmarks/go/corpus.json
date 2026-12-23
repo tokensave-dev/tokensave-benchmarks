@@ -3,6 +3,8 @@
     "url": "https://github.com/kubernetes/kubernetes.git",
     "commit": "b63bb470f728d1215ebf2aa9c11c91ca3cdcd210",
     "paths": [
+      "go.mod",
+      "go.work",
       "pkg/kubelet",
       "staging/src/k8s.io/apimachinery"
     ],
@@ -139,7 +141,7 @@
         "grep": "^var _ Searcher = noopQuerier",
         "grep_paths": ["storage/noop.go"],
         "grep_expected": ["noop\\.go:54:"],
-        "mcp_expected": ["implements noopQuerier \\(struct\\) -- storage/noop\\.go:23"]
+        "mcp_expected": ["implements noopQuerier \\(struct\\) -- storage/noop\\.go:23\\b"]
       }
     ],
     "symbols": [
@@ -188,6 +190,7 @@
       {"id": "embedded-interface", "source": ["storage/interface.go", "Storage"], "source_line": 85, "target": ["storage/interface.go", "Appendable"], "target_line": 69, "kind": "extends", "expected": true},
       {"id": "implicit-interface-implementation", "source": ["storage/noop.go", "noopQuerier"], "source_line": 23, "target": ["storage/interface.go", "Searcher"], "target_line": 483, "kind": "implements", "expected": true},
       {"id": "interface-not-implemented", "source": ["storage/noop.go", "noopQuerier"], "source_line": 23, "target": ["storage/interface.go", "ChunkQuerier"], "target_line": 202, "kind": "implements", "expected": false},
+      {"id": "interface-method-call-not-other-interface", "source": ["promql/engine.go", "populateSeries"], "source_line": 1560, "target": ["storage/interface.go", "Select"], "target_line": 210, "kind": "calls", "expected": false},
       {"id": "interface-method-call", "source": ["promql/engine.go", "populateSeries"], "source_line": 1560, "target": ["storage/interface.go", "Select"], "target_line": 138, "kind": "calls", "expected": true}
     ]
   }

@@ -89,9 +89,10 @@
     ],
     "edges": [
       {"id": "header-declaration-to-definition", "source": ["mm/mremap.c", "prep_move_vma"], "source_line": 1115, "target": ["mm/ksm.c", "ksm_madvise"], "target_line": 3023, "kind": "calls", "expected": true},
-      {"id": "call-from-switch", "source": ["mm/madvise.c", "madvise_vma_behavior"], "target": ["mm/ksm.c", "ksm_madvise"], "target_line": 3023, "kind": "calls", "expected": true},
+      {"id": "call-from-switch", "source": ["mm/madvise.c", "madvise_vma_behavior"], "source_line": 1368, "target": ["mm/ksm.c", "ksm_madvise"], "target_line": 3023, "kind": "calls", "expected": true},
       {"id": "inline-header-function-to-definition", "source": ["include/linux/ksm.h", "ksm_exit"], "source_line": 77, "target": ["mm/ksm.c", "__ksm_exit"], "target_line": 3105, "kind": "calls", "expected": true},
-      {"id": "static-with-variants-in-same-file", "source": ["mm/slub.c", "set_track"], "source_line": 1133, "target": ["mm/slub.c", "set_track_prepare"], "kind": "calls", "expected": true},
+      {"id": "static-variant-same-configuration", "source": ["mm/slub.c", "set_track"], "source_line": 1133, "target": ["mm/slub.c", "set_track_prepare"], "target_line": 1100, "kind": "calls", "expected": true},
+      {"id": "static-variant-other-configuration", "source": ["mm/slub.c", "set_track"], "source_line": 1133, "target": ["mm/slub.c", "set_track_prepare"], "target_line": 2082, "kind": "calls", "expected": false},
       {"id": "static-with-variants-not-other-file", "source": ["mm/slub.c", "set_track"], "source_line": 1133, "target": ["mm/kmemleak.c", "set_track_prepare"], "target_line": 663, "kind": "calls", "expected": false},
       {"id": "definition-in-included-source-file", "source": ["mm/percpu.c", "pcpu_alloc_noprof"], "source_line": 1734, "target": ["mm/percpu-vm.c", "pcpu_create_chunk"], "target_line": 354, "kind": "calls", "expected": true}
     ]
