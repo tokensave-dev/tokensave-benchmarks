@@ -61,8 +61,8 @@ its misses. Pass it with `--baseline` to fail only on new ones.
 | Correct graph links | 8 of 13 | 12 of 16 |
 | Correct symbols | 3 of 6 | 5 of 5 |
 | Correct MCP answers | 3 of 4 | 2 of 3 |
-| Index time, 3 builds | 8.8 to 9.9 s | 41 to 55 s |
-| Peak memory | 165 MiB | 847 MiB |
+| Index time, 3 builds | 4.9 to 5.4 s | 32 to 35 s |
+| Peak memory | 173 MiB | 843 MiB |
 | Index size | 69 MiB | 406 MiB |
 
 The cases were chosen to test difficult code, so these shares do not describe Rust code in general.
@@ -84,6 +84,9 @@ The 6 missing files are larger than 1 MiB, the default `max_file_size`. They are
 errors.
 
 **Timings are not a clean reference.** Other programs used the same machine: the 1-minute load
-average was 14.6 at the start and 6.6 at the end, with 8 logical CPUs. Compare releases only with
-runs taken together on a quiet machine. `git grep` was faster than the MCP call for every query,
-and its answer was smaller. It finds text only, and does not say which function a name refers to.
+average was 3.3 at the start and 2.1 at the end, with 8 logical CPUs. Compare releases only with
+runs taken together on a quiet machine.
+
+MCP answered 5 of the 7 queries correctly. For the 3 in Tokio, `git grep` had the lower median
+time. For the 2 in the much larger standard library, MCP did. The answer of `git grep` was always
+smaller, but it was given the exact file and pattern to search.
