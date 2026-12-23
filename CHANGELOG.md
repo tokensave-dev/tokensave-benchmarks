@@ -13,6 +13,9 @@ No benchmark release has been tagged yet. The changes below are on `main`.
 
 - **Agent pilot test-writing task.** `ripgrep-sibling-root-test` asks for a regression test for
   a fixed path bug in ripgrep's `ignore` crate, graded with and without the fix (Refs #3).
+- **Agent pilot skill run.** Publish 20 repetitions of the caller search with TokenSave's Claude
+  Code skill. The agent never activated it, and no cost difference is shown against the tools
+  alone. The tools alone cost about half as much as native tools (Refs #3).
 - **Agent pilot skill arm.** `agent run --skill FILE` adds an arm with the TokenSave tools and
   one skill, and records whether the skill was available, activated and loaded. `SKILLS.md`
   lists TokenSave's skills and explains why none can be tested without the tools (Refs #3).

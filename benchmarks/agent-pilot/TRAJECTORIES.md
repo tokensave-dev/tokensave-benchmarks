@@ -32,6 +32,8 @@ columns do not show its effect.
 | `helix-short-hex` | Haiku 4.5 | [2026-12-22-helix-short-hex-20](results/2026-12-22-helix-short-hex-20) | Guided | 20 | 12 | 8 | 0 | 3 of 12 | 3 of 8 |
 | `helix-short-hex` | Sonnet 5.6 | [2026-12-22-helix-short-hex-sonnet-20](results/2026-12-22-helix-short-hex-sonnet-20) | Guided | 20 | 20 | 0 | 0 | 20 of 20 | 0 of 0 |
 | `ripgrep-loop-error-impact` | Haiku 4.5 | [2026-12-22-ripgrep-loop-error-impact-20](results/2026-12-22-ripgrep-loop-error-impact-20) | Guided | 20 | 9 | 11 | 0 | 9 of 12 | 7 of 8 |
+| `helix-home-path-callers` | Haiku 4.5 | [2026-12-23-helix-home-path-callers-skill-20](results/2026-12-23-helix-home-path-callers-skill-20) | TokenSave | 20 | 19 | 1 | 0 | 18 of 19 | 1 of 1 |
+| `helix-home-path-callers` | Haiku 4.5 | [2026-12-23-helix-home-path-callers-skill-20](results/2026-12-23-helix-home-path-callers-skill-20) | With skill | 20 | 20 | 0 | 0 | 18 of 20 | 0 of 0 |
 | `worktree-config` | Haiku 4.5 | [2026-12-20-bug-tasks](results/2026-12-20-bug-tasks), `worktree-config-1` | TokenSave | 3 | 0 | 3 | 0 | 1 of 1 | 2 of 2 |
 | `worktree-config` | Haiku 4.5 | [2026-12-20-bug-tasks](results/2026-12-20-bug-tasks), `worktree-config-1` | Guided | 3 | 1 | 2 | 0 | 2 of 2 | 1 of 1 |
 | `worktree-config` | Haiku 4.5 | [2026-12-20-bug-tasks](results/2026-12-20-bug-tasks), `worktree-config-2` | TokenSave | 2 | 0 | 2 | 0 | 0 of 0 | 2 of 2 |
@@ -75,6 +77,9 @@ Medians are per trial. The other columns are totals for the arm.
 | `helix-short-hex` | Sonnet 5.6 | [2026-12-22-helix-short-hex-sonnet-20](results/2026-12-22-helix-short-hex-sonnet-20) | Guided | 3.0 | 6.0 | 121 | 0 | 121 | 0 | 0 |
 | `ripgrep-loop-error-impact` | Haiku 4.5 | [2026-12-22-ripgrep-loop-error-impact-20](results/2026-12-22-ripgrep-loop-error-impact-20) | Baseline | n/a | 17.5 | 381 | 2 | n/a | 21 | n/a |
 | `ripgrep-loop-error-impact` | Haiku 4.5 | [2026-12-22-ripgrep-loop-error-impact-20](results/2026-12-22-ripgrep-loop-error-impact-20) | Guided | 7.0 | 12.0 | 236 | 1 | 86 | 20 | 2 |
+| `helix-home-path-callers` | Haiku 4.5 | [2026-12-23-helix-home-path-callers-skill-20](results/2026-12-23-helix-home-path-callers-skill-20) | Baseline | n/a | 14.0 | 302 | 0 | n/a | 19 | n/a |
+| `helix-home-path-callers` | Haiku 4.5 | [2026-12-23-helix-home-path-callers-skill-20](results/2026-12-23-helix-home-path-callers-skill-20) | TokenSave | 3.0 | 1.0 | 56 | 0 | 43 | 2 | 2 |
+| `helix-home-path-callers` | Haiku 4.5 | [2026-12-23-helix-home-path-callers-skill-20](results/2026-12-23-helix-home-path-callers-skill-20) | With skill | 3.0 | 2.0 | 65 | 0 | 65 | 1 | 4 |
 | `worktree-config` | Haiku 4.5 | [2026-12-20-bug-tasks](results/2026-12-20-bug-tasks), `worktree-config-1` | Baseline | n/a | 13.0 | 36 | 0 | n/a | 1 | n/a |
 | `worktree-config` | Haiku 4.5 | [2026-12-20-bug-tasks](results/2026-12-20-bug-tasks), `worktree-config-1` | TokenSave | 0.0 | 14.0 | 39 | 0 | 12 | 4 | 0 |
 | `worktree-config` | Haiku 4.5 | [2026-12-20-bug-tasks](results/2026-12-20-bug-tasks), `worktree-config-1` | Guided | 1.0 | 19.0 | 43 | 0 | 23 | 3 | 0 |
@@ -241,3 +246,42 @@ Repetition 3: first in which only Guided passed.
 
 - Baseline, `wrong_answer`, $0.090, 193,036 input tokens: Glob → Read → Grep → Read ×7 → Grep → Read → Grep ×2
 - Guided, `pass`, $0.166, 693,056 input tokens: **status** → **search** ×2 → **read** ×2 (1 failed) → **search** → **callers** → **search** → **read** ×7 (1 failed) → **search** ×2 → Grep ×4 → Glob → Read (1 failed) → Glob ×2 → Read ×2 (1 failed) → Grep ×2
+
+### `helix-home-path-callers`, Haiku 4.5
+
+[2026-12-23-helix-home-path-callers-skill-20](results/2026-12-23-helix-home-path-callers-skill-20)
+
+Repetition 13: median cost ratio.
+
+- Baseline, `pass`, $0.082, 262,344 input tokens: Glob → Grep ×2 (1 failed) → Read → Grep → Read ×7 → Grep
+- TokenSave, `pass`, $0.041, 73,426 input tokens: **context** → **search** ×2 → Read → **callers**
+
+Repetition 3: first in which only Baseline passed.
+
+- Baseline, `pass`, $0.096, 323,479 input tokens: Glob → Grep ×3 (1 failed) → Read → Grep → Read ×7 → Grep ×3
+- TokenSave, `wrong_answer`, $0.042, 79,566 input tokens: **search** → Read → **callers** → Read ×2
+
+Repetition 19: median cost ratio.
+
+- Baseline, `pass`, $0.074, 217,661 input tokens: Glob → Grep ×2 (1 failed) → Read → Grep → Read ×6
+- With skill, `pass`, $0.037, 65,451 input tokens: **context** → **search** → Read → **callers**
+
+Repetition 6: first in which only Baseline passed.
+
+- Baseline, `pass`, $0.123, 453,600 input tokens: Glob → Grep ×3 (1 failed) → Read ×9 → Grep ×5
+- With skill, `wrong_answer`, $0.055, 97,534 input tokens: **search** → **read** (1 failed) → Read → **callers** → Read ×2
+
+Repetition 7: median cost ratio.
+
+- TokenSave, `pass`, $0.035, 54,047 input tokens: **search** ×2 → Read → **callers**
+- With skill, `pass`, $0.035, 55,308 input tokens: **context** → **callers** → Read ×3
+
+Repetition 6: first in which only TokenSave passed.
+
+- TokenSave, `pass`, $0.084, 291,107 input tokens: Glob → Grep ×2 (1 failed) → Read → Grep → Read ×7 → Grep
+- With skill, `wrong_answer`, $0.055, 97,534 input tokens: **search** → **read** (1 failed) → Read → **callers** → Read ×2
+
+Repetition 3: first in which only With skill passed.
+
+- TokenSave, `wrong_answer`, $0.042, 79,566 input tokens: **search** → Read → **callers** → Read ×2
+- With skill, `pass`, $0.032, 54,241 input tokens: **search** ×2 → **callers** → Read

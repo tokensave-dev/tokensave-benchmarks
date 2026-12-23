@@ -150,5 +150,15 @@
   {
     "file": "results/2026-12-22-ripgrep-loop-error-impact-20/trials.jsonl",
     "kind": "main"
+  },
+  {
+    "file": "results/2026-12-23-helix-home-path-callers-skill-20/calibration.jsonl",
+    "kind": "calibration",
+    "note": "Every arm had the Skill tool, so do not compare the arms with other runs."
+  },
+  {
+    "file": "results/2026-12-23-helix-home-path-callers-skill-20/trials.jsonl",
+    "kind": "main",
+    "note": "Every arm had the Skill tool, so do not compare the arms with other runs."
   }
 ]

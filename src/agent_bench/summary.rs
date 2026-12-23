@@ -603,7 +603,8 @@ tokensave-bench agent summary --runs benchmarks/agent-pilot/runs.json --format j
 - **Isolation:** in the runs of 2026-12-20, Claude Code used the operator's real `HOME`. Later
   runs use an isolated one.
 - **Arms:** Baseline has native tools only. TokenSave adds the TokenSave tools. Guided also
-  adds the rules text that `tokensave install` writes.
+  adds the rules text that `tokensave install` writes. With skill adds a TokenSave skill to the
+  tools, without the rules ([`SKILLS.md`](SKILLS.md)).
 ";
 
 const COMPARISON_NOTES: &str = "\

@@ -55,5 +55,11 @@ tokensave-bench agent run --skill SKILL.md --task helix-home-path-callers …
 - **Login:** a token is required. With an API key the runner uses `--bare`, which does not list
   skills for the model.
 
-The setup was checked with Claude Code 2.1.354 and a local stand-in for the API. No result with
-the real model exists yet.
+## Results
+
+| Run | Skill activated | Tools and skill against tools only (D−B) |
+|---|---:|---|
+| [Caller search, Haiku 4.5, 20 pairs](results/2026-12-23-helix-home-path-callers-skill-20) | 0 of 20 trials | Cost ratio 0.98 (0.76 to 1.25), no difference shown |
+
+This run tests offering the skill. Its text was never loaded, so the run says nothing about how
+useful the text is.
