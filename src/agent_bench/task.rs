@@ -30,8 +30,6 @@ pub(super) enum TaskId {
     /// Implement a small parser feature in a second unrelated repository.
     /// The change is local, so a code graph has no obvious advantage.
     RipgrepPosixClasses,
-    /// Write a regression test for a fixed bug. The public API reaches the private fix
-    RipgrepSiblingRootTest,
 }
 
 pub(super) enum Check {
@@ -42,7 +40,10 @@ pub(super) enum Check {
     /// Run held-out and existing Cargo tests against the changed sources.
     CargoTests(CargoTests),
     /// Run the agent's new Cargo tests with and without an upstream fix.
-    /// Write a regression test for a fixed bug. Graded by reverting the fix.
+    /// No task uses it: `helix-undo-branch-test` and `ripgrep-sibling-root-test`
+    /// were removed after their calibrations. The grader and its tests stay for a
+    /// future test-writing task.
+    #[allow(dead_code)]
     TestWriting(TestWriting),
 }
 
@@ -486,43 +487,6 @@ const RIPGREP_POSIX_CLASSES: Task = Task {
     trial_budget_cents: 45,
 };
 
-/// The revision is the upstream fix `a95835b`, a few lines in the private
-/// `strip_prefix` of `crates/ignore/src/pathutil.rs`. Its parent has the bug. The
-/// agent has to find a public function that reaches it. The revision holds the
-/// fix's own unit test, which calls the private function and cannot be copied.
-/// The reference test is written for the public API. A test that expects no rule
-/// to match a path outside the root fails with the fix, because such a path is
-/// still matched as it is. The prompt says so.
-const RIPGREP_SIBLING_ROOT_TEST: Task = Task {
-    id: "ripgrep-sibling-root-test",
-    repository: "https://github.com/BurntSushi/ripgrep.git",
-    revision: "a95835b2760dc7e17d4e375b2a30cd707c24e849",
-    prompt: "Write a regression test for a bug that is already fixed in this Rust workspace, the \
-        ripgrep search tool. Its ignore crate decides which files gitignore rules exclude. A set \
-        of rules belongs to a root directory, and a path inside that directory is matched \
-        relative to it. The bug was this: on Unix, a path whose name only starts with the same \
-        characters as the root, such as /home/foobar for the root /home/foo, was treated as if \
-        it were inside the root. The characters of the root were cut off and the rest was \
-        matched against the rules, so a rule could match a path that it must not match. With the \
-        fix, such a path is not cut. It is still compared with the rules, but as the whole path. \
-        Write tests in one or more new files directly in crates/ignore/tests/ that use only the \
-        public API of the ignore crate. They must pass with the current code and at least one \
-        must fail if the bug came back. Do not change any existing file. You cannot compile or \
-        run code, so check your tests against the code they call.",
-    tools: "Read,Grep,Glob,Edit,Write,ToolSearch",
-    mcp_allowed: READ_ONLY_TOOLS,
-    mcp_denied: OTHER_TOOLS,
-    check: Check::TestWriting(TestWriting {
-        crate_dir: "crates/ignore",
-        cargo_args: &["-p", "ignore"],
-        bug: include_str!("held_out/ripgrep_sibling_root_bug.patch"),
-        reference: include_str!("held_out/ripgrep_sibling_root_reference.rs"),
-    }),
-    // The limits of the bug and feature tasks.
-    max_turns: 40,
-    trial_budget_cents: 45,
-};
-
 impl TaskId {
     pub(super) fn task(self) -> &'static Task {
         match self {
@@ -536,7 +500,6 @@ impl TaskId {
             Self::UndecidedCalls => &UNDECIDED_CALLS,
             Self::HelixShortHex => &HELIX_SHORT_HEX,
             Self::RipgrepPosixClasses => &RIPGREP_POSIX_CLASSES,
-            Self::RipgrepSiblingRootTest => &RIPGREP_SIBLING_ROOT_TEST,
         }
     }
 }
@@ -590,11 +553,7 @@ mod tests {
 
     #[test]
     fn bug_prompts_describe_the_symptom_without_locating_it() {
-        let cases: [(TaskId, &[&str]); 6] = [
-            (
-                TaskId::RipgrepSiblingRootTest,
-                &["pathutil", "strip", "Gitignore", "matched(", ".rs"],
-            ),
+        let cases: [(TaskId, &[&str]); 5] = [
             (
                 TaskId::JavaEnumMembers,
                 &["java_extractor", "extract", "enum_body", ".rs"],

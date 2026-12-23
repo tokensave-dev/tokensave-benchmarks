@@ -160,5 +160,9 @@
     "file": "results/2026-12-23-helix-home-path-callers-skill-20/trials.jsonl",
     "kind": "main",
     "note": "Every arm had the Skill tool, so do not compare the arms with other runs."
+  },
+  {
+    "file": "results/2026-12-23-ripgrep-sibling-root-test-calibration/ripgrep-sibling-root-test.jsonl",
+    "kind": "calibration"
   }
 ]

@@ -2436,6 +2436,49 @@
           }
         }
       ]
+    },
+    {
+      "file": "results/2026-12-23-ripgrep-sibling-root-test-calibration/ripgrep-sibling-root-test.jsonl",
+      "kind": "calibration",
+      "task": "ripgrep-sibling-root-test",
+      "model": "claude-haiku-4-5-20251001",
+      "planned_repetitions": 2,
+      "arms": {
+        "baseline": {
+          "trials": 2,
+          "passed": 0,
+          "outcomes": {
+            "patch_out_of_scope": 2
+          },
+          "harness_errors": 0,
+          "tokensave_used": 0,
+          "estimated_cost_usd": 0.6656172,
+          "estimated_cost_per_pass_usd": null,
+          "median_input_tokens": 977958.0,
+          "median_turns": 26.0,
+          "median_native_retrieval_calls": 19.5,
+          "median_tokensave_calls": 0.0,
+          "median_passed_wall_seconds": null
+        },
+        "tokensave_guided": {
+          "trials": 2,
+          "passed": 0,
+          "outcomes": {
+            "agent_failed": 1,
+            "fails_on_fixed": 1
+          },
+          "harness_errors": 0,
+          "tokensave_used": 0,
+          "estimated_cost_usd": 0.7240091,
+          "estimated_cost_per_pass_usd": null,
+          "median_input_tokens": 1430368.0,
+          "median_turns": 37.5,
+          "median_native_retrieval_calls": 28.0,
+          "median_tokensave_calls": 0.0,
+          "median_passed_wall_seconds": null
+        }
+      },
+      "comparisons": []
     }
   ]
 }
