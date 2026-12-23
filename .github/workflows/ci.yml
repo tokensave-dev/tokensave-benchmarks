@@ -221,6 +221,7 @@ jobs:
     # Checks answers. Times on a hosted runner are not compared.
     name: Plugin hooks and workspace (rc8)
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
         with:
@@ -264,7 +265,7 @@ jobs:
             --output artifacts/plugin-hooks/rc8.json
 
       - name: Compare the workspace answers to the recorded ones
-        if: always()
+        if: ${{ !cancelled() }}
         run: |
           ./target/debug/tokensave-bench workspace \
             --builds 1 --warmup 0 --repetitions 2 \

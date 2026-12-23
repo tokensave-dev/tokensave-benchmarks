@@ -758,7 +758,12 @@ pub(crate) fn isolated(iso: &IsolatedEnv, cwd: &Path, program: &Path) -> Command
     command
 }
 
-pub(crate) async fn checked(iso: &IsolatedEnv, cwd: &Path, program: &Path, args: &[&str]) -> Result<String> {
+pub(crate) async fn checked(
+    iso: &IsolatedEnv,
+    cwd: &Path,
+    program: &Path,
+    args: &[&str],
+) -> Result<String> {
     let mut command = isolated(iso, cwd, program);
     command.args(args);
     let output = process::output(command, process::STEP_DEADLINE).await?;

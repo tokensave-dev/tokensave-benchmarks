@@ -9,6 +9,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fs::{self, File};
 use std::io::Write;
 use std::path::{Path, PathBuf};
+use std::process::Stdio;
 use std::time::{Duration, Instant};
 
 use clap::Args;
@@ -31,6 +32,8 @@ const SEARCH_LIMIT: u32 = 5;
 const SERVER_START_DEADLINE: Duration = Duration::from_secs(30);
 /// Searches that name every project.
 const ALL_PROJECTS: &str = "all_projects";
+/// Start of the summary that a sync prints, followed by the number of files.
+const SYNC_DONE: &str = "sync done — ";
 /// Name of the function that the sync check adds.
 const MARKER: &str = "workspace_benchmark_marker";
 
@@ -175,6 +178,24 @@ impl Layout {
         Ok(started.elapsed())
     }
 
+    /// Times a sync, which must report exactly `modified` changed files.
+    async fn timed_sync(&self, binary: &Path, directory: &Path, modified: u32) -> Result<Duration> {
+        let mut command = isolated(&self.iso, directory, binary);
+        command.arg("sync");
+        let started = Instant::now();
+        let output = process::output(command, process::STEP_DEADLINE).await?;
+        let elapsed = started.elapsed();
+        let stderr = String::from_utf8_lossy(&output.stderr);
+        if !output.status.success() {
+            return Err(format!("sync failed: {}", stderr.trim()).into());
+        }
+        let expected = format!("{SYNC_DONE}0 added, {modified} modified, 0 removed");
+        if !stderr.contains(&expected) {
+            return Err(format!("the sync did not report `{expected}`").into());
+        }
+        Ok(elapsed)
+    }
+
     /// Repeated syncs without a change, and after a change in one file.
     async fn time_syncs(
         &self,
@@ -186,9 +207,9 @@ impl Layout {
         let mut unchanged = Vec::new();
         let mut one_file = Vec::new();
         for round in 0..args.warmup + args.repetitions {
-            let idle = self.timed(binary, directory, "sync").await?;
+            let idle = self.timed_sync(binary, directory, 0).await?;
             append(changed, &format!("// Change {round}\n"))?;
-            let busy = self.timed(binary, directory, "sync").await?;
+            let busy = self.timed_sync(binary, directory, 1).await?;
             if round >= args.warmup {
                 unchanged.push(idle);
                 one_file.push(busy);
@@ -308,7 +329,10 @@ async fn run_shared(
     let syncs = layout
         .time_syncs(args, binary, &layout.root, &changed)
         .await?;
+    add_marker(suite, layout)?;
+    layout.timed_sync(binary, &layout.root, 1).await?;
     let answers = json!({
+        "shared_index_finds_a_new_function": has_marker(&layout.root).await?,
         "shared_index_lists_only_the_workspace": listed == [""],
         "submodule_without_index_is_refused": refused,
         "links_between_projects": links,
@@ -462,13 +486,52 @@ async fn listed_projects(layout: &Layout, binary: &Path) -> Result<Vec<String>> 
     Ok(projects)
 }
 
+/// A project outside `root` keeps its full path, so that it is not overlooked.
 fn parse_list(output: &str, root: &str) -> Vec<String> {
     output
         .lines()
-        .filter_map(|line| line.trim_start().strip_prefix(root))
-        .filter_map(|rest| rest.split("  ").next())
-        .map(|path| path.trim_start_matches('/').trim_end().to_owned())
+        .map(str::trim_start)
+        .filter(|line| line.starts_with('/'))
+        .filter_map(|line| line.split("  ").next())
+        .map(str::trim_end)
+        .map(|path| match path.strip_prefix(root) {
+            Some("") => String::new(),
+            Some(rest) if rest.starts_with('/') => rest[1..].to_owned(),
+            _ => path.to_owned(),
+        })
         .collect()
+}
+
+/// Hashes an index database with the changes that are still in its write-ahead log.
+fn index_hashes(directory: &Path) -> Result<Vec<String>> {
+    let database = graph::database(directory)?;
+    let mut log = database.clone().into_os_string();
+    log.push("-wal");
+    let mut hashes = Vec::new();
+    for path in [database, PathBuf::from(log)] {
+        // An empty log holds no changes, just like a missing one.
+        if fs::metadata(&path).is_ok_and(|file| file.len() > 0) {
+            hashes.push(file_sha256(&path).ok_or("could not hash an index")?);
+        }
+    }
+    Ok(hashes)
+}
+
+async fn has_marker(directory: &Path) -> Result<bool> {
+    let db = graph::open(&graph::database(directory)?).await?;
+    let mut rows = db
+        .query("SELECT 1 FROM nodes WHERE name = ? LIMIT 1", [MARKER])
+        .await?;
+    Ok(rows.next().await?.is_some())
+}
+
+/// Adds the marker function to the changed file of the suite.
+fn add_marker(suite: &Suite, layout: &Layout) -> Result<()> {
+    let file = layout
+        .root
+        .join(&suite.changed_file.project)
+        .join(&suite.changed_file.path);
+    append(&file, &format!("\npub fn {MARKER}() {{}}\n"))
 }
 
 /// Adds a function to one project and syncs it. The function must be found
@@ -481,26 +544,19 @@ async fn check_sync(suite: &Suite, binary: &Path, layout: &Layout) -> Result<Val
         .keys()
         .filter(|name| *name != project)
         .collect();
-    let hashes = |names: &[&String]| -> Result<Vec<Option<String>>> {
+    let hashes = |names: &[&String]| -> Result<Vec<Vec<String>>> {
         names
             .iter()
-            .map(|name| Ok(file_sha256(&graph::database(&layout.root.join(name))?)))
+            .map(|name| index_hashes(&layout.root.join(name)))
             .collect()
     };
     let before = hashes(&others)?;
-    append(
-        &directory.join(&suite.changed_file.path),
-        &format!("\npub fn {MARKER}() {{}}\n"),
-    )?;
+    add_marker(suite, layout)?;
     checked(&layout.iso, &directory, binary, &["sync"]).await?;
     let unchanged = before == hashes(&others)?;
     let mut found_in = Vec::new();
     for name in suite.projects.keys() {
-        let db = graph::open(&graph::database(&layout.root.join(name))?).await?;
-        let mut rows = db
-            .query("SELECT 1 FROM nodes WHERE name = ? LIMIT 1", [MARKER])
-            .await?;
-        if rows.next().await?.is_some() {
+        if has_marker(&layout.root.join(name)).await? {
             found_in.push(name);
         }
     }
@@ -542,7 +598,17 @@ async fn run_searches(
         calls.push((ALL_PROJECTS, search, with_roots(json!(all))));
     }
 
-    let mut server = StdioMcp::start(binary, &served, &layout.iso, SERVER_START_DEADLINE).await?;
+    let mut command = isolated(&layout.iso, &served, binary);
+    command.stderr(Stdio::null());
+    let mut server = StdioMcp::spawn(command, &served, false)?;
+    server
+        .initialize(
+            "2025-03-26",
+            "tokensave-bench",
+            env!("CARGO_PKG_VERSION"),
+            SERVER_START_DEADLINE,
+        )
+        .await?;
     let mut times: BTreeMap<&str, Vec<Duration>> = BTreeMap::new();
     let mut found: Vec<Option<Value>> = vec![None; calls.len()];
     for round in 0..args.warmup + args.repetitions {
@@ -674,8 +740,8 @@ mod tests {
 
     #[test]
     fn reads_the_project_list() {
-        let output = "Found 2 tokensave project(s):\n\n  /w/cli      86.1 MB      — tokens\n  /w     1 MB\n\nTotal: 87 MB\n";
-        assert_eq!(parse_list(output, "/w"), ["cli", ""]);
+        let output = "Found 3 tokensave project(s):\n\n  /w/cli      86.1 MB      — tokens\n  /w     1 MB\n  /work  1 MB\n\nTotal: 87 MB\n";
+        assert_eq!(parse_list(output, "/w"), ["cli", "", "/work"]);
     }
 
     #[test]
