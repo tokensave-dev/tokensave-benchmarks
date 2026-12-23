@@ -30,9 +30,9 @@
           "process-start": {
             "time": {
               "samples": 100,
-              "p50_ms": 3.81,
-              "p95_ms": 6.07,
-              "max_ms": 10.77
+              "p50_ms": 3.78,
+              "p95_ms": 7.29,
+              "max_ms": 12.93
             },
             "failed_calls": 0,
             "failures": [],
@@ -43,9 +43,9 @@
           "grep-symbol": {
             "time": {
               "samples": 100,
-              "p50_ms": 5.76,
-              "p95_ms": 9.04,
-              "max_ms": 10.99
+              "p50_ms": 5.59,
+              "p95_ms": 9.09,
+              "max_ms": 19.53
             },
             "failed_calls": 0,
             "failures": [],
@@ -56,9 +56,9 @@
           "grep-symbol-file-names": {
             "time": {
               "samples": 100,
-              "p50_ms": 4.45,
-              "p95_ms": 5.67,
-              "max_ms": 10.78
+              "p50_ms": 4.46,
+              "p95_ms": 7.18,
+              "max_ms": 10.11
             },
             "failed_calls": 0,
             "failures": [],
@@ -69,9 +69,9 @@
           "grep-regex": {
             "time": {
               "samples": 100,
-              "p50_ms": 4.68,
-              "p95_ms": 7.56,
-              "max_ms": 10.71
+              "p50_ms": 4.35,
+              "p95_ms": 8.33,
+              "max_ms": 24.47
             },
             "failed_calls": 0,
             "failures": [],
@@ -82,9 +82,9 @@
           "grep-unknown-word": {
             "time": {
               "samples": 100,
-              "p50_ms": 5.6,
-              "p95_ms": 7.23,
-              "max_ms": 9.7
+              "p50_ms": 5.42,
+              "p95_ms": 7.94,
+              "max_ms": 13.93
             },
             "failed_calls": 0,
             "failures": [],
@@ -95,9 +95,9 @@
           "grep-docs": {
             "time": {
               "samples": 100,
-              "p50_ms": 4.49,
-              "p95_ms": 6.76,
-              "max_ms": 8.47
+              "p50_ms": 4.46,
+              "p95_ms": 7.43,
+              "max_ms": 34.82
             },
             "failed_calls": 0,
             "failures": [],
@@ -108,9 +108,9 @@
           "bash-rg-symbol": {
             "time": {
               "samples": 100,
-              "p50_ms": 5.94,
-              "p95_ms": 9.1,
-              "max_ms": 12.75
+              "p50_ms": 5.73,
+              "p95_ms": 9.09,
+              "max_ms": 17.55
             },
             "failed_calls": 0,
             "failures": [],
@@ -121,9 +121,9 @@
           "bash-find-sources": {
             "time": {
               "samples": 100,
-              "p50_ms": 4.73,
-              "p95_ms": 5.91,
-              "max_ms": 7.17
+              "p50_ms": 4.68,
+              "p95_ms": 9.7,
+              "max_ms": 21.6
             },
             "failed_calls": 0,
             "failures": [],
@@ -134,9 +134,9 @@
           "bash-other": {
             "time": {
               "samples": 100,
-              "p50_ms": 4.56,
-              "p95_ms": 6.9,
-              "max_ms": 11.09
+              "p50_ms": 4.35,
+              "p95_ms": 7.36,
+              "max_ms": 15.46
             },
             "failed_calls": 0,
             "failures": [],
@@ -147,9 +147,9 @@
           "glob-sources": {
             "time": {
               "samples": 100,
-              "p50_ms": 4.52,
-              "p95_ms": 5.8,
-              "max_ms": 7.66
+              "p50_ms": 4.43,
+              "p95_ms": 7.02,
+              "max_ms": 26.08
             },
             "failed_calls": 0,
             "failures": [],
@@ -160,9 +160,9 @@
           "glob-docs": {
             "time": {
               "samples": 100,
-              "p50_ms": 4.62,
-              "p95_ms": 6.57,
-              "max_ms": 9.23
+              "p50_ms": 4.37,
+              "p95_ms": 7.3,
+              "max_ms": 24.09
             },
             "failed_calls": 0,
             "failures": [],
@@ -173,9 +173,9 @@
           "agent-explore": {
             "time": {
               "samples": 100,
-              "p50_ms": 4.45,
-              "p95_ms": 6.92,
-              "max_ms": 9.92
+              "p50_ms": 4.39,
+              "p95_ms": 6.95,
+              "max_ms": 15.08
             },
             "failed_calls": 0,
             "failures": [],
@@ -186,9 +186,9 @@
           "agent-other": {
             "time": {
               "samples": 100,
-              "p50_ms": 4.5,
-              "p95_ms": 6.4,
-              "max_ms": 8.36
+              "p50_ms": 4.44,
+              "p95_ms": 7.06,
+              "max_ms": 10.65
             },
             "failed_calls": 0,
             "failures": [],
@@ -199,9 +199,9 @@
           "prompt": {
             "time": {
               "samples": 100,
-              "p50_ms": 11.91,
-              "p95_ms": 16.89,
-              "max_ms": 59.02
+              "p50_ms": 11.9,
+              "p95_ms": 55.48,
+              "max_ms": 93.52
             },
             "failed_calls": 0,
             "failures": [],
@@ -212,9 +212,9 @@
           "stop-without-history": {
             "time": {
               "samples": 100,
-              "p50_ms": 5.62,
-              "p95_ms": 9.55,
-              "max_ms": 14.98
+              "p50_ms": 5.5,
+              "p95_ms": 9.06,
+              "max_ms": 19.24
             },
             "failed_calls": 0,
             "failures": [],
@@ -227,9 +227,9 @@
           "process-start": {
             "time": {
               "samples": 100,
-              "p50_ms": 3.78,
-              "p95_ms": 5.61,
-              "max_ms": 8.98
+              "p50_ms": 3.76,
+              "p95_ms": 6.08,
+              "max_ms": 8.77
             },
             "failed_calls": 0,
             "failures": [],
@@ -240,9 +240,9 @@
           "grep-symbol": {
             "time": {
               "samples": 100,
-              "p50_ms": 4.71,
-              "p95_ms": 6.58,
-              "max_ms": 9.44
+              "p50_ms": 4.53,
+              "p95_ms": 8.19,
+              "max_ms": 16.03
             },
             "failed_calls": 0,
             "failures": [],
@@ -253,9 +253,9 @@
           "grep-symbol-file-names": {
             "time": {
               "samples": 100,
-              "p50_ms": 4.66,
-              "p95_ms": 6.75,
-              "max_ms": 11.75
+              "p50_ms": 4.57,
+              "p95_ms": 7.93,
+              "max_ms": 14.41
             },
             "failed_calls": 0,
             "failures": [],
@@ -266,9 +266,9 @@
           "grep-regex": {
             "time": {
               "samples": 100,
-              "p50_ms": 4.63,
-              "p95_ms": 6.48,
-              "max_ms": 7.23
+              "p50_ms": 4.48,
+              "p95_ms": 10.09,
+              "max_ms": 15.98
             },
             "failed_calls": 0,
             "failures": [],
@@ -279,9 +279,9 @@
           "grep-unknown-word": {
             "time": {
               "samples": 100,
-              "p50_ms": 4.68,
-              "p95_ms": 6.86,
-              "max_ms": 9.79
+              "p50_ms": 4.52,
+              "p95_ms": 7.11,
+              "max_ms": 17.61
             },
             "failed_calls": 0,
             "failures": [],
@@ -292,9 +292,9 @@
           "grep-docs": {
             "time": {
               "samples": 100,
-              "p50_ms": 4.62,
-              "p95_ms": 8.09,
-              "max_ms": 11.86
+              "p50_ms": 4.58,
+              "p95_ms": 7.34,
+              "max_ms": 10.79
             },
             "failed_calls": 0,
             "failures": [],
@@ -305,9 +305,9 @@
           "bash-rg-symbol": {
             "time": {
               "samples": 100,
-              "p50_ms": 4.73,
-              "p95_ms": 7.28,
-              "max_ms": 9.0
+              "p50_ms": 4.43,
+              "p95_ms": 7.16,
+              "max_ms": 26.31
             },
             "failed_calls": 0,
             "failures": [],
@@ -318,9 +318,9 @@
           "bash-find-sources": {
             "time": {
               "samples": 100,
-              "p50_ms": 4.78,
-              "p95_ms": 7.28,
-              "max_ms": 11.15
+              "p50_ms": 4.52,
+              "p95_ms": 7.55,
+              "max_ms": 23.18
             },
             "failed_calls": 0,
             "failures": [],
@@ -331,9 +331,9 @@
           "bash-other": {
             "time": {
               "samples": 100,
-              "p50_ms": 4.62,
-              "p95_ms": 6.62,
-              "max_ms": 9.18
+              "p50_ms": 4.58,
+              "p95_ms": 8.47,
+              "max_ms": 17.27
             },
             "failed_calls": 0,
             "failures": [],
@@ -344,9 +344,9 @@
           "glob-sources": {
             "time": {
               "samples": 100,
-              "p50_ms": 4.71,
-              "p95_ms": 6.16,
-              "max_ms": 8.0
+              "p50_ms": 4.62,
+              "p95_ms": 7.58,
+              "max_ms": 9.37
             },
             "failed_calls": 0,
             "failures": [],
@@ -357,9 +357,9 @@
           "glob-docs": {
             "time": {
               "samples": 100,
-              "p50_ms": 4.58,
-              "p95_ms": 6.17,
-              "max_ms": 10.51
+              "p50_ms": 4.51,
+              "p95_ms": 9.75,
+              "max_ms": 15.1
             },
             "failed_calls": 0,
             "failures": [],
@@ -370,9 +370,9 @@
           "agent-explore": {
             "time": {
               "samples": 100,
-              "p50_ms": 4.67,
-              "p95_ms": 6.54,
-              "max_ms": 11.41
+              "p50_ms": 4.55,
+              "p95_ms": 8.28,
+              "max_ms": 30.39
             },
             "failed_calls": 0,
             "failures": [],
@@ -383,9 +383,9 @@
           "agent-other": {
             "time": {
               "samples": 100,
-              "p50_ms": 4.57,
-              "p95_ms": 6.32,
-              "max_ms": 7.56
+              "p50_ms": 4.54,
+              "p95_ms": 9.55,
+              "max_ms": 16.77
             },
             "failed_calls": 0,
             "failures": [],
@@ -396,9 +396,9 @@
           "prompt": {
             "time": {
               "samples": 100,
-              "p50_ms": 6.88,
-              "p95_ms": 9.02,
-              "max_ms": 16.16
+              "p50_ms": 6.78,
+              "p95_ms": 10.98,
+              "max_ms": 14.5
             },
             "failed_calls": 0,
             "failures": [],
@@ -409,9 +409,9 @@
           "stop-without-history": {
             "time": {
               "samples": 100,
-              "p50_ms": 5.59,
-              "p95_ms": 8.48,
-              "max_ms": 9.85
+              "p50_ms": 5.52,
+              "p95_ms": 9.13,
+              "max_ms": 19.21
             },
             "failed_calls": 0,
             "failures": [],
@@ -429,9 +429,9 @@
           "process-start": {
             "time": {
               "samples": 100,
-              "p50_ms": 3.81,
-              "p95_ms": 5.06,
-              "max_ms": 6.6
+              "p50_ms": 3.88,
+              "p95_ms": 5.83,
+              "max_ms": 7.68
             },
             "failed_calls": 0,
             "failures": [],
@@ -442,9 +442,9 @@
           "grep-symbol": {
             "time": {
               "samples": 100,
-              "p50_ms": 5.71,
-              "p95_ms": 6.95,
-              "max_ms": 9.61
+              "p50_ms": 5.64,
+              "p95_ms": 9.02,
+              "max_ms": 15.68
             },
             "failed_calls": 0,
             "failures": [],
@@ -455,9 +455,9 @@
           "grep-symbol-file-names": {
             "time": {
               "samples": 100,
-              "p50_ms": 4.44,
-              "p95_ms": 6.13,
-              "max_ms": 10.56
+              "p50_ms": 4.43,
+              "p95_ms": 6.8,
+              "max_ms": 12.55
             },
             "failed_calls": 0,
             "failures": [],
@@ -468,9 +468,9 @@
           "grep-regex": {
             "time": {
               "samples": 100,
-              "p50_ms": 4.37,
-              "p95_ms": 5.86,
-              "max_ms": 7.0
+              "p50_ms": 4.42,
+              "p95_ms": 6.98,
+              "max_ms": 8.69
             },
             "failed_calls": 0,
             "failures": [],
@@ -481,9 +481,9 @@
           "grep-unknown-word": {
             "time": {
               "samples": 100,
-              "p50_ms": 5.53,
-              "p95_ms": 7.52,
-              "max_ms": 9.48
+              "p50_ms": 5.43,
+              "p95_ms": 8.48,
+              "max_ms": 14.78
             },
             "failed_calls": 0,
             "failures": [],
@@ -494,9 +494,9 @@
           "grep-docs": {
             "time": {
               "samples": 100,
-              "p50_ms": 4.52,
-              "p95_ms": 5.71,
-              "max_ms": 7.3
+              "p50_ms": 4.38,
+              "p95_ms": 6.74,
+              "max_ms": 8.78
             },
             "failed_calls": 0,
             "failures": [],
@@ -507,9 +507,9 @@
           "bash-rg-symbol": {
             "time": {
               "samples": 100,
-              "p50_ms": 5.82,
-              "p95_ms": 7.74,
-              "max_ms": 8.13
+              "p50_ms": 5.69,
+              "p95_ms": 8.83,
+              "max_ms": 15.97
             },
             "failed_calls": 0,
             "failures": [],
@@ -520,9 +520,9 @@
           "bash-find-sources": {
             "time": {
               "samples": 100,
-              "p50_ms": 4.67,
-              "p95_ms": 6.33,
-              "max_ms": 8.58
+              "p50_ms": 4.58,
+              "p95_ms": 7.26,
+              "max_ms": 12.81
             },
             "failed_calls": 0,
             "failures": [],
@@ -533,9 +533,9 @@
           "bash-other": {
             "time": {
               "samples": 100,
-              "p50_ms": 4.57,
-              "p95_ms": 5.92,
-              "max_ms": 7.97
+              "p50_ms": 4.44,
+              "p95_ms": 6.81,
+              "max_ms": 9.05
             },
             "failed_calls": 0,
             "failures": [],
@@ -546,9 +546,9 @@
           "glob-sources": {
             "time": {
               "samples": 100,
-              "p50_ms": 4.56,
-              "p95_ms": 5.98,
-              "max_ms": 7.95
+              "p50_ms": 4.39,
+              "p95_ms": 6.87,
+              "max_ms": 12.1
             },
             "failed_calls": 0,
             "failures": [],
@@ -559,9 +559,9 @@
           "glob-docs": {
             "time": {
               "samples": 100,
-              "p50_ms": 4.48,
-              "p95_ms": 5.75,
-              "max_ms": 8.82
+              "p50_ms": 4.38,
+              "p95_ms": 6.9,
+              "max_ms": 13.08
             },
             "failed_calls": 0,
             "failures": [],
@@ -572,9 +572,9 @@
           "agent-explore": {
             "time": {
               "samples": 100,
-              "p50_ms": 4.41,
-              "p95_ms": 5.41,
-              "max_ms": 5.97
+              "p50_ms": 4.44,
+              "p95_ms": 6.85,
+              "max_ms": 12.32
             },
             "failed_calls": 0,
             "failures": [],
@@ -585,9 +585,9 @@
           "agent-other": {
             "time": {
               "samples": 100,
-              "p50_ms": 4.42,
-              "p95_ms": 5.65,
-              "max_ms": 7.69
+              "p50_ms": 4.31,
+              "p95_ms": 6.85,
+              "max_ms": 9.2
             },
             "failed_calls": 0,
             "failures": [],
@@ -598,9 +598,9 @@
           "prompt": {
             "time": {
               "samples": 100,
-              "p50_ms": 16.88,
-              "p95_ms": 22.38,
-              "max_ms": 33.0
+              "p50_ms": 16.6,
+              "p95_ms": 23.85,
+              "max_ms": 43.76
             },
             "failed_calls": 0,
             "failures": [],
@@ -611,9 +611,9 @@
           "stop-without-history": {
             "time": {
               "samples": 100,
-              "p50_ms": 5.46,
-              "p95_ms": 6.76,
-              "max_ms": 9.73
+              "p50_ms": 5.57,
+              "p95_ms": 8.53,
+              "max_ms": 16.86
             },
             "failed_calls": 0,
             "failures": [],
@@ -626,9 +626,9 @@
           "process-start": {
             "time": {
               "samples": 100,
-              "p50_ms": 3.72,
-              "p95_ms": 4.7,
-              "max_ms": 6.48
+              "p50_ms": 3.75,
+              "p95_ms": 5.86,
+              "max_ms": 9.18
             },
             "failed_calls": 0,
             "failures": [],
@@ -639,9 +639,9 @@
           "grep-symbol": {
             "time": {
               "samples": 100,
-              "p50_ms": 4.73,
-              "p95_ms": 6.06,
-              "max_ms": 7.57
+              "p50_ms": 4.59,
+              "p95_ms": 7.03,
+              "max_ms": 9.05
             },
             "failed_calls": 0,
             "failures": [],
@@ -653,8 +653,8 @@
             "time": {
               "samples": 100,
               "p50_ms": 4.66,
-              "p95_ms": 5.96,
-              "max_ms": 6.82
+              "p95_ms": 7.46,
+              "max_ms": 10.14
             },
             "failed_calls": 0,
             "failures": [],
@@ -665,9 +665,9 @@
           "grep-regex": {
             "time": {
               "samples": 100,
-              "p50_ms": 4.61,
-              "p95_ms": 6.06,
-              "max_ms": 7.86
+              "p50_ms": 4.57,
+              "p95_ms": 7.01,
+              "max_ms": 9.78
             },
             "failed_calls": 0,
             "failures": [],
@@ -678,9 +678,9 @@
           "grep-unknown-word": {
             "time": {
               "samples": 100,
-              "p50_ms": 4.59,
-              "p95_ms": 5.62,
-              "max_ms": 8.54
+              "p50_ms": 4.57,
+              "p95_ms": 7.15,
+              "max_ms": 12.96
             },
             "failed_calls": 0,
             "failures": [],
@@ -691,9 +691,9 @@
           "grep-docs": {
             "time": {
               "samples": 100,
-              "p50_ms": 4.52,
-              "p95_ms": 6.05,
-              "max_ms": 8.36
+              "p50_ms": 4.58,
+              "p95_ms": 6.81,
+              "max_ms": 9.06
             },
             "failed_calls": 0,
             "failures": [],
@@ -704,9 +704,9 @@
           "bash-rg-symbol": {
             "time": {
               "samples": 100,
-              "p50_ms": 4.57,
-              "p95_ms": 5.82,
-              "max_ms": 10.19
+              "p50_ms": 4.53,
+              "p95_ms": 7.17,
+              "max_ms": 12.28
             },
             "failed_calls": 0,
             "failures": [],
@@ -717,9 +717,9 @@
           "bash-find-sources": {
             "time": {
               "samples": 100,
-              "p50_ms": 4.56,
-              "p95_ms": 6.38,
-              "max_ms": 6.91
+              "p50_ms": 4.58,
+              "p95_ms": 7.13,
+              "max_ms": 9.14
             },
             "failed_calls": 0,
             "failures": [],
@@ -731,8 +731,8 @@
             "time": {
               "samples": 100,
               "p50_ms": 4.56,
-              "p95_ms": 6.26,
-              "max_ms": 8.01
+              "p95_ms": 6.97,
+              "max_ms": 12.31
             },
             "failed_calls": 0,
             "failures": [],
@@ -743,9 +743,9 @@
           "glob-sources": {
             "time": {
               "samples": 100,
-              "p50_ms": 4.71,
-              "p95_ms": 5.98,
-              "max_ms": 6.85
+              "p50_ms": 4.59,
+              "p95_ms": 7.49,
+              "max_ms": 12.65
             },
             "failed_calls": 0,
             "failures": [],
@@ -756,9 +756,9 @@
           "glob-docs": {
             "time": {
               "samples": 100,
-              "p50_ms": 4.56,
-              "p95_ms": 6.3,
-              "max_ms": 7.15
+              "p50_ms": 4.63,
+              "p95_ms": 7.2,
+              "max_ms": 12.39
             },
             "failed_calls": 0,
             "failures": [],
@@ -769,9 +769,9 @@
           "agent-explore": {
             "time": {
               "samples": 100,
-              "p50_ms": 4.61,
-              "p95_ms": 5.53,
-              "max_ms": 6.62
+              "p50_ms": 4.66,
+              "p95_ms": 7.84,
+              "max_ms": 11.28
             },
             "failed_calls": 0,
             "failures": [],
@@ -782,9 +782,9 @@
           "agent-other": {
             "time": {
               "samples": 100,
-              "p50_ms": 4.64,
-              "p95_ms": 6.01,
-              "max_ms": 7.33
+              "p50_ms": 4.61,
+              "p95_ms": 7.15,
+              "max_ms": 12.23
             },
             "failed_calls": 0,
             "failures": [],
@@ -795,9 +795,9 @@
           "prompt": {
             "time": {
               "samples": 100,
-              "p50_ms": 6.81,
-              "p95_ms": 8.64,
-              "max_ms": 10.28
+              "p50_ms": 6.74,
+              "p95_ms": 10.51,
+              "max_ms": 18.67
             },
             "failed_calls": 0,
             "failures": [],
@@ -808,9 +808,9 @@
           "stop-without-history": {
             "time": {
               "samples": 100,
-              "p50_ms": 5.56,
-              "p95_ms": 7.59,
-              "max_ms": 9.98
+              "p50_ms": 5.61,
+              "p95_ms": 8.56,
+              "max_ms": 11.13
             },
             "failed_calls": 0,
             "failures": [],
@@ -825,18 +825,19 @@
   "stop_with_history": {
     "time": {
       "samples": 100,
-      "p50_ms": 15.63,
-      "p95_ms": 17.61,
-      "max_ms": 26.29
+      "p50_ms": 70.96,
+      "p95_ms": 86.97,
+      "max_ms": 119.6
     },
     "failed_calls": 0,
     "failures": [],
     "sessions": 300,
-    "bytes": 45948000,
+    "answers": 60000,
+    "bytes": 46128000,
     "first_call_ms": [
-      7487,
-      7216,
-      20782
+      7239,
+      7119,
+      20226
     ]
   },
   "problems": []
