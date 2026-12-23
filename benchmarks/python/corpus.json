@@ -1,0 +1,148 @@
+{
+  "django": {
+    "url": "https://github.com/django/django.git",
+    "commit": "56b3b1bf02099ec86c6a4ef7ed17dd674689cedd",
+    "queries": [
+      {
+        "id": "nested-decorated-function-definition",
+        "tool": "tokensave_search",
+        "args": {"query": "_wrapped_sync_view", "path_include": ["django/views/decorators/csp.py"], "limit": 10},
+        "grep": "def _wrapped_sync_view\\(",
+        "grep_paths": ["django/views/decorators/csp.py"],
+        "grep_expected": ["csp\\.py:23:"],
+        "mcp_expected": ["^django/views/decorators/csp\\.py:23(?:-\\d+)?: _wrapped_sync_view \\(function\\)"]
+      },
+      {
+        "id": "aliased-import-callers",
+        "tool": "tokensave_callers",
+        "args": {"symbol": "import_string", "limit": 200},
+        "grep": "import_dotted_path\\(path\\)",
+        "grep_paths": ["django/core/management/commands/shell.py"],
+        "grep_expected": ["shell\\.py:193:"],
+        "mcp_subject": {"file": "django/utils/module_loading.py"},
+        "mcp_records": [{"file": "django/core/management/commands/shell.py", "name": "get_namespace"}]
+      },
+      {
+        "id": "same-name-wrapper-callees",
+        "tool": "tokensave_callees",
+        "args": {"symbol": "setup_databases", "max_depth": 1, "limit": 40, "max_matches": 20},
+        "grep": "return _setup_databases\\(",
+        "grep_paths": ["django/test/runner.py"],
+        "grep_expected": ["runner\\.py:1080:"],
+        "mcp_subject": {"file": "django/test/runner.py"},
+        "mcp_records": [{"file": "django/test/utils.py", "name": "setup_databases"}],
+        "mcp_forbidden": [{"file": "django/test/runner.py", "name": "setup_databases"}]
+      }
+    ],
+    "symbols": [
+      {"id": "decorated-nested-function", "name": "_wrapped_sync_view", "kind": "function", "file": "django/views/decorators/csp.py", "line": 23, "expected": true},
+      {"id": "decorated-nested-async-function", "name": "_wrapped_async_view", "kind": "function", "file": "django/views/decorators/csp.py", "line": 15, "expected": true},
+      {"id": "nested-decorator", "name": "decorator", "kind": "function", "file": "django/views/decorators/csp.py", "line": 11, "expected": true},
+      {"id": "function-attached-at-runtime", "name": "get_placeholder_sql", "kind": "function", "file": "django/db/models/fields/__init__.py", "line": 211, "expected": true},
+      {"id": "class", "name": "Deserializer", "kind": "class", "file": "django/core/serializers/python.py", "line": 117, "expected": true}
+    ],
+    "edges": [
+      {
+        "id": "aliased-function-import",
+        "source": ["django/core/management/commands/shell.py", "get_namespace"],
+        "source_line": 165,
+        "target": ["django/utils/module_loading.py", "import_string"],
+        "target_line": 20,
+        "kind": "calls",
+        "expected": true
+      },
+      {"id": "aliased-import-behind-same-name", "source": ["django/test/runner.py", "setup_databases"], "source_line": 1079, "target": ["django/test/utils.py", "setup_databases"], "target_line": 189, "kind": "calls", "expected": true},
+      {
+        "id": "aliased-import-is-not-recursion",
+        "source": ["django/test/runner.py", "setup_databases"],
+        "source_line": 1079,
+        "target": ["django/test/runner.py", "setup_databases"],
+        "target_line": 1079,
+        "kind": "calls",
+        "expected": false
+      },
+      {"id": "aliased-short-name", "source": ["django/core/cache/backends/db.py", "get_many"], "source_line": 61, "target": ["django/utils/timezone.py", "now"], "target_line": 200, "kind": "calls", "expected": true},
+      {"id": "module-attribute-call", "source": ["django/contrib/auth/models.py", "update_last_login"], "source_line": 18, "target": ["django/utils/timezone.py", "now"], "target_line": 200, "kind": "calls", "expected": true},
+      {"id": "self-method", "source": ["django/core/cache/backends/db.py", "get"], "source_line": 58, "target": ["django/core/cache/backends/db.py", "get_many"], "target_line": 61, "kind": "calls", "expected": true},
+      {"id": "aliased-base-class", "source": ["django/core/serializers/json.py", "Serializer"], "source_line": 18, "target": ["django/core/serializers/python.py", "Serializer"], "target_line": 14, "kind": "extends", "expected": true},
+      {"id": "indirect-base-class", "source": ["django/core/serializers/json.py", "Serializer"], "source_line": 18, "target": ["django/core/serializers/base.py", "Serializer"], "target_line": 73, "kind": "extends", "expected": false},
+      {"id": "super-call-to-aliased-base", "source": ["django/core/serializers/json.py", "__init__"], "source_line": 64, "target": ["django/core/serializers/python.py", "__init__"], "target_line": 125, "kind": "calls", "expected": true},
+      {"id": "list-append-is-not-local-method", "source": ["django/test/runner.py", "addSkip"], "source_line": 337, "target": ["django/test/runner.py", "append"], "target_line": 161, "kind": "calls", "expected": false},
+      {
+        "id": "standard-library-call-is-not-local-method",
+        "source": ["django/core/management/commands/shell.py", "handle"],
+        "source_line": 259,
+        "target": ["django/contrib/gis/db/backends/mysql/operations.py", "select"],
+        "target_line": 28,
+        "kind": "calls",
+        "expected": false
+      },
+      {"id": "process-pool-method-is-not-local-method", "source": ["django/test/runner.py", "run"], "source_line": 589, "target": ["django/test/testcases.py", "terminate"], "target_line": 1785, "kind": "calls", "expected": false}
+    ]
+  },
+  "numpy": {
+    "url": "https://github.com/numpy/numpy.git",
+    "commit": "6f2fae69dd88e47ca3488dbf5ef19d8379820b73",
+    "queries": [
+      {
+        "id": "decorated-function-definition",
+        "tool": "tokensave_search",
+        "args": {"query": "median", "path_include": ["numpy/lib/_function_base_impl.py"], "limit": 10},
+        "grep": "^def median\\(",
+        "grep_paths": ["numpy/lib/_function_base_impl.py"],
+        "grep_expected": ["_function_base_impl\\.py:3947:"],
+        "mcp_expected": ["^numpy/lib/_function_base_impl\\.py:3947(?:-\\d+)?: median \\(function\\)"]
+      },
+      {
+        "id": "module-alias-callers",
+        "tool": "tokensave_callers",
+        "args": {"symbol": "_fromroots", "limit": 40},
+        "grep": "pu\\._fromroots\\(hermline, hermmul, roots\\)",
+        "grep_paths": ["numpy/polynomial/hermite.py"],
+        "grep_expected": ["hermite\\.py:310:"],
+        "mcp_subject": {"file": "numpy/polynomial/polyutils.py"},
+        "mcp_records": [{"file": "numpy/polynomial/hermite.py", "name": "hermfromroots"}]
+      },
+      {
+        "id": "private-module-alias-callees",
+        "tool": "tokensave_callees",
+        "args": {"symbol": "nanmedian", "max_depth": 1, "limit": 40},
+        "grep": "fnb\\._ureduce\\(a, func=_nanmedian",
+        "grep_paths": ["numpy/lib/_nanfunctions_impl.py"],
+        "grep_expected": ["_nanfunctions_impl\\.py:1225:"],
+        "mcp_subject": {"file": "numpy/lib/_nanfunctions_impl.py"},
+        "mcp_records": [{"file": "numpy/lib/_function_base_impl.py", "name": "_ureduce"}]
+      }
+    ],
+    "symbols": [
+      {"id": "decorated-function", "name": "median", "kind": "function", "file": "numpy/lib/_function_base_impl.py", "line": 3947, "expected": true},
+      {"id": "same-name-in-other-module", "name": "median", "kind": "function", "file": "numpy/ma/extras.py", "line": 706, "expected": true},
+      {"id": "private-function", "name": "_ureduce", "kind": "function", "file": "numpy/lib/_function_base_impl.py", "line": 3859, "expected": true}
+    ],
+    "edges": [
+      {"id": "module-alias-call", "source": ["numpy/polynomial/hermite.py", "hermadd"], "source_line": 313, "target": ["numpy/polynomial/polyutils.py", "_add"], "target_line": 555, "kind": "calls", "expected": true},
+      {
+        "id": "module-alias-call-with-callbacks",
+        "source": ["numpy/polynomial/hermite.py", "hermfromroots"],
+        "source_line": 257,
+        "target": ["numpy/polynomial/polyutils.py", "_fromroots"],
+        "target_line": 443,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "function-from-private-module-alias",
+        "source": ["numpy/lib/_nanfunctions_impl.py", "nanmedian"],
+        "source_line": 1137,
+        "target": ["numpy/lib/_function_base_impl.py", "_ureduce"],
+        "target_line": 3859,
+        "kind": "calls",
+        "expected": true
+      },
+      {"id": "function-passed-as-argument", "source": ["numpy/ma/extras.py", "median"], "source_line": 706, "target": ["numpy/ma/extras.py", "_median"], "target_line": 785, "kind": "uses", "expected": true},
+      {"id": "function-passed-is-not-other-module", "source": ["numpy/ma/extras.py", "median"], "source_line": 706, "target": ["numpy/lib/_function_base_impl.py", "_median"], "target_line": 4034, "kind": "uses", "expected": false},
+      {"id": "package-level-re-export", "source": ["numpy/ma/extras.py", "median"], "source_line": 706, "target": ["numpy/lib/_function_base_impl.py", "median"], "target_line": 3947, "kind": "calls", "expected": true},
+      {"id": "re-export-is-not-recursion", "source": ["numpy/ma/extras.py", "median"], "source_line": 706, "target": ["numpy/ma/extras.py", "median"], "target_line": 706, "kind": "calls", "expected": false}
+    ]
+  }
+}

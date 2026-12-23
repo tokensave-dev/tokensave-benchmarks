@@ -33,6 +33,9 @@ enum Language {
     Rust,
     #[value(name = "typescript")]
     TypeScript,
+    Python,
+    Go,
+    C,
 }
 
 impl Language {
@@ -42,6 +45,9 @@ impl Language {
             Self::Java => "java",
             Self::Rust => "rust",
             Self::TypeScript => "typescript",
+            Self::Python => "python",
+            Self::Go => "go",
+            Self::C => "c",
         }
     }
 
@@ -51,6 +57,9 @@ impl Language {
             Self::Java => include_bytes!("../benchmarks/java/corpus.json"),
             Self::Rust => include_bytes!("../benchmarks/rust/corpus.json"),
             Self::TypeScript => include_bytes!("../benchmarks/typescript/corpus.json"),
+            Self::Python => include_bytes!("../benchmarks/python/corpus.json"),
+            Self::Go => include_bytes!("../benchmarks/go/corpus.json"),
+            Self::C => include_bytes!("../benchmarks/c/corpus.json"),
         }
     }
 
@@ -60,6 +69,9 @@ impl Language {
             Self::Java => &["*.java"],
             Self::Rust => &["*.rs"],
             Self::TypeScript => &["*.ts", "*.tsx", "*.mts", "*.cts"],
+            Self::Python => &["*.py"],
+            Self::Go => &["*.go"],
+            Self::C => &["*.c", "*.h"],
         }
     }
 
