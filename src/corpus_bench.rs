@@ -209,6 +209,9 @@ async fn run_repository(
     {
         return Err("repository key must be a single path component".into());
     }
+    if let Some(path) = spec.paths.iter().find(|path| !is_plain_directory(path)) {
+        return Err(format!("corpus path {path:?} must be a plain relative directory").into());
+    }
     let source = match &args.sources {
         Some(sources) => sources.join(name).canonicalize()?.into_os_string(),
         None => spec.url.clone().into(),
@@ -242,6 +245,9 @@ async fn run_repository(
         .split_terminator('\0')
         .filter(|file| is_selected(file, &spec.paths))
         .collect();
+    if tracked.is_empty() {
+        return Err(format!("no tracked {} files in the selected paths", language.name()).into());
+    }
 
     // Prepare all copies before indexing any of them so no trial reuses index state.
     let mut projects = vec![project.clone()];
@@ -303,6 +309,13 @@ async fn run_repository(
     query_result?;
     result["queries"] = json!(queries);
     Ok(result)
+}
+
+/// Whether `path` means the same directory to Git's sparse checkout and to [`is_selected`].
+fn is_plain_directory(path: &str) -> bool {
+    !path.is_empty()
+        && !path.contains(['*', '?', '[', '\\'])
+        && path.split('/').all(|part| !matches!(part, "" | "." | ".."))
 }
 
 fn is_selected(file: &str, paths: &[String]) -> bool {

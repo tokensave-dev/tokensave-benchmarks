@@ -26,12 +26,11 @@ answers were read from the pinned sources.
 - **Trait implementations,** each with a trait that the type does not implement.
 - **Binaries.** A `main` function, and a call from a binary into a library.
 
-**Macros are separate cases.** Rust hides code in macros in three ways, and each case name says
-which one it tests:
+**Macros are separate cases.** Three situations are tested, and each case name says which one:
 
 | Case | Source | Expected |
 | --- | --- | --- |
-| `*-in-item-macro` | an item written inside `cfg_rt! { ... }` or `pin_project! { ... }` | the item is a symbol |
+| `*-in-item-macro` | an item written inside `cfg_rt! { ... }`, `cfg_time! { ... }` or `pin_project! { ... }` | the item is a symbol |
 | `macro-call-is-not-method-call` | `trace!(...)` | no call to a method named `trace` |
 | `macro-quoted-tokens-are-not-calls` | `quote_spanned! { Builder::new_multi_thread() }` | no call: the macro produces this code for another crate |
 
@@ -48,8 +47,7 @@ cargo run --locked --no-default-features --features lite --bin tokensave-bench -
 ```
 
 Pass `--sources` with clones named `tokio` and `rust-library` to run offline. `--only tokio` skips
-the standard library. CI does that on every pull request, because fetching and indexing the
-standard library takes too long there.
+the standard library. CI does that on every pull request to keep the job short.
 
 ## Results for 8.0.0-rc.8
 

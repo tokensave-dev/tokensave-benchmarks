@@ -4,7 +4,7 @@
     "commit": "c0187b1b035d88c25f42d1fc3e60011791ad8196",
     "queries": [
       {
-        "id": "cross-crate-function-definition",
+        "id": "plain-function-definition",
         "tool": "tokensave_search",
         "args": {"query": "sleep_until", "path_include": ["tokio/src/time/sleep.rs"], "limit": 5},
         "grep": "pub fn sleep_until\\(",
@@ -65,7 +65,7 @@
       {"id": "crate-root-reexport", "source": ["tokio-util/src/task/join_queue.rs", "spawn"], "source_line": 64, "target": ["tokio/src/task/spawn.rs", "spawn"], "target_line": 174, "kind": "calls", "expected": true},
       {"id": "module-path-reexport", "source": ["tokio-util/src/task/task_tracker.rs", "spawn"], "source_line": 381, "target": ["tokio/src/task/spawn.rs", "spawn"], "target_line": 174, "kind": "calls", "expected": true},
       {"id": "other-crate-same-name", "source": ["tokio-util/src/task/join_queue.rs", "spawn"], "source_line": 64, "target": ["tokio-test/src/task.rs", "spawn"], "target_line": 42, "kind": "calls", "expected": false},
-      {"id": "aliased-module-constructor", "source": ["tokio-test/src/lib.rs", "block_on"], "source_line": 27, "target": ["tokio/src/runtime/builder.rs", "new_current_thread"], "target_line": 278, "kind": "calls", "expected": true},
+      {"id": "imported-module-constructor", "source": ["tokio-test/src/lib.rs", "block_on"], "source_line": 27, "target": ["tokio/src/runtime/builder.rs", "new_current_thread"], "target_line": 278, "kind": "calls", "expected": true},
       {"id": "cross-crate-method", "source": ["tokio-stream/src/wrappers/lines.rs", "poll_next"], "source_line": 59, "target": ["tokio/src/io/util/lines.rs", "poll_next_line"], "target_line": 114, "kind": "calls", "expected": true},
       {"id": "method-on-local-value", "source": ["tokio-util/src/task/join_queue.rs", "from_iter"], "source_line": 408, "target": ["tokio-util/src/task/join_queue.rs", "spawn"], "target_line": 64, "kind": "calls", "expected": true},
       {
@@ -78,7 +78,7 @@
         "expected": false
       },
       {"id": "trait-implementation", "source": ["tokio-test/src/io.rs", "Mock"], "source_line": 359, "target": ["tokio/src/io/async_read.rs", "AsyncRead"], "kind": "implements", "expected": true},
-      {"id": "trait-not-implemented", "source": ["tokio-test/src/io.rs", "Mock"], "source_line": 359, "target": ["tokio/src/io/async_buf_read.rs", "AsyncBufRead"], "kind": "implements", "expected": false},
+      {"id": "trait-not-implemented", "source": ["tokio-test/src/io.rs", "Mock"], "target": ["tokio/src/io/async_buf_read.rs", "AsyncBufRead"], "kind": "implements", "expected": false},
       {"id": "macro-call-is-not-method-call", "source": ["tokio-util/src/codec/framed_impl.rs", "poll_next"], "source_line": 125, "target": ["tokio/src/runtime/dump.rs", "trace"], "target_line": 334, "kind": "calls", "expected": false},
       {
         "id": "macro-quoted-tokens-are-not-calls",
@@ -209,15 +209,7 @@
         "kind": "implements",
         "expected": true
       },
-      {
-        "id": "trait-not-implemented",
-        "source": ["library/std/src/thread/join_handle.rs", "JoinHandle<T>"],
-        "source_line": 182,
-        "target": ["library/core/src/fmt/mod.rs", "Display"],
-        "target_line": 1254,
-        "kind": "implements",
-        "expected": false
-      }
+      {"id": "trait-not-implemented", "source": ["library/std/src/thread/join_handle.rs", "JoinHandle<T>"], "target": ["library/core/src/fmt/mod.rs", "Display"], "target_line": 1254, "kind": "implements", "expected": false}
     ]
   }
 }
