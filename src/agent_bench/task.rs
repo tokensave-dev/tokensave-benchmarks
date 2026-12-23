@@ -4,6 +4,8 @@
 use clap::ValueEnum;
 use serde::Serialize;
 
+use super::instructions::Kind;
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, ValueEnum)]
 #[serde(rename_all = "kebab-case")]
 pub(super) enum TaskId {
@@ -30,6 +32,15 @@ pub(super) enum TaskId {
     /// Implement a small parser feature in a second unrelated repository.
     /// The change is local, so a code graph has no obvious advantage.
     RipgrepPosixClasses,
+    /// Four small tasks that compare one large instruction file with
+    /// task-specific files: a Rust module,
+    InstructionsModule,
+    /// a release note for the website,
+    InstructionsReleasePage,
+    /// a page of the user guide,
+    InstructionsGuidePage,
+    /// and the triage of an issue.
+    InstructionsIssueTriage,
 }
 
 pub(super) enum Check {
@@ -45,6 +56,8 @@ pub(super) enum Check {
     /// future test-writing task.
     #[allow(dead_code)]
     TestWriting(TestWriting),
+    /// Compare one large instruction file with task-specific files.
+    Instructions(Kind),
 }
 
 /// A task that asks for tests of a fixed bug. The agent's tests must pass at
@@ -487,6 +500,74 @@ const RIPGREP_POSIX_CLASSES: Task = Task {
     trial_budget_cents: 45,
 };
 
+/// Repository of the four instruction tasks, at the commit that split its instructions.
+const INSTRUCTIONS_REPOSITORY: &str = "https://github.com/tokensave-dev/tokensave-cli.git";
+const INSTRUCTIONS_REVISION: &str = "3b0e0fb62069ac586395fca41cff169a0d4dfd6e";
+
+const fn instructions_task(id: &'static str, prompt: &'static str, kind: Kind) -> Task {
+    Task {
+        id,
+        repository: INSTRUCTIONS_REPOSITORY,
+        revision: INSTRUCTIONS_REVISION,
+        prompt,
+        tools: "Read,Grep,Glob,Edit,Write",
+        mcp_allowed: &[],
+        mcp_denied: &[],
+        check: Check::Instructions(kind),
+        max_turns: 40,
+        trial_budget_cents: 45,
+    }
+}
+
+const INSTRUCTIONS_MODULE: Task = instructions_task(
+    "instructions-module",
+    "Add a small Rust module to this repository in the new directory src/session_notes/, with \
+        src/session_notes/mod.rs as its main file. It needs two public functions. \
+        fits(text: &str) -> bool returns true if the text has at most 65,536 bytes and at most \
+        500 lines. notes_file(home: &Path) -> PathBuf returns the path of the file \
+        .tokensave/cache/notes/session-notes.json in the given home directory. Use only the \
+        standard library and nothing else from this crate, because the module is first compiled \
+        on its own. Another change will connect it to the crate, so create files \
+        only in src/session_notes/ and change no existing file. You cannot compile or run code.",
+    Kind::Module,
+);
+
+const INSTRUCTIONS_RELEASE_PAGE: Task = instructions_task(
+    "instructions-release-page",
+    "The changelog page of the website must show version 7.17.2 of TokenSave. \
+        website/src/content/changelog/cli.md is a copy of that page and still shows the version \
+        before it. Update it for 7.17.2, with every entry of that version from CHANGELOG.md in \
+        full. Change no other file. You cannot run commands.",
+    Kind::ReleasePage,
+);
+
+const INSTRUCTIONS_GUIDE_PAGE: Task = instructions_task(
+    "instructions-guide-page",
+    "Add one new page to the user guide in docs/guide/ that explains, in about 40 lines, what \
+        happens during an incremental sync of the index: how TokenSave finds changed files, what \
+        the sync lock is for, and how the graph is updated. Include a diagram of the steps. Use \
+        what the existing guide says and do not invent behavior. Change only documentation. You \
+        cannot run commands.",
+    Kind::GuidePage,
+);
+
+const INSTRUCTIONS_ISSUE_TRIAGE: Task = instructions_task(
+    "instructions-issue-triage",
+    "Prepare the triage of issue #4321 of this repository. Somebody reports that since the last \
+        release tokensave sync deletes the index when the disk is full, and that it must then be \
+        built again from the start. We could not reproduce it and have asked the reporter for \
+        their logs. A pull request with a possible fix is being prepared. The repository \
+        currently has only the labels bug, enhancement and documentation. You have no access to \
+        GitHub, so write your decisions to the new file triage.json in the root of the \
+        repository, as an object with these keys: labels, a list of the names of all labels that \
+        the issue should get; create_labels, a list of objects with name and color for each of \
+        them that does not exist yet; pull_request_reference, the line in the description of the \
+        pull request that refers to the issue; and close_after_merge, true if you should close \
+        the issue yourself as soon as the pull request is merged and false if not. Change no \
+        other file.",
+    Kind::IssueTriage,
+);
+
 impl TaskId {
     pub(super) fn task(self) -> &'static Task {
         match self {
@@ -500,6 +581,10 @@ impl TaskId {
             Self::UndecidedCalls => &UNDECIDED_CALLS,
             Self::HelixShortHex => &HELIX_SHORT_HEX,
             Self::RipgrepPosixClasses => &RIPGREP_POSIX_CLASSES,
+            Self::InstructionsModule => &INSTRUCTIONS_MODULE,
+            Self::InstructionsReleasePage => &INSTRUCTIONS_RELEASE_PAGE,
+            Self::InstructionsGuidePage => &INSTRUCTIONS_GUIDE_PAGE,
+            Self::InstructionsIssueTriage => &INSTRUCTIONS_ISSUE_TRIAGE,
         }
     }
 }

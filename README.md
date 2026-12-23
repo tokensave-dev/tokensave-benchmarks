@@ -271,6 +271,10 @@ all published release runs with thresholds from the variation in earlier runs, w
 agent. CI runs only that command and never a paid run. The result is in
 [`RELEASES.md`](benchmarks/agent-pilot/RELEASES.md).
 
+The four `instructions-*` tasks compare one large `AGENTS.md` with the same rules split into
+task-specific files, without TokenSave.
+[`INSTRUCTIONS.md`](benchmarks/agent-pilot/INSTRUCTIONS.md) describes them.
+
 Each trajectory includes `response_sizes`: the total, maximum, mean and
 nearest-rank p95 bytes of tool results, overall and per tool. Both arms use the
 same measurement.

@@ -70,7 +70,7 @@ pub(super) struct ReleaseVersions {
 }
 
 /// The arms that are compared, as reference and treatment.
-const COMPARED_ARMS: [(Arm, Arm); 7] = [
+const COMPARED_ARMS: [(Arm, Arm); 8] = [
     (Arm::Baseline, Arm::Tokensave),
     (Arm::Baseline, Arm::TokensaveGuided),
     (Arm::TokensaveGuided, Arm::TokensaveCandidate),
@@ -78,6 +78,7 @@ const COMPARED_ARMS: [(Arm, Arm); 7] = [
     (Arm::Tokensave, Arm::TokensaveSkill),
     (Arm::Baseline, Arm::TokensavePrevious),
     (Arm::TokensavePrevious, Arm::TokensaveGuided),
+    (Arm::MonolithicInstructions, Arm::SplitInstructions),
 ];
 
 /// The two arms of one comparison and the repetitions it can use.
@@ -460,6 +461,8 @@ pub(super) fn arm_name(arm: Arm) -> &'static str {
         Arm::TokensaveCandidate => "Candidate rules",
         Arm::TokensaveSkill => "With skill",
         Arm::TokensavePrevious => "Previous release",
+        Arm::MonolithicInstructions => "One instruction file",
+        Arm::SplitInstructions => "Split instructions",
     }
 }
 

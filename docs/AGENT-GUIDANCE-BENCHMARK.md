@@ -5,6 +5,11 @@ for [issue #26](https://github.com/tokensave-dev/tokensave-benchmarks/issues/26)
 The existing `tokensave-bench agent` pilot compares MCP availability. Its
 results use a different experiment and cannot answer this question.
 
+The runner has a first stage for this question: four small tasks in the CLI
+repository that code can grade, with Claude Code only.
+[`INSTRUCTIONS.md`](../benchmarks/agent-pilot/INSTRUCTIONS.md) describes it.
+The tasks below, the other two repositories and Codex are still open.
+
 ## Paired checkouts
 
 | Repository | Monolithic baseline | Original split |
