@@ -2,12 +2,19 @@ use super::*;
 
 #[test]
 fn embedded_fixtures_have_exact_pins_unique_cases_and_valid_patterns() {
-    for language in [Language::Abap, Language::Java] {
+    for language in [Language::Abap, Language::Java, Language::Rust] {
         let corpus: Map<String, Value> = serde_json::from_slice(language.corpus()).unwrap();
         for repository in corpus.values() {
             let spec: Repository = serde_json::from_value(repository.clone()).unwrap();
             assert_eq!(spec.commit.len(), 40);
             assert!(spec.commit.bytes().all(|b| b.is_ascii_hexdigit()));
+            assert!(spec.paths.iter().all(|path| is_plain_directory(path)));
+            for edge in &repository["edges"].as_array().cloned().unwrap_or_default() {
+                for endpoint in ["source", "target"] {
+                    let file = edge[endpoint][0].as_str().unwrap();
+                    assert!(is_selected(file, &spec.paths), "{file} is not checked out");
+                }
+            }
             for kind in ["queries", "edges", "symbols"] {
                 let cases: Vec<_> = entries(&repository[kind]).collect();
                 let ids: BTreeSet<_> = cases
@@ -22,6 +29,75 @@ fn embedded_fixtures_have_exact_pins_unique_cases_and_valid_patterns() {
                     query::patterns(&values, language).unwrap();
                 }
             }
+        }
+    }
+}
+
+#[test]
+fn corpus_paths_select_whole_directories() {
+    let paths = ["library".to_owned()];
+    assert!(is_selected("library/core/src/lib.rs", &paths));
+    assert!(!is_selected("library-extra/src/lib.rs", &paths));
+    assert!(!is_selected("compiler/library/lib.rs", &paths));
+    assert!(is_selected("compiler/lib.rs", &[]));
+}
+
+#[test]
+fn corpus_paths_must_be_plain_directories() {
+    assert!(is_plain_directory("library"));
+    assert!(is_plain_directory("extensions/copilot/src"));
+    for path in [
+        "", ".", "..", "/library", "library/", "a/../b", "lib*", "a//b",
+    ] {
+        assert!(!is_plain_directory(path), "{path:?} was accepted");
+    }
+}
+
+#[tokio::test]
+async fn checkouts_and_copies_contain_only_the_corpus_paths() {
+    let iso = IsolatedEnv::new("balanced").unwrap();
+    let origin = iso.root().join("origin");
+    for directory in ["library", "tests"] {
+        fs::create_dir_all(origin.join(directory)).unwrap();
+        fs::write(origin.join(directory).join("lib.rs"), "fn f() {}\n").unwrap();
+    }
+    git(&iso, &origin, ["init", "-q"]).await.unwrap();
+    git(&iso, &origin, ["add", "."]).await.unwrap();
+    let author = ["-c", "user.name=test", "-c", "user.email=test@example.com"];
+    let commit = ["commit", "-q", "-m", "files"];
+    git(&iso, &origin, author.into_iter().chain(commit))
+        .await
+        .unwrap();
+    let head = git(&iso, &origin, ["rev-parse", "HEAD"]).await.unwrap();
+
+    for (paths, has_tests) in [(vec!["library".to_owned()], false), (vec![], true)] {
+        let spec = Repository {
+            url: String::new(),
+            commit: head.trim().to_owned(),
+            paths,
+            queries: Vec::new(),
+            edges: Vec::new(),
+            symbols: Vec::new(),
+        };
+        let mut from = origin.clone();
+        for name in ["checkout", "copy"] {
+            let dest = iso.root().join(format!("{name}-{has_tests}"));
+            let args = [
+                OsStr::new("clone"),
+                OsStr::new("-q"),
+                OsStr::new("--no-checkout"),
+            ];
+            git(
+                &iso,
+                iso.root(),
+                args.into_iter().chain([from.as_os_str(), dest.as_os_str()]),
+            )
+            .await
+            .unwrap();
+            check_out(&iso, &dest, &spec.commit, &spec).await.unwrap();
+            assert!(dest.join("library/lib.rs").is_file());
+            assert_eq!(dest.join("tests/lib.rs").is_file(), has_tests);
+            from = dest;
         }
     }
 }

@@ -120,6 +120,10 @@ No benchmark release has been tagged yet. The changes below are on `main`.
 
 ### Added
 
+- **Rust corpus.** `tokensave-bench corpus --language rust` checks imports, re-exports, methods,
+  trait implementations and macros on Tokio and the Rust standard library. The first run, with
+  8.0.0-rc.8, shows that items written inside macros are missing from the index. CI checks Tokio on
+  every pull request. A corpus can now limit a large repository with `paths` (Refs #8).
 - **Second impact analysis task.** `ripgrep-loop-error-impact` asks which
   functions in ripgrep stop compiling when the file-system loop variant of
   `ignore::Error` gains a field. The Rust compiler supplied the five expected

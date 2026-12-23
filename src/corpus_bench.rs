@@ -30,6 +30,7 @@ const SUBPROCESS_DEADLINE: Duration = Duration::from_secs(600);
 enum Language {
     Abap,
     Java,
+    Rust,
 }
 
 impl Language {
@@ -37,6 +38,7 @@ impl Language {
         match self {
             Self::Abap => "abap",
             Self::Java => "java",
+            Self::Rust => "rust",
         }
     }
 
@@ -44,6 +46,7 @@ impl Language {
         match self {
             Self::Abap => include_bytes!("../benchmarks/abap/corpus.json"),
             Self::Java => include_bytes!("../benchmarks/java/corpus.json"),
+            Self::Rust => include_bytes!("../benchmarks/rust/corpus.json"),
         }
     }
 
@@ -51,6 +54,7 @@ impl Language {
         match self {
             Self::Abap => "*.abap",
             Self::Java => "*.java",
+            Self::Rust => "*.rs",
         }
     }
 
@@ -100,6 +104,9 @@ pub struct CorpusArgs {
 struct Repository {
     url: String,
     commit: String,
+    /// Directories to check out when the whole repository is too large to index.
+    #[serde(default)]
+    paths: Vec<String>,
     queries: Vec<query::Case>,
     edges: Vec<graph::Edge>,
     #[serde(default)]
@@ -202,6 +209,9 @@ async fn run_repository(
     {
         return Err("repository key must be a single path component".into());
     }
+    if let Some(path) = spec.paths.iter().find(|path| !is_plain_directory(path)) {
+        return Err(format!("corpus path {path:?} must be a plain relative directory").into());
+    }
     let source = match &args.sources {
         Some(sources) => sources.join(name).canonicalize()?.into_os_string(),
         None => spec.url.clone().into(),
@@ -223,8 +233,7 @@ async fn run_repository(
         ],
     )
     .await?;
-    git(&iso, &project, ["checkout", "-q", "--detach", "FETCH_HEAD"]).await?;
-    verify_head(&iso, &project, &spec.commit).await?;
+    check_out(&iso, &project, "FETCH_HEAD", spec).await?;
     let language = args.language;
     let listed = git(
         &iso,
@@ -232,7 +241,13 @@ async fn run_repository(
         ["ls-files", "-z", "--", language.pathspec()],
     )
     .await?;
-    let tracked: BTreeSet<&str> = listed.split_terminator('\0').collect();
+    let tracked: BTreeSet<&str> = listed
+        .split_terminator('\0')
+        .filter(|file| is_selected(file, &spec.paths))
+        .collect();
+    if tracked.is_empty() {
+        return Err(format!("no tracked {} files in the selected paths", language.name()).into());
+    }
 
     // Prepare all copies before indexing any of them so no trial reuses index state.
     let mut projects = vec![project.clone()];
@@ -245,13 +260,14 @@ async fn run_repository(
                 OsStr::new("clone"),
                 OsStr::new("-q"),
                 OsStr::new("--no-hardlinks"),
+                OsStr::new("--no-checkout"),
                 OsStr::new("--"),
                 project.as_os_str(),
                 dest.as_os_str(),
             ],
         )
         .await?;
-        verify_head(&iso, &dest, &spec.commit).await?;
+        check_out(&iso, &dest, &spec.commit, spec).await?;
         projects.push(dest);
     }
     let mut index_trials = Vec::new();
@@ -265,6 +281,7 @@ async fn run_repository(
     let edges = graph::verify_edges(&db, &spec.edges, &tracked, language).await?;
     let mut result = json!({
         "commit": spec.commit,
+        "paths": spec.paths,
         "index": index_trials[0],
         "index_trials": index_trials,
         "edge_sample": graph::precision_recall(&edges),
@@ -292,6 +309,37 @@ async fn run_repository(
     query_result?;
     result["queries"] = json!(queries);
     Ok(result)
+}
+
+/// Whether `path` means the same directory to Git's sparse checkout and to [`is_selected`].
+fn is_plain_directory(path: &str) -> bool {
+    !path.is_empty()
+        && !path.contains(['*', '?', '[', '\\'])
+        && path.split('/').all(|part| !matches!(part, "" | "." | ".."))
+}
+
+fn is_selected(file: &str, paths: &[String]) -> bool {
+    paths.is_empty() || paths.iter().any(|path| Path::new(file).starts_with(path))
+}
+
+/// Checks out `revision`, limited to the corpus paths, and verifies the commit.
+async fn check_out(
+    iso: &IsolatedEnv,
+    project: &Path,
+    revision: &str,
+    spec: &Repository,
+) -> Result<()> {
+    if !spec.paths.is_empty() {
+        let mut args = vec![
+            "sparse-checkout".to_owned(),
+            "set".to_owned(),
+            "--no-cone".to_owned(),
+        ];
+        args.extend(spec.paths.iter().map(|path| format!("/{path}/")));
+        git(iso, project, &args).await?;
+    }
+    git(iso, project, ["checkout", "-q", "--detach", revision]).await?;
+    verify_head(iso, project, &spec.commit).await
 }
 
 async fn verify_head(iso: &IsolatedEnv, cwd: &Path, expected: &str) -> Result<()> {
