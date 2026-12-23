@@ -103,7 +103,7 @@ pub(super) async fn measure(
     if let Some(paths) = &case.grep_paths {
         grep_args.extend(paths.iter().map(String::as_str));
     } else {
-        grep_args.push(args.language.pathspec());
+        grep_args.extend(args.language.pathspecs());
     }
     let grep_expected = patterns(&case.grep_expected, args.language)?;
     let mcp_expected = patterns(&case.mcp_expected, args.language)?;

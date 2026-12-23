@@ -31,6 +31,8 @@ enum Language {
     Abap,
     Java,
     Rust,
+    #[value(name = "typescript")]
+    TypeScript,
 }
 
 impl Language {
@@ -39,6 +41,7 @@ impl Language {
             Self::Abap => "abap",
             Self::Java => "java",
             Self::Rust => "rust",
+            Self::TypeScript => "typescript",
         }
     }
 
@@ -47,14 +50,16 @@ impl Language {
             Self::Abap => include_bytes!("../benchmarks/abap/corpus.json"),
             Self::Java => include_bytes!("../benchmarks/java/corpus.json"),
             Self::Rust => include_bytes!("../benchmarks/rust/corpus.json"),
+            Self::TypeScript => include_bytes!("../benchmarks/typescript/corpus.json"),
         }
     }
 
-    fn pathspec(self) -> &'static str {
+    fn pathspecs(self) -> &'static [&'static str] {
         match self {
-            Self::Abap => "*.abap",
-            Self::Java => "*.java",
-            Self::Rust => "*.rs",
+            Self::Abap => &["*.abap"],
+            Self::Java => &["*.java"],
+            Self::Rust => &["*.rs"],
+            Self::TypeScript => &["*.ts", "*.tsx", "*.mts", "*.cts"],
         }
     }
 
@@ -238,7 +243,9 @@ async fn run_repository(
     let listed = git(
         &iso,
         &project,
-        ["ls-files", "-z", "--", language.pathspec()],
+        ["ls-files", "-z", "--"]
+            .into_iter()
+            .chain(language.pathspecs().iter().copied()),
     )
     .await?;
     let tracked: BTreeSet<&str> = listed

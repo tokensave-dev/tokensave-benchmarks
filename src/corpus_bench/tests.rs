@@ -2,7 +2,12 @@ use super::*;
 
 #[test]
 fn embedded_fixtures_have_exact_pins_unique_cases_and_valid_patterns() {
-    for language in [Language::Abap, Language::Java, Language::Rust] {
+    for language in [
+        Language::Abap,
+        Language::Java,
+        Language::Rust,
+        Language::TypeScript,
+    ] {
         let corpus: Map<String, Value> = serde_json::from_slice(language.corpus()).unwrap();
         for repository in corpus.values() {
             let spec: Repository = serde_json::from_value(repository.clone()).unwrap();
