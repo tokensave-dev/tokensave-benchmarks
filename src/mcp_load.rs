@@ -210,7 +210,7 @@ impl Bench {
     }
 }
 
-fn text(message: &Value) -> String {
+pub(crate) fn text(message: &Value) -> String {
     text_blocks(message).collect()
 }
 
@@ -230,7 +230,7 @@ fn text_blocks(message: &Value) -> impl Iterator<Item = &str> {
 }
 
 /// Calls a tool and returns the text of its answer without warnings.
-pub(crate) async fn ask(server: &SharedMcp, tool: &str, arguments: &Value) -> Result<String> {
+async fn ask(server: &SharedMcp, tool: &str, arguments: &Value) -> Result<String> {
     let reply = server.call(tool, arguments, CALL_DEADLINE).await?;
     match response_error(&reply.message) {
         Some(error) => Err(format!("{tool}: {error}").into()),

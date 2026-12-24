@@ -219,7 +219,7 @@ jobs:
 
   plugin-hooks:
     # Checks answers. Times on a hosted runner are not compared.
-    name: Plugin hooks, workspace and MCP load (rc8)
+    name: Plugin hooks, workspace, MCP calls and load (rc8)
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:

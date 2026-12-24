@@ -17,7 +17,7 @@ use sha2::{Digest, Sha256};
 
 use crate::isolation::IsolatedEnv;
 use crate::manifest::{file_sha256, HardwareInfo};
-use crate::mcp_load::{ask, settle, text_without_warnings, times_json};
+use crate::mcp_load::{settle, text, text_without_warnings, times_json};
 use crate::plugin_hooks::{check_out, checked, isolated};
 use crate::shared_mcp::SharedMcp;
 use crate::stats::shuffle;
@@ -27,6 +27,8 @@ const SUITE: &str = include_str!("../benchmarks/mcp-calls/suite.json");
 const DEADLINE: Duration = Duration::from_secs(60);
 /// A server with a running sync gives up waiting for it after 5 s.
 const STOP_DEADLINE: Duration = Duration::from_secs(20);
+/// Part of the warning about projects that are missing in an answer.
+const MISSING_PROJECT: &str = "root(s) could not be queried";
 /// Examples of each problem in the report.
 const MAX_PROBLEMS: usize = 5;
 
@@ -141,6 +143,20 @@ impl Query {
     }
 }
 
+impl Query {
+    /// Why a reply is an error or a wrong answer, or `None` if it is right.
+    fn reply_problem(&self, message: &Value, first: Option<&str>) -> Option<String> {
+        if let Some(error) = response_error(message) {
+            return Some(format!("{}: {error}", self.id));
+        }
+        // The server leaves out a project that fails, and only warns about it.
+        if text(message).contains(MISSING_PROJECT) {
+            return Some(format!("{}: a project did not answer", self.id));
+        }
+        self.problem(&text_without_warnings(message), first)
+    }
+}
+
 fn directory_name(project: &str) -> &str {
     if project.is_empty() {
         "large"
@@ -156,6 +172,8 @@ struct Calls {
     handlers: Vec<Duration>,
     outside_handler: Vec<Duration>,
     bytes: usize,
+    /// Right answers with a warning in front, such as a running sync.
+    warnings: usize,
     problem_count: usize,
     problems: Vec<String>,
 }
@@ -168,24 +186,29 @@ impl Calls {
         }
     }
 
-    /// Calls the server and checks the answer against the first one.
-    async fn measure(&mut self, server: &SharedMcp, query: &Query, first: Option<&str>) {
+    /// Calls the server and checks the answer against the first one. Without
+    /// any reply the session may be broken, so that is an error.
+    async fn measure(
+        &mut self,
+        server: &SharedMcp,
+        query: &Query,
+        first: Option<&str>,
+    ) -> Result<()> {
         let sent = Instant::now();
-        let reply = match server.call(&query.tool, &query.arguments, DEADLINE).await {
-            Ok(reply) => reply,
-            Err(error) => return self.problem(format!("{}: {error}", query.id)),
-        };
+        let reply = server
+            .call(&query.tool, &query.arguments, DEADLINE)
+            .await
+            .map_err(|error| format!("{}: {error}", query.id))?;
         let round_trip = reply.received.duration_since(sent);
-        if let Some(error) = response_error(&reply.message) {
-            return self.problem(format!("{}: {error}", query.id));
-        }
-        if let Some(problem) = query.problem(&text_without_warnings(&reply.message), first) {
-            return self.problem(problem);
+        if let Some(problem) = query.reply_problem(&reply.message, first) {
+            self.problem(problem);
+            return Ok(());
         }
         if query.handler_time {
             let Some(microseconds) = reply.message["result"]["_meta"]["duration_us"].as_u64()
             else {
-                return self.problem(format!("{}: no handler time", query.id));
+                self.problem(format!("{}: no handler time", query.id));
+                return Ok(());
             };
             let handler = Duration::from_micros(microseconds);
             self.handlers.push(handler);
@@ -194,6 +217,8 @@ impl Calls {
         }
         self.round_trips.push(round_trip);
         self.bytes += reply.bytes;
+        self.warnings += usize::from(text(&reply.message).starts_with("WARNING: "));
+        Ok(())
     }
 
     fn report(&self) -> Value {
@@ -202,6 +227,7 @@ impl Calls {
             "handler": times_json(&self.handlers),
             "outside_handler": times_json(&self.outside_handler),
             "bytes_per_answer": self.bytes / self.round_trips.len().max(1),
+            "answers_with_warning": self.warnings,
             "problems": {"count": self.problem_count, "examples": self.problems},
         })
     }
@@ -246,13 +272,20 @@ impl Bench {
             .request_with_timeout("tools/list", json!({}), DEADLINE)
             .await?;
         let list_tools = asked.elapsed();
+        if let Some(error) = response_error(&reply) {
+            return Err(format!("tools/list: {error}").into());
+        }
+        let tools = reply["result"]["tools"].clone();
+        if tools.as_array().is_none_or(Vec::is_empty) {
+            return Err("tools/list: no tools".into());
+        }
         let server = server.into_shared();
         server.start_reading();
         Ok(Started {
             server,
             initialized,
             list_tools,
-            tools: reply["result"]["tools"].clone(),
+            tools,
         })
     }
 
@@ -392,6 +425,15 @@ struct Starts {
     second_call: Calls,
 }
 
+/// The answer that all later ones must match.
+async fn first_answer(server: &SharedMcp, query: &Query) -> Result<String> {
+    let reply = server.call(&query.tool, &query.arguments, DEADLINE).await?;
+    match query.reply_problem(&reply.message, None) {
+        Some(problem) => Err(problem.into()),
+        None => Ok(text_without_warnings(&reply.message)),
+    }
+}
+
 /// Starts a new server for each sample. The files are in the page cache, as
 /// they are after the index was made.
 async fn measure_starts(
@@ -402,7 +444,8 @@ async fn measure_starts(
     let projects = [("small", &queries.small), ("large", &queries.large)];
     let mut starts: [Starts; 2] = Default::default();
     let mut answers = [None, None];
-    for round in 0..args.starts {
+    // The first server of each project only gives the expected answer.
+    for round in 0..=args.starts {
         let mut order = [0, 1];
         shuffle(&mut order, args.seed.wrapping_add(round as u64));
         for index in order {
@@ -410,9 +453,8 @@ async fn measure_starts(
             let sample = &mut starts[index];
             let started = bench.start(project).await?;
             if answers[index].is_none() {
-                // The first server only gives the expected answer.
                 settle(&started.server).await?;
-                answers[index] = Some(ask(&started.server, &query.tool, &query.arguments).await?);
+                answers[index] = Some(first_answer(&started.server, query).await?);
                 started.server.shutdown(STOP_DEADLINE).await?;
                 continue;
             }
@@ -420,7 +462,7 @@ async fn measure_starts(
             sample
                 .first_call
                 .measure(&started.server, query, expected)
-                .await;
+                .await?;
             if let Some(first) = sample.first_call.round_trips.last() {
                 sample
                     .until_answer
@@ -429,7 +471,7 @@ async fn measure_starts(
             sample
                 .second_call
                 .measure(&started.server, query, expected)
-                .await;
+                .await?;
             sample.initialized.push(started.initialized);
             sample.list_tools.push(started.list_tools);
             started.server.shutdown(STOP_DEADLINE).await?;
@@ -462,11 +504,7 @@ async fn measure_warm(
     settle(&server).await?;
     let mut answers = Vec::new();
     for query in queries {
-        let answer = ask(&server, &query.tool, &query.arguments).await?;
-        if let Some(problem) = query.problem(&answer, None) {
-            return Err(problem.into());
-        }
-        answers.push(answer);
+        answers.push(first_answer(&server, query).await?);
     }
     let mut order: Vec<usize> = (0..args.calls * queries.len())
         .map(|call| call % queries.len())
@@ -476,7 +514,7 @@ async fn measure_warm(
     for index in order {
         calls[index]
             .measure(&server, &queries[index], Some(&answers[index]))
-            .await;
+            .await?;
     }
     server.shutdown(STOP_DEADLINE).await?;
     let footprint = json!({
@@ -537,6 +575,18 @@ mod tests {
         assert_eq!(query.problem("a b", Some("a b")), None);
         assert!(query.problem("a", None).is_some());
         assert!(query.problem("a b c", Some("a b")).is_some());
+        let reply = |texts: &[&str]| {
+            let blocks: Vec<Value> = texts.iter().map(|text| json!({"text": text})).collect();
+            json!({"result": {"content": blocks}})
+        };
+        assert_eq!(
+            query.reply_problem(&reply(&["WARNING: old", "a b"]), Some("a b")),
+            None
+        );
+        let missing = reply(&["a b", "WARNING: 1 root(s) could not be queried"]);
+        assert!(query.reply_problem(&missing, None).is_some());
+        let error = json!({"error": {"code": 1, "message": "no"}});
+        assert!(query.reply_problem(&error, None).is_some());
         query.same_answer = false;
         assert_eq!(query.problem("a b c", Some("a b")), None);
     }

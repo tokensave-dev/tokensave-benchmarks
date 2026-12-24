@@ -20,14 +20,14 @@
   },
   "calls": [
     {"id": "search", "tool": "tokensave_search", "arguments": {"query": "QuerySet", "limit": 10}, "contains": ["django/db/models/query.py"]},
-    {"id": "context", "tool": "tokensave_context", "arguments": {"task": "how are migrations applied"}, "contains": ["migration"]},
-    {"id": "read", "tool": "tokensave_read", "arguments": {"file": "django/db/models/query.py", "lines": "1-80"}, "contains": ["import"]},
+    {"id": "context", "tool": "tokensave_context", "arguments": {"task": "how are migrations applied"}, "contains": ["apply_bilateral_transforms"]},
+    {"id": "read", "tool": "tokensave_read", "arguments": {"file": "django/db/models/query.py", "lines": "1-80"}, "contains": ["MAX_GET_RESULTS"]},
     {"id": "callers", "tool": "tokensave_callers", "arguments": {"symbol": "import_string"}, "contains": ["create_connection"]},
-    {"id": "status", "tool": "tokensave_status", "arguments": {}, "contains": ["node_count"], "same_answer": false},
+    {"id": "status", "tool": "tokensave_status", "arguments": {}, "contains": ["\"file_count\": 3531"], "same_answer": false},
     {"id": "analysis: hotspots", "tool": "tokensave_hotspots", "arguments": {"limit": 10}, "contains": ["assertRaisesMessage"]},
-    {"id": "search word, own project", "tool": "tokensave_search", "arguments": {"query": "search", "limit": 10}, "contains": ["django/"]},
-    {"id": "search word, one other project", "tool": "tokensave_search", "arguments": {"query": "search", "limit": 10}, "roots": ["ripgrep"], "contains": ["crates/"]},
-    {"id": "search word, two other projects", "tool": "tokensave_search", "arguments": {"query": "search", "limit": 10}, "roots": ["ripgrep", "tokensave-core"], "contains": ["crates/", "src/"], "handler_time": false},
-    {"id": "search word, own and two other projects", "tool": "tokensave_search", "arguments": {"query": "search", "limit": 10}, "roots": ["", "ripgrep", "tokensave-core"], "contains": ["django/", "crates/", "src/"], "handler_time": false}
+    {"id": "search word, own project", "tool": "tokensave_search", "arguments": {"query": "search", "limit": 10}, "contains": ["django/contrib/postgres/search.py"]},
+    {"id": "search word, one other project", "tool": "tokensave_search", "arguments": {"query": "search", "limit": 10}, "roots": ["ripgrep"], "contains": ["crates/core/search.rs"]},
+    {"id": "search word, two other projects", "tool": "tokensave_search", "arguments": {"query": "search", "limit": 10}, "roots": ["ripgrep", "tokensave-core"], "contains": ["federated across 2 root(s)", "crates/core/search.rs", "src/db/queries/search.rs"], "handler_time": false},
+    {"id": "search word, own and two other projects", "tool": "tokensave_search", "arguments": {"query": "search", "limit": 10}, "roots": ["", "ripgrep", "tokensave-core"], "contains": ["federated across 3 root(s)", "django/contrib/postgres/search.py", "crates/core/search.rs", "src/db/queries/search.rs"], "handler_time": false}
   ]
 }
