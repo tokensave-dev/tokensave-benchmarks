@@ -100,7 +100,9 @@ effective lockfile and runs it with these arguments in the current directory:
 - Before the benchmark starts, the runner must report the two fetched commits.
 - The exit code is that of the benchmark. An error names both commits, or the
   refs if a fetch failed. It never falls back to published crates or older commits.
-- `--tier lite` builds faster than the default, `full`.
+- Each run compiles Core, MCP and the runner again, which takes several minutes.
+  `--tier lite` builds faster than the default, `full`. For more benchmarks on
+  the same commits, start `tokensave-bench` in the folder of the run directly.
 
 **Without them,** it only prepares the workspace in `--output`, which must be a
 new directory. Pass matching tier and backend flags when you build it.
