@@ -85,7 +85,8 @@
         "high": 1.3829488475221179
       },
       "cost_threshold": 1.274808320223132,
-      "cost_result": "inconclusive"
+      "cost_result": "inconclusive",
+      "note": "Uses published release builds. The other runs since 2026-12-21 use rc.6 with a backport of tokensave-core#113, which changes the callers this task asks for."
     },
     {
       "file": "results/2026-12-24-release-rc8/helix-home-path-callers-interrupted.jsonl",
@@ -105,7 +106,8 @@
         "high": 1.752111509093597
       },
       "cost_threshold": 1.674338773174301,
-      "cost_result": "inconclusive"
+      "cost_result": "inconclusive",
+      "note": "Stopped at trial 19 of 60 by the account's usage limit. Not pooled with the complete run."
     },
     {
       "file": "results/2026-12-24-release-rc8/helix-home-path-callers.jsonl",

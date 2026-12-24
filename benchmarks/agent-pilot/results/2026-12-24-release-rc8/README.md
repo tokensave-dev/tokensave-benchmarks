@@ -7,9 +7,11 @@ posted before any trial.
 
 ## Result
 
-**No regression shown, and rc.8 answers one task clearly better.** On
-`helix-home-path-callers`, rc.8 gave the full answer in 20 of 20 trials and rc.7 in 12 (McNemar
-p = 0.008).
+**No regression shown.** On `helix-home-path-callers`, which tests a known rc.7 bug, rc.8 gave the
+full answer more often: in 20 of 20 trials against 12 (McNemar p = 0.008, not the deciding measure).
+
+The plan calls it a regression if the whole interval of the cost ratio is above 1.00 and the ratio
+reaches the threshold, or if rc.8 passes less often with a McNemar p below 0.05.
 
 | Task | Passed, rc.8 vs rc.7 | McNemar p | **Cost ratio rc.8 / rc.7 (deciding measure)** | Threshold |
 |---|---:|---:|---:|---:|
@@ -34,13 +36,13 @@ p = 0.008).
 | Median input tokens | 255,125.5 | 88,870.5 | 86,993.5 |
 | Input tokens of the first call | 6,725 to 6,727 | 9,623 to 9,626 | 9,605 to 9,608 |
 
-**Seven of the eight failed rc.7 answers miss `helix-stdx/src/path.rs::expand`. No rc.8 answer does.**
-Asked without a model, `tokensave tool callers` in rc.7 links that call to a test function with the
-same name. rc.8 lists all 7 callers. This is the bug that tokensave-core#113 fixed. rc.8 has
-`tokensave-core` 0.1.11 with the fix, and rc.7 has 0.1.9.
+**Six of the eight failed rc.7 answers miss only `helix-stdx/src/path.rs::expand`. No rc.8 answer
+misses it.** A seventh rc.7 answer has none of the expected callers and two wrong entries. The eighth
+misses only `canonicalize`, which rc.7 does list.
 
-One of these seven answers has none of the expected callers and two wrong entries. The eighth failed
-answer misses `canonicalize`, which rc.7 does list.
+Asked without a model, `tokensave tool callers` in rc.7 links the call in `expand` to a test function
+with the same name. rc.8 lists all 7 callers. This is the bug that tokensave-core#113 fixed. rc.8 has
+`tokensave-core` 0.1.11 with the fix, and rc.7 has 0.1.9.
 
 ### `source-reader-callers`
 
@@ -66,18 +68,23 @@ Two earlier starts of `helix-home-path-callers` did not reach 20 repetitions. Ne
 stopped because of its results, and neither is pooled with the complete run.
 
 1. **The setup check failed and no trial ran.** The check asks the model which project instructions it
-   sees. It listed headings of Claude Code's own system prompt instead of `NONE`.
+   sees. It listed headings of Claude Code's own system prompt instead of `NONE`. This start cost
+   $0.01 and has no trial record.
 2. **The account's usage limit ended the run at trial 19.** In the 6 complete pairs, rc.8 passed 6 and
    rc.7 passed 4. Both rc.7 failures miss `expand`. One native trial reached its cost limit. The
    records are in `helix-home-path-callers-interrupted.jsonl`.
+   The refused trial is in the file as `harness_error` and is not counted.
 
 The complete run started after these partial results were known. Its plan was not changed.
 
 ## Limits
 
+- `helix-home-path-callers` was chosen knowing that rc.7 misses one of its callers. Its better result
+  does not carry over to other tasks.
 - Both tasks search for callers, with one model. They do not judge a whole release.
 - The releases differ in engine, rules and tool descriptions. The missing caller has a known cause in
-  the engine, but a difference in cost could not be traced to one part.
+  the engine, but the run does not prove that the fix alone explains the better result. A difference in
+  cost could not be traced to one part either.
 - The p-values are not corrected for the number of comparisons.
 - Times are less reliable than costs. No builds or tests ran during the main runs, but the machine was
   in normal use. The cost depends on tokens, not on speed.

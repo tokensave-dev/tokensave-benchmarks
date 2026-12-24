@@ -31,6 +31,8 @@ login. The results are for information and never fail a check.
 - **Regression** in passes: the candidate passed less often, with an exact McNemar p below 0.05.
   With 20 pairs this needs at least 6 pairs that only the previous release passed.
 - No result is corrected for the number of tasks.
+- [2026-12-23-helix-home-path-callers-release-20](results/2026-12-23-helix-home-path-callers-release-20): Uses published release builds. The other runs since 2026-12-21 use rc.6 with a backport of tokensave-core#113, which changes the callers this task asks for.
+- [2026-12-24-release-rc8](results/2026-12-24-release-rc8), `helix-home-path-callers-interrupted`: Stopped at trial 19 of 60 by the account's usage limit. Not pooled with the complete run.
 
 ## Cost thresholds
 
