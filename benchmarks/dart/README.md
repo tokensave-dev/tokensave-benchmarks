@@ -40,7 +40,8 @@ cargo run --locked --no-default-features --features lite --bin tokensave-bench -
   --output target/dart.json
 ```
 
-Pass `--sources` with clones named `flutter` and `dart-sdk` to run offline.
+Pass `--sources` with clones named `flutter` and `dart-sdk` to run offline. CI checks the Dart SDK on
+every pull request and leaves out Flutter to keep the job short.
 
 ## Results for 8.0.0-rc.8
 
@@ -77,9 +78,14 @@ The cases were chosen to test difficult code, so these shares do not describe Da
 Links between part files are correct, also for private names, and so are links to a base class. Both
 missing files are larger than 1 MiB, the default `max_file_size`.
 
-**Timings.** The 1-minute load average was 1.9 before and 2.4 after the run, with 8 logical CPUs. Only
-the 5 queries with a correct MCP answer are compared. In Flutter, no difference is shown: both took
-about 6 ms. In the Dart SDK, `git grep` was faster in all 3, with medians of 16 to 22 ms against 50
-to 89 ms. Both were much slower there than in Flutter and varied more, with `git grep` between 13 and
-43 ms. The reason was not examined, so do not read much into these three. The `git grep` answer was
-smaller for all 5. `git grep` was given the exact file and pattern to search.
+**Checks that cannot fail here.** 3 of the 7 checks that a link must not exist pass only because
+calls to named constructors never get a link: 2 of 4 in Flutter and 1 of 3 in the Dart SDK. In a
+separate index of both repositories, no call is linked to a named constructor. Without them, the
+correct links are 3 of 9 in Flutter and 6 of 10 in the Dart SDK.
+
+**Timings.** The 1-minute load average was 1.9 before and 2.4 after the run, with 8 logical CPUs.
+Only the 5 queries with a correct MCP answer are compared. In Flutter, no difference is shown: both
+took about 6 ms. In the Dart SDK, `git grep` was faster in all 3, with medians of 16 to 22 ms
+against 50 to 89 ms. Both were much slower there than in Flutter and varied more, with `git grep`
+between 13 and 43 ms. The reason was not examined, so do not read much into these three. The
+`git grep` answer was smaller for all 5. `git grep` was given the exact file and pattern to search.

@@ -40,7 +40,8 @@ cargo run --locked --no-default-features --features lite --bin tokensave-bench -
   --output target/bash.json
 ```
 
-Pass `--sources` with clones named `kubernetes` and `brew` to run offline.
+Pass `--sources` with clones named `kubernetes` and `brew` to run offline. CI checks Kubernetes on
+every pull request and leaves out Homebrew to keep the job short.
 
 ## Results for 8.0.0-rc.8
 
@@ -67,10 +68,13 @@ The cases were chosen to test difficult code, so these shares do not describe Ba
   block was missing too, and so were the calls from both.
 
 All links are correct, including the functions that hide `git` and `brew`, the scripts with
-functions of the same name, and the names in strings and heredocs.
+functions of the same name, and the names in strings and heredocs. Of the 8 checks that a link must
+not exist, 5 are about real calls, and the right function is linked in each. The other 3 are about
+words that are not calls.
 
-**Timings.** The 1-minute load average was 2.0 before and 1.5 after the run, with 8 logical CPUs.
-In Kubernetes, MCP was faster than `git grep` in all 3 queries, with medians of 5 to 7 ms against 8 to
-10 ms. In Homebrew, `git grep` was faster in the two graph queries, and no difference is shown in the
-search, where one MCP call took 125 ms. The `git grep` answer was smaller for all 6. `git grep` was
-given the exact file and pattern to search.
+**Timings.** The 1-minute load average was 2.0 before and 1.5 after the run, with 8 logical CPUs. In
+Kubernetes, MCP was faster than `git grep` in all 3 queries, with medians of 5 to 7 ms against 8 to
+10 ms. In Homebrew, `git grep` was faster in the two graph queries. In the search, the medians were
+17 ms for MCP and 4 ms for `git grep`, and MCP was slower in all 5 pairs. The ranges overlap, and
+one MCP call took 125 ms. The `git grep` answer was smaller for all 6. `git grep` was given the
+exact file and pattern to search.

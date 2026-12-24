@@ -40,7 +40,8 @@ cargo run --locked --no-default-features --features lite --bin tokensave-bench -
   --output target/scala.json
 ```
 
-Pass `--sources` with clones named `spark` and `scala3` to run offline.
+Pass `--sources` with clones named `spark` and `scala3` to run offline. CI checks Spark on every pull
+request and leaves out Scala 3 to keep the job short.
 
 ## Results for 8.0.0-rc.8
 
@@ -70,19 +71,27 @@ The cases were chosen to test difficult code, so these shares do not describe Sc
   an object are not linked with parentheses either.
 - **Overloads are mixed up.** `escapedChar(b, ch)` calls the overload with two parameters, but the
   graph shows a call to itself. `isSpecial(c)` with a `Char` is linked to the overload for code
-  points. In Spark, calls to other overloads of `withScope` have no link.
+  points. In Spark, one overload of `withScope` calls the next one. The call on line 112 has no link,
+  and the one on line 133 is linked to the overload that contains it.
 - **A parent written with its package is not linked,** as in `extends printing.Showable` without
   an import. With an import, it is linked.
 - **A `given` is not indexed.**
 - **A call to an object with the caller's own name is not linked.** `XORShiftRandom.hashSeed(s)`
   calls the companion object from inside the class `XORShiftRandom`. `CUtils.toMap` calls another
   object named `Utils` from inside an object named `Utils`. With different names, both forms are
-  linked in small examples, also with a renamed import.
+  linked in small examples, also with a renamed import. The query `companion-object-callers` is
+  still correct, because `tokensave_callers` also searches the text for calls without a link. It
+  returns `setSeed` with the status `unresolved` and asks the agent to read that line.
 - `reduceByKey`, which Spark reaches through an implicit conversion, is not linked. This needs the
   types of the program, so it is a limit rather than a bug.
 
 Classes, companion objects, traits, extension methods and inline methods are all indexed, and the
 other class links are correct.
+
+**Checks that cannot fail here.** 3 of the 7 checks that a link must not exist pass only because
+that form of call gets no link: 1 of 3 in Spark (`receiver-type-decides`, where the call is the
+whole body) and 2 of 4 in Scala 3 (the two about `f.isPackage`). Without them, the correct links are
+5 of 10 in Spark and 1 of 10 in Scala 3.
 
 **One correction.** In the first trial, `overload-by-argument-count` for Scala 3 passed for the wrong
 reason. The first `escapedChar` ends in the index on line 146, where the second one starts, so the
@@ -92,5 +101,5 @@ expected answer is the same, and it fails now.
 **Timings.** The 1-minute load average was 1.8 before and after the run, with 8 logical CPUs. Only
 the 5 queries with a correct MCP answer are compared. In Spark, MCP was faster than `git grep` in
 all 3, with medians of 4 to 6 ms against 8 ms. In Scala 3, `git grep` was faster in both, with 24 ms
-against 37 and 51 ms, but its times varied between 8 and 26 ms. The `git grep` answer was smaller for
-all 5. `git grep` was given the exact file and pattern to search.
+against 37 and 51 ms, but its times varied between 8 and 26 ms. The `git grep` answer was smaller
+for all 5. `git grep` was given the exact file and pattern to search.

@@ -39,7 +39,8 @@ cargo run --locked --no-default-features --features lite --bin tokensave-bench -
   --output target/lua.json
 ```
 
-Pass `--sources` with clones named `kong` and `neovim` to run offline.
+Pass `--sources` with clones named `kong` and `neovim` to run offline. CI checks Kong on every pull
+request and leaves out Neovim to keep the job short.
 
 ## Results for 8.0.0-rc.8
 
@@ -59,7 +60,7 @@ its misses. Pass it with `--baseline` to fail only on new ones.
 
 The cases were chosen to test difficult code, so these shares do not describe Lua code in general.
 
-**What goes wrong** (causes were checked with small examples)
+**What goes wrong** (causes were checked with small examples, unless stated otherwise)
 
 - **`self:name()` is not linked,** even when the method is in the same table and the name exists only
   once in the project. A method called on an object from `setmetatable` is not linked either. This
@@ -67,18 +68,27 @@ The cases were chosen to test difficult code, so these shares do not describe Lu
   that is wrong for Kong.
 - **Some functions are not indexed:** `_M.check_https = function(...)`, and every function inside a
   `do` block, such as `_M.get_default_exit_body`.
-- **The module in a call is not used to find the function.** `Capability.new`, `Capability.enable`
-  and `M.parse` are not linked: other modules have functions with the same names. The wrong MCP
-  answer for Neovim has the same cause. In a small example, a call to `Cap.enable` was linked to the
-  function `enable` of the calling file, which is wrong. This wrong link did not appear in the cases
-  of the two repositories.
+- **Some calls to a function of a module are not linked.** In Neovim, these are `Capability.new`,
+  `Capability.enable`, `M.parse` and `vim.version.parse`. The wrong MCP answer for Neovim needs the
+  link of `Capability.enable`. Several modules define functions with these names, but that alone
+  does not explain it: in Kong, `balancers.getAddressPeer` is linked correctly although two modules
+  define `getAddressPeer`. The cause is open.
+- **A wrong link in a small example.** A call to `Cap.enable` was linked to the function `enable` of
+  the calling file, not to the one of the required module. The cases of the two repositories do not
+  show this.
 - **Recursion through the module table is not linked,** as in `M.range`. A recursive local function
   is linked.
 
-Local functions, metamethods, and calls to functions whose name is unique are linked. No case found
-a wrong link.
+The calls to local functions, the call from a metamethod, and both calls to a function of a required
+module in Kong are linked.
+
+**Checks that cannot fail here.** 5 of the 7 checks that a link must not exist pass only because
+calls with `:` never get a link: all 3 in Kong and 2 of 4 in Neovim. In a separate index of both
+repositories, no call with `:` is linked. The other 2 found no wrong link. Without the 5, the
+correct links are 4 of 7 in Kong and 3 of 9 in Neovim.
 
 **Timings.** The 1-minute load average was 1.5 before and 1.6 after the run, with 8 logical CPUs.
 Only the 4 queries with a correct MCP answer are compared. `git grep` was faster in 3 of them, with
-medians of about 3 ms against 5 ms, and no difference is shown in the search in Kong. The `git grep`
-answer was smaller for all 4. `git grep` was given the exact file and pattern to search.
+medians of about 3 ms against 5 ms. In the search in Kong, the medians were 5.9 ms for MCP and 3.7
+ms for `git grep`, and MCP was slower in all 5 pairs, but the ranges overlap. The `git grep` answer
+was smaller for all 4. `git grep` was given the exact file and pattern to search.
