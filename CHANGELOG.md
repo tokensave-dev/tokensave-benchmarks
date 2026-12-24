@@ -9,19 +9,6 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 No benchmark release has been tagged yet. The changes below are on `main`.
 
-### Added
-
-- **One command for the latest `main`.** `cargo source-bench -- <command>` builds `tokensave-bench`
-  from the latest `main` of Core and MCP, or from given refs, and runs it. A failure names both
-  commits and never falls back to other versions (Refs #15).
-- **Label for published builds.** `info` and the reports have `dependencies`: `published`, `source`
-  or `mixed`. A runner without both Core and MCP from source prints a notice on stderr before a
-  benchmark. `--version` names the versions or commits of Core and MCP (Refs #15).
-- **Runner build in every report.** The `corpus`, `plugin-hooks`, `mcp-calls`, `mcp-load`,
-  `workspace`, `retrieval-repos`, `profile-overhead` and `db_workloads` reports now have the build of
-  the runner: Core and MCP commits, lockfile hash, features and benchmark commit. The website export
-  has the commits and the lockfile hash. Existing fields did not change (Refs #15).
-
 ### Changed
 
 - **Agent instruction file pilot.** Publish five trials per task of one `AGENTS.md` against split
@@ -143,6 +130,16 @@ No benchmark release has been tagged yet. The changes below are on `main`.
 
 ### Added
 
+- **One command for the latest `main`.** `cargo source-bench -- <command>` builds `tokensave-bench`
+  from the latest `main` of Core and MCP, or from given refs, and runs it. A failure names both
+  commits and never falls back to other versions (Refs #15).
+- **Label for published builds.** `info` and the reports have `dependencies`: `published`, `source`
+  or `mixed`. A runner without both Core and MCP from source prints a notice on stderr before a
+  benchmark. `--version` names the versions or commits of Core and MCP (Refs #15).
+- **Runner build in every report.** The `corpus`, `plugin-hooks`, `mcp-calls`, `mcp-load`,
+  `workspace`, `retrieval-repos`, `profile-overhead` and `db_workloads` reports now have the build of
+  the runner: Core and MCP commits, lockfile hash, features and benchmark commit. The website export
+  has the commits and the lockfile hash. Existing fields did not change (Refs #15).
 - **Release comparison rc.8 against rc.7.** On `helix-home-path-callers`, rc.8 gave the full answer in 20
   of 20 trials and rc.7 in 12. Six of the eight failed rc.7 answers miss only the caller that
   tokensave-core#113 fixed. On `source-reader-callers` it was 18 and 19 of 20. No difference in cost
