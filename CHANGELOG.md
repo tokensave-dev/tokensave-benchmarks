@@ -130,6 +130,10 @@ No benchmark release has been tagged yet. The changes below are on `main`.
 
 ### Added
 
+- **Release comparison rc.8 against rc.7.** On `helix-home-path-callers`, rc.8 gave the full answer in 20
+  of 20 trials and rc.7 in 12. Six of the eight failed rc.7 answers miss only the caller that
+  tokensave-core#113 fixed. On `source-reader-callers` it was 18 and 19 of 20. No difference in cost
+  is shown. The releases page now shows the notes of single runs (Refs #52).
 - **Weekly source benchmarks.** A workflow compares the latest Core and MCP `main` commits with those
   of the last scheduled run that passed or was accepted. Both run in turn on the same machine, and a
   slowdown counts only if all three rounds show it. Reports go to the `benchmark-history` branch with

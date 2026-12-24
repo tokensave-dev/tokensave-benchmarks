@@ -50,6 +50,12 @@ Ratios are the first arm divided by the second: geometric means of the paired ra
 | `helix-home-path-callers` | Haiku 4.5 | [2026-12-23-helix-home-path-callers-release-20](results/2026-12-23-helix-home-path-callers-release-20) | Guided vs Baseline | 20 | 15 vs 20 | 0.047 | 0.062 | 0.60 (0.49 to 0.72) | lower | 0.36 (0.27 to 0.46) | 0.75 (0.62 to 0.92) | 0.94 (0.78 to 1.13) |
 | `helix-home-path-callers` | Haiku 4.5 | [2026-12-23-helix-home-path-callers-release-20](results/2026-12-23-helix-home-path-callers-release-20) | Previous release vs Baseline | 20 | 14 vs 20 | 0.020 | 0.031 | 0.51 (0.45 to 0.59) | lower | 0.30 (0.25 to 0.37) | 0.66 (0.52 to 0.84) | 0.84 (0.68 to 1.03) |
 | `helix-home-path-callers` | Haiku 4.5 | [2026-12-23-helix-home-path-callers-release-20](results/2026-12-23-helix-home-path-callers-release-20) | Guided vs Previous release | 20 | 15 vs 14 | 1.000 | 1.000 | 1.16 (0.98 to 1.38) | no difference shown | 1.19 (0.90 to 1.57) | 1.19 (0.74 to 1.91) | 1.11 (0.77 to 1.61) |
+| `helix-home-path-callers` | Haiku 4.5 | [2026-12-24-release-rc8](results/2026-12-24-release-rc8), `helix-home-path-callers` | Guided vs Baseline | 20 | 20 vs 20 | 1.000 | 1.000 | 0.48 (0.42 to 0.55) | lower | 0.33 (0.26 to 0.43) | 0.49 (0.43 to 0.56) | 0.58 (0.51 to 0.65) |
+| `helix-home-path-callers` | Haiku 4.5 | [2026-12-24-release-rc8](results/2026-12-24-release-rc8), `helix-home-path-callers` | Previous release vs Baseline | 20 | 12 vs 20 | 0.003 | 0.008 | 0.52 (0.42 to 0.64) | lower | 0.32 (0.25 to 0.43) | 0.78 (0.66 to 0.92) | 0.88 (0.75 to 1.02) |
+| `helix-home-path-callers` | Haiku 4.5 | [2026-12-24-release-rc8](results/2026-12-24-release-rc8), `helix-home-path-callers` | Guided vs Previous release | 20 | 20 vs 12 | 0.003 | 0.008 | 0.92 (0.76 to 1.12) | no difference shown | 1.03 (0.75 to 1.42) | 0.67 (0.54 to 0.83) | 0.71 (0.59 to 0.85) |
+| `source-reader-callers` | Haiku 4.5 | [2026-12-24-release-rc8](results/2026-12-24-release-rc8), `source-reader-callers` | Guided vs Baseline | 20 | 18 vs 16 | 0.661 | 0.688 | 0.28 (0.25 to 0.33) | lower | 0.20 (0.16 to 0.26) | 0.35 (0.30 to 0.41) | 0.41 (0.35 to 0.47) |
+| `source-reader-callers` | Haiku 4.5 | [2026-12-24-release-rc8](results/2026-12-24-release-rc8), `source-reader-callers` | Previous release vs Baseline | 20 | 19 vs 16 | 0.342 | 0.375 | 0.31 (0.24 to 0.39) | lower | 0.21 (0.15 to 0.31) | 0.41 (0.33 to 0.53) | 0.46 (0.37 to 0.57) |
+| `source-reader-callers` | Haiku 4.5 | [2026-12-24-release-rc8](results/2026-12-24-release-rc8), `source-reader-callers` | Guided vs Previous release | 20 | 18 vs 19 | 1.000 | 1.000 | 0.93 (0.71 to 1.21) | no difference shown | 0.95 (0.64 to 1.40) | 1.02 (0.80 to 1.30) | 1.04 (0.84 to 1.28) |
 
 ### Main runs: outcomes and metrics per arm
 
@@ -79,6 +85,12 @@ Ratios are the first arm divided by the second: geometric means of the paired ra
 | `helix-home-path-callers` | Haiku 4.5 | [2026-12-23-helix-home-path-callers-release-20](results/2026-12-23-helix-home-path-callers-release-20) | Baseline | 20 of 20 | 20 `pass` | n/a | $1.764 | $0.088 | 270,302 | 15.0 | 14.0 | 41.9 |
 | `helix-home-path-callers` | Haiku 4.5 | [2026-12-23-helix-home-path-callers-release-20](results/2026-12-23-helix-home-path-callers-release-20) | Guided | 15 of 20 | 15 `pass`, 5 `wrong_answer` | 20 of 20 | $1.122 | $0.075 | 95,758 | 7.5 | 0.0 | 28.0 |
 | `helix-home-path-callers` | Haiku 4.5 | [2026-12-23-helix-home-path-callers-release-20](results/2026-12-23-helix-home-path-callers-release-20) | Previous release | 14 of 20 | 14 `pass`, 6 `wrong_answer` | 20 of 20 | $0.931 | $0.067 | 85,964 | 6.0 | 0.0 | 25.5 |
+| `helix-home-path-callers` | Haiku 4.5 | [2026-12-24-release-rc8](results/2026-12-24-release-rc8), `helix-home-path-callers` | Baseline | 20 of 20 | 20 `pass` | n/a | $1.758 | $0.088 | 255,126 | 15.0 | 14.0 | 38.1 |
+| `helix-home-path-callers` | Haiku 4.5 | [2026-12-24-release-rc8](results/2026-12-24-release-rc8), `helix-home-path-callers` | Guided | 20 of 20 | 20 `pass` | 20 of 20 | $0.852 | $0.043 | 88,870 | 6.0 | 0.0 | 19.3 |
+| `helix-home-path-callers` | Haiku 4.5 | [2026-12-24-release-rc8](results/2026-12-24-release-rc8), `helix-home-path-callers` | Previous release | 12 of 20 | 12 `pass`, 8 `wrong_answer` | 20 of 20 | $0.961 | $0.080 | 86,994 | 7.0 | 0.0 | 28.6 |
+| `source-reader-callers` | Haiku 4.5 | [2026-12-24-release-rc8](results/2026-12-24-release-rc8), `source-reader-callers` | Baseline | 16 of 20 | 3 `agent_failed`, 1 `malformed_answer`, 16 `pass` | n/a | $3.498 | $0.219 | 614,427 | 31.0 | 30.0 | 64.2 |
+| `source-reader-callers` | Haiku 4.5 | [2026-12-24-release-rc8](results/2026-12-24-release-rc8), `source-reader-callers` | Guided | 18 of 20 | 2 `malformed_answer`, 18 `pass` | 20 of 20 | $1.021 | $0.057 | 120,530 | 13.5 | 0.0 | 24.2 |
+| `source-reader-callers` | Haiku 4.5 | [2026-12-24-release-rc8](results/2026-12-24-release-rc8), `source-reader-callers` | Previous release | 19 of 20 | 1 `agent_failed`, 19 `pass` | 20 of 20 | $1.208 | $0.064 | 121,709 | 14.0 | 0.0 | 25.2 |
 
 ## Pilots
 
@@ -101,6 +113,9 @@ Too few trials for most questions. The columns are the same.
 | `instructions-issue-triage` | Haiku 4.5 | [2026-12-24-instructions](results/2026-12-24-instructions), `issue-triage` | Split instructions vs One instruction file | 5 | 5 vs 5 | 1.000 | 1.000 | 0.59 (0.44 to 0.81) | lower | 0.67 (0.36 to 1.25) | 1.16 (0.91 to 1.48) | 1.16 (0.91 to 1.48) |
 | `instructions-module` | Haiku 4.5 | [2026-12-24-instructions](results/2026-12-24-instructions), `module` | Split instructions vs One instruction file | 5 | 5 vs 5 | 1.000 | 1.000 | 0.48 (0.41 to 0.55) | lower | 0.63 (0.39 to 1.03) | 1.13 (0.69 to 1.84) | 1.13 (0.69 to 1.84) |
 | `instructions-release-page` | Haiku 4.5 | [2026-12-24-instructions](results/2026-12-24-instructions), `release-page` | Split instructions vs One instruction file | 4 (1 left out) | 4 vs 4 | 1.000 | 1.000 | n/a | n/a | n/a | n/a | n/a |
+| `helix-home-path-callers` | Haiku 4.5 | [2026-12-24-release-rc8](results/2026-12-24-release-rc8), `helix-home-path-callers-interrupted` | Guided vs Baseline | 6 (1 left out) | 6 vs 5 | 1.000 | 1.000 | 0.49 (0.26 to 0.92) | lower | 0.38 (0.15 to 0.98) | 0.65 (0.32 to 1.35) | 0.76 (0.40 to 1.46) |
+| `helix-home-path-callers` | Haiku 4.5 | [2026-12-24-release-rc8](results/2026-12-24-release-rc8), `helix-home-path-callers-interrupted` | Previous release vs Baseline | 6 (1 left out) | 4 vs 5 | 1.000 | 1.000 | 0.51 (0.32 to 0.84) | lower | 0.33 (0.16 to 0.70) | n/a | n/a |
+| `helix-home-path-callers` | Haiku 4.5 | [2026-12-24-release-rc8](results/2026-12-24-release-rc8), `helix-home-path-callers-interrupted` | Guided vs Previous release | 6 | 6 vs 4 | 0.455 | 0.500 | 0.96 (0.52 to 1.75) | no difference shown | 1.16 (0.48 to 2.78) | n/a | n/a |
 
 ### Pilots: outcomes and metrics per arm
 
@@ -132,6 +147,9 @@ Too few trials for most questions. The columns are the same.
 | `instructions-module` | Haiku 4.5 | [2026-12-24-instructions](results/2026-12-24-instructions), `module` | Split instructions | 5 of 5 | 5 `pass` | n/a | $0.119 | $0.024 | 24,764 | 2.0 | 0.0 | 11.4 |
 | `instructions-release-page` | Haiku 4.5 | [2026-12-24-instructions](results/2026-12-24-instructions), `release-page` | One instruction file | 5 of 5 | 5 `pass` | n/a | $0.484 | $0.097 | 235,138 | 8.0 | 6.0 | 23.1 |
 | `instructions-release-page` | Haiku 4.5 | [2026-12-24-instructions](results/2026-12-24-instructions), `release-page` | Split instructions | 4 of 5 | 1 `mcp_treatment_mismatch`, 4 `pass` | n/a | $0.209 | $0.052 | 75,551 | 6.0 | 4.0 | 19.2 |
+| `helix-home-path-callers` | Haiku 4.5 | [2026-12-24-release-rc8](results/2026-12-24-release-rc8), `helix-home-path-callers-interrupted` | Baseline | 5 of 6 | 1 `agent_failed`, 5 `pass`, 1 `harness_error` (not counted) | n/a | $0.604 | $0.121 | 224,644 | 13.0 | 12.0 | 34.0 |
+| `helix-home-path-callers` | Haiku 4.5 | [2026-12-24-release-rc8](results/2026-12-24-release-rc8), `helix-home-path-callers-interrupted` | Guided | 6 of 6 | 6 `pass` | 6 of 6 | $0.276 | $0.046 | 111,642 | 8.0 | 0.0 | 22.6 |
+| `helix-home-path-callers` | Haiku 4.5 | [2026-12-24-release-rc8](results/2026-12-24-release-rc8), `helix-home-path-callers-interrupted` | Previous release | 4 of 6 | 4 `pass`, 2 `wrong_answer` | 6 of 6 | $0.295 | $0.074 | 95,528 | 7.5 | 0.0 | 27.3 |
 
 ## Calibrations
 
@@ -194,6 +212,12 @@ These check a task and its limits. They do not compare the arms.
 | `instructions-module` | Haiku 4.5 | [2026-12-24-instructions](results/2026-12-24-instructions), `module-calibration` | Split instructions | 2 of 2 | 2 `pass` | n/a | $0.046 | $0.023 | 37,004 | 3.0 | 1.0 | 11.0 |
 | `instructions-release-page` | Haiku 4.5 | [2026-12-24-instructions](results/2026-12-24-instructions), `release-page-calibration` | One instruction file | 2 of 2 | 2 `pass` | n/a | $0.218 | $0.109 | 236,311 | 7.0 | 5.0 | 23.0 |
 | `instructions-release-page` | Haiku 4.5 | [2026-12-24-instructions](results/2026-12-24-instructions), `release-page-calibration` | Split instructions | 2 of 2 | 2 `pass` | n/a | $0.082 | $0.041 | 78,586 | 6.5 | 4.5 | 18.0 |
+| `helix-home-path-callers` | Haiku 4.5 | [2026-12-24-release-rc8](results/2026-12-24-release-rc8), `helix-home-path-callers-calibration` | Baseline | 2 of 2 | 2 `pass` | n/a | $0.176 | $0.088 | 246,676 | 14.0 | 13.0 | 36.9 |
+| `helix-home-path-callers` | Haiku 4.5 | [2026-12-24-release-rc8](results/2026-12-24-release-rc8), `helix-home-path-callers-calibration` | Guided | 2 of 2 | 2 `pass` | 2 of 2 | $0.098 | $0.049 | 82,826 | 9.0 | 0.0 | 16.5 |
+| `helix-home-path-callers` | Haiku 4.5 | [2026-12-24-release-rc8](results/2026-12-24-release-rc8), `helix-home-path-callers-calibration` | Previous release | 1 of 2 | 1 `pass`, 1 `wrong_answer` | 2 of 2 | $0.093 | $0.093 | 89,156 | 7.0 | 0.0 | 15.7 |
+| `source-reader-callers` | Haiku 4.5 | [2026-12-24-release-rc8](results/2026-12-24-release-rc8), `source-reader-callers-calibration` | Baseline | 2 of 2 | 2 `pass` | n/a | $0.348 | $0.174 | 638,492 | 26.5 | 25.5 | 66.8 |
+| `source-reader-callers` | Haiku 4.5 | [2026-12-24-release-rc8](results/2026-12-24-release-rc8), `source-reader-callers-calibration` | Guided | 2 of 2 | 2 `pass` | 2 of 2 | $0.157 | $0.079 | 249,214 | 22.0 | 4.5 | 36.5 |
+| `source-reader-callers` | Haiku 4.5 | [2026-12-24-release-rc8](results/2026-12-24-release-rc8), `source-reader-callers-calibration` | Previous release | 2 of 2 | 2 `pass` | 2 of 2 | $0.200 | $0.100 | 375,162 | 21.0 | 13.5 | 46.9 |
 
 ## Notes on single runs
 
@@ -213,6 +237,7 @@ These check a task and its limits. They do not compare the arms.
 - [2026-12-23-helix-home-path-callers-release-20](results/2026-12-23-helix-home-path-callers-release-20), `calibration`: Uses published release builds. The other runs since 2026-12-21 use rc.6 with a backport of tokensave-core#113, which changes the callers this task asks for.
 - [2026-12-23-helix-home-path-callers-release-20](results/2026-12-23-helix-home-path-callers-release-20): Uses published release builds. The other runs since 2026-12-21 use rc.6 with a backport of tokensave-core#113, which changes the callers this task asks for.
 - [2026-12-24-instructions](results/2026-12-24-instructions), `release-page`: One trial with split files counts as failed because the agent called a TokenSave tool that it did not have. The cause is not known. Its page has the right content and the same relative link as the others.
+- [2026-12-24-release-rc8](results/2026-12-24-release-rc8), `helix-home-path-callers-interrupted`: Stopped at trial 19 of 60 by the account's usage limit. Not pooled with the complete run.
 
 ## What the records do not hold
 

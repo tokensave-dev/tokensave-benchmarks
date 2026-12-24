@@ -53,7 +53,7 @@ struct Run {
 pub(super) struct LoadedRun {
     pub(super) file: PathBuf,
     pub(super) kind: Kind,
-    note: Option<String>,
+    pub(super) note: Option<String>,
     excluded: Vec<Exclusion>,
     pub(super) task: String,
     pub(super) model: String,
