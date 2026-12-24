@@ -69,7 +69,7 @@ same sources and of small examples)
   and other classes have an `encode` too. The call has no link here. In a small example, it is even
   linked to the `encode` of an unrelated class.
 - **`new(...).create` is not linked** to the instance method `create`. This needs the type of the new
-  object, so it is counted as unsupported, not as a wrong answer.
+  object. The table counts it as a miss, but it is unsupported behaviour, not a wrong link.
 - **A long MCP answer leaves out callers.** `Array.wrap` has 37 callers in the graph, and the link
   from `update_columns` is correct. The MCP answer lists 5 of them and says `"truncated": true`. The
   command-line tool lists all 37, but its answer is 172 KB.
