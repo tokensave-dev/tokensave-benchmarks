@@ -27,7 +27,7 @@ Not a leak:
   objects from another one.
 - **Pinned revisions:** none holds the names of its held-out tests or its expected answers.
 - **Environment:** a session never got the operator's variables, apart from `PATH`, the Rust
-  toolchain's directory and its own login.
+  toolchain's directory, its own login and, on 2026-12-20, the real `HOME`.
 
 `graph_root` was tested with 8.0.0-rc.5 to rc.8. Every version returned source code from another
 project. An agent must know the absolute path, and nothing in a trial gives it. `tokensave_read`
