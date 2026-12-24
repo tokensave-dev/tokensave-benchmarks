@@ -2,16 +2,23 @@
 //! recognized-on, unknown-off, unknown-on). Wrap the executable in `/usr/bin/time`
 //! for CPU time and peak RSS; each case runs in its own process.
 
+use std::io;
+use std::path::Path;
 use std::time::Instant;
 
 use tokensave_benchmarks::host::init_bench_host;
 use tokensave_benchmarks::isolation::IsolatedEnv;
+use tokensave_benchmarks::manifest::{self, DatasetRevision, Tested};
 use tokensave_core::config::{load_config, save_config};
 use tokensave_core::language_detection::{statistics, Statistics};
 use tokensave_core::tokensave::TokenSave;
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let results = manifest::criterion_directory();
+    if let Some(notice) = manifest::published_notice(Tested::Runner) {
+        eprintln!("{notice}");
+    }
     init_bench_host();
     let iso = IsolatedEnv::new("balanced")?;
     iso.apply_to_current_process();
@@ -38,6 +45,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     config.language_detection.enabled = enabled;
     save_config(dir.path(), &config)?;
     let graph = TokenSave::open(dir.path()).await?;
+    write_manifest(&graph, &results, &case, count).await?;
     let before = statistics();
     let start = Instant::now();
     graph.index_all().await?;
@@ -82,6 +90,38 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     );
     drop(graph);
     dir.close()?;
+    Ok(())
+}
+
+/// Records what is measured, because the printed lines do not name it.
+async fn write_manifest(
+    graph: &TokenSave,
+    directory: &Path,
+    case: &str,
+    files: usize,
+) -> io::Result<()> {
+    let (sqlite_version, schema_version) = manifest::query_db_info(graph).await;
+    let path = manifest::build_manifest(
+        "language-detection",
+        manifest::native_execution(),
+        sqlite_version,
+        schema_version,
+        "balanced",
+        "cold index, then warm",
+        None,
+        0,
+        1,
+        vec![DatasetRevision {
+            name: case.to_string(),
+            source: "generated".to_string(),
+            git_ref: None,
+            commit: None,
+            tracked_files: Some(files),
+        }],
+        vec!["One cold index, three syncs without changes and one with ten changed files.".into()],
+    )
+    .write(directory, &format!("language-detection-{case}"))?;
+    println!("{}: {}", manifest::VERSION, path.display());
     Ok(())
 }
 

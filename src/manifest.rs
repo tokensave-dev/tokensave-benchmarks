@@ -1,6 +1,7 @@
 //! Reproducibility manifest recorded with every benchmark run.
 
-use std::path::Path;
+use std::io;
+use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::time::Duration;
 
@@ -350,9 +351,82 @@ pub fn build_manifest(
     }
 }
 
+/// Where Criterion keeps its results when Cargo starts a benchmark in the
+/// package directory.
+pub fn criterion_directory() -> PathBuf {
+    directory_for_criterion(
+        std::env::var_os("CRITERION_HOME").map(PathBuf::from),
+        std::env::var_os("CARGO_TARGET_DIR").map(PathBuf::from),
+    )
+}
+
+fn directory_for_criterion(home: Option<PathBuf>, target: Option<PathBuf>) -> PathBuf {
+    home.unwrap_or_else(|| {
+        target
+            .unwrap_or_else(|| PathBuf::from("target"))
+            .join("criterion")
+    })
+}
+
+impl RunManifest {
+    /// Writes the manifest of a `cargo bench` target, which has no report of its
+    /// own, to `<name>.manifest.json` in `directory`.
+    pub fn write(&self, directory: &Path, name: &str) -> io::Result<PathBuf> {
+        std::fs::create_dir_all(directory)?;
+        let path = directory.join(format!("{name}.manifest.json"));
+        std::fs::write(&path, serde_json::to_string_pretty(self)? + "\n")?;
+        Ok(path)
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_cargo_bench_manifest_names_the_commits_and_datasets() {
+        let directory = tempfile::tempdir().expect("temporary directory");
+        let dataset = DatasetRevision {
+            name: "example".to_string(),
+            source: "https://example.com/example".to_string(),
+            git_ref: Some("v1".to_string()),
+            commit: Some("0123456789abcdef0123456789abcdef01234567".to_string()),
+            tracked_files: None,
+        };
+        let manifest = build_manifest(
+            "large-repos",
+            native_execution(),
+            None,
+            None,
+            "balanced",
+            "warm",
+            None,
+            0,
+            10,
+            vec![dataset],
+            Vec::new(),
+        );
+        let path = manifest
+            .write(&directory.path().join("criterion"), "large-repos")
+            .expect("written manifest");
+        assert!(path.ends_with("criterion/large-repos.manifest.json"));
+        let text = std::fs::read_to_string(path).expect("readable manifest");
+        let read: RunManifest = serde_json::from_str(&text).expect("valid manifest");
+        assert_eq!(read.build.core_revision, manifest.build.core_revision);
+        assert_eq!(read.build.mcp_revision, manifest.build.mcp_revision);
+        assert_eq!(read.datasets[0].commit, manifest.datasets[0].commit);
+    }
+
+    #[test]
+    fn finds_the_criterion_directory() {
+        let path = |text: &str| Some(PathBuf::from(text));
+        let found = directory_for_criterion(path("home"), path("build"));
+        assert_eq!(found, Path::new("home"));
+        let found = directory_for_criterion(None, path("build"));
+        assert_eq!(found, Path::new("build/criterion"));
+        let found = directory_for_criterion(None, None);
+        assert_eq!(found, Path::new("target/criterion"));
+    }
 
     #[test]
     fn labels_where_core_and_mcp_come_from() {

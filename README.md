@@ -497,6 +497,10 @@ made fewer native and TokenSave calls in total but used more input tokens.
 | End-to-end agent tasks | `tokensave-bench agent` ([`benchmarks/agent-pilot/`](benchmarks/agent-pilot/)) | Claude Code + external TokenSave CLI |
 | Immutable historical archive & 7.19.1 baseline | `historical/` (`historical/INDEX.md`) | Read-only reference |
 
+The two `cargo bench` benchmarks `large_repos` and `language_detection` have no report of their own.
+They write `<name>.manifest.json` to `target/criterion`, or to `CRITERION_HOME`, with the Core and
+MCP commits, build, hardware and tested repositories.
+
 ### Profiler overhead
 
 Build the database workload executable with `cargo bench --locked --bench db_workloads --no-run`.

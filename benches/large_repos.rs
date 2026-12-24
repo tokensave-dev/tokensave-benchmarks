@@ -13,6 +13,7 @@
 mod queries;
 mod repos;
 
+use std::path::Path;
 use std::time::Duration;
 
 use criterion::{criterion_group, criterion_main, BatchSize, BenchmarkId, Criterion, Throughput};
@@ -20,14 +21,19 @@ use serde_json::Value;
 use tokio::runtime::Runtime;
 use tokensave_benchmarks::host::init_bench_host;
 use tokensave_benchmarks::isolation::IsolatedEnv;
+use tokensave_benchmarks::manifest::{self, DatasetRevision, Tested};
 use tokensave_core::tokensave::TokenSave;
 use tokensave_mcp::mcp::handle_tool_call;
 
 use queries::{build_context, build_queries, Query, QueryKind, ToolGroup, SCRATCH_DIR};
 use repos::{ensure_cloned, repos_root, selected_repos, Repo, ScratchDir};
 
+/// Default number of samples. `--sample-size` on the command line overrides it.
+const SAMPLES: usize = 10;
+
 struct RepoBench {
     cg: TokenSave,
+    dataset: DatasetRevision,
     name: &'static str,
     groups: Vec<ToolGroup>,
     _scratch: ScratchDir,
@@ -59,8 +65,16 @@ async fn prepare_repo(rt_root: &std::path::Path, repo: Repo) -> Result<RepoBench
 
     let ctx = build_context(&cg).await;
     let groups = build_queries(&ctx);
+    let dataset = DatasetRevision {
+        name: repo.name.to_string(),
+        source: repo.url.to_string(),
+        git_ref: Some(repo.git_ref.to_string()),
+        commit: manifest::git_stdout(&dir, &["rev-parse", "HEAD"]),
+        tracked_files: None,
+    };
     Ok(RepoBench {
         cg,
+        dataset,
         name: repo.name,
         groups,
         _scratch: scratch,
@@ -89,7 +103,39 @@ fn reset_scratch(project_root: &std::path::Path, scratch_path: &str, init_conten
     std::fs::write(&abs, init_content).expect("write scratch fixture");
 }
 
+/// Records what was measured, because Criterion's own files do not name it.
+fn write_manifest(rt: &Runtime, directory: &Path, prepared: &[RepoBench]) {
+    let Some(first) = prepared.first() else {
+        return;
+    };
+    let (sqlite_version, schema_version) = rt.block_on(manifest::query_db_info(&first.cg));
+    let path = manifest::build_manifest(
+        "large-repos",
+        manifest::native_execution(),
+        sqlite_version,
+        schema_version,
+        "balanced",
+        "warm",
+        None,
+        0,
+        SAMPLES,
+        prepared.iter().map(|repo| repo.dataset.clone()).collect(),
+        vec![
+            "Direct handler calls without JSON-RPC. The repetition count is the default \
+             number of Criterion samples; each sample can have several calls."
+                .to_string(),
+        ],
+    )
+    .write(directory, "large-repos")
+    .expect("write the manifest of the run");
+    eprintln!("[bench] {}: {}", manifest::VERSION, path.display());
+}
+
 fn bench_all(c: &mut Criterion) {
+    let directory = manifest::criterion_directory();
+    if let Some(notice) = manifest::published_notice(Tested::Runner) {
+        eprintln!("{notice}");
+    }
     init_bench_host();
     let _iso = IsolatedEnv::new("balanced").expect("create isolated benchmark env");
     _iso.apply_to_current_process();
@@ -125,6 +171,8 @@ fn bench_all(c: &mut Criterion) {
             Err(e) => eprintln!("[bench] skipping {}: {e}", repo.name),
         }
     }
+
+    write_manifest(&rt, &directory, &prepared);
 
     for rb in &prepared {
         for group in &rb.groups {
@@ -186,7 +234,7 @@ fn bench_all(c: &mut Criterion) {
 
 fn criterion_config() -> Criterion {
     Criterion::default()
-        .sample_size(10)
+        .sample_size(SAMPLES)
         .measurement_time(Duration::from_secs(30))
 }
 
