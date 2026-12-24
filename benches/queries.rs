@@ -159,7 +159,7 @@ pub fn build_queries(ctx: &QueryContext) -> Vec<ToolGroup> {
         json!(["module"]),
     ];
     let file_globs = ["**/*.rs", "**/*.c", "**/*.py", "**/*.js", "**/*.ts"];
-    let rank_kinds = ["calls", "uses", "contains", "type_of", "implements"];
+    let rank_kinds = ["calls", "uses", "contains", "extends", "implements"];
 
     let mut groups: Vec<ToolGroup> = Vec::new();
 
@@ -384,7 +384,7 @@ pub fn build_queries(ctx: &QueryContext) -> Vec<ToolGroup> {
             Query::read(
                 "by_kind",
                 "tokensave_rank",
-                json!({ "kind": rank_kinds[i], "limit": 20 }),
+                json!({ "edge_kind": rank_kinds[i], "limit": 20 }),
             )
         }),
     });

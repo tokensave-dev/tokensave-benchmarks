@@ -149,6 +149,8 @@ No benchmark release has been tagged yet. The changes below are on `main`.
 - **Commits of the `cargo bench` benchmarks.** `large_repos` and `language_detection` write a
   manifest with the Core and MCP commits, build, hardware and tested repositories to the
   `criterion` folder of the build directory (Refs #15).
+- **`tokensave_rank` in `large_repos`.** Its five queries are measured again. They were left out,
+  because the tool requires `edge_kind` (Refs #15).
 - **Release comparison rc.8 against rc.7.** On `helix-home-path-callers`, rc.8 gave the full answer in 20
   of 20 trials and rc.7 in 12. Six of the eight failed rc.7 answers miss only the caller that
   tokensave-core#113 fixed. On `source-reader-callers` it was 18 and 19 of 20. No difference in cost

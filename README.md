@@ -118,6 +118,8 @@ effective lockfile and runs it with these arguments in the current directory:
 
 **Without them,** it only prepares the workspace in `--output`, which must be a
 new directory. Pass matching tier and backend flags when you build it.
+Use this for `cargo bench`: run it in the `benchmarks` folder of the workspace, for
+example `cargo bench --locked --no-default-features --features lite --bench large_repos`.
 
 To reproduce a run, pass the recorded full SHAs as `--core-ref` and
 `--mcp-ref`. Branches and tags are also supported. Use `--core-source` and
@@ -500,6 +502,8 @@ made fewer native and TokenSave calls in total but used more input tokens.
 The two `cargo bench` benchmarks `large_repos` and `language_detection` have no report of their own.
 They write `<name>.manifest.json` to `target/criterion`, or to `CRITERION_HOME`, with the Core and
 MCP commits, build, hardware and tested repositories.
+Published crates have only a version. To test and record the commits of `main`, run them in a
+[workspace built from source](#build-from-source).
 
 ### Profiler overhead
 
