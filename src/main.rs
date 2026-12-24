@@ -56,6 +56,9 @@ enum Commands {
     /// Measure the hooks of the Claude Code plugin: time, decisions and added text.
     PluginHooks(tokensave_benchmarks::plugin_hooks::PluginHooksArgs),
 
+    /// Measure several projects in one folder: discovery, separation, sync and search.
+    Workspace(tokensave_benchmarks::workspace_bench::WorkspaceArgs),
+
     /// Compare profiling modes in fresh database workload processes.
     ProfileOverhead(tokensave_benchmarks::profile_overhead::ProfileArgs),
 
@@ -398,6 +401,7 @@ async fn dispatch(cli: Cli) -> Result<bool, String> {
         }
         Commands::McpProbe(args) => tokensave_benchmarks::mcp_probe::run(args).await,
         Commands::PluginHooks(args) => tokensave_benchmarks::plugin_hooks::run(args).await,
+        Commands::Workspace(args) => tokensave_benchmarks::workspace_bench::run(args).await,
         Commands::GraphifyCompat(args) => {
             tokensave_benchmarks::graphify_bench::run_compat(args).await?;
             Ok(true)

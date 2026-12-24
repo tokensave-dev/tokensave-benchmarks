@@ -218,9 +218,10 @@ jobs:
           retention-days: 14
 
   plugin-hooks:
-    # Checks what the hooks answer. Times on a hosted runner are not compared.
-    name: Plugin hook answers (rc8)
+    # Checks answers. Times on a hosted runner are not compared.
+    name: Plugin hooks and workspace (rc8)
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
         with:
@@ -263,12 +264,25 @@ jobs:
             --baseline benchmarks/plugin-hooks/results/2026-12-24/8.0.0-rc.8.json \
             --output artifacts/plugin-hooks/rc8.json
 
-      - name: Upload the hook report
+      - name: Compare the workspace answers to the recorded ones
+        if: ${{ !cancelled() }}
+        run: |
+          ./target/debug/tokensave-bench workspace \
+            --builds 1 --warmup 0 --repetitions 2 \
+            --external-bin "$RUNNER_TEMP/tokensave" \
+            --features full --db-backend patched --extraction-mode subprocess \
+            --lockfile "$RUNNER_TEMP/Cargo.lock" --rustc-version 1.100.1 \
+            --baseline benchmarks/workspace/results/2026-12-24/8.0.0-rc.8.json \
+            --output artifacts/workspace/rc8.json
+
+      - name: Upload the reports
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: plugin-hooks-rc8
-          path: artifacts/plugin-hooks/
+          name: plugin-hooks-workspace-rc8
+          path: |
+            artifacts/plugin-hooks/
+            artifacts/workspace/
           retention-days: 14
 
   published-pins:
