@@ -1,0 +1,709 @@
+{
+  "schema": 3,
+  "language": "lua",
+  "binary": "tokensave 8.0.0-rc.8",
+  "binary_sha256": "332de0b0c3114fd54bdcadef960e2486693f9b3e1fab6c5e1995f594f5e75cc8",
+  "lock_sha256": "b23b5aad5cd31519fd43dae2fac7a88f4c2c691f3dc5a3d349033c0f6ea0dcdb",
+  "build_features": "full",
+  "db_backend": "patched",
+  "extraction_mode": "subprocess",
+  "rustc": "1.100.1",
+  "hardware": {
+    "os": "Linux 26.04 Ubuntu",
+    "cpu": "Intel(R) Core(TM) i5-8350U CPU @ 1.70GHz",
+    "logical_cpus": 8
+  },
+  "corpus_sha256": "e668fa6a2c57246a5770a3ef339445142fd44044bbbd0aeb5e2912c05029658f",
+  "cpu_usage": "balanced",
+  "index_repetitions": 3,
+  "query_warmup": 1,
+  "query_repetitions": 5,
+  "repos": {
+    "kong": {
+      "commit": "e329db8a35cce33dd88c74ca08dcd9bc8b8ed137",
+      "paths": [
+        "kong"
+      ],
+      "index": {
+        "seconds": 1.338455103,
+        "peak_process_rss_kib": 43136,
+        "database_bytes": 12255232,
+        "lua_tracked_files": 606,
+        "lua_indexed_files": 606,
+        "lua_missing_files": [],
+        "lua_files_without_nodes": [],
+        "lua_nodes": 4609,
+        "reported_warnings_and_errors": []
+      },
+      "index_trials": [
+        {
+          "seconds": 1.338455103,
+          "peak_process_rss_kib": 43136,
+          "database_bytes": 12255232,
+          "lua_tracked_files": 606,
+          "lua_indexed_files": 606,
+          "lua_missing_files": [],
+          "lua_files_without_nodes": [],
+          "lua_nodes": 4609,
+          "reported_warnings_and_errors": []
+        },
+        {
+          "seconds": 1.139632468,
+          "peak_process_rss_kib": 41888,
+          "database_bytes": 12255232,
+          "lua_tracked_files": 606,
+          "lua_indexed_files": 606,
+          "lua_missing_files": [],
+          "lua_files_without_nodes": [],
+          "lua_nodes": 4609,
+          "reported_warnings_and_errors": []
+        },
+        {
+          "seconds": 1.226261455,
+          "peak_process_rss_kib": 42248,
+          "database_bytes": 12255232,
+          "lua_tracked_files": 606,
+          "lua_indexed_files": 606,
+          "lua_missing_files": [],
+          "lua_files_without_nodes": [],
+          "lua_nodes": 4609,
+          "reported_warnings_and_errors": []
+        }
+      ],
+      "edge_sample": {
+        "tp": 4,
+        "fp": 0,
+        "fn": 3,
+        "precision": 1.0,
+        "recall": 0.5714285714285714
+      },
+      "edge_checks": {
+        "function-through-require-alias": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            560
+          ]
+        },
+        "method-of-metatable": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "method-not-other-class": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "local-function": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            47
+          ]
+        },
+        "delegation-is-not-recursion": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "method-on-self": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "method-of-library-object": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "field-of-require-as-local": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            579
+          ]
+        },
+        "call-in-one-line-method": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "function-as-table-lookup-argument": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            98
+          ]
+        }
+      },
+      "symbol_checks": {
+        "colon-method": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "method",
+              "qualified_name": "kong/runloop/balancer/latency.lua::ewma::afterHostUpdate",
+              "file": "kong/runloop/balancer/latency.lua",
+              "line": 71
+            }
+          ]
+        },
+        "table-function": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "function",
+              "qualified_name": "kong/runloop/balancer/latency.lua::ewma::new",
+              "file": "kong/runloop/balancer/latency.lua",
+              "line": 233
+            }
+          ]
+        },
+        "function-assigned-to-field": {
+          "expected": true,
+          "observed": false,
+          "matches": []
+        },
+        "function-in-do-block": {
+          "expected": true,
+          "observed": false,
+          "matches": []
+        },
+        "one-line-method": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "method",
+              "qualified_name": "kong/tools/queue.lua::Queue::log_trace",
+              "file": "kong/tools/queue.lua",
+              "line": 277
+            }
+          ]
+        },
+        "commented-out-function": {
+          "expected": false,
+          "observed": false,
+          "matches": []
+        }
+      },
+      "queries": [
+        {
+          "id": "module-function-definition",
+          "grep_correct": true,
+          "mcp_correct": true,
+          "grep_samples_ms": [
+            8.546148,
+            3.673487,
+            3.655063,
+            3.562488,
+            3.180577
+          ],
+          "grep_median_ms": 3.655063,
+          "mcp_samples_ms": [
+            8.837858,
+            6.698536,
+            5.585288,
+            5.89797,
+            5.485072
+          ],
+          "mcp_median_ms": 5.89797,
+          "grep_bytes": 62.0,
+          "mcp_bytes": 225.0,
+          "grep_tokens_est": 15.5,
+          "mcp_tokens_est": 56.25,
+          "mcp_vs_grep_savings_pct": -262.9032258064516,
+          "failures": []
+        },
+        {
+          "id": "required-function-callers",
+          "grep_correct": true,
+          "mcp_correct": true,
+          "grep_samples_ms": [
+            3.037547,
+            3.1377699999999997,
+            3.458598,
+            3.208202,
+            3.127104
+          ],
+          "grep_median_ms": 3.1377699999999997,
+          "mcp_samples_ms": [
+            4.922446,
+            4.737291,
+            4.878782,
+            4.909105,
+            5.393277
+          ],
+          "mcp_median_ms": 4.909105,
+          "grep_bytes": 205.0,
+          "mcp_bytes": 1962.0,
+          "grep_tokens_est": 51.25,
+          "mcp_tokens_est": 490.5,
+          "mcp_vs_grep_savings_pct": -857.0731707317073,
+          "failures": []
+        },
+        {
+          "id": "method-callees",
+          "grep_correct": true,
+          "mcp_correct": false,
+          "grep_samples_ms": [
+            3.323383,
+            3.257293,
+            3.365271,
+            3.3612300000000004,
+            3.1751650000000002
+          ],
+          "grep_median_ms": 3.323383,
+          "mcp_samples_ms": [],
+          "mcp_median_ms": null,
+          "grep_bytes": 116.0,
+          "mcp_bytes": null,
+          "grep_tokens_est": 29.0,
+          "mcp_tokens_est": null,
+          "mcp_vs_grep_savings_pct": null,
+          "failures": [
+            {
+              "trial": -1,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "kong/tools/queue.lua",
+                  "name": "delete_frontmost_entry"
+                }
+              ]
+            },
+            {
+              "trial": 0,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "kong/tools/queue.lua",
+                  "name": "delete_frontmost_entry"
+                }
+              ]
+            },
+            {
+              "trial": 1,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "kong/tools/queue.lua",
+                  "name": "delete_frontmost_entry"
+                }
+              ]
+            },
+            {
+              "trial": 2,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "kong/tools/queue.lua",
+                  "name": "delete_frontmost_entry"
+                }
+              ]
+            },
+            {
+              "trial": 3,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "kong/tools/queue.lua",
+                  "name": "delete_frontmost_entry"
+                }
+              ]
+            },
+            {
+              "trial": 4,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "kong/tools/queue.lua",
+                  "name": "delete_frontmost_entry"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "neovim": {
+      "commit": "37e2ee4b26875d3327f0e232ac91d86fefa9b70e",
+      "paths": [
+        "runtime/lua"
+      ],
+      "index": {
+        "seconds": 0.714547484,
+        "peak_process_rss_kib": 39452,
+        "database_bytes": 10936320,
+        "lua_tracked_files": 167,
+        "lua_indexed_files": 167,
+        "lua_missing_files": [],
+        "lua_files_without_nodes": [],
+        "lua_nodes": 3207,
+        "reported_warnings_and_errors": []
+      },
+      "index_trials": [
+        {
+          "seconds": 0.714547484,
+          "peak_process_rss_kib": 39452,
+          "database_bytes": 10936320,
+          "lua_tracked_files": 167,
+          "lua_indexed_files": 167,
+          "lua_missing_files": [],
+          "lua_files_without_nodes": [],
+          "lua_nodes": 3207,
+          "reported_warnings_and_errors": []
+        },
+        {
+          "seconds": 0.732242753,
+          "peak_process_rss_kib": 39476,
+          "database_bytes": 10936320,
+          "lua_tracked_files": 167,
+          "lua_indexed_files": 167,
+          "lua_missing_files": [],
+          "lua_files_without_nodes": [],
+          "lua_nodes": 3207,
+          "reported_warnings_and_errors": []
+        },
+        {
+          "seconds": 0.718270895,
+          "peak_process_rss_kib": 38916,
+          "database_bytes": 10936320,
+          "lua_tracked_files": 167,
+          "lua_indexed_files": 167,
+          "lua_missing_files": [],
+          "lua_files_without_nodes": [],
+          "lua_nodes": 3207,
+          "reported_warnings_and_errors": []
+        }
+      ],
+      "edge_sample": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 6,
+        "precision": 1.0,
+        "recall": 0.14285714285714285
+      },
+      "edge_checks": {
+        "local-function-from-metamethod": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            79
+          ]
+        },
+        "module-function-defined-later": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "recursion": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "string-method": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "inherited-constructor": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "inherited-constructor-is-not-recursion": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "method-on-self": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "method-not-other-class": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "same-name-through-require-alias": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "global-module-path": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "local-function-not-method-of-other-file": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [
+            "runtime/lua/vim/lsp/_folding_range.lua"
+          ],
+          "same_file_target_lines": []
+        }
+      },
+      "symbol_checks": {
+        "metamethod": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "method",
+              "qualified_name": "runtime/lua/vim/version.lua::Version::__lt",
+              "file": "runtime/lua/vim/version.lua",
+              "line": 149
+            }
+          ]
+        },
+        "colon-method": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "method",
+              "qualified_name": "runtime/lua/vim/version.lua::VersionRange::has",
+              "file": "runtime/lua/vim/version.lua",
+              "line": 273
+            }
+          ]
+        },
+        "table-function": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "function",
+              "qualified_name": "runtime/lua/vim/version.lua::M::_version",
+              "file": "runtime/lua/vim/version.lua",
+              "line": 172
+            }
+          ]
+        },
+        "empty-one-line-method": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "method",
+              "qualified_name": "runtime/lua/vim/lsp/_capability.lua::M::on_close",
+              "file": "runtime/lua/vim/lsp/_capability.lua",
+              "line": 122
+            }
+          ]
+        },
+        "function-in-doc-comment": {
+          "expected": false,
+          "observed": false,
+          "matches": []
+        }
+      },
+      "queries": [
+        {
+          "id": "module-function-definition",
+          "grep_correct": true,
+          "mcp_correct": true,
+          "grep_samples_ms": [
+            3.177781,
+            3.3053399999999997,
+            3.1995560000000003,
+            3.414481,
+            3.504806
+          ],
+          "grep_median_ms": 3.3053399999999997,
+          "mcp_samples_ms": [
+            5.299154000000001,
+            5.404793,
+            5.489192,
+            5.747277,
+            5.760033
+          ],
+          "mcp_median_ms": 5.489192,
+          "grep_bytes": 61.0,
+          "mcp_bytes": 101.0,
+          "grep_tokens_est": 15.25,
+          "mcp_tokens_est": 25.25,
+          "mcp_vs_grep_savings_pct": -65.57377049180329,
+          "failures": []
+        },
+        {
+          "id": "local-function-callers",
+          "grep_correct": true,
+          "mcp_correct": true,
+          "grep_samples_ms": [
+            3.218058,
+            3.389319,
+            3.40727,
+            3.3450189999999997,
+            3.203174
+          ],
+          "grep_median_ms": 3.3450189999999997,
+          "mcp_samples_ms": [
+            5.082762,
+            4.699445,
+            5.094264,
+            4.778911,
+            4.772648
+          ],
+          "mcp_median_ms": 4.778911,
+          "grep_bytes": 185.0,
+          "mcp_bytes": 1899.0,
+          "grep_tokens_est": 46.25,
+          "mcp_tokens_est": 474.75,
+          "mcp_vs_grep_savings_pct": -926.4864864864866,
+          "failures": []
+        },
+        {
+          "id": "same-name-callees",
+          "grep_correct": true,
+          "mcp_correct": false,
+          "grep_samples_ms": [
+            3.229721,
+            3.337733,
+            3.378724,
+            3.394129,
+            3.3704799999999997
+          ],
+          "grep_median_ms": 3.3704799999999997,
+          "mcp_samples_ms": [],
+          "mcp_median_ms": null,
+          "grep_bytes": 89.0,
+          "mcp_bytes": null,
+          "grep_tokens_est": 22.25,
+          "mcp_tokens_est": null,
+          "mcp_vs_grep_savings_pct": null,
+          "failures": [
+            {
+              "trial": -1,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "runtime/lua/vim/lsp/_capability.lua",
+                  "name": "enable"
+                }
+              ]
+            },
+            {
+              "trial": 0,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "runtime/lua/vim/lsp/_capability.lua",
+                  "name": "enable"
+                }
+              ]
+            },
+            {
+              "trial": 1,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "runtime/lua/vim/lsp/_capability.lua",
+                  "name": "enable"
+                }
+              ]
+            },
+            {
+              "trial": 2,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "runtime/lua/vim/lsp/_capability.lua",
+                  "name": "enable"
+                }
+              ]
+            },
+            {
+              "trial": 3,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "runtime/lua/vim/lsp/_capability.lua",
+                  "name": "enable"
+                }
+              ]
+            },
+            {
+              "trial": 4,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "runtime/lua/vim/lsp/_capability.lua",
+                  "name": "enable"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

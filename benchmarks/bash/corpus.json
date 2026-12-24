@@ -1,0 +1,306 @@
+{
+  "kubernetes": {
+    "url": "https://github.com/kubernetes/kubernetes.git",
+    "commit": "b63bb470f728d1215ebf2aa9c11c91ca3cdcd210",
+    "paths": [
+      "hack",
+      "cluster",
+      "test/cmd"
+    ],
+    "queries": [
+      {
+        "id": "namespaced-function-definition",
+        "tool": "tokensave_search",
+        "args": {"query": "kube::util::wait_for_url", "path_include": ["hack/lib/util.sh"], "limit": 10},
+        "grep": "^kube::util::wait_for_url\\(",
+        "grep_paths": ["hack/lib/util.sh"],
+        "grep_expected": ["util\\.sh:42:"],
+        "mcp_expected": ["^hack/lib/util\\.sh:42(?:-\\d+)?: kube::util::wait_for_url \\(function\\)"]
+      },
+      {
+        "id": "sourced-function-callers",
+        "tool": "tokensave_callers",
+        "args": {"symbol": "kube::util::host_platform", "limit": 50, "max_matches": 20},
+        "grep": "\\$\\(kube::util::host_platform\\)",
+        "grep_paths": ["hack/lib/util.sh"],
+        "grep_expected": ["util\\.sh:216:", "util\\.sh:243:"],
+        "mcp_subject": {"file": "hack/lib/util.sh"},
+        "mcp_records": [
+          {"file": "hack/lib/util.sh", "name": "kube::util::find-binary"},
+          {"file": "hack/lib/util.sh", "name": "kube::util::find-binary-for-platform"}
+        ]
+      },
+      {
+        "id": "same-name-callees",
+        "tool": "tokensave_callees",
+        "args": {"symbol": "runTests", "max_depth": 1, "limit": 60, "max_matches": 20},
+        "grep": "^  (cleanup|kube::etcd::start)$",
+        "grep_paths": ["hack/make-rules/test-integration.sh"],
+        "grep_expected": ["test-integration\\.sh:88:", "test-integration\\.sh:106:"],
+        "mcp_subject": {"file": "hack/make-rules/test-integration.sh"},
+        "mcp_records": [
+          {"file": "hack/lib/etcd.sh", "name": "kube::etcd::start"},
+          {"file": "hack/make-rules/test-integration.sh", "name": "cleanup"}
+        ],
+        "mcp_forbidden": [
+          {"file": "hack/local-up-cluster.sh", "name": "cleanup"}
+        ]
+      }
+    ],
+    "symbols": [
+      {"id": "function-keyword-without-parentheses", "name": "kube::util::sourced_variable", "kind": "function", "file": "hack/lib/util.sh", "line": 17, "expected": true},
+      {"id": "function-with-subshell-body", "name": "kube::log::run", "kind": "function", "file": "hack/lib/logging.sh", "line": 174, "expected": true},
+      {"id": "function-inside-function", "name": "cleanup", "kind": "function", "file": "cluster/gce/upgrade.sh", "line": 448, "expected": true},
+      {"id": "brace-on-next-line", "name": "cleanup", "kind": "function", "file": "hack/update-openapi-spec.sh", "line": 37, "expected": true},
+      {"id": "function-text-in-heredoc", "name": "main", "file": "hack/lib/golang.sh", "expected": false}
+    ],
+    "edges": [
+      {
+        "id": "function-in-other-sourced-file",
+        "source": ["hack/lib/util.sh", "kube::util::wait_for_url"],
+        "source_line": 42,
+        "target": ["hack/lib/logging.sh", "kube::log::status"],
+        "target_line": 159,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "function-in-same-file",
+        "source": ["hack/lib/util.sh", "kube::util::wait_for_url_with_bearer_token"],
+        "source_line": 67,
+        "target": ["hack/lib/util.sh", "kube::util::wait_for_url"],
+        "target_line": 42,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "command-substitution-in-string",
+        "source": ["hack/lib/util.sh", "kube::util::host_platform"],
+        "source_line": 199,
+        "target": ["hack/lib/util.sh", "kube::util::host_arch"],
+        "target_line": 158,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "command-substitution-in-heredoc-target",
+        "source": ["hack/lib/golang.sh", "kube::golang::create_coverage_dummy_test"],
+        "source_line": 719,
+        "target": ["hack/lib/golang.sh", "kube::golang::path_for_coverage_dummy_test"],
+        "target_line": 707,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "process-substitution-argument",
+        "source": ["hack/lib/util.sh", "kube::util::group-version-to-pkg-path"],
+        "source_line": 255,
+        "target": ["hack/lib/util.sh", "kube::util::read-array"],
+        "target_line": 839,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "same-name-own-file",
+        "source": ["hack/make-rules/test-integration.sh", "runTests"],
+        "source_line": 85,
+        "target": ["hack/make-rules/test-integration.sh", "cleanup"],
+        "target_line": 75,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "same-name-not-other-script",
+        "source": ["hack/make-rules/test-integration.sh", "runTests"],
+        "source_line": 85,
+        "target": ["hack/local-up-cluster.sh", "cleanup"],
+        "target_line": 477,
+        "kind": "calls",
+        "expected": false
+      },
+      {
+        "id": "function-keyword-same-name",
+        "source": ["cluster/log-dump/log-dump.sh", "main"],
+        "source_line": 681,
+        "target": ["cluster/log-dump/log-dump.sh", "setup"],
+        "target_line": 83,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "function-keyword-not-other-script",
+        "source": ["cluster/log-dump/log-dump.sh", "main"],
+        "source_line": 681,
+        "target": ["cluster/addons/addon-manager/kube-addons-test.sh", "setup"],
+        "target_line": 43,
+        "kind": "calls",
+        "expected": false
+      },
+      {
+        "id": "word-in-string",
+        "source": ["test/cmd/legacy-script.sh", "kubectl-with-retry"],
+        "source_line": 263,
+        "target": ["hack/jenkins/update-dockerized.sh", "retry"],
+        "target_line": 22,
+        "kind": "calls",
+        "expected": false
+      }
+    ]
+  },
+  "brew": {
+    "url": "https://github.com/Homebrew/brew.git",
+    "commit": "386b59f4a673057c7c34b4b6fa139b48d4720ef0",
+    "paths": [
+      "bin",
+      "Library/Homebrew"
+    ],
+    "queries": [
+      {
+        "id": "command-override-definition",
+        "tool": "tokensave_search",
+        "args": {"query": "git", "path_include": ["Library/Homebrew/cmd/update-reset.sh"], "limit": 10},
+        "grep": "^git\\(\\)",
+        "grep_paths": ["Library/Homebrew/cmd/update-reset.sh"],
+        "grep_expected": ["update-reset\\.sh:9:"],
+        "mcp_expected": ["^Library/Homebrew/cmd/update-reset\\.sh:9(?:-\\d+)?: git \\(function\\)"]
+      },
+      {
+        "id": "sourced-function-callers",
+        "tool": "tokensave_callers",
+        "args": {"symbol": "select_tool", "limit": 50, "max_matches": 20},
+        "grep": "^  select_tool ",
+        "grep_paths": ["Library/Homebrew/utils/git.sh", "Library/Homebrew/utils/curl.sh"],
+        "grep_expected": ["git\\.sh:26:", "curl\\.sh:76:"],
+        "mcp_subject": {"file": "Library/Homebrew/utils/tool.sh"},
+        "mcp_records": [
+          {"file": "Library/Homebrew/utils/git.sh", "name": "setup_git"},
+          {"file": "Library/Homebrew/utils/curl.sh", "name": "setup_curl"}
+        ]
+      },
+      {
+        "id": "command-override-callees",
+        "tool": "tokensave_callees",
+        "args": {"symbol": "homebrew-update-reset", "max_depth": 1, "limit": 60, "max_matches": 20},
+        "grep": "^    git -C ",
+        "grep_paths": ["Library/Homebrew/cmd/update-reset.sh"],
+        "grep_expected": ["update-reset\\.sh:76:"],
+        "mcp_subject": {"file": "Library/Homebrew/cmd/update-reset.sh"},
+        "mcp_records": [
+          {"file": "Library/Homebrew/cmd/update-reset.sh", "name": "git"},
+          {"file": "Library/Homebrew/utils.sh", "name": "ohai"}
+        ],
+        "mcp_forbidden": [
+          {"file": "Library/Homebrew/utils.sh", "name": "git"},
+          {"file": "Library/Homebrew/cmd/update.sh", "name": "git"}
+        ]
+      }
+    ],
+    "symbols": [
+      {"id": "function-that-hides-git", "name": "git", "kind": "function", "file": "Library/Homebrew/utils.sh", "line": 142, "expected": true},
+      {"id": "second-function-that-hides-git", "name": "git", "kind": "function", "file": "Library/Homebrew/cmd/update.sh", "line": 76, "expected": true},
+      {"id": "function-with-subshell-body", "name": "homebrew-login", "kind": "function", "file": "Library/Homebrew/utils/macos_user.sh", "line": 5, "expected": true},
+      {"id": "leading-underscore", "name": "_create_lock", "kind": "function", "file": "Library/Homebrew/utils/lock.sh", "line": 50, "expected": true}
+    ],
+    "edges": [
+      {
+        "id": "function-in-other-sourced-file",
+        "source": ["Library/Homebrew/utils/git.sh", "setup_git"],
+        "source_line": 13,
+        "target": ["Library/Homebrew/utils/tool.sh", "select_tool"],
+        "target_line": 29,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "command-name-as-argument",
+        "source": ["Library/Homebrew/utils/git.sh", "setup_git"],
+        "source_line": 13,
+        "target": ["Library/Homebrew/utils.sh", "git"],
+        "target_line": 142,
+        "kind": "calls",
+        "expected": false
+      },
+      {
+        "id": "function-hides-command",
+        "source": ["Library/Homebrew/cmd/update-reset.sh", "homebrew-update-reset"],
+        "source_line": 27,
+        "target": ["Library/Homebrew/cmd/update-reset.sh", "git"],
+        "target_line": 9,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "function-hides-command-not-sourced-one",
+        "source": ["Library/Homebrew/cmd/update-reset.sh", "homebrew-update-reset"],
+        "source_line": 27,
+        "target": ["Library/Homebrew/utils.sh", "git"],
+        "target_line": 142,
+        "kind": "calls",
+        "expected": false
+      },
+      {
+        "id": "function-hides-command-not-other-script",
+        "source": ["Library/Homebrew/cmd/update-reset.sh", "homebrew-update-reset"],
+        "source_line": 27,
+        "target": ["Library/Homebrew/cmd/update.sh", "git"],
+        "target_line": 76,
+        "kind": "calls",
+        "expected": false
+      },
+      {
+        "id": "realpath-of-own-file",
+        "source": ["Library/Homebrew/shims/utils.sh", "safe_exec"],
+        "source_line": 59,
+        "target": ["Library/Homebrew/shims/utils.sh", "realpath"],
+        "target_line": 23,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "realpath-not-other-script",
+        "source": ["Library/Homebrew/shims/utils.sh", "safe_exec"],
+        "source_line": 59,
+        "target": ["Library/Homebrew/brew.sh", "realpath"],
+        "target_line": 10,
+        "kind": "calls",
+        "expected": false
+      },
+      {
+        "id": "call-after-variable-assignments",
+        "source": ["Library/Homebrew/utils/tool.sh", "install_tool"],
+        "source_line": 6,
+        "target": ["Library/Homebrew/utils.sh", "brew"],
+        "target_line": 130,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "word-in-heredoc",
+        "source": ["Library/Homebrew/utils/lock.sh", "lock"],
+        "source_line": 7,
+        "target": ["Library/Homebrew/utils.sh", "brew"],
+        "target_line": 130,
+        "kind": "calls",
+        "expected": false
+      },
+      {
+        "id": "call-after-or",
+        "source": ["Library/Homebrew/utils.sh", "safe_cd"],
+        "source_line": 125,
+        "target": ["Library/Homebrew/utils.sh", "odie"],
+        "target_line": 119,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "negated-call",
+        "source": ["Library/Homebrew/utils/lock.sh", "lock"],
+        "source_line": 7,
+        "target": ["Library/Homebrew/utils/lock.sh", "_create_lock"],
+        "target_line": 50,
+        "kind": "calls",
+        "expected": true
+      }
+    ]
+  }
+}

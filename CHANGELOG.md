@@ -138,6 +138,11 @@ No benchmark release has been tagged yet. The changes below are on `main`.
   of the last scheduled run that passed or was accepted. Both run in turn on the same machine, and a
   slowdown counts only if all three rounds show it. Reports go to the `benchmark-history` branch with
   a trend file for the website, and regressions and failed runs open or update an issue (Refs #13).
+- **Query plans for removing stale edges.** [`edge-invalidation`](benchmarks/edge-invalidation/README.md)
+  moves the harness from the reviews in Core to this repository and adds Core's current statement and
+  indexes. With the current indexes, Core's statement takes 19 to 396 ms on all four
+  graphs, which have reduced tables without Core's triggers. With the
+  earlier ones, two graphs take more than 7 seconds (Refs #18).
 - **Guide for checking a change.** [`VALIDATING-CHANGES.md`](docs/VALIDATING-CHANGES.md) lists which benchmark
   fits which change and how to compare two commits, with an example each from Core, MCP and the CLI (Refs #47).
 - **Time split of agent trials.** `agent trajectories` shows how long each trial waited for the model,
@@ -164,6 +169,23 @@ No benchmark release has been tagged yet. The changes below are on `main`.
   and the rules followed separately, without TokenSave.
   [`INSTRUCTIONS.md`](benchmarks/agent-pilot/INSTRUCTIONS.md) describes the method. There are no
   results yet (Refs #26).
+- **Bash corpus.** `tokensave-bench corpus` accepts `--language bash` and checks sourced files,
+  functions that hide commands, and names in strings and heredocs on Kubernetes and Homebrew. The
+  first run, with 8.0.0-rc.8, finds all links correct but does not index a function inside another
+  function. CI checks Kubernetes on every pull request (Refs #8).
+- **Lua corpus.** `tokensave-bench corpus` accepts `--language lua` and checks module tables, methods
+  with `:`, metatables and `require` on Kong and Neovim. The first run, with 8.0.0-rc.8, shows that
+  `self:name()` is not linked and that functions assigned to a field or inside a `do` block are not
+  indexed. CI checks Kong on every pull request (Refs #8).
+- **Scala corpus.** `tokensave-bench corpus` accepts `--language scala` and checks companion objects,
+  traits, overloads, implicit conversions, extension methods and Scala 3 syntax on Spark and the
+  Scala 3 compiler. The first run, with 8.0.0-rc.8, shows that a call that is the whole body of a
+  method is not linked, overloads are mixed up and a `given` is not indexed. CI checks Spark on every
+  pull request (Refs #8).
+- **Dart corpus.** `tokensave-bench corpus` accepts `--language dart` and checks mixins, extensions,
+  named and factory constructors and part files on Flutter and the Dart SDK. The first run, with
+  8.0.0-rc.8, shows that `with`, `implements` and calls to named constructors give no link and that
+  extension types are not indexed. CI checks the Dart SDK on every pull request (Refs #8).
 - **PHP corpus.** `tokensave-bench corpus` accepts `--language php`. It checks traits, aliases,
   static calls and namespaces on Laravel and Symfony. The first run, with 8.0.0-rc.8, shows that
   calls to PHP methods and `implements` are not recorded at all. CI checks both repositories on
