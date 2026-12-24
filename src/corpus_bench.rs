@@ -44,6 +44,7 @@ enum Language {
     Php,
     Ruby,
     Kotlin,
+    Swift,
 }
 
 impl Language {
@@ -62,6 +63,7 @@ impl Language {
             Self::Php => "php",
             Self::Ruby => "ruby",
             Self::Kotlin => "kotlin",
+            Self::Swift => "swift",
         }
     }
 
@@ -80,6 +82,7 @@ impl Language {
             Self::Php => include_bytes!("../benchmarks/php/corpus.json"),
             Self::Ruby => include_bytes!("../benchmarks/ruby/corpus.json"),
             Self::Kotlin => include_bytes!("../benchmarks/kotlin/corpus.json"),
+            Self::Swift => include_bytes!("../benchmarks/swift/corpus.json"),
         }
     }
 
@@ -98,6 +101,7 @@ impl Language {
             Self::Php => &["*.php"],
             Self::Ruby => &["*.rb"],
             Self::Kotlin => &["*.kt", "*.kts"],
+            Self::Swift => &["*.swift"],
         }
     }
 

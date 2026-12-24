@@ -1,0 +1,310 @@
+{
+  "swift-nio": {
+    "url": "https://github.com/apple/swift-nio.git",
+    "commit": "e2f141b57716e2d6204cbd2348754b39ae156a85",
+    "paths": [
+      "Sources"
+    ],
+    "queries": [
+      {
+        "id": "extension-method-definition",
+        "tool": "tokensave_search",
+        "args": {"query": "writePlainHexEncodedBytes", "path_include": ["Sources/NIOCore/ByteBuffer-aux.swift"], "limit": 10},
+        "grep": "func writePlainHexEncodedBytes\\(",
+        "grep_paths": ["Sources/NIOCore/ByteBuffer-aux.swift"],
+        "grep_expected": ["ByteBuffer-aux\\.swift:155:"],
+        "mcp_expected": ["^Sources/NIOCore/ByteBuffer-aux\\.swift:15[3-5](?:-\\d+)?: writePlainHexEncodedBytes \\(method\\)"]
+      },
+      {
+        "id": "overloaded-method-callers",
+        "tool": "tokensave_callers",
+        "args": {"symbol": "setNullTerminatedString", "limit": 60, "max_matches": 20},
+        "grep": "self\\.setNullTerminatedString\\(",
+        "grep_paths": ["Sources/NIOCore/ByteBuffer-aux.swift"],
+        "grep_expected": ["ByteBuffer-aux\\.swift:192:"],
+        "mcp_subject": {"file": "Sources/NIOCore/ByteBuffer-aux.swift"},
+        "mcp_records": [{"file": "Sources/NIOCore/ByteBuffer-aux.swift", "name": "writeNullTerminatedString"}]
+      },
+      {
+        "id": "protocol-implementations",
+        "tool": "tokensave_type_hierarchy",
+        "args": {"symbol": "ChannelInboundHandler", "max_depth": 1, "limit": 50},
+        "grep": "^public final class NIOWebSocketFrameAggregator: ChannelInboundHandler",
+        "grep_paths": ["Sources/NIOWebSocket/NIOWebSocketFrameAggregator.swift"],
+        "grep_expected": ["NIOWebSocketFrameAggregator\\.swift:22:"],
+        "mcp_expected": ["implements NIOWebSocketFrameAggregator \\(class\\) -- Sources/NIOWebSocket/NIOWebSocketFrameAggregator\\.swift:22\\b"]
+      }
+    ],
+    "symbols": [
+      {"id": "protocol", "name": "ChannelInboundHandler", "file": "Sources/NIOCore/TypeAssistedChannelHandler.swift", "line": 43, "expected": true},
+      {"id": "method-in-extension", "name": "writeString", "file": "Sources/NIOCore/ByteBuffer-aux.swift", "line": 178, "expected": true},
+      {"id": "method-in-extension-from-other-target", "name": "writeString", "file": "Sources/NIOFoundationEssentialsCompat/ByteBuffer-foundation.swift", "line": 205, "expected": true},
+      {"id": "enum-case", "name": "output", "file": "Sources/NIOCore/ChannelInvoker.swift", "line": 294, "expected": true},
+      {"id": "private-method", "name": "add0", "file": "Sources/NIOCore/ChannelPipeline.swift", "line": 430, "expected": true}
+    ],
+    "edges": [
+      {
+        "id": "overload-by-argument-label",
+        "source": ["Sources/NIOCore/ByteBuffer-aux.swift", "writeString"],
+        "source_line": 178,
+        "target": ["Sources/NIOCore/ByteBuffer-aux.swift", "setString"],
+        "target_line": 218,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "overload-by-argument-label-not-other-target",
+        "source": ["Sources/NIOCore/ByteBuffer-aux.swift", "writeString"],
+        "source_line": 178,
+        "target": ["Sources/NIOFoundationEssentialsCompat/ByteBuffer-foundation.swift", "setString"],
+        "target_line": 219,
+        "kind": "calls",
+        "expected": false
+      },
+      {
+        "id": "overload-by-argument-label-in-other-target",
+        "source": ["Sources/NIOFoundationEssentialsCompat/ByteBuffer-foundation.swift", "writeString"],
+        "source_line": 205,
+        "target": ["Sources/NIOFoundationEssentialsCompat/ByteBuffer-foundation.swift", "setString"],
+        "target_line": 219,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "method-in-extension-of-same-type",
+        "source": ["Sources/NIOCore/ByteBuffer-aux.swift", "writePlainHexEncodedBytes"],
+        "source_line": 155,
+        "target": ["Sources/NIOCore/ByteBuffer-int.swift", "writeInteger"],
+        "target_line": 85,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "method-in-extension-not-other-type",
+        "source": ["Sources/NIOCore/ByteBuffer-aux.swift", "writePlainHexEncodedBytes"],
+        "source_line": 155,
+        "target": ["Sources/NIOCore/ByteBuffer-quicBinaryEncodingStrategy.swift", "writeInteger"],
+        "target_line": 148,
+        "kind": "calls",
+        "expected": false
+      },
+      {
+        "id": "overload-with-other-label",
+        "source": ["Sources/NIOCore/NIOScheduledCallback.swift", "scheduleCallback"],
+        "source_line": 151,
+        "target": ["Sources/NIOCore/NIOScheduledCallback.swift", "scheduleCallback"],
+        "target_line": 140,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "overload-with-other-label-is-not-recursion",
+        "source": ["Sources/NIOCore/NIOScheduledCallback.swift", "scheduleCallback"],
+        "source_line": 151,
+        "target": ["Sources/NIOCore/NIOScheduledCallback.swift", "scheduleCallback"],
+        "target_line": 151,
+        "kind": "calls",
+        "expected": false
+      },
+      {
+        "id": "same-target",
+        "source": ["Sources/NIOFS/Internal/ParallelRemoval.swift", "discoverAndRemoveItemsInTree"],
+        "source_line": 22,
+        "target": ["Sources/NIOFS/FileSystem.swift", "removeOneItem"],
+        "target_line": 1744,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "same-target-not-copy-in-other-target",
+        "source": ["Sources/NIOFS/Internal/ParallelRemoval.swift", "discoverAndRemoveItemsInTree"],
+        "source_line": 22,
+        "target": ["Sources/_NIOFileSystem/FileSystem.swift", "removeOneItem"],
+        "target_line": 1738,
+        "kind": "calls",
+        "expected": false
+      },
+      {
+        "id": "protocol-in-other-target",
+        "source": ["Sources/NIOWebSocket/NIOWebSocketFrameAggregator.swift", "NIOWebSocketFrameAggregator"],
+        "source_line": 22,
+        "target": ["Sources/NIOCore/TypeAssistedChannelHandler.swift", "ChannelInboundHandler"],
+        "target_line": 43,
+        "kind": "implements",
+        "expected": true
+      },
+      {
+        "id": "protocol-inheritance",
+        "source": ["Sources/NIOCore/TypeAssistedChannelHandler.swift", "ChannelInboundHandler"],
+        "source_line": 43,
+        "target": ["Sources/NIOCore/ChannelHandler.swift", "_ChannelInboundHandler"],
+        "target_line": 138,
+        "kind": "extends",
+        "expected": true
+      },
+      {
+        "id": "generic-superclass",
+        "source": ["Sources/NIOPosix/SocketChannel.swift", "DatagramChannel"],
+        "source_line": 492,
+        "target": ["Sources/NIOPosix/BaseSocketChannel.swift", "BaseSocketChannel"],
+        "target_line": 296,
+        "kind": "extends",
+        "expected": true
+      }
+    ]
+  },
+  "swiftpm": {
+    "url": "https://github.com/swiftlang/swift-package-manager.git",
+    "commit": "e9609fef9f394d0cf0dfa1093f783ce4690bd04e",
+    "paths": [
+      "Sources"
+    ],
+    "queries": [
+      {
+        "id": "method-definition",
+        "tool": "tokensave_search",
+        "args": {"query": "makeDiagnosticsEmitter", "path_include": ["Sources/Basics/Observability.swift"], "limit": 10},
+        "grep": "func makeDiagnosticsEmitter\\(metadata: ",
+        "grep_paths": ["Sources/Basics/Observability.swift"],
+        "grep_expected": ["Observability\\.swift:136:"],
+        "mcp_expected": ["^Sources/Basics/Observability\\.swift:136(?:-\\d+)?: makeDiagnosticsEmitter \\(method\\)"]
+      },
+      {
+        "id": "static-method-callers",
+        "tool": "tokensave_callers",
+        "args": {"symbol": "mergeLeft", "limit": 60, "max_matches": 20},
+        "grep": "let mergedMetadata = ObservabilityMetadata\\.mergeLeft\\(self\\.metadata, metadata\\)",
+        "grep_paths": ["Sources/Basics/Observability.swift"],
+        "grep_expected": ["Observability\\.swift:121:"],
+        "mcp_subject": {"file": "Sources/Basics/Observability.swift"},
+        "mcp_records": [{"file": "Sources/Basics/Observability.swift", "name": "makeChildScope"}]
+      },
+      {
+        "id": "protocol-implementations",
+        "tool": "tokensave_type_hierarchy",
+        "args": {"symbol": "BuildSystem", "max_depth": 1, "limit": 50},
+        "grep": "^public final class BuildOperation: ",
+        "grep_paths": ["Sources/Build/BuildOperation.swift"],
+        "grep_expected": ["BuildOperation\\.swift:133:"],
+        "mcp_expected": ["implements BuildOperation \\(class\\) -- Sources/Build/BuildOperation\\.swift:133\\b"]
+      }
+    ],
+    "symbols": [
+      {"id": "protocol", "name": "DiagnosticsEmitterProtocol", "file": "Sources/Basics/Observability.swift", "line": 213, "expected": true},
+      {"id": "overload-in-protocol-extension", "name": "emit", "file": "Sources/Basics/Observability.swift", "line": 245, "expected": true},
+      {"id": "struct", "name": "DiagnosticsEmitter", "file": "Sources/Basics/Observability.swift", "line": 354, "expected": true},
+      {"id": "nested-enum", "name": "Severity", "file": "Sources/Runtimes/PackagePlugin/Diagnostics.swift", "line": 21, "expected": true},
+      {"id": "method-in-conformance-extension", "name": "resolveRevision", "file": "Sources/_InternalTestSupport/InMemoryGitRepository.swift", "line": 328, "expected": true}
+    ],
+    "edges": [
+      {
+        "id": "overload-by-argument-type",
+        "source": ["Sources/Basics/Observability.swift", "emit"],
+        "source_line": 233,
+        "target": ["Sources/Basics/Observability.swift", "emit"],
+        "target_line": 228,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "overload-by-argument-type-is-not-recursion",
+        "source": ["Sources/Basics/Observability.swift", "emit"],
+        "source_line": 233,
+        "target": ["Sources/Basics/Observability.swift", "emit"],
+        "target_line": 233,
+        "kind": "calls",
+        "expected": false
+      },
+      {
+        "id": "overload-by-argument-label",
+        "source": ["Sources/Basics/Observability.swift", "emit"],
+        "source_line": 245,
+        "target": ["Sources/Basics/Observability.swift", "emit"],
+        "target_line": 224,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "overload-by-argument-label-not-other",
+        "source": ["Sources/Basics/Observability.swift", "emit"],
+        "source_line": 245,
+        "target": ["Sources/Basics/Observability.swift", "emit"],
+        "target_line": 228,
+        "kind": "calls",
+        "expected": false
+      },
+      {
+        "id": "method-on-typed-property",
+        "source": ["Sources/Basics/Observability.swift", "emit"],
+        "source_line": 363,
+        "target": ["Sources/Basics/Observability.swift", "emit"],
+        "target_line": 165,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "method-on-typed-property-is-not-recursion",
+        "source": ["Sources/Basics/Observability.swift", "emit"],
+        "source_line": 363,
+        "target": ["Sources/Basics/Observability.swift", "emit"],
+        "target_line": 363,
+        "kind": "calls",
+        "expected": false
+      },
+      {
+        "id": "overload-from-other-target",
+        "source": ["Sources/PackageLoading/PkgConfig.swift", "locatePCFile"],
+        "source_line": 519,
+        "target": ["Sources/Basics/Observability.swift", "emit"],
+        "target_line": 245,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "overload-not-from-unrelated-target",
+        "source": ["Sources/PackageLoading/PkgConfig.swift", "locatePCFile"],
+        "source_line": 519,
+        "target": ["Sources/Runtimes/PackagePlugin/Diagnostics.swift", "emit"],
+        "target_line": 31,
+        "kind": "calls",
+        "expected": false
+      },
+      {
+        "id": "protocol-in-other-target-with-module-name",
+        "source": ["Sources/Build/BuildOperation.swift", "BuildOperation"],
+        "source_line": 133,
+        "target": ["Sources/SPMBuildCore/BuildSystem/BuildSystem.swift", "BuildSystem"],
+        "target_line": 79,
+        "kind": "implements",
+        "expected": true
+      },
+      {
+        "id": "protocol-by-extension",
+        "source": ["Sources/_InternalTestSupport/InMemoryGitRepository.swift", "InMemoryGitRepository"],
+        "source_line": 327,
+        "target": ["Sources/SourceControl/Repository.swift", "Repository"],
+        "target_line": 167,
+        "kind": "implements",
+        "expected": true
+      },
+      {
+        "id": "protocol-inheritance",
+        "source": ["Sources/PackageGraph/PackageContainer.swift", "CustomPackageContainer"],
+        "source_line": 132,
+        "target": ["Sources/PackageGraph/PackageContainer.swift", "PackageContainer"],
+        "target_line": 39,
+        "kind": "extends",
+        "expected": true
+      },
+      {
+        "id": "protocol-in-same-file",
+        "source": ["Sources/PackageLoading/ManifestLoader.swift", "ManifestLoader"],
+        "source_line": 264,
+        "target": ["Sources/PackageLoading/ManifestLoader.swift", "ManifestLoaderProtocol"],
+        "target_line": 101,
+        "kind": "implements",
+        "expected": true
+      }
+    ]
+  }
+}

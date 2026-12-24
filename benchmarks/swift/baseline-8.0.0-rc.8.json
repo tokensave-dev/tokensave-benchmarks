@@ -1,0 +1,31 @@
+{
+  "binary": "tokensave 8.0.0-rc.8",
+  "binary_sha256": "332de0b0c3114fd54bdcadef960e2486693f9b3e1fab6c5e1995f594f5e75cc8",
+  "corpus_sha256": "eb2e5525eee43d5267ae0f20938c8d9b71114b21979bc0d5bc25edd1dd4d7dd7",
+  "known_misses": {
+    "swift-nio": {
+      "edges": [
+        "method-in-extension-of-same-type",
+        "same-target"
+      ],
+      "target_endpoints": [
+        "same-target",
+        "same-target-not-copy-in-other-target"
+      ]
+    },
+    "swiftpm": {
+      "edges": [
+        "overload-by-argument-type",
+        "overload-by-argument-type-is-not-recursion",
+        "overload-from-other-target",
+        "protocol-in-other-target-with-module-name"
+      ],
+      "source_endpoints": [
+        "protocol-in-other-target-with-module-name"
+      ],
+      "queries": [
+        "protocol-implementations"
+      ]
+    }
+  }
+}

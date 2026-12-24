@@ -172,6 +172,10 @@ No benchmark release has been tagged yet. The changes below are on `main`.
   functions, companion objects, import aliases and overloads on kotlinx.coroutines and the Kotlin
   repository. The first run, with 8.0.0-rc.8, shows that import aliases are ignored, which can link a
   call to the wrong function. CI checks kotlinx.coroutines on every pull request (Refs #8).
+- **Swift corpus.** `tokensave-bench corpus` accepts `--language swift`. It checks protocols,
+  extensions, overloads by label and targets with copied code on SwiftNIO and SwiftPM. The first
+  run, with 8.0.0-rc.8, shows that two valid statements make the index lose code, such as the class
+  `BuildOperation`. CI checks both repositories on every pull request (Refs #8).
 - **PHP corpus.** `tokensave-bench corpus` accepts `--language php`. It checks traits, aliases,
   static calls and namespaces on Laravel and Symfony. The first run, with 8.0.0-rc.8, shows that
   calls to PHP methods and `implements` are not recorded at all. CI checks both repositories on
