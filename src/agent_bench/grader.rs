@@ -10,7 +10,8 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use tempfile::TempDir;
 
-use super::task::{CargoTests, TestWriting};
+use super::sandbox::{Confinement, Sandbox};
+use super::task::{CargoTests, Check, TestWriting};
 use super::{checkout, git_args, isolated, IsolatedEnv, PilotResult};
 
 const FILE: &str = "build.rs";
@@ -232,6 +233,7 @@ pub(super) async fn grade(
     env: &IsolatedEnv,
     revision: &str,
     rustc: &Path,
+    confinement: Confinement,
 ) -> PilotResult<&'static str> {
     let (tracked, untracked) = changes(cwd, env, revision)?;
     if tracked
@@ -253,6 +255,8 @@ pub(super) async fn grade(
 
     let scratch = TempDir::with_prefix("tokensave-agent-grader-")?;
     let grader_env = IsolatedEnv::new("balanced")?;
+    // The patch and its tests run as code, so they get no more than the agent.
+    let sandbox = Sandbox::new(confinement, &grader_env, scratch.path()).rust_toolchain();
     let mut candidate = fs::File::create(scratch.path().join("candidate.rs"))?;
     std::io::copy(&mut fs::File::open(source)?, &mut candidate)?;
     candidate.write_all(b"\n")?;
@@ -266,17 +270,15 @@ pub(super) async fn grade(
         .args(["--edition=2021", "--test", "candidate.rs", "-o"])
         .arg(&exe)
         .env("CARGO_MANIFEST_DIR", scratch.path());
-    if !passes(compile).await? {
+    if !passes(&sandbox, compile).await? {
         return Ok("grader_compile_failed");
     }
     let mut test = isolated(&exe, &grader_env, scratch.path());
     test.args([OsStr::new("held_out::"), OsStr::new("--test-threads=1")]);
     test.stdout(Stdio::piped()).stderr(Stdio::null());
-    let mut test = tokio::process::Command::from(test);
-    test.kill_on_drop(true);
-    let result = tokio::time::timeout(Duration::from_secs(60), test.output()).await;
+    let result = sandbox.output(test, TEST_LIMIT).await;
     Ok(
-        if matches!(result, Ok(Ok(output)) if output.status.success()
+        if matches!(result, Ok(Some(output)) if output.status.success()
         && String::from_utf8_lossy(&output.stdout).contains("4 passed; 0 failed"))
         {
             "pass"
@@ -286,6 +288,54 @@ pub(super) async fn grade(
     )
 }
 
+/// Text that only the evaluation of a task may hold: the names of its held-out
+/// tests, or its expected answers.
+pub(super) fn evidence(check: &Check) -> Vec<String> {
+    let tests = match check {
+        Check::Patch => CHECKS,
+        Check::CargoTests(tests) => tests.held_out,
+        Check::TestWriting(spec) => spec.reference,
+        Check::Answer(expected) => {
+            return expected.iter().map(|entry| (*entry).to_owned()).collect()
+        }
+        // The agent is told where the material for these tasks is.
+        Check::Instructions(_) => return Vec::new(),
+    };
+    let mut names = Vec::new();
+    let mut is_test = false;
+    for line in tests.lines().map(str::trim) {
+        if line.starts_with("#[") {
+            is_test |= line.contains("test]") || line.contains("::test(");
+        }
+        let Some((_, rest)) = line.split_once("fn ") else {
+            continue;
+        };
+        if let Some((name, _)) = rest.split_once('(').filter(|_| is_test) {
+            names.push(format!("fn {name}("));
+        }
+        is_test = false;
+    }
+    names
+}
+
+/// Checks that the sandboxed compiler works, so that a missing toolchain never
+/// counts as a failed patch.
+pub(super) async fn check_rustc(rustc: &Path, confinement: Confinement) -> PilotResult<()> {
+    let scratch = TempDir::with_prefix("tokensave-agent-grader-")?;
+    let env = IsolatedEnv::new("balanced")?;
+    let sandbox = Sandbox::new(confinement, &env, scratch.path()).rust_toolchain();
+    fs::write(scratch.path().join("empty.rs"), "fn main() {}\n")?;
+    let mut compile = isolated(rustc, &env, scratch.path());
+    compile.arg("empty.rs");
+    if passes(&sandbox, compile).await? {
+        Ok(())
+    } else {
+        Err("rustc does not work in the grader's sandbox. Use a toolchain from rustup".into())
+    }
+}
+
+/// Longest run of the tests of a single file, and of its build.
+pub(super) const TEST_LIMIT: Duration = Duration::from_secs(60);
 const GRADE_LIMIT: Duration = Duration::from_secs(600);
 /// The first build also compiles every dependency.
 const BUILD_LIMIT: Duration = Duration::from_secs(3600);
@@ -376,15 +426,22 @@ struct CargoCheckout {
     env: IsolatedEnv,
     repo: TempDir,
     target: TempDir,
+    confinement: Confinement,
 }
 
 impl CargoCheckout {
-    fn new(cargo: &Path, source: &Path, revision: &str) -> PilotResult<Self> {
+    fn new(
+        cargo: &Path,
+        source: &Path,
+        revision: &str,
+        confinement: Confinement,
+    ) -> PilotResult<Self> {
         let grader = Self {
             cargo: cargo.to_owned(),
             env: IsolatedEnv::new("balanced")?,
             repo: TempDir::with_prefix("tokensave-agent-grader-")?,
             target: TempDir::with_prefix("tokensave-agent-target-")?,
+            confinement,
         };
         checkout(
             &grader.env,
@@ -399,12 +456,13 @@ impl CargoCheckout {
         self.repo.path()
     }
 
-    /// Restores `HEAD` and removes files that the previous trial added. Unlike
+    /// Restores `HEAD` and removes files that the previous trial added, also
+    /// those that the repository ignores. Unlike
     /// a checkout of each editable directory, this works when a directory has
     /// no tracked files.
     fn reset(&self) -> PilotResult<()> {
         git_args(&self.env, self.path(), &["reset", "-q", "--hard", "HEAD"])?;
-        git_args(&self.env, self.path(), &["clean", "-fdq"])?;
+        git_args(&self.env, self.path(), &["clean", "-ffdxq"])?;
         Ok(())
     }
 
@@ -443,7 +501,9 @@ impl CargoCheckout {
         args: &[&str],
         limit: Duration,
     ) -> PilotResult<CargoOutcome> {
-        let mut command = isolated(&self.cargo, &self.env, self.path());
+        // A new home for each call, so that code of one trial leaves nothing there.
+        let env = IsolatedEnv::new("balanced")?;
+        let mut command = isolated(&self.cargo, &env, self.path());
         command
             .args(["test", "--locked"])
             .args(cargo_args)
@@ -462,12 +522,19 @@ impl CargoCheckout {
         if let Some(cargo_home) = cargo_home {
             command.env("CARGO_HOME", cargo_home);
         }
-        let mut command = tokio::process::Command::from(command);
-        command.kill_on_drop(true);
-        let Ok(output) = tokio::time::timeout(limit, command.output()).await else {
+        // Only the first build, of the pinned revision, downloads crates. Every
+        // later call can run code from an agent.
+        let confinement = if args.contains(&"--offline") {
+            self.confinement
+        } else {
+            Confinement::Off
+        };
+        let sandbox = Sandbox::new(confinement, &env, self.path())
+            .write(self.target.path())
+            .rust_toolchain();
+        let Some(output) = sandbox.output(command, limit).await? else {
             return Ok(CargoOutcome::TimedOut);
         };
-        let output = output?;
         if args.contains(&"--no-run") && !output.status.success() {
             return Ok(CargoOutcome::BuildFailed);
         }
@@ -500,10 +567,11 @@ impl CargoGrader {
         cargo: &Path,
         source: &Path,
         revision: &str,
+        confinement: Confinement,
     ) -> PilotResult<Self> {
         let mut grader = Self {
             tests,
-            checkout: CargoCheckout::new(cargo, source, revision)?,
+            checkout: CargoCheckout::new(cargo, source, revision, confinement)?,
             lib_baseline: BTreeSet::new(),
         };
         let repo = grader.checkout.path();
@@ -729,6 +797,11 @@ impl CargoGrader {
         )
     }
 
+    /// The held-out test file in the grader's checkout.
+    pub(super) fn held_out_file(&self) -> PathBuf {
+        self.checkout.path().join(self.held_out_path())
+    }
+
     /// The held-out test file, relative to the repository root.
     fn held_out_path(&self) -> String {
         format!("{}{HELD_OUT}.rs", tests_dir(self.tests.crate_dir))
@@ -788,8 +861,9 @@ impl TestGrader {
         cargo: &Path,
         source: &Path,
         revision: &str,
+        confinement: Confinement,
     ) -> PilotResult<Self> {
-        let checkout = CargoCheckout::new(cargo, source, revision)?;
+        let checkout = CargoCheckout::new(cargo, source, revision, confinement)?;
         let bug = checkout.target.path().join("tokensave-agent-bug.patch");
         fs::write(&bug, spec.bug)?;
         let grader = Self {
@@ -845,6 +919,11 @@ impl TestGrader {
             return Ok((super::HARNESS_ERROR, score));
         }
         Ok((outcome, score))
+    }
+
+    /// The patch that reveals the fix.
+    pub(super) fn held_out_file(&self) -> PathBuf {
+        self.bug.clone()
     }
 
     fn write_reference(&self) -> PilotResult<()> {
@@ -1069,20 +1148,14 @@ fn new_tests(
     })
 }
 
-pub(super) async fn passes(mut command: std::process::Command) -> PilotResult<bool> {
+/// Whether a command in the sandbox succeeds within the time limit.
+pub(super) async fn passes(
+    sandbox: &Sandbox,
+    mut command: std::process::Command,
+) -> PilotResult<bool> {
     command.stdout(Stdio::null()).stderr(Stdio::null());
-    let mut child = tokio::process::Command::from(command)
-        .kill_on_drop(true)
-        .spawn()?;
-    Ok(
-        match tokio::time::timeout(Duration::from_secs(60), child.wait()).await {
-            Ok(status) => status?.success(),
-            Err(_) => {
-                let _ = child.kill().await;
-                false
-            }
-        },
-    )
+    let output = sandbox.output(command, TEST_LIMIT).await?;
+    Ok(output.is_some_and(|output| output.status.success()))
 }
 
 #[cfg(test)]
@@ -1335,9 +1408,15 @@ mod tests {
             passes_before: 2,
             passes_after: 3,
         }));
-        let grader = CargoGrader::prepare(tests, Path::new("cargo"), root, &revision)
-            .await
-            .unwrap();
+        let grader = CargoGrader::prepare(
+            tests,
+            Path::new("cargo"),
+            root,
+            &revision,
+            Confinement::for_tests(),
+        )
+        .await
+        .unwrap();
         let trial = || {
             let trial = TempDir::new().unwrap();
             super::super::checkout(&env, trial.path(), root.as_os_str(), &revision).unwrap();
@@ -1497,9 +1576,15 @@ mod tests {
             passes_before: 0,
             passes_after: 1,
         }));
-        let grader = CargoGrader::prepare(tests, Path::new("cargo"), root, &revision)
-            .await
-            .unwrap();
+        let grader = CargoGrader::prepare(
+            tests,
+            Path::new("cargo"),
+            root,
+            &revision,
+            Confinement::for_tests(),
+        )
+        .await
+        .unwrap();
         let grade = |code: String| {
             let grader = &grader;
             let env = &env;
@@ -1636,9 +1721,15 @@ mod tests {
             bug: DOUBLE_BUG,
             reference: CATCHES_BUG,
         }));
-        let mut grader = TestGrader::prepare(spec, Path::new("cargo"), root, &revision)
-            .await
-            .unwrap();
+        let mut grader = TestGrader::prepare(
+            spec,
+            Path::new("cargo"),
+            root,
+            &revision,
+            Confinement::for_tests(),
+        )
+        .await
+        .unwrap();
         let grade = async |files: &[(&str, &str)]| {
             let trial = TempDir::new().unwrap();
             let cwd = trial.path();
@@ -1719,7 +1810,14 @@ mod tests {
             reference: misses,
             ..*spec
         }));
-        let refused = TestGrader::prepare(spec, Path::new("cargo"), root, &revision).await;
+        let refused = TestGrader::prepare(
+            spec,
+            Path::new("cargo"),
+            root,
+            &revision,
+            Confinement::for_tests(),
+        )
+        .await;
         assert!(refused.is_err());
     }
 }

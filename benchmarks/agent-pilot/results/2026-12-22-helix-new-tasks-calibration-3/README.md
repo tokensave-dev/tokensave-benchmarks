@@ -1,5 +1,9 @@
 # Third calibration of the two new Helix tasks, clearer prompts, 2026-12-22
 
+> **Isolation not verified** (added on 2026-12-24): agents could open files outside their checkout,
+> including the held-out tests. No record shows that one did, and the records cannot rule it out.
+> See [`ISOLATION.md`](../../ISOLATION.md).
+
 The [second calibration](../2026-12-22-helix-new-tasks-calibration-2) repeated with the
 prompts from #63 (Refs #3, #52). `helix-short-hex` now states that a theme must never
 panic on a malformed color, including one with non-ASCII characters.

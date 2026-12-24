@@ -417,8 +417,13 @@ version is installed. The runner resolves `claude` once and also checks the vers
 that each session reports. A trial from another version is recorded as a
 `harness_error`, which counts against no arm, and the run stops.
 
-The file tools work only inside the trial's checkout, so an agent cannot open the
-held-out tests. The manifest records the SHA-256 of the Claude Code and TokenSave
+Every session, the TokenSave server that it starts, and every grader that runs an
+agent's code are confined to their own trial with Landlock, so they cannot open the
+held-out tests, other sessions or other projects. This needs Linux 6.2 or later and the
+native build of Claude Code. The runner checks the sandbox before the first call that
+costs money. `--allow-unsandboxed` runs without it, for example on macOS, and the manifest
+records that. [`ISOLATION.md`](benchmarks/agent-pilot/ISOLATION.md) describes the leaks
+that this closes and the published runs that they affect. The manifest records the SHA-256 of the Claude Code and TokenSave
 programs, and the run stops if the TokenSave program changes. Each session's `init` event
 lists its built-in tools, skills and plugins, and each `assistant` event has the
 `cache_read_tokens` of that model call. The first call's value shows whether the

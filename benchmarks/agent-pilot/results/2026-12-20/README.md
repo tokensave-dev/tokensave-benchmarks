@@ -1,5 +1,9 @@
 # Live agent pilot, 2026-12-20
 
+> **Isolation not verified** (added on 2026-12-24): agents could open files outside their checkout.
+> No record shows that one did, and the records cannot rule it out. See
+> [`ISOLATION.md`](../../ISOLATION.md).
+
 First live run of `tokensave-bench agent` (Refs #3): three matched pairs on
 `build-lock-package-fields` with Claude Haiku 4.5.
 

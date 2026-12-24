@@ -1,5 +1,9 @@
 # Caller search in Helix with Sonnet 5.6, 20 repetitions, 2026-12-22
 
+> **Isolation not verified** (added on 2026-12-24): agents could open files outside their checkout.
+> No record shows that one did, and the records cannot rule it out. See
+> [`ISOLATION.md`](../../ISOLATION.md).
+
 The Helix caller search of the [isolated Haiku 4.5 run](../2026-12-21-helix-home-path-callers-isolated-20),
 repeated with `claude-sonnet-5-6` as a second model tier (Refs #3, #52). The task, grader,
 TokenSave binary, rules text, seed and isolation are the same. The model, the per-call

@@ -1,5 +1,9 @@
 # Caller search with releases 8.0.0-rc.7 and rc.5, 20 repetitions
 
+> **Isolation not verified** (added on 2026-12-24): the agents with TokenSave could query other
+> indexed projects on the machine. No record shows that one did, and the records cannot rule it
+> out. See [`ISOLATION.md`](../../ISOLATION.md).
+
 Does 8.0.0-rc.7 cost more or answer worse than rc.5, the last release with another engine? Claude
 Haiku 4.5, task `helix-home-path-callers`, 60 trials on 2026-12-23. The
 [plan](https://github.com/tokensave-dev/tokensave-benchmarks/issues/3#issuecomment-7982366323) was

@@ -1,5 +1,9 @@
 # Architecture task in Helix, 20 repetitions, 2026-12-22
 
+> **Isolation not verified** (added on 2026-12-24): agents could open files outside their checkout.
+> No record shows that one did, and the records cannot rule it out. See
+> [`ISOLATION.md`](../../ISOLATION.md).
+
 The first main run of `helix-field-impact` (Refs #3, #52). The agent reads Helix without
 changing it and answers an impact question. A small options struct in `helix-tui` gains a
 second public field without a default, and the agent lists every function whose body would

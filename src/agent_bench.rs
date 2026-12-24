@@ -1,10 +1,14 @@
 //! Held-out paired agent pilot. Trial worktrees, agent homes and graders live
 //! in separate temporary directories.
 
+mod exposure;
 mod footprint;
 mod grader;
 mod instructions;
+#[cfg(all(test, target_os = "linux"))]
+mod leak_controls;
 mod releases;
+mod sandbox;
 mod skill;
 mod summary;
 mod task;
@@ -31,6 +35,7 @@ use tokio::task::JoinHandle;
 use crate::isolation::IsolatedEnv;
 use crate::manifest::{BuildInfo, HardwareInfo};
 use crate::process;
+use sandbox::{Confinement, Sandbox};
 use skill::Skill;
 use task::{Check, Task, TaskId};
 use trace::Trace;
@@ -77,6 +82,10 @@ pub enum AgentCommand {
         /// Stop before any agent call unless Claude Code reports this version.
         #[arg(long, value_name = "VERSION")]
         expect_claude_version: Option<String>,
+        /// Run even if the system cannot keep agents and graded code inside their
+        /// trial. The manifest then says that the run had no sandbox.
+        #[arg(long)]
+        allow_unsandboxed: bool,
         /// New JSONL file for the manifest and trial records.
         #[arg(long)]
         out: PathBuf,
@@ -375,11 +384,12 @@ async fn execute(command: AgentCommand) -> PilotResult<()> {
             timeout_seconds,
             max_turns,
             expect_claude_version,
+            allow_unsandboxed,
             out,
         } => {
             let plan = plan.resolve();
             let task = plan.task.task();
-            run(Pilot {
+            let pilot = Pilot {
                 plan,
                 task,
                 repo_source: repo_source.unwrap_or_else(|| task.repository.to_owned()),
@@ -390,9 +400,10 @@ async fn execute(command: AgentCommand) -> PilotResult<()> {
                 timeout_seconds,
                 max_turns: max_turns.unwrap_or(task.max_turns),
                 expect_claude_version,
+                confinement: Confinement::select(allow_unsandboxed)?,
                 out,
-            })
-            .await?;
+            };
+            run(pilot, &Login::from_env()?).await?;
         }
         AgentCommand::Report { input } => {
             println!("{}", serde_json::to_string_pretty(&report(&input)?)?);
@@ -433,7 +444,20 @@ struct Pilot {
     timeout_seconds: u64,
     max_turns: u64,
     expect_claude_version: Option<String>,
+    confinement: Confinement,
     out: PathBuf,
+}
+
+impl Pilot {
+    /// The sandbox of an agent session: its trial, Claude Code and, in the arms
+    /// that have it, TokenSave.
+    fn agent_sandbox(&self, env: &IsolatedEnv, cwd: &Path, tokensave: Option<&Path>) -> Sandbox {
+        let sandbox = Sandbox::new(self.confinement, env, cwd).read(&self.claude);
+        match tokensave {
+            Some(program) => sandbox.read(program),
+            None => sandbox,
+        }
+    }
 }
 
 #[derive(Serialize, Deserialize)]
@@ -528,6 +552,113 @@ fn checkout(env: &IsolatedEnv, cwd: &Path, source: &OsStr, revision: &str) -> Pi
         return Err("checkout did not match the pinned commit".into());
     }
     Ok(())
+}
+
+/// Checks out the snapshot for an agent. Git records where it fetched from, and
+/// that directory belongs to the runner, so those records are removed. Fails if
+/// the repository holds any other commit or borrows objects from another one.
+fn trial_checkout(env: &IsolatedEnv, cwd: &Path, source: &Path, revision: &str) -> PilotResult<()> {
+    checkout(env, cwd, source.as_os_str(), revision)?;
+    let git = cwd.join(".git");
+    fs::remove_file(git.join("FETCH_HEAD"))?;
+    if git.join("logs").exists() {
+        fs::remove_dir_all(git.join("logs"))?;
+    }
+    let objects = git_args(
+        env,
+        cwd,
+        &[
+            "cat-file",
+            "--batch-all-objects",
+            "--batch-check=%(objecttype)",
+        ],
+    )?;
+    let commits = String::from_utf8_lossy(&objects)
+        .lines()
+        .filter(|kind| *kind == "commit")
+        .count();
+    if commits != 1 || git.join("objects/info/alternates").exists() {
+        return Err("the trial checkout holds more than the snapshot commit".into());
+    }
+    Ok(())
+}
+
+/// Stops the run if the pinned revision already holds the held-out tests or the
+/// expected answer, for example because the evaluation was added to it.
+fn check_revision(
+    env: &IsolatedEnv,
+    source: &Path,
+    revision: &str,
+    task: &Task,
+) -> PilotResult<()> {
+    let evidence = grader::evidence(&task.check);
+    if evidence.is_empty() {
+        return Ok(());
+    }
+    let mut command = isolated("git", env, source);
+    command.args(["grep", "-I", "-l", "-F"]);
+    for text in &evidence {
+        command.args(["-e", text]);
+    }
+    let output = command.arg(revision).output()?;
+    match output.status.code() {
+        // Nothing found.
+        Some(1) => Ok(()),
+        Some(0) => Err(format!(
+            "the pinned revision holds held-out tests or expected answers: {}",
+            String::from_utf8_lossy(&output.stdout).trim()
+        )
+        .into()),
+        _ => Err(format!(
+            "git grep failed: {}",
+            String::from_utf8_lossy(&output.stderr).trim()
+        )
+        .into()),
+    }
+}
+
+/// Checks the sandbox of an agent session with one real file of each kind that
+/// a session must not read. Runs before any call that costs money.
+async fn check_sandbox(
+    pilot: &Pilot,
+    setup: &IsolatedEnv,
+    source: &Path,
+    revision: &str,
+    held_out: Option<PathBuf>,
+) -> PilotResult<Vec<&'static str>> {
+    if pilot.confinement == Confinement::Off {
+        eprintln!("warning: agents and graded code are not confined to their trial");
+        return Ok(Vec::new());
+    }
+    let env = IsolatedEnv::new("balanced")?;
+    let trial = TempDir::with_prefix("tokensave-agent-trial-")?;
+    trial_checkout(setup, trial.path(), source, revision)?;
+    let mut foreign = vec![
+        ("the task's source repository", source.join(".git/HEAD")),
+        (
+            "another session's home",
+            setup.home.join(".tokensave/config.toml"),
+        ),
+        ("the runner with the answers", std::env::current_exe()?),
+        (
+            "the runner's environment",
+            format!("/proc/{}/environ", std::process::id()).into(),
+        ),
+    ];
+    foreign.extend(held_out.map(|path| ("the held-out tests", path)));
+    let own = trial.path().join(".git/HEAD");
+    let sandbox = pilot.agent_sandbox(&env, trial.path(), Some(&pilot.tokensave));
+    sandbox.verify(&env, trial.path(), &own, &foreign).await?;
+    let indexed = pilot.plan.arms().into_iter().any(Arm::indexed);
+    let programs = [Some(&pilot.claude), indexed.then_some(&pilot.tokensave)];
+    for program in programs.into_iter().flatten() {
+        let mut command = isolated(program, &env, trial.path());
+        command.arg("--version");
+        if !grader::passes(&sandbox, command).await? {
+            return Err(format!("{} does not start in the sandbox", program.display()).into());
+        }
+    }
+    Ok(foreign.into_iter().map(|(name, _)| name).collect())
 }
 
 fn snapshot(env: &IsolatedEnv, cwd: &Path) -> PilotResult<String> {
@@ -824,10 +955,9 @@ fn rules_manifest(source: &str, text: &str) -> Value {
     })
 }
 
-async fn run(mut pilot: Pilot) -> PilotResult<()> {
+async fn run(mut pilot: Pilot, login: &Login) -> PilotResult<()> {
     let (schedule, reserved) = pilot.plan.schedule()?;
     let task = pilot.task;
-    let login = Login::from_env()?;
     if pilot.plan.instructions().is_some() && login.bare() {
         return Err(
             "instruction tasks need CLAUDE_CODE_OAUTH_TOKEN, because an API key uses --bare, \
@@ -907,6 +1037,13 @@ async fn run(mut pilot: Pilot) -> PilotResult<()> {
         Some(versions) => versions.commit(Arm::SplitInstructions)?.to_owned(),
         None => snapshot(&setup, source.path())?,
     };
+    check_revision(&setup, source.path(), &snapshot_revision, task)?;
+    if matches!(
+        task.check,
+        Check::Patch | Check::Instructions(instructions::Kind::Module)
+    ) {
+        grader::check_rustc(&pilot.rustc, pilot.confinement).await?;
+    }
     let cargo_grader = match &task.check {
         Check::CargoTests(tests) => {
             eprintln!("building the grader and checking it against the unpatched revision");
@@ -916,6 +1053,7 @@ async fn run(mut pilot: Pilot) -> PilotResult<()> {
                     &pilot.cargo,
                     source.path(),
                     &snapshot_revision,
+                    pilot.confinement,
                 )
                 .await?,
             )
@@ -928,8 +1066,14 @@ async fn run(mut pilot: Pilot) -> PilotResult<()> {
                 "building the grader and checking the reference test with and without the fix"
             );
             Some(
-                grader::TestGrader::prepare(spec, &pilot.cargo, source.path(), &snapshot_revision)
-                    .await?,
+                grader::TestGrader::prepare(
+                    spec,
+                    &pilot.cargo,
+                    source.path(),
+                    &snapshot_revision,
+                    pilot.confinement,
+                )
+                .await?,
             )
         }
         _ => None,
@@ -968,6 +1112,12 @@ async fn run(mut pilot: Pilot) -> PilotResult<()> {
         ),
         None => None,
     };
+    let held_out = cargo_grader
+        .as_ref()
+        .map(grader::CargoGrader::held_out_file)
+        .or_else(|| test_grader.as_ref().map(grader::TestGrader::held_out_file));
+    let blocked =
+        check_sandbox(&pilot, &setup, source.path(), &snapshot_revision, held_out).await?;
     let mut out = File::options()
         .write(true)
         .create_new(true)
@@ -983,6 +1133,9 @@ async fn run(mut pilot: Pilot) -> PilotResult<()> {
             "claude_sha256": claude_sha256, "tokensave_sha256": tokensave_sha256,
             // Older records lack this key. Their agents could read other paths.
             "file_access": "checkout only",
+            // Older records lack this key too. Their TokenSave servers could open
+            // other indexed projects.
+            "sandbox": pilot.confinement.name(), "sandbox_blocks": blocked,
             "grader_rustc": grader_rustc, "build": BuildInfo::current(), "hardware": HardwareInfo::collect(),
             "plan": pilot.plan, "reserved_cents": reserved, "trials": schedule,
             "guided_rules": rules
@@ -1012,18 +1165,13 @@ async fn run(mut pilot: Pilot) -> PilotResult<()> {
         let env = IsolatedEnv::new("balanced")?;
         let checkout_dir = TempDir::with_prefix("tokensave-agent-preflight-")?;
         let revision = arm_commit(versions.as_ref(), arm, &snapshot_revision)?;
-        checkout(
-            &setup,
-            checkout_dir.path(),
-            source.path().as_os_str(),
-            revision,
-        )?;
+        trial_checkout(&setup, checkout_dir.path(), source.path(), revision)?;
         let session = Session {
             preflight: true,
             instructions: arm.is_some(),
             ..Default::default()
         };
-        let preflight = run_agent(&pilot, &env, checkout_dir.path(), &login, session).await?;
+        let preflight = run_agent(&pilot, &env, checkout_dir.path(), login, session).await?;
         charged = charged.saturating_add(preflight.charge(pilot.plan.trial_budget()));
         let problem = preflight_problem(&preflight, arm).map(|text| login.redact(&text));
         write_record(
@@ -1046,7 +1194,7 @@ async fn run(mut pilot: Pilot) -> PilotResult<()> {
         let checkout_dir = TempDir::with_prefix("tokensave-agent-trial-")?;
         let cwd = checkout_dir.path();
         let revision = arm_commit(versions.as_ref(), Some(trial.arm), &snapshot_revision)?;
-        checkout(&setup, cwd, source.path().as_os_str(), revision)?;
+        trial_checkout(&setup, cwd, source.path(), revision)?;
         let release = match (trial.arm, &previous) {
             (arm, _) if !arm.indexed() => None,
             (Arm::TokensavePrevious, Some(previous)) => {
@@ -1092,7 +1240,7 @@ async fn run(mut pilot: Pilot) -> PilotResult<()> {
             skill: skill.as_ref().filter(|_| trial.arm == Arm::TokensaveSkill),
             instructions: versions.is_some(),
         };
-        let metrics = run_agent(&pilot, &env, cwd, &login, session).await?;
+        let metrics = run_agent(&pilot, &env, cwd, login, session).await?;
         charged = charged.saturating_add(metrics.charge(pilot.plan.trial_budget()));
         let mut answer_score = None;
         let mut test_score = None;
@@ -1109,7 +1257,14 @@ async fn run(mut pilot: Pilot) -> PilotResult<()> {
         } else {
             match task.check {
                 Check::Patch => {
-                    grader::grade(cwd, &setup, &snapshot_revision, &pilot.rustc).await?
+                    grader::grade(
+                        cwd,
+                        &setup,
+                        &snapshot_revision,
+                        &pilot.rustc,
+                        pilot.confinement,
+                    )
+                    .await?
                 }
                 Check::Answer(expected) => {
                     let (outcome, score) = grader::grade_answer(
@@ -1135,8 +1290,15 @@ async fn run(mut pilot: Pilot) -> PilotResult<()> {
                     outcome
                 }
                 Check::Instructions(kind) => {
-                    let (outcome, score) =
-                        instructions::grade(kind, cwd, &setup, revision, &pilot.rustc).await?;
+                    let (outcome, score) = instructions::grade(
+                        kind,
+                        cwd,
+                        &setup,
+                        revision,
+                        &pilot.rustc,
+                        pilot.confinement,
+                    )
+                    .await?;
                     rule_score = score;
                     outcome
                 }
@@ -1395,10 +1557,9 @@ async fn run_agent(
         command.args(["--append-system-prompt", rules]);
     }
     command.stdout(Stdio::piped()).stderr(Stdio::piped());
+    let sandbox = pilot.agent_sandbox(env, cwd, tokensave);
     let started = Instant::now();
-    let mut child = tokio::process::Command::from(command)
-        .kill_on_drop(true)
-        .spawn()?;
+    let (mut child, group) = sandbox.spawn(command)?;
     let stderr = StderrReader::spawn(child.stderr.take().ok_or("missing agent stderr")?);
     let mut lines =
         tokio::io::BufReader::new(child.stdout.take().ok_or("missing agent stdout")?).lines();
@@ -1420,6 +1581,8 @@ async fn run_agent(
         }
     }
     trace.wall_ms = started.elapsed().as_millis();
+    // Nothing of this session may run during the grading or the next trial.
+    drop(group);
     trace.stderr = stderr.finish(login).await;
     trace.mark_native_follow_up();
     Ok(trace)

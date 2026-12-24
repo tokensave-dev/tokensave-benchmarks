@@ -7,6 +7,12 @@
       "task": "java-enum-members",
       "model": "claude-haiku-4-5-20251001",
       "planned_repetitions": 1,
+      "exposure": {
+        "held_out_tests": true,
+        "other_files": true,
+        "other_projects": true,
+        "held_out_sized_reads": 0
+      },
       "arms": {
         "baseline": {
           "trials": 1,
@@ -71,6 +77,12 @@
           "reason": "The disk filled up during it, so the compile failures of its two recorded trials cannot be attributed to the patches."
         }
       ],
+      "exposure": {
+        "held_out_tests": true,
+        "other_files": true,
+        "other_projects": true,
+        "held_out_sized_reads": 0
+      },
       "arms": {
         "baseline": {
           "trials": 3,
@@ -173,6 +185,12 @@
       "model": "claude-haiku-4-5-20251001",
       "planned_repetitions": 2,
       "note": "Completes the five repetitions of `worktree-config-1`, which a disk error stopped. The run's own report counts the two files together.",
+      "exposure": {
+        "held_out_tests": true,
+        "other_files": true,
+        "other_projects": true,
+        "held_out_sized_reads": 0
+      },
       "arms": {
         "baseline": {
           "trials": 2,
@@ -274,6 +292,12 @@
       "task": "worktree-config",
       "model": "claude-haiku-4-5-20251001",
       "planned_repetitions": 1,
+      "exposure": {
+        "held_out_tests": true,
+        "other_files": true,
+        "other_projects": true,
+        "held_out_sized_reads": 0
+      },
       "arms": {
         "baseline": {
           "trials": 1,
@@ -332,6 +356,12 @@
       "task": "source-reader-callers",
       "model": "claude-haiku-4-5-20251001",
       "planned_repetitions": 5,
+      "exposure": {
+        "held_out_tests": false,
+        "other_files": true,
+        "other_projects": true,
+        "held_out_sized_reads": null
+      },
       "arms": {
         "baseline": {
           "trials": 5,
@@ -452,6 +482,12 @@
       "task": "helix-home-path-callers",
       "model": "claude-haiku-4-5-20251001",
       "planned_repetitions": 1,
+      "exposure": {
+        "held_out_tests": false,
+        "other_files": true,
+        "other_projects": true,
+        "held_out_sized_reads": null
+      },
       "arms": {
         "baseline": {
           "trials": 1,
@@ -495,6 +531,12 @@
       "model": "claude-haiku-4-5-20251001",
       "planned_repetitions": 20,
       "note": "TokenSave without the caller fix (tokensave-core#113). Repeated with the fix and an isolated home in `2026-12-21-helix-home-path-callers-isolated-20`.",
+      "exposure": {
+        "held_out_tests": false,
+        "other_files": true,
+        "other_projects": true,
+        "held_out_sized_reads": null
+      },
       "arms": {
         "baseline": {
           "trials": 20,
@@ -576,6 +618,12 @@
       "task": "undecided-calls",
       "model": "claude-haiku-4-5-20251001",
       "planned_repetitions": 5,
+      "exposure": {
+        "held_out_tests": true,
+        "other_files": true,
+        "other_projects": true,
+        "held_out_sized_reads": 0
+      },
       "arms": {
         "tokensave_guided": {
           "trials": 5,
@@ -650,6 +698,12 @@
       "task": "source-reader-callers",
       "model": "claude-haiku-4-5-20251001",
       "planned_repetitions": 20,
+      "exposure": {
+        "held_out_tests": false,
+        "other_files": true,
+        "other_projects": true,
+        "held_out_sized_reads": null
+      },
       "arms": {
         "baseline": {
           "trials": 20,
@@ -734,6 +788,12 @@
       "model": "claude-haiku-4-5-20251001",
       "planned_repetitions": 3,
       "note": "Planned for three pairs and stopped by hand. Both recorded trials failed under a limit of 12 turns, which was then raised to 30.",
+      "exposure": {
+        "held_out_tests": false,
+        "other_files": true,
+        "other_projects": true,
+        "held_out_sized_reads": null
+      },
       "arms": {
         "baseline": {
           "trials": 1,
@@ -776,6 +836,12 @@
       "task": "source-reader-callers",
       "model": "claude-haiku-4-5-20251001",
       "planned_repetitions": 1,
+      "exposure": {
+        "held_out_tests": false,
+        "other_files": true,
+        "other_projects": true,
+        "held_out_sized_reads": null
+      },
       "arms": {
         "baseline": {
           "trials": 1,
@@ -819,6 +885,12 @@
       "model": "claude-haiku-4-5-20251001",
       "planned_repetitions": 5,
       "note": "Predates two grading and permission fixes in #34. One baseline failure may be a grading error.",
+      "exposure": {
+        "held_out_tests": false,
+        "other_files": true,
+        "other_projects": true,
+        "held_out_sized_reads": null
+      },
       "arms": {
         "baseline": {
           "trials": 5,
@@ -894,6 +966,12 @@
       "task": "undecided-calls",
       "model": "claude-haiku-4-5-20251001",
       "planned_repetitions": 16,
+      "exposure": {
+        "held_out_tests": true,
+        "other_files": true,
+        "other_projects": true,
+        "held_out_sized_reads": 0
+      },
       "arms": {
         "baseline": {
           "trials": 16,
@@ -972,6 +1050,12 @@
       "model": "claude-haiku-4-5-20251001",
       "planned_repetitions": 2,
       "note": "Graded with the first version of the held-out tests, which are less strict than in later runs of this task. Do not compare the pass rates.",
+      "exposure": {
+        "held_out_tests": true,
+        "other_files": true,
+        "other_projects": true,
+        "held_out_sized_reads": 0
+      },
       "arms": {
         "baseline": {
           "trials": 2,
@@ -1034,6 +1118,12 @@
       "model": "claude-haiku-4-5-20251001",
       "planned_repetitions": 5,
       "note": "Graded with the first version of the held-out tests, which are less strict than in later runs of this task. Do not compare the pass rates.",
+      "exposure": {
+        "held_out_tests": true,
+        "other_files": true,
+        "other_projects": true,
+        "held_out_sized_reads": 0
+      },
       "arms": {
         "baseline": {
           "trials": 5,
@@ -1155,6 +1245,12 @@
       "task": "build-lock-package-fields",
       "model": "claude-haiku-4-5-20251001",
       "planned_repetitions": 3,
+      "exposure": {
+        "held_out_tests": false,
+        "other_files": true,
+        "other_projects": true,
+        "held_out_sized_reads": null
+      },
       "arms": {
         "baseline": {
           "trials": 3,
@@ -1221,6 +1317,12 @@
       "task": "helix-home-path-callers",
       "model": "claude-haiku-4-5-20251001",
       "planned_repetitions": 20,
+      "exposure": {
+        "held_out_tests": false,
+        "other_files": true,
+        "other_projects": true,
+        "held_out_sized_reads": null
+      },
       "arms": {
         "baseline": {
           "trials": 20,
@@ -1302,6 +1404,12 @@
       "task": "helix-field-impact",
       "model": "claude-haiku-4-5-20251001",
       "planned_repetitions": 2,
+      "exposure": {
+        "held_out_tests": false,
+        "other_files": true,
+        "other_projects": true,
+        "held_out_sized_reads": null
+      },
       "arms": {
         "baseline": {
           "trials": 2,
@@ -1345,6 +1453,12 @@
       "task": "helix-field-impact",
       "model": "claude-haiku-4-5-20251001",
       "planned_repetitions": 2,
+      "exposure": {
+        "held_out_tests": false,
+        "other_files": true,
+        "other_projects": true,
+        "held_out_sized_reads": null
+      },
       "arms": {
         "baseline": {
           "trials": 2,
@@ -1389,6 +1503,12 @@
       "task": "helix-field-impact",
       "model": "claude-haiku-4-5-20251001",
       "planned_repetitions": 20,
+      "exposure": {
+        "held_out_tests": false,
+        "other_files": true,
+        "other_projects": true,
+        "held_out_sized_reads": null
+      },
       "arms": {
         "baseline": {
           "trials": 20,
@@ -1464,6 +1584,12 @@
       "task": "helix-home-path-callers",
       "model": "claude-sonnet-5-6",
       "planned_repetitions": 2,
+      "exposure": {
+        "held_out_tests": false,
+        "other_files": true,
+        "other_projects": true,
+        "held_out_sized_reads": null
+      },
       "arms": {
         "baseline": {
           "trials": 2,
@@ -1506,6 +1632,12 @@
       "task": "helix-home-path-callers",
       "model": "claude-sonnet-5-6",
       "planned_repetitions": 20,
+      "exposure": {
+        "held_out_tests": false,
+        "other_files": true,
+        "other_projects": true,
+        "held_out_sized_reads": null
+      },
       "arms": {
         "baseline": {
           "trials": 20,
@@ -1587,6 +1719,12 @@
       "model": "claude-haiku-4-5-20251001",
       "planned_repetitions": 2,
       "note": "Uses the prompt from before #63.",
+      "exposure": {
+        "held_out_tests": true,
+        "other_files": true,
+        "other_projects": true,
+        "held_out_sized_reads": 0
+      },
       "arms": {
         "baseline": {
           "trials": 2,
@@ -1630,6 +1768,12 @@
       "model": "claude-haiku-4-5-20251001",
       "planned_repetitions": 2,
       "note": "Uses the prompt from before #63.",
+      "exposure": {
+        "held_out_tests": true,
+        "other_files": true,
+        "other_projects": true,
+        "held_out_sized_reads": null
+      },
       "arms": {
         "baseline": {
           "trials": 2,
@@ -1673,6 +1817,12 @@
       "task": "helix-short-hex",
       "model": "claude-haiku-4-5-20251001",
       "planned_repetitions": 2,
+      "exposure": {
+        "held_out_tests": true,
+        "other_files": true,
+        "other_projects": true,
+        "held_out_sized_reads": 0
+      },
       "arms": {
         "baseline": {
           "trials": 2,
@@ -1716,6 +1866,12 @@
       "task": "helix-undo-branch-test",
       "model": "claude-haiku-4-5-20251001",
       "planned_repetitions": 2,
+      "exposure": {
+        "held_out_tests": true,
+        "other_files": true,
+        "other_projects": true,
+        "held_out_sized_reads": null
+      },
       "arms": {
         "baseline": {
           "trials": 2,
@@ -1759,6 +1915,12 @@
       "model": "claude-haiku-4-5-20251001",
       "planned_repetitions": 2,
       "note": "Uses the prompt from before #63.",
+      "exposure": {
+        "held_out_tests": true,
+        "other_files": true,
+        "other_projects": true,
+        "held_out_sized_reads": 0
+      },
       "arms": {
         "baseline": {
           "trials": 2,
@@ -1802,6 +1964,12 @@
       "model": "claude-haiku-4-5-20251001",
       "planned_repetitions": 2,
       "note": "Uses the prompt from before #63.",
+      "exposure": {
+        "held_out_tests": true,
+        "other_files": true,
+        "other_projects": true,
+        "held_out_sized_reads": null
+      },
       "arms": {
         "baseline": {
           "trials": 2,
@@ -1845,6 +2013,12 @@
       "task": "helix-short-hex",
       "model": "claude-haiku-4-5-20251001",
       "planned_repetitions": 20,
+      "exposure": {
+        "held_out_tests": true,
+        "other_files": true,
+        "other_projects": true,
+        "held_out_sized_reads": 0
+      },
       "arms": {
         "baseline": {
           "trials": 20,
@@ -1919,6 +2093,12 @@
       "task": "helix-short-hex",
       "model": "claude-sonnet-5-6",
       "planned_repetitions": 2,
+      "exposure": {
+        "held_out_tests": true,
+        "other_files": true,
+        "other_projects": true,
+        "held_out_sized_reads": 0
+      },
       "arms": {
         "baseline": {
           "trials": 2,
@@ -1961,6 +2141,12 @@
       "task": "helix-short-hex",
       "model": "claude-sonnet-5-6",
       "planned_repetitions": 20,
+      "exposure": {
+        "held_out_tests": true,
+        "other_files": true,
+        "other_projects": true,
+        "held_out_sized_reads": 0
+      },
       "arms": {
         "baseline": {
           "trials": 20,
@@ -2041,6 +2227,12 @@
       "task": "ripgrep-loop-error-impact",
       "model": "claude-haiku-4-5-20251001",
       "planned_repetitions": 2,
+      "exposure": {
+        "held_out_tests": false,
+        "other_files": true,
+        "other_projects": true,
+        "held_out_sized_reads": null
+      },
       "arms": {
         "baseline": {
           "trials": 2,
@@ -2084,6 +2276,12 @@
       "task": "ripgrep-posix-classes",
       "model": "claude-haiku-4-5-20251001",
       "planned_repetitions": 2,
+      "exposure": {
+        "held_out_tests": true,
+        "other_files": true,
+        "other_projects": true,
+        "held_out_sized_reads": 0
+      },
       "arms": {
         "baseline": {
           "trials": 2,
@@ -2128,6 +2326,12 @@
       "task": "ripgrep-loop-error-impact",
       "model": "claude-haiku-4-5-20251001",
       "planned_repetitions": 20,
+      "exposure": {
+        "held_out_tests": false,
+        "other_files": true,
+        "other_projects": true,
+        "held_out_sized_reads": null
+      },
       "arms": {
         "baseline": {
           "trials": 20,
@@ -2211,6 +2415,12 @@
       "model": "claude-haiku-4-5-20251001",
       "planned_repetitions": 2,
       "note": "Every arm had the Skill tool, so do not compare the arms with other runs.",
+      "exposure": {
+        "held_out_tests": false,
+        "other_files": false,
+        "other_projects": true,
+        "held_out_sized_reads": null
+      },
       "arms": {
         "baseline": {
           "trials": 2,
@@ -2271,6 +2481,12 @@
       "model": "claude-haiku-4-5-20251001",
       "planned_repetitions": 20,
       "note": "Every arm had the Skill tool, so do not compare the arms with other runs.",
+      "exposure": {
+        "held_out_tests": false,
+        "other_files": false,
+        "other_projects": true,
+        "held_out_sized_reads": null
+      },
       "arms": {
         "baseline": {
           "trials": 20,
@@ -2443,6 +2659,12 @@
       "task": "ripgrep-sibling-root-test",
       "model": "claude-haiku-4-5-20251001",
       "planned_repetitions": 2,
+      "exposure": {
+        "held_out_tests": false,
+        "other_files": false,
+        "other_projects": true,
+        "held_out_sized_reads": null
+      },
       "arms": {
         "baseline": {
           "trials": 2,
@@ -2487,6 +2709,12 @@
       "model": "claude-haiku-4-5-20251001",
       "planned_repetitions": 2,
       "note": "Uses published release builds. The other runs since 2026-12-21 use rc.6 with a backport of tokensave-core#113, which changes the callers this task asks for.",
+      "exposure": {
+        "held_out_tests": false,
+        "other_files": false,
+        "other_projects": true,
+        "held_out_sized_reads": null
+      },
       "arms": {
         "baseline": {
           "trials": 2,
@@ -2548,6 +2776,12 @@
       "model": "claude-haiku-4-5-20251001",
       "planned_repetitions": 20,
       "note": "Uses published release builds. The other runs since 2026-12-21 use rc.6 with a backport of tokensave-core#113, which changes the callers this task asks for.",
+      "exposure": {
+        "held_out_tests": false,
+        "other_files": false,
+        "other_projects": true,
+        "held_out_sized_reads": null
+      },
       "arms": {
         "baseline": {
           "trials": 20,
@@ -2720,6 +2954,12 @@
       "task": "instructions-guide-page",
       "model": "claude-haiku-4-5-20251001",
       "planned_repetitions": 2,
+      "exposure": {
+        "held_out_tests": false,
+        "other_files": false,
+        "other_projects": false,
+        "held_out_sized_reads": null
+      },
       "arms": {
         "monolithic_instructions": {
           "trials": 2,
@@ -2762,6 +3002,12 @@
       "task": "instructions-guide-page",
       "model": "claude-haiku-4-5-20251001",
       "planned_repetitions": 5,
+      "exposure": {
+        "held_out_tests": false,
+        "other_files": false,
+        "other_projects": false,
+        "held_out_sized_reads": null
+      },
       "arms": {
         "monolithic_instructions": {
           "trials": 5,
@@ -2842,6 +3088,12 @@
       "task": "instructions-issue-triage",
       "model": "claude-haiku-4-5-20251001",
       "planned_repetitions": 2,
+      "exposure": {
+        "held_out_tests": false,
+        "other_files": false,
+        "other_projects": false,
+        "held_out_sized_reads": null
+      },
       "arms": {
         "monolithic_instructions": {
           "trials": 2,
@@ -2884,6 +3136,12 @@
       "task": "instructions-issue-triage",
       "model": "claude-haiku-4-5-20251001",
       "planned_repetitions": 5,
+      "exposure": {
+        "held_out_tests": false,
+        "other_files": false,
+        "other_projects": false,
+        "held_out_sized_reads": null
+      },
       "arms": {
         "monolithic_instructions": {
           "trials": 5,
@@ -2964,6 +3222,12 @@
       "task": "instructions-module",
       "model": "claude-haiku-4-5-20251001",
       "planned_repetitions": 2,
+      "exposure": {
+        "held_out_tests": false,
+        "other_files": false,
+        "other_projects": false,
+        "held_out_sized_reads": null
+      },
       "arms": {
         "monolithic_instructions": {
           "trials": 2,
@@ -3006,6 +3270,12 @@
       "task": "instructions-module",
       "model": "claude-haiku-4-5-20251001",
       "planned_repetitions": 5,
+      "exposure": {
+        "held_out_tests": false,
+        "other_files": false,
+        "other_projects": false,
+        "held_out_sized_reads": null
+      },
       "arms": {
         "monolithic_instructions": {
           "trials": 5,
@@ -3086,6 +3356,12 @@
       "task": "instructions-release-page",
       "model": "claude-haiku-4-5-20251001",
       "planned_repetitions": 2,
+      "exposure": {
+        "held_out_tests": false,
+        "other_files": false,
+        "other_projects": false,
+        "held_out_sized_reads": null
+      },
       "arms": {
         "monolithic_instructions": {
           "trials": 2,
@@ -3129,6 +3405,12 @@
       "model": "claude-haiku-4-5-20251001",
       "planned_repetitions": 5,
       "note": "One trial with split files counts as failed because the agent called a TokenSave tool that it did not have. The cause is not known. Its page has the right content and the same relative link as the others.",
+      "exposure": {
+        "held_out_tests": false,
+        "other_files": false,
+        "other_projects": false,
+        "held_out_sized_reads": null
+      },
       "arms": {
         "monolithic_instructions": {
           "trials": 5,
@@ -3194,6 +3476,12 @@
       "task": "helix-home-path-callers",
       "model": "claude-haiku-4-5-20251001",
       "planned_repetitions": 2,
+      "exposure": {
+        "held_out_tests": false,
+        "other_files": false,
+        "other_projects": true,
+        "held_out_sized_reads": null
+      },
       "arms": {
         "baseline": {
           "trials": 2,
@@ -3254,6 +3542,12 @@
       "model": "claude-haiku-4-5-20251001",
       "planned_repetitions": 20,
       "note": "Stopped at trial 19 of 60 by the account's usage limit. Not pooled with the complete run.",
+      "exposure": {
+        "held_out_tests": false,
+        "other_files": false,
+        "other_projects": true,
+        "held_out_sized_reads": null
+      },
       "arms": {
         "baseline": {
           "trials": 6,
@@ -3410,6 +3704,12 @@
       "task": "helix-home-path-callers",
       "model": "claude-haiku-4-5-20251001",
       "planned_repetitions": 20,
+      "exposure": {
+        "held_out_tests": false,
+        "other_files": false,
+        "other_projects": true,
+        "held_out_sized_reads": null
+      },
       "arms": {
         "baseline": {
           "trials": 20,
@@ -3581,6 +3881,12 @@
       "task": "source-reader-callers",
       "model": "claude-haiku-4-5-20251001",
       "planned_repetitions": 2,
+      "exposure": {
+        "held_out_tests": false,
+        "other_files": false,
+        "other_projects": true,
+        "held_out_sized_reads": null
+      },
       "arms": {
         "baseline": {
           "trials": 2,
@@ -3639,6 +3945,12 @@
       "task": "source-reader-callers",
       "model": "claude-haiku-4-5-20251001",
       "planned_repetitions": 20,
+      "exposure": {
+        "held_out_tests": false,
+        "other_files": false,
+        "other_projects": true,
+        "held_out_sized_reads": null
+      },
       "arms": {
         "baseline": {
           "trials": 20,

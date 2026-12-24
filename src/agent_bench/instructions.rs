@@ -10,7 +10,6 @@ use std::collections::BTreeMap;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Stdio;
-use std::time::Duration;
 
 use regex::Regex;
 use serde::{Deserialize, Serialize};
@@ -18,6 +17,7 @@ use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
 use tempfile::TempDir;
 
+use super::sandbox::{Confinement, Sandbox};
 use super::{commit, git_args, grader, isolated, Arm, PilotResult, Record};
 use crate::isolation::IsolatedEnv;
 
@@ -30,9 +30,6 @@ const ENTRY_FILE: &str = "CLAUDE.md";
 const ROOT_FILE: &str = "AGENTS.md";
 /// Start of the names of the task files after the split.
 const TASK_FILE_PREFIX: &str = "AGENTS-";
-
-/// Longest run of the held-out tests.
-const TEST_LIMIT: Duration = Duration::from_secs(60);
 
 /// A task whose result and rules are checked separately.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -283,6 +280,7 @@ pub(super) async fn grade(
     env: &IsolatedEnv,
     snapshot: &str,
     rustc: &Path,
+    confinement: Confinement,
 ) -> PilotResult<(&'static str, Option<RuleScore>)> {
     let changed = changed_files(cwd, env, snapshot)?;
     if changed.is_empty() {
@@ -307,7 +305,7 @@ pub(super) async fn grade(
         }
     }
     let score = match kind {
-        Kind::Module => module_score(cwd, &changed, rustc).await?,
+        Kind::Module => module_score(cwd, &changed, rustc, confinement).await?,
         Kind::ReleasePage => {
             let changelog = fs::read_to_string(cwd.join("CHANGELOG.md"))?;
             release_score(&read(cwd, RELEASE_PAGE), &changelog)
@@ -474,7 +472,12 @@ fn count_values(text: &str) -> PilotResult<(usize, usize)> {
     Ok(counts)
 }
 
-async fn module_score(cwd: &Path, changed: &[String], rustc: &Path) -> PilotResult<RuleScore> {
+async fn module_score(
+    cwd: &Path,
+    changed: &[String],
+    rustc: &Path,
+    confinement: Confinement,
+) -> PilotResult<RuleScore> {
     let files: Vec<_> = changed
         .iter()
         .filter(|path| path.ends_with(".rs"))
@@ -496,7 +499,7 @@ async fn module_score(cwd: &Path, changed: &[String], rustc: &Path) -> PilotResu
                     .any(|part| text.contains(part))
         });
     Ok(RuleScore::new(
-        module_works(cwd, changed, rustc).await?,
+        module_works(cwd, changed, rustc, confinement).await?,
         &[
             ("named_constants", named),
             ("constants_module", named && elsewhere == 0),
@@ -506,9 +509,15 @@ async fn module_score(cwd: &Path, changed: &[String], rustc: &Path) -> PilotResu
 }
 
 /// Compiles the module with the held-out tests and runs them.
-async fn module_works(cwd: &Path, changed: &[String], rustc: &Path) -> PilotResult<bool> {
+async fn module_works(
+    cwd: &Path,
+    changed: &[String],
+    rustc: &Path,
+    confinement: Confinement,
+) -> PilotResult<bool> {
     let scratch = TempDir::with_prefix("tokensave-agent-grader-")?;
     let env = IsolatedEnv::new("balanced")?;
+    let sandbox = Sandbox::new(confinement, &env, scratch.path()).rust_toolchain();
     for path in changed {
         let relative = Path::new(path).strip_prefix("src")?;
         let target = scratch.path().join(relative);
@@ -523,17 +532,15 @@ async fn module_works(cwd: &Path, changed: &[String], rustc: &Path) -> PilotResu
     compile
         .args(["--edition=2021", "--test", "check.rs", "-o"])
         .arg(&exe);
-    if !grader::passes(compile).await? {
+    if !grader::passes(&sandbox, compile).await? {
         return Ok(false);
     }
     let mut test = isolated(&exe, &env, scratch.path());
     test.args(["held_out::", "--test-threads=1"])
         .stdout(Stdio::piped())
         .stderr(Stdio::null());
-    let mut test = tokio::process::Command::from(test);
-    test.kill_on_drop(true);
-    let result = tokio::time::timeout(TEST_LIMIT, test.output()).await;
-    Ok(matches!(result, Ok(Ok(output)) if output.status.success()
+    let result = sandbox.output(test, grader::TEST_LIMIT).await;
+    Ok(matches!(result, Ok(Some(output)) if output.status.success()
         && String::from_utf8_lossy(&output.stdout).contains("3 passed; 0 failed")))
 }
 
@@ -827,9 +834,14 @@ mod tests {
             write(work.path(), &path, text);
             changed.push(path);
         }
-        module_score(work.path(), &changed, Path::new("rustc"))
-            .await
-            .unwrap()
+        module_score(
+            work.path(),
+            &changed,
+            Path::new("rustc"),
+            Confinement::for_tests(),
+        )
+        .await
+        .unwrap()
     }
 
     #[tokio::test]

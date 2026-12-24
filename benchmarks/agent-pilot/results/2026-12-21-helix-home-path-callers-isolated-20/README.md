@@ -1,5 +1,9 @@
 # Caller search in Helix with a fixed TokenSave, isolated, 20 repetitions, 2026-12-21
 
+> **Isolation not verified** (added on 2026-12-24): agents could open files outside their checkout.
+> No record shows that one did, and the records cannot rule it out. See
+> [`ISOLATION.md`](../../ISOLATION.md).
+
 The isolated repeat of the Helix caller search with the TokenSave fix
 [tokensave-core#113](https://github.com/tokensave-dev/tokensave-core/pull/113) (Refs #3, #52).
 It replaces the [provisional run](https://github.com/tokensave-dev/tokensave-benchmarks/tree/results/agent-pilot-isolation-pending/benchmarks/agent-pilot/results/2026-12-21-helix-home-path-callers-fixed-20)
