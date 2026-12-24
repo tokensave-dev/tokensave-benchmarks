@@ -127,6 +127,82 @@ Medians are per trial. The other columns are totals for the arm.
 | `helix-home-path-callers` | Haiku 4.5 | [2026-12-24-release-rc8](results/2026-12-24-release-rc8), `helix-home-path-callers-interrupted` | Guided | 6.5 | 0.0 | 0 | 0 | 0 | 0 | 2 |
 | `helix-home-path-callers` | Haiku 4.5 | [2026-12-24-release-rc8](results/2026-12-24-release-rc8), `helix-home-path-callers-interrupted` | Previous release | 5.0 | 0.0 | 0 | 0 | 0 | 0 | 0 |
 
+## Where the time goes
+
+Median seconds per trial, by the times at which the runner read each event:
+
+- **Model** is the time without a pending tool call. It includes the network.
+- **Tools** is the time with at least one pending call, so parallel calls count once. It includes
+  commands such as builds and tests that the agent ran.
+- **TokenSave** is the part of *Tools* in which a TokenSave call was pending. The last two
+  columns are its share of the whole trial: the median, and the highest of any trial. Faster
+  answers alone can save at most that share. Fewer calls can save more.
+
+Each column has its own median, so the parts need not add up to the total. The total also includes the
+time from the final result to the exit, but not the time to build the index before a trial.
+
+| Task | Model | Run | Arm | Total | Startup | Model | Tools | TokenSave | TokenSave, % of total | Highest % |
+|---|---|---|---|---:|---:|---:|---:|---:|---:|---:|
+| `helix-home-path-callers` | Haiku 4.5 | [2026-12-20-helix-home-path-callers-20](results/2026-12-20-helix-home-path-callers-20) | Baseline | 41.0 | 0.1 | 40.5 | 0.27 | n/a | n/a | n/a |
+| `helix-home-path-callers` | Haiku 4.5 | [2026-12-20-helix-home-path-callers-20](results/2026-12-20-helix-home-path-callers-20) | Guided | 26.3 | 0.2 | 25.7 | 0.18 | 0.17 | 0.7 | 4.2 |
+| `source-reader-callers` | Haiku 4.5 | [2026-12-20-source-reader-callers-20](results/2026-12-20-source-reader-callers-20) | Baseline | 67.0 | 0.1 | 66.3 | 0.51 | n/a | n/a | n/a |
+| `source-reader-callers` | Haiku 4.5 | [2026-12-20-source-reader-callers-20](results/2026-12-20-source-reader-callers-20) | Guided | 24.7 | 0.2 | 24.1 | 0.36 | 0.34 | 1.1 | 2.1 |
+| `undecided-calls` | Haiku 4.5 | [2026-12-20-undecided-calls-16](results/2026-12-20-undecided-calls-16) | Baseline | 100.1 | 0.1 | 99.1 | 0.76 | n/a | n/a | n/a |
+| `undecided-calls` | Haiku 4.5 | [2026-12-20-undecided-calls-16](results/2026-12-20-undecided-calls-16) | Guided | 110.9 | 0.2 | 108.7 | 1.16 | 0.86 | 0.7 | 2.3 |
+| `helix-home-path-callers` | Haiku 4.5 | [2026-12-21-helix-home-path-callers-isolated-20](results/2026-12-21-helix-home-path-callers-isolated-20) | Baseline | 33.5 | 0.4 | 32.8 | 0.42 | n/a | n/a | n/a |
+| `helix-home-path-callers` | Haiku 4.5 | [2026-12-21-helix-home-path-callers-isolated-20](results/2026-12-21-helix-home-path-callers-isolated-20) | Guided | 22.8 | 0.5 | 22.1 | 0.27 | 0.24 | 1.1 | 1.9 |
+| `helix-field-impact` | Haiku 4.5 | [2026-12-22-helix-field-impact-20](results/2026-12-22-helix-field-impact-20) | Baseline | 81.5 | 0.4 | 80.5 | 0.68 | n/a | n/a | n/a |
+| `helix-field-impact` | Haiku 4.5 | [2026-12-22-helix-field-impact-20](results/2026-12-22-helix-field-impact-20) | Guided | 84.7 | 0.5 | 83.2 | 0.80 | 0.62 | 0.8 | 4.2 |
+| `helix-home-path-callers` | Sonnet 5.6 | [2026-12-22-helix-home-path-callers-sonnet-20](results/2026-12-22-helix-home-path-callers-sonnet-20) | Baseline | 12.8 | 0.4 | 12.1 | 0.13 | n/a | n/a | n/a |
+| `helix-home-path-callers` | Sonnet 5.6 | [2026-12-22-helix-home-path-callers-sonnet-20](results/2026-12-22-helix-home-path-callers-sonnet-20) | Guided | 9.6 | 0.5 | 8.9 | 0.15 | 0.14 | 1.5 | 6.5 |
+| `helix-short-hex` | Haiku 4.5 | [2026-12-22-helix-short-hex-20](results/2026-12-22-helix-short-hex-20) | Baseline | 83.5 | 0.4 | 82.9 | 0.33 | n/a | n/a | n/a |
+| `helix-short-hex` | Haiku 4.5 | [2026-12-22-helix-short-hex-20](results/2026-12-22-helix-short-hex-20) | Guided | 83.5 | 0.4 | 81.2 | 0.42 | 0.03 | 0.0 | 5.9 |
+| `helix-short-hex` | Sonnet 5.6 | [2026-12-22-helix-short-hex-sonnet-20](results/2026-12-22-helix-short-hex-sonnet-20) | Baseline | 32.3 | 0.4 | 31.0 | 0.48 | n/a | n/a | n/a |
+| `helix-short-hex` | Sonnet 5.6 | [2026-12-22-helix-short-hex-sonnet-20](results/2026-12-22-helix-short-hex-sonnet-20) | Guided | 32.9 | 0.5 | 31.5 | 0.71 | 0.25 | 0.8 | 5.8 |
+| `ripgrep-loop-error-impact` | Haiku 4.5 | [2026-12-22-ripgrep-loop-error-impact-20](results/2026-12-22-ripgrep-loop-error-impact-20) | Baseline | 63.6 | 0.4 | 62.6 | 0.47 | n/a | n/a | n/a |
+| `ripgrep-loop-error-impact` | Haiku 4.5 | [2026-12-22-ripgrep-loop-error-impact-20](results/2026-12-22-ripgrep-loop-error-impact-20) | Guided | 76.8 | 0.5 | 75.6 | 0.55 | 0.18 | 0.2 | 1.4 |
+| `helix-home-path-callers` | Haiku 4.5 | [2026-12-23-helix-home-path-callers-skill-20](results/2026-12-23-helix-home-path-callers-skill-20) | Baseline | 39.2 | 0.4 | 38.6 | 0.32 | n/a | n/a | n/a |
+| `helix-home-path-callers` | Haiku 4.5 | [2026-12-23-helix-home-path-callers-skill-20](results/2026-12-23-helix-home-path-callers-skill-20) | TokenSave | 17.6 | 0.5 | 16.6 | 0.12 | 0.07 | 0.4 | 3.6 |
+| `helix-home-path-callers` | Haiku 4.5 | [2026-12-23-helix-home-path-callers-skill-20](results/2026-12-23-helix-home-path-callers-skill-20) | With skill | 19.8 | 0.4 | 19.2 | 0.18 | 0.12 | 0.6 | 6.4 |
+| `helix-home-path-callers` | Haiku 4.5 | [2026-12-23-helix-home-path-callers-release-20](results/2026-12-23-helix-home-path-callers-release-20) | Baseline | 41.9 | 0.5 | 40.4 | 0.48 | n/a | n/a | n/a |
+| `helix-home-path-callers` | Haiku 4.5 | [2026-12-23-helix-home-path-callers-release-20](results/2026-12-23-helix-home-path-callers-release-20) | Guided | 27.2 | 0.5 | 26.2 | 0.36 | 0.35 | 1.3 | 3.6 |
+| `helix-home-path-callers` | Haiku 4.5 | [2026-12-23-helix-home-path-callers-release-20](results/2026-12-23-helix-home-path-callers-release-20) | Previous release | 22.4 | 0.5 | 21.4 | 0.36 | 0.30 | 1.2 | 17.6 |
+| `helix-home-path-callers` | Haiku 4.5 | [2026-12-24-release-rc8](results/2026-12-24-release-rc8), `helix-home-path-callers` | Baseline | 38.1 | 0.4 | 37.3 | 0.38 | n/a | n/a | n/a |
+| `helix-home-path-callers` | Haiku 4.5 | [2026-12-24-release-rc8](results/2026-12-24-release-rc8), `helix-home-path-callers` | Guided | 19.3 | 0.5 | 18.7 | 0.15 | 0.14 | 0.7 | 1.3 |
+| `helix-home-path-callers` | Haiku 4.5 | [2026-12-24-release-rc8](results/2026-12-24-release-rc8), `helix-home-path-callers` | Previous release | 25.8 | 0.5 | 25.1 | 0.16 | 0.15 | 0.7 | 2.0 |
+| `source-reader-callers` | Haiku 4.5 | [2026-12-24-release-rc8](results/2026-12-24-release-rc8), `source-reader-callers` | Baseline | 65.9 | 0.4 | 65.0 | 0.59 | n/a | n/a | n/a |
+| `source-reader-callers` | Haiku 4.5 | [2026-12-24-release-rc8](results/2026-12-24-release-rc8), `source-reader-callers` | Guided | 25.5 | 0.5 | 24.1 | 0.26 | 0.26 | 0.9 | 5.9 |
+| `source-reader-callers` | Haiku 4.5 | [2026-12-24-release-rc8](results/2026-12-24-release-rc8), `source-reader-callers` | Previous release | 26.1 | 0.5 | 25.3 | 0.34 | 0.34 | 1.2 | 1.7 |
+| `worktree-config` | Haiku 4.5 | [2026-12-20-bug-tasks](results/2026-12-20-bug-tasks), `worktree-config-1` | Baseline | 47.0 | 0.2 | 46.0 | 0.61 | n/a | n/a | n/a |
+| `worktree-config` | Haiku 4.5 | [2026-12-20-bug-tasks](results/2026-12-20-bug-tasks), `worktree-config-1` | TokenSave | 71.6 | 0.3 | 70.7 | 0.45 | 0.00 | 0.0 | 0.1 |
+| `worktree-config` | Haiku 4.5 | [2026-12-20-bug-tasks](results/2026-12-20-bug-tasks), `worktree-config-1` | Guided | 56.0 | 0.3 | 54.7 | 0.72 | 0.03 | 0.0 | 1.4 |
+| `worktree-config` | Haiku 4.5 | [2026-12-20-bug-tasks](results/2026-12-20-bug-tasks), `worktree-config-2` | Baseline | 42.6 | 0.1 | 41.8 | 0.57 | n/a | n/a | n/a |
+| `worktree-config` | Haiku 4.5 | [2026-12-20-bug-tasks](results/2026-12-20-bug-tasks), `worktree-config-2` | TokenSave | 57.8 | 0.2 | 57.0 | 0.57 | 0.00 | 0.0 | 0.0 |
+| `worktree-config` | Haiku 4.5 | [2026-12-20-bug-tasks](results/2026-12-20-bug-tasks), `worktree-config-2` | Guided | 52.1 | 0.3 | 51.2 | 0.63 | 0.39 | 0.8 | 0.8 |
+| `source-reader-callers` | Haiku 4.5 | [2026-12-20-guided-rules](results/2026-12-20-guided-rules) | Baseline | 61.8 | 0.1 | 60.9 | 0.55 | n/a | n/a | n/a |
+| `source-reader-callers` | Haiku 4.5 | [2026-12-20-guided-rules](results/2026-12-20-guided-rules) | TokenSave | 61.7 | 0.2 | 60.9 | 0.43 | 0.00 | 0.0 | 0.6 |
+| `source-reader-callers` | Haiku 4.5 | [2026-12-20-guided-rules](results/2026-12-20-guided-rules) | Guided | 27.9 | 0.4 | 27.2 | 0.32 | 0.32 | 0.9 | 1.3 |
+| `undecided-calls` | Haiku 4.5 | [2026-12-20-rules-comparison](results/2026-12-20-rules-comparison) | Guided | 69.6 | 0.2 | 66.8 | 1.06 | 0.28 | 0.5 | 3.1 |
+| `undecided-calls` | Haiku 4.5 | [2026-12-20-rules-comparison](results/2026-12-20-rules-comparison) | Candidate rules | 87.3 | 0.3 | 84.9 | 1.50 | 0.76 | 1.2 | 2.1 |
+| `source-reader-callers` | Haiku 4.5 | [2026-12-20-source-reader-callers](results/2026-12-20-source-reader-callers), `five-pairs` | Baseline | 58.6 | 0.1 | 57.7 | 0.75 | n/a | n/a | n/a |
+| `source-reader-callers` | Haiku 4.5 | [2026-12-20-source-reader-callers](results/2026-12-20-source-reader-callers), `five-pairs` | TokenSave | 56.3 | 0.2 | 55.5 | 0.72 | 0.00 | 0.0 | 0.2 |
+| `undecided-calls` | Haiku 4.5 | [2026-12-20-undecided-calls](results/2026-12-20-undecided-calls) | Baseline | 65.9 | 0.1 | 64.4 | 0.72 | n/a | n/a | n/a |
+| `undecided-calls` | Haiku 4.5 | [2026-12-20-undecided-calls](results/2026-12-20-undecided-calls) | TokenSave | 122.4 | 0.3 | 121.5 | 0.95 | 0.00 | 0.0 | 0.0 |
+| `undecided-calls` | Haiku 4.5 | [2026-12-20-undecided-calls](results/2026-12-20-undecided-calls) | Guided | 82.1 | 0.2 | 80.2 | 0.81 | 0.00 | 0.0 | 0.2 |
+| `build-lock-package-fields` | Haiku 4.5 | [2026-12-20](results/2026-12-20) | Baseline | 42.7 | 0.1 | 42.5 | 0.04 | n/a | n/a | n/a |
+| `build-lock-package-fields` | Haiku 4.5 | [2026-12-20](results/2026-12-20) | TokenSave | 32.9 | 0.2 | 32.6 | 0.04 | 0.00 | 0.0 | 0.0 |
+| `instructions-guide-page` | Haiku 4.5 | [2026-12-24-instructions](results/2026-12-24-instructions), `guide-page` | One instruction file | 42.3 | 0.4 | 41.4 | 0.48 | n/a | n/a | n/a |
+| `instructions-guide-page` | Haiku 4.5 | [2026-12-24-instructions](results/2026-12-24-instructions), `guide-page` | Split instructions | 44.9 | 0.4 | 43.9 | 0.57 | n/a | n/a | n/a |
+| `instructions-issue-triage` | Haiku 4.5 | [2026-12-24-instructions](results/2026-12-24-instructions), `issue-triage` | One instruction file | 19.8 | 0.4 | 19.3 | 0.03 | n/a | n/a | n/a |
+| `instructions-issue-triage` | Haiku 4.5 | [2026-12-24-instructions](results/2026-12-24-instructions), `issue-triage` | Split instructions | 24.9 | 0.4 | 24.4 | 0.05 | n/a | n/a | n/a |
+| `instructions-module` | Haiku 4.5 | [2026-12-24-instructions](results/2026-12-24-instructions), `module` | One instruction file | 9.0 | 0.4 | 8.6 | 0.03 | n/a | n/a | n/a |
+| `instructions-module` | Haiku 4.5 | [2026-12-24-instructions](results/2026-12-24-instructions), `module` | Split instructions | 11.4 | 0.4 | 10.8 | 0.05 | n/a | n/a | n/a |
+| `instructions-release-page` | Haiku 4.5 | [2026-12-24-instructions](results/2026-12-24-instructions), `release-page` | One instruction file | 23.1 | 0.4 | 22.5 | 0.17 | n/a | n/a | n/a |
+| `instructions-release-page` | Haiku 4.5 | [2026-12-24-instructions](results/2026-12-24-instructions), `release-page` | Split instructions | 19.7 | 0.4 | 19.1 | 0.13 | n/a | n/a | n/a |
+| `helix-home-path-callers` | Haiku 4.5 | [2026-12-24-release-rc8](results/2026-12-24-release-rc8), `helix-home-path-callers-interrupted` | Baseline | 34.5 | 0.4 | 33.9 | 0.28 | n/a | n/a | n/a |
+| `helix-home-path-callers` | Haiku 4.5 | [2026-12-24-release-rc8](results/2026-12-24-release-rc8), `helix-home-path-callers-interrupted` | Guided | 22.6 | 0.5 | 21.9 | 0.14 | 0.13 | 0.6 | 0.9 |
+| `helix-home-path-callers` | Haiku 4.5 | [2026-12-24-release-rc8](results/2026-12-24-release-rc8), `helix-home-path-callers-interrupted` | Previous release | 24.8 | 0.5 | 24.1 | 0.17 | 0.16 | 0.6 | 1.0 |
+
 ## Representative pairs
 
 Fixed rules select up to three pairs from each main run:

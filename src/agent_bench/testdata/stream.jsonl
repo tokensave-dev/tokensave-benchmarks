@@ -1,0 +1,18 @@
+{"t_ms":40,"event":{"type":"system","subtype":"hook_started"}}
+{"t_ms":310,"event":{"type":"system","subtype":"init","model":"m","tools":["Read","Grep","mcp__tokensave__tokensave_context"],"mcp_servers":[{"name":"tokensave","status":"connected"}]}}
+{"t_ms":1510,"event":{"type":"assistant","parent_tool_use_id":null,"message":{"id":"m1","model":"m","usage":{"input_tokens":5,"cache_read_input_tokens":7,"cache_creation_input_tokens":1},"content":[{"type":"text","text":"x"},{"type":"tool_use","id":"c1","name":"mcp__tokensave__tokensave_context","input":{"task":"find the loader"}}]}}}
+{"t_ms":1530,"event":{"type":"system","subtype":"status"}}
+{"t_ms":1595,"event":{"type":"user","message":{"content":[{"type":"tool_result","tool_use_id":"c1","content":[{"type":"text","text":"src/größe.rs"}],"is_error":false}]}}}
+{"t_ms":3000,"event":{"type":"assistant","parent_tool_use_id":null,"message":{"id":"m2","model":"m","usage":{"input_tokens":5,"cache_read_input_tokens":7,"cache_creation_input_tokens":1},"content":[{"type":"text","text":"x"},{"type":"tool_use","id":"c2","name":"Read","input":{"file_path":"a.rs"}}]}}}
+{"t_ms":3010,"event":{"type":"assistant","parent_tool_use_id":null,"message":{"id":"m2","model":"m","usage":{"input_tokens":5,"cache_read_input_tokens":7,"cache_creation_input_tokens":1},"content":[{"type":"text","text":"x"},{"type":"tool_use","id":"c3","name":"mcp__tokensave__tokensave_callers","input":{"symbol":"load"}}]}}}
+{"t_ms":3060,"event":{"type":"user","message":{"content":[{"type":"tool_result","tool_use_id":"c3","content":"caller","is_error":false}]}}}
+{"t_ms":3200,"event":{"type":"user","message":{"content":[{"type":"tool_result","tool_use_id":"c2","content":"line\nline","is_error":false}]}}}
+{"t_ms":4100,"event":{"type":"assistant","parent_tool_use_id":null,"message":{"id":"m3","model":"m","usage":{"input_tokens":5,"cache_read_input_tokens":7,"cache_creation_input_tokens":1},"content":[{"type":"text","text":"x"},{"type":"tool_use","id":"c4","name":"Read","input":{"file_path":"a.rs"}}]}}}
+{"t_ms":4120,"event":{"type":"user","message":{"content":[{"type":"tool_result","tool_use_id":"c4","content":"line\nline","is_error":false}]}}}
+{"t_ms":4130,"event":{"type":"user","message":{"content":[{"type":"tool_result","tool_use_id":"c9","content":"lost","is_error":false}]}}}
+{"t_ms":5000,"event":{"type":"assistant","parent_tool_use_id":null,"message":{"id":"m4","model":"m","usage":{"input_tokens":5,"cache_read_input_tokens":7,"cache_creation_input_tokens":1},"content":[{"type":"text","text":"x"},{"type":"tool_use","id":"c5","name":"Edit","input":{"file_path":"a.rs","old_string":"a","new_string":"b"}}]}}}
+{"t_ms":5025,"event":{"type":"user","message":{"content":[{"type":"tool_result","tool_use_id":"c5","content":"denied","is_error":true}]}}}
+{"t_ms":5900,"event":{"type":"assistant","parent_tool_use_id":null,"message":{"id":"m5","model":"m","usage":{"input_tokens":5,"cache_read_input_tokens":7,"cache_creation_input_tokens":1},"content":[{"type":"text","text":"x"},{"type":"tool_use","id":"c6","name":"Read","input":{"file_path":"a.rs"}}]}}}
+{"t_ms":5915,"event":{"type":"user","message":{"content":[{"type":"tool_result","tool_use_id":"c6","content":"line","is_error":false}]}}}
+{"t_ms":7300,"event":{"type":"assistant","parent_tool_use_id":null,"message":{"id":"m6","model":"m","usage":{"input_tokens":5,"cache_read_input_tokens":7,"cache_creation_input_tokens":1},"content":[{"type":"text","text":"x"}]}}}
+{"t_ms":7320,"event":{"type":"result","subtype":"success","is_error":false,"num_turns":6,"total_cost_usd":0.01,"usage":{"input_tokens":30,"output_tokens":9,"cache_read_input_tokens":42,"cache_creation_input_tokens":6},"result":"done"}}

@@ -76,6 +76,22 @@ pub(super) fn skill_use<'a>(trials: impl Iterator<Item = &'a Trace>) -> Value {
         "loaded_text_bytes": loaded_bytes})
 }
 
+/// Where the time of one session went, in milliseconds. The first four parts add
+/// up to the wall time, so calls that run at the same time are counted once.
+#[derive(Debug, Default, Clone, PartialEq, Eq)]
+pub(super) struct TimeSplit {
+    /// From the launch to the agent's `init` event.
+    pub(super) startup: u64,
+    /// No tool call was pending, so the agent waited for the model.
+    pub(super) model: u64,
+    /// At least one tool call was pending.
+    pub(super) tools: u64,
+    /// From the final result to the exit.
+    pub(super) tail: u64,
+    /// The part of `tools` in which a TokenSave call was pending.
+    pub(super) tokensave: u64,
+}
+
 /// Marks a call to the skill under test. Calls to other skills are `other`.
 const TESTED_SKILL: &str = "tested";
 
@@ -384,6 +400,54 @@ impl Trace {
             .iter()
             .filter_map(|event| event["instruction_file"].as_str())
             .collect()
+    }
+
+    /// Splits the wall time. Times are when the runner read each event, so
+    /// `model` includes the network. `None` if the session never started.
+    pub(super) fn time_split(&self) -> Option<TimeSplit> {
+        enum Phase {
+            Startup,
+            Agent,
+            Tail,
+        }
+        let mut split = TimeSplit::default();
+        let mut phase = Phase::Startup;
+        // Calls without a result yet, and whether they go to TokenSave.
+        let mut pending: HashMap<u64, bool> = HashMap::new();
+        let mut last = 0;
+        let mut advance = |now: u64, phase: &Phase, pending: &HashMap<u64, bool>| {
+            let gap = now.saturating_sub(last);
+            last = last.max(now);
+            match phase {
+                Phase::Startup => split.startup += gap,
+                Phase::Tail => split.tail += gap,
+                Phase::Agent if pending.is_empty() => split.model += gap,
+                Phase::Agent => {
+                    split.tools += gap;
+                    if pending.values().any(|&tokensave| tokensave) {
+                        split.tokensave += gap;
+                    }
+                }
+            }
+        };
+        for event in &self.events {
+            advance(event["t_ms"].as_u64()?, &phase, &pending);
+            match event["event"].as_str() {
+                Some("init") => phase = Phase::Agent,
+                Some("result") => phase = Phase::Tail,
+                Some("tool_call") => {
+                    let tool = event["tool"].as_str().unwrap_or_default();
+                    let tokensave = tool.starts_with(TOKENSAVE_TOOL_PREFIX);
+                    pending.insert(event["call"].as_u64()?, tokensave);
+                }
+                Some("tool_result") => {
+                    pending.remove(&event["call"].as_u64()?);
+                }
+                _ => {}
+            }
+        }
+        advance(u64::try_from(self.wall_ms).ok()?, &phase, &pending);
+        (!matches!(phase, Phase::Startup)).then_some(split)
     }
 
     /// Input tokens of the first model call: the system prompt, the tools, the
@@ -785,6 +849,56 @@ pub(super) fn summarize_deltas(deltas: &[Value]) -> BTreeMap<&'static str, Value
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The expected values come from the Python runner that this one replaced
+    /// (`scripts/agent-bench/agent_trace.py` at `cfbefa4`), for the same stream.
+    #[test]
+    fn a_recorded_stream_gives_the_values_of_the_python_runner() {
+        let mut trace = Trace::default();
+        for line in include_str!("testdata/stream.jsonl").lines() {
+            let line: Value = serde_json::from_str(line).unwrap();
+            let t_ms = line["t_ms"].as_u64().unwrap();
+            trace.observe(line["event"].clone(), t_ms.into());
+        }
+        trace.wall_ms = 7650;
+        let split = trace.time_split().unwrap();
+        assert_eq!(
+            (split.startup, split.model, split.tools, split.tail),
+            (310, 6665, 345, 330)
+        );
+        // The Python runner did not have this part: 85 ms and 50 ms.
+        assert_eq!(split.tokensave, 135);
+        assert_eq!(trace.messages.len(), 6);
+        assert_eq!(trace.tool_counts.values().sum::<u64>(), 6);
+        assert_eq!(trace.tool_counts["Read"], 3);
+        assert_eq!((trace.tokensave_calls, trace.native_repeats), (2, 1));
+        assert_eq!(trace.input_tokens, Some(30));
+        assert_eq!(trace.output_tokens, Some(9));
+        assert_eq!(trace.cache_read_tokens, Some(42));
+        assert_eq!(trace.cache_creation_tokens, Some(6));
+        assert_eq!(
+            (trace.reported_turns, trace.cost_usd),
+            (Some(6), Some(0.01))
+        );
+        assert_eq!(
+            (trace.answer.as_str(), trace.connected),
+            ("done", Some(true))
+        );
+        let failed = |event: &&Value| event["error"] == true;
+        assert_eq!(trace.events.iter().filter(failed).count(), 1);
+        let sizes = trace.response_sizes();
+        assert_eq!(sizes["total_bytes"], 52);
+        assert_eq!(sizes["by_source"]["tokensave"]["total_bytes"], 20);
+    }
+
+    #[test]
+    fn a_session_that_never_started_has_no_time_split() {
+        let trace = Trace {
+            wall_ms: 10,
+            ..Default::default()
+        };
+        assert_eq!(trace.time_split(), None);
+    }
 
     #[test]
     fn deferred_treatment_can_succeed_without_adoption_and_raw_arguments_are_omitted() {

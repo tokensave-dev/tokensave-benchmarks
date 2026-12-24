@@ -27,7 +27,17 @@
           "native_after_tokensave": 0,
           "native_errors": 1,
           "tokensave_errors": 0,
-          "unprefixed_calls": 0
+          "unprefixed_calls": 0,
+          "median_seconds": {
+            "wall": 46.987,
+            "startup": 0.165,
+            "model": 45.967,
+            "tools": 0.606,
+            "tokensave": 0.0,
+            "tail": 0.033,
+            "tokensave_percent_of_wall": 0.0,
+            "max_tokensave_percent_of_wall": 0.0
+          }
         },
         "tokensave": {
           "trials": 3,
@@ -49,7 +59,17 @@
           "native_after_tokensave": 12,
           "native_errors": 4,
           "tokensave_errors": 0,
-          "unprefixed_calls": 0
+          "unprefixed_calls": 0,
+          "median_seconds": {
+            "wall": 71.641,
+            "startup": 0.328,
+            "model": 70.657,
+            "tools": 0.449,
+            "tokensave": 0.0,
+            "tail": 0.018,
+            "tokensave_percent_of_wall": 0.0,
+            "max_tokensave_percent_of_wall": 0.06560489105400538
+          }
         },
         "tokensave_guided": {
           "trials": 3,
@@ -72,7 +92,17 @@
           "native_after_tokensave": 23,
           "native_errors": 3,
           "tokensave_errors": 0,
-          "unprefixed_calls": 0
+          "unprefixed_calls": 0,
+          "median_seconds": {
+            "wall": 55.976,
+            "startup": 0.266,
+            "model": 54.656,
+            "tools": 0.724,
+            "tokensave": 0.028,
+            "tail": 0.02,
+            "tokensave_percent_of_wall": 0.039659494908004134,
+            "max_tokensave_percent_of_wall": 1.3595112190938974
+          }
         }
       },
       "examples": []
@@ -103,7 +133,17 @@
           "native_after_tokensave": 0,
           "native_errors": 1,
           "tokensave_errors": 0,
-          "unprefixed_calls": 0
+          "unprefixed_calls": 0,
+          "median_seconds": {
+            "wall": 42.568,
+            "startup": 0.1395,
+            "model": 41.8395,
+            "tools": 0.571,
+            "tokensave": 0.0,
+            "tail": 0.018000000000000002,
+            "tokensave_percent_of_wall": 0.0,
+            "max_tokensave_percent_of_wall": 0.0
+          }
         },
         "tokensave": {
           "trials": 2,
@@ -125,7 +165,17 @@
           "native_after_tokensave": 0,
           "native_errors": 5,
           "tokensave_errors": 0,
-          "unprefixed_calls": 0
+          "unprefixed_calls": 0,
+          "median_seconds": {
+            "wall": 57.80799999999999,
+            "startup": 0.2245,
+            "model": 56.976,
+            "tools": 0.5670000000000001,
+            "tokensave": 0.0,
+            "tail": 0.040499999999999994,
+            "tokensave_percent_of_wall": 0.0,
+            "max_tokensave_percent_of_wall": 0.0
+          }
         },
         "tokensave_guided": {
           "trials": 2,
@@ -148,7 +198,17 @@
           "native_after_tokensave": 9,
           "native_errors": 1,
           "tokensave_errors": 0,
-          "unprefixed_calls": 1
+          "unprefixed_calls": 1,
+          "median_seconds": {
+            "wall": 52.0865,
+            "startup": 0.2515,
+            "model": 51.1725,
+            "tools": 0.628,
+            "tokensave": 0.3885,
+            "tail": 0.0345,
+            "tokensave_percent_of_wall": 0.7550145018768362,
+            "max_tokensave_percent_of_wall": 0.8466443453967712
+          }
         }
       },
       "examples": []
@@ -179,7 +239,17 @@
           "native_after_tokensave": 0,
           "native_errors": 6,
           "tokensave_errors": 0,
-          "unprefixed_calls": 0
+          "unprefixed_calls": 0,
+          "median_seconds": {
+            "wall": 61.768,
+            "startup": 0.144,
+            "model": 60.883,
+            "tools": 0.548,
+            "tokensave": 0.0,
+            "tail": 0.015,
+            "tokensave_percent_of_wall": 0.0,
+            "max_tokensave_percent_of_wall": 0.0
+          }
         },
         "tokensave": {
           "trials": 5,
@@ -202,7 +272,17 @@
           "native_after_tokensave": 2,
           "native_errors": 3,
           "tokensave_errors": 0,
-          "unprefixed_calls": 0
+          "unprefixed_calls": 0,
+          "median_seconds": {
+            "wall": 61.719,
+            "startup": 0.206,
+            "model": 60.892,
+            "tools": 0.432,
+            "tokensave": 0.0,
+            "tail": 0.023,
+            "tokensave_percent_of_wall": 0.0,
+            "max_tokensave_percent_of_wall": 0.6386684730017418
+          }
         },
         "tokensave_guided": {
           "trials": 5,
@@ -224,7 +304,17 @@
           "native_after_tokensave": 4,
           "native_errors": 1,
           "tokensave_errors": 2,
-          "unprefixed_calls": 0
+          "unprefixed_calls": 0,
+          "median_seconds": {
+            "wall": 27.889,
+            "startup": 0.38,
+            "model": 27.171,
+            "tools": 0.317,
+            "tokensave": 0.317,
+            "tail": 0.016,
+            "tokensave_percent_of_wall": 0.8533830542507799,
+            "max_tokensave_percent_of_wall": 1.29298038096015
+          }
         }
       },
       "examples": []
@@ -255,7 +345,17 @@
           "native_after_tokensave": 0,
           "native_errors": 24,
           "tokensave_errors": 0,
-          "unprefixed_calls": 0
+          "unprefixed_calls": 0,
+          "median_seconds": {
+            "wall": 41.0475,
+            "startup": 0.123,
+            "model": 40.525,
+            "tools": 0.2705,
+            "tokensave": 0.0,
+            "tail": 0.0125,
+            "tokensave_percent_of_wall": 0.0,
+            "max_tokensave_percent_of_wall": 0.0
+          }
         },
         "tokensave_guided": {
           "trials": 20,
@@ -277,7 +377,17 @@
           "native_after_tokensave": 3,
           "native_errors": 0,
           "tokensave_errors": 4,
-          "unprefixed_calls": 0
+          "unprefixed_calls": 0,
+          "median_seconds": {
+            "wall": 26.3325,
+            "startup": 0.193,
+            "model": 25.7,
+            "tools": 0.1795,
+            "tokensave": 0.175,
+            "tail": 0.029,
+            "tokensave_percent_of_wall": 0.6873724612327505,
+            "max_tokensave_percent_of_wall": 4.231148002250984
+          }
         }
       },
       "examples": [
@@ -468,7 +578,17 @@
           "native_after_tokensave": 25,
           "native_errors": 3,
           "tokensave_errors": 0,
-          "unprefixed_calls": 0
+          "unprefixed_calls": 0,
+          "median_seconds": {
+            "wall": 69.56,
+            "startup": 0.231,
+            "model": 66.828,
+            "tools": 1.059,
+            "tokensave": 0.281,
+            "tail": 0.036,
+            "tokensave_percent_of_wall": 0.489892247544579,
+            "max_tokensave_percent_of_wall": 3.115296147211041
+          }
         },
         "tokensave_candidate": {
           "trials": 5,
@@ -490,7 +610,17 @@
           "native_after_tokensave": 61,
           "native_errors": 4,
           "tokensave_errors": 4,
-          "unprefixed_calls": 0
+          "unprefixed_calls": 0,
+          "median_seconds": {
+            "wall": 87.316,
+            "startup": 0.257,
+            "model": 84.926,
+            "tools": 1.505,
+            "tokensave": 0.76,
+            "tail": 0.056,
+            "tokensave_percent_of_wall": 1.196341712972437,
+            "max_tokensave_percent_of_wall": 2.140501168170782
+          }
         }
       },
       "examples": []
@@ -521,7 +651,17 @@
           "native_after_tokensave": 0,
           "native_errors": 26,
           "tokensave_errors": 0,
-          "unprefixed_calls": 0
+          "unprefixed_calls": 0,
+          "median_seconds": {
+            "wall": 66.9635,
+            "startup": 0.125,
+            "model": 66.297,
+            "tools": 0.507,
+            "tokensave": 0.0,
+            "tail": 0.013,
+            "tokensave_percent_of_wall": 0.0,
+            "max_tokensave_percent_of_wall": 0.0
+          }
         },
         "tokensave_guided": {
           "trials": 20,
@@ -543,7 +683,17 @@
           "native_after_tokensave": 15,
           "native_errors": 0,
           "tokensave_errors": 3,
-          "unprefixed_calls": 0
+          "unprefixed_calls": 0,
+          "median_seconds": {
+            "wall": 24.6685,
+            "startup": 0.192,
+            "model": 24.0865,
+            "tools": 0.36,
+            "tokensave": 0.3405,
+            "tail": 0.029,
+            "tokensave_percent_of_wall": 1.1352572547407926,
+            "max_tokensave_percent_of_wall": 2.1150278293135436
+          }
         }
       },
       "examples": [
@@ -835,7 +985,17 @@
           "native_after_tokensave": 0,
           "native_errors": 6,
           "tokensave_errors": 0,
-          "unprefixed_calls": 0
+          "unprefixed_calls": 0,
+          "median_seconds": {
+            "wall": 58.612,
+            "startup": 0.129,
+            "model": 57.71,
+            "tools": 0.746,
+            "tokensave": 0.0,
+            "tail": 0.029,
+            "tokensave_percent_of_wall": 0.0,
+            "max_tokensave_percent_of_wall": 0.0
+          }
         },
         "tokensave": {
           "trials": 5,
@@ -857,7 +1017,17 @@
           "native_after_tokensave": 7,
           "native_errors": 5,
           "tokensave_errors": 0,
-          "unprefixed_calls": 0
+          "unprefixed_calls": 0,
+          "median_seconds": {
+            "wall": 56.326,
+            "startup": 0.216,
+            "model": 55.537,
+            "tools": 0.725,
+            "tokensave": 0.0,
+            "tail": 0.021,
+            "tokensave_percent_of_wall": 0.0,
+            "max_tokensave_percent_of_wall": 0.1927586982362579
+          }
         }
       },
       "examples": []
@@ -888,7 +1058,17 @@
           "native_after_tokensave": 0,
           "native_errors": 26,
           "tokensave_errors": 0,
-          "unprefixed_calls": 0
+          "unprefixed_calls": 0,
+          "median_seconds": {
+            "wall": 100.05250000000001,
+            "startup": 0.1265,
+            "model": 99.061,
+            "tools": 0.758,
+            "tokensave": 0.0,
+            "tail": 0.0135,
+            "tokensave_percent_of_wall": 0.0,
+            "max_tokensave_percent_of_wall": 0.0
+          }
         },
         "tokensave_guided": {
           "trials": 16,
@@ -911,7 +1091,17 @@
           "native_after_tokensave": 169,
           "native_errors": 15,
           "tokensave_errors": 2,
-          "unprefixed_calls": 0
+          "unprefixed_calls": 0,
+          "median_seconds": {
+            "wall": 110.864,
+            "startup": 0.194,
+            "model": 108.725,
+            "tools": 1.155,
+            "tokensave": 0.8645,
+            "tail": 0.03,
+            "tokensave_percent_of_wall": 0.6771357880770711,
+            "max_tokensave_percent_of_wall": 2.3187218353133963
+          }
         }
       },
       "examples": [
@@ -1543,7 +1733,17 @@
           "native_after_tokensave": 0,
           "native_errors": 6,
           "tokensave_errors": 0,
-          "unprefixed_calls": 0
+          "unprefixed_calls": 0,
+          "median_seconds": {
+            "wall": 65.887,
+            "startup": 0.136,
+            "model": 64.41,
+            "tools": 0.723,
+            "tokensave": 0.0,
+            "tail": 0.013,
+            "tokensave_percent_of_wall": 0.0,
+            "max_tokensave_percent_of_wall": 0.0
+          }
         },
         "tokensave": {
           "trials": 5,
@@ -1565,7 +1765,17 @@
           "native_after_tokensave": 0,
           "native_errors": 8,
           "tokensave_errors": 0,
-          "unprefixed_calls": 0
+          "unprefixed_calls": 0,
+          "median_seconds": {
+            "wall": 122.36,
+            "startup": 0.251,
+            "model": 121.503,
+            "tools": 0.953,
+            "tokensave": 0.0,
+            "tail": 0.036,
+            "tokensave_percent_of_wall": 0.0,
+            "max_tokensave_percent_of_wall": 0.0
+          }
         },
         "tokensave_guided": {
           "trials": 5,
@@ -1588,7 +1798,17 @@
           "native_after_tokensave": 25,
           "native_errors": 10,
           "tokensave_errors": 0,
-          "unprefixed_calls": 1
+          "unprefixed_calls": 1,
+          "median_seconds": {
+            "wall": 82.127,
+            "startup": 0.222,
+            "model": 80.185,
+            "tools": 0.814,
+            "tokensave": 0.0,
+            "tail": 0.032,
+            "tokensave_percent_of_wall": 0.0,
+            "max_tokensave_percent_of_wall": 0.1599788298691301
+          }
         }
       },
       "examples": []
@@ -1619,7 +1839,17 @@
           "native_after_tokensave": 0,
           "native_errors": 0,
           "tokensave_errors": 0,
-          "unprefixed_calls": 0
+          "unprefixed_calls": 0,
+          "median_seconds": {
+            "wall": 42.727,
+            "startup": 0.131,
+            "model": 42.517,
+            "tools": 0.036,
+            "tokensave": 0.0,
+            "tail": 0.023,
+            "tokensave_percent_of_wall": 0.0,
+            "max_tokensave_percent_of_wall": 0.0
+          }
         },
         "tokensave": {
           "trials": 3,
@@ -1641,7 +1871,17 @@
           "native_after_tokensave": 0,
           "native_errors": 0,
           "tokensave_errors": 0,
-          "unprefixed_calls": 0
+          "unprefixed_calls": 0,
+          "median_seconds": {
+            "wall": 32.885,
+            "startup": 0.231,
+            "model": 32.591,
+            "tools": 0.036,
+            "tokensave": 0.0,
+            "tail": 0.017,
+            "tokensave_percent_of_wall": 0.0,
+            "max_tokensave_percent_of_wall": 0.0
+          }
         }
       },
       "examples": []
@@ -1672,7 +1912,17 @@
           "native_after_tokensave": 0,
           "native_errors": 21,
           "tokensave_errors": 0,
-          "unprefixed_calls": 0
+          "unprefixed_calls": 0,
+          "median_seconds": {
+            "wall": 33.534499999999994,
+            "startup": 0.425,
+            "model": 32.796,
+            "tools": 0.424,
+            "tokensave": 0.0,
+            "tail": 0.013999999999999999,
+            "tokensave_percent_of_wall": 0.0,
+            "max_tokensave_percent_of_wall": 0.0
+          }
         },
         "tokensave_guided": {
           "trials": 20,
@@ -1694,7 +1944,17 @@
           "native_after_tokensave": 9,
           "native_errors": 1,
           "tokensave_errors": 2,
-          "unprefixed_calls": 0
+          "unprefixed_calls": 0,
+          "median_seconds": {
+            "wall": 22.8475,
+            "startup": 0.4645,
+            "model": 22.11,
+            "tools": 0.27249999999999996,
+            "tokensave": 0.2395,
+            "tail": 0.03,
+            "tokensave_percent_of_wall": 1.0636780457503008,
+            "max_tokensave_percent_of_wall": 1.8538186733610118
+          }
         }
       },
       "examples": [
@@ -1902,7 +2162,17 @@
           "native_after_tokensave": 0,
           "native_errors": 23,
           "tokensave_errors": 0,
-          "unprefixed_calls": 0
+          "unprefixed_calls": 0,
+          "median_seconds": {
+            "wall": 81.47649999999999,
+            "startup": 0.3805,
+            "model": 80.4545,
+            "tools": 0.6819999999999999,
+            "tokensave": 0.0,
+            "tail": 0.009,
+            "tokensave_percent_of_wall": 0.0,
+            "max_tokensave_percent_of_wall": 0.0
+          }
         },
         "tokensave_guided": {
           "trials": 20,
@@ -1924,7 +2194,17 @@
           "native_after_tokensave": 155,
           "native_errors": 10,
           "tokensave_errors": 5,
-          "unprefixed_calls": 0
+          "unprefixed_calls": 0,
+          "median_seconds": {
+            "wall": 84.72999999999999,
+            "startup": 0.482,
+            "model": 83.164,
+            "tools": 0.8,
+            "tokensave": 0.6205,
+            "tail": 0.0305,
+            "tokensave_percent_of_wall": 0.8204928549347907,
+            "max_tokensave_percent_of_wall": 4.2190522243713735
+          }
         }
       },
       "examples": [
@@ -2328,7 +2608,17 @@
           "native_after_tokensave": 0,
           "native_errors": 0,
           "tokensave_errors": 0,
-          "unprefixed_calls": 0
+          "unprefixed_calls": 0,
+          "median_seconds": {
+            "wall": 12.798,
+            "startup": 0.366,
+            "model": 12.135000000000002,
+            "tools": 0.1285,
+            "tokensave": 0.0,
+            "tail": 0.0095,
+            "tokensave_percent_of_wall": 0.0,
+            "max_tokensave_percent_of_wall": 0.0
+          }
         },
         "tokensave_guided": {
           "trials": 20,
@@ -2350,7 +2640,17 @@
           "native_after_tokensave": 1,
           "native_errors": 0,
           "tokensave_errors": 0,
-          "unprefixed_calls": 0
+          "unprefixed_calls": 0,
+          "median_seconds": {
+            "wall": 9.5985,
+            "startup": 0.4735,
+            "model": 8.945,
+            "tools": 0.1485,
+            "tokensave": 0.1405,
+            "tail": 0.015,
+            "tokensave_percent_of_wall": 1.4501800751533573,
+            "max_tokensave_percent_of_wall": 6.484458735262594
+          }
         }
       },
       "examples": [
@@ -2446,7 +2746,17 @@
           "native_after_tokensave": 0,
           "native_errors": 25,
           "tokensave_errors": 0,
-          "unprefixed_calls": 0
+          "unprefixed_calls": 0,
+          "median_seconds": {
+            "wall": 83.548,
+            "startup": 0.365,
+            "model": 82.916,
+            "tools": 0.33,
+            "tokensave": 0.0,
+            "tail": 0.0095,
+            "tokensave_percent_of_wall": 0.0,
+            "max_tokensave_percent_of_wall": 0.0
+          }
         },
         "tokensave_guided": {
           "trials": 20,
@@ -2469,7 +2779,17 @@
           "native_after_tokensave": 147,
           "native_errors": 19,
           "tokensave_errors": 0,
-          "unprefixed_calls": 0
+          "unprefixed_calls": 0,
+          "median_seconds": {
+            "wall": 83.4825,
+            "startup": 0.4245,
+            "model": 81.2295,
+            "tools": 0.4215,
+            "tokensave": 0.0275,
+            "tail": 0.020999999999999998,
+            "tokensave_percent_of_wall": 0.036741491795984495,
+            "max_tokensave_percent_of_wall": 5.8816263741199455
+          }
         }
       },
       "examples": [
@@ -2789,7 +3109,17 @@
           "native_after_tokensave": 0,
           "native_errors": 0,
           "tokensave_errors": 0,
-          "unprefixed_calls": 0
+          "unprefixed_calls": 0,
+          "median_seconds": {
+            "wall": 32.278,
+            "startup": 0.377,
+            "model": 30.9615,
+            "tools": 0.484,
+            "tokensave": 0.0,
+            "tail": 0.0175,
+            "tokensave_percent_of_wall": 0.0,
+            "max_tokensave_percent_of_wall": 0.0
+          }
         },
         "tokensave_guided": {
           "trials": 20,
@@ -2811,7 +3141,17 @@
           "native_after_tokensave": 121,
           "native_errors": 0,
           "tokensave_errors": 0,
-          "unprefixed_calls": 0
+          "unprefixed_calls": 0,
+          "median_seconds": {
+            "wall": 32.881,
+            "startup": 0.45799999999999996,
+            "model": 31.4695,
+            "tools": 0.7085,
+            "tokensave": 0.246,
+            "tail": 0.0235,
+            "tokensave_percent_of_wall": 0.8086150127510654,
+            "max_tokensave_percent_of_wall": 5.755216753301664
+          }
         }
       },
       "examples": [
@@ -2931,7 +3271,17 @@
           "native_after_tokensave": 0,
           "native_errors": 21,
           "tokensave_errors": 0,
-          "unprefixed_calls": 0
+          "unprefixed_calls": 0,
+          "median_seconds": {
+            "wall": 63.5895,
+            "startup": 0.43,
+            "model": 62.6385,
+            "tools": 0.47,
+            "tokensave": 0.0,
+            "tail": 0.0235,
+            "tokensave_percent_of_wall": 0.0,
+            "max_tokensave_percent_of_wall": 0.0
+          }
         },
         "tokensave_guided": {
           "trials": 20,
@@ -2954,7 +3304,17 @@
           "native_after_tokensave": 86,
           "native_errors": 20,
           "tokensave_errors": 2,
-          "unprefixed_calls": 0
+          "unprefixed_calls": 0,
+          "median_seconds": {
+            "wall": 76.8025,
+            "startup": 0.516,
+            "model": 75.574,
+            "tools": 0.548,
+            "tokensave": 0.179,
+            "tail": 0.023,
+            "tokensave_percent_of_wall": 0.22732364397110394,
+            "max_tokensave_percent_of_wall": 1.4038913687940846
+          }
         }
       },
       "examples": [
@@ -3358,7 +3718,17 @@
           "native_after_tokensave": 0,
           "native_errors": 19,
           "tokensave_errors": 0,
-          "unprefixed_calls": 0
+          "unprefixed_calls": 0,
+          "median_seconds": {
+            "wall": 39.153,
+            "startup": 0.3725,
+            "model": 38.56,
+            "tools": 0.32199999999999995,
+            "tokensave": 0.0,
+            "tail": 0.0125,
+            "tokensave_percent_of_wall": 0.0,
+            "max_tokensave_percent_of_wall": 0.0
+          }
         },
         "tokensave": {
           "trials": 20,
@@ -3381,7 +3751,17 @@
           "native_after_tokensave": 43,
           "native_errors": 2,
           "tokensave_errors": 2,
-          "unprefixed_calls": 0
+          "unprefixed_calls": 0,
+          "median_seconds": {
+            "wall": 17.595,
+            "startup": 0.453,
+            "model": 16.5845,
+            "tools": 0.11599999999999999,
+            "tokensave": 0.07100000000000001,
+            "tail": 0.024,
+            "tokensave_percent_of_wall": 0.3833816454507912,
+            "max_tokensave_percent_of_wall": 3.566163964168273
+          }
         },
         "tokensave_skill": {
           "trials": 20,
@@ -3403,7 +3783,17 @@
           "native_after_tokensave": 65,
           "native_errors": 1,
           "tokensave_errors": 4,
-          "unprefixed_calls": 0
+          "unprefixed_calls": 0,
+          "median_seconds": {
+            "wall": 19.8315,
+            "startup": 0.4455,
+            "model": 19.235,
+            "tools": 0.178,
+            "tokensave": 0.1175,
+            "tail": 0.0295,
+            "tokensave_percent_of_wall": 0.6161281773948303,
+            "max_tokensave_percent_of_wall": 6.370396917838903
+          }
         }
       },
       "examples": [
@@ -3961,7 +4351,17 @@
           "native_after_tokensave": 0,
           "native_errors": 22,
           "tokensave_errors": 0,
-          "unprefixed_calls": 0
+          "unprefixed_calls": 0,
+          "median_seconds": {
+            "wall": 41.92,
+            "startup": 0.487,
+            "model": 40.4345,
+            "tools": 0.482,
+            "tokensave": 0.0,
+            "tail": 0.023,
+            "tokensave_percent_of_wall": 0.0,
+            "max_tokensave_percent_of_wall": 0.0
+          }
         },
         "tokensave_guided": {
           "trials": 20,
@@ -3983,7 +4383,17 @@
           "native_after_tokensave": 4,
           "native_errors": 0,
           "tokensave_errors": 3,
-          "unprefixed_calls": 0
+          "unprefixed_calls": 0,
+          "median_seconds": {
+            "wall": 27.231,
+            "startup": 0.5475000000000001,
+            "model": 26.2305,
+            "tools": 0.36,
+            "tokensave": 0.352,
+            "tail": 0.057,
+            "tokensave_percent_of_wall": 1.2948863451466976,
+            "max_tokensave_percent_of_wall": 3.574358791424393
+          }
         },
         "tokensave_previous": {
           "trials": 20,
@@ -4005,7 +4415,17 @@
           "native_after_tokensave": 22,
           "native_errors": 0,
           "tokensave_errors": 8,
-          "unprefixed_calls": 0
+          "unprefixed_calls": 0,
+          "median_seconds": {
+            "wall": 22.36,
+            "startup": 0.507,
+            "model": 21.433,
+            "tools": 0.359,
+            "tokensave": 0.298,
+            "tail": 0.0535,
+            "tokensave_percent_of_wall": 1.1987571944593693,
+            "max_tokensave_percent_of_wall": 17.60324398941677
+          }
         }
       },
       "examples": [
@@ -4569,7 +4989,17 @@
           "native_after_tokensave": 0,
           "native_errors": 1,
           "tokensave_errors": 0,
-          "unprefixed_calls": 0
+          "unprefixed_calls": 0,
+          "median_seconds": {
+            "wall": 42.318,
+            "startup": 0.389,
+            "model": 41.421,
+            "tools": 0.481,
+            "tokensave": 0.0,
+            "tail": 0.014,
+            "tokensave_percent_of_wall": 0.0,
+            "max_tokensave_percent_of_wall": 0.0
+          }
         },
         "split_instructions": {
           "trials": 5,
@@ -4591,7 +5021,17 @@
           "native_after_tokensave": 0,
           "native_errors": 1,
           "tokensave_errors": 0,
-          "unprefixed_calls": 0
+          "unprefixed_calls": 0,
+          "median_seconds": {
+            "wall": 44.898,
+            "startup": 0.371,
+            "model": 43.896,
+            "tools": 0.571,
+            "tokensave": 0.0,
+            "tail": 0.016,
+            "tokensave_percent_of_wall": 0.0,
+            "max_tokensave_percent_of_wall": 0.0
+          }
         }
       },
       "examples": []
@@ -4620,7 +5060,17 @@
           "native_after_tokensave": 0,
           "native_errors": 0,
           "tokensave_errors": 0,
-          "unprefixed_calls": 0
+          "unprefixed_calls": 0,
+          "median_seconds": {
+            "wall": 19.75,
+            "startup": 0.431,
+            "model": 19.286,
+            "tools": 0.025,
+            "tokensave": 0.0,
+            "tail": 0.014,
+            "tokensave_percent_of_wall": 0.0,
+            "max_tokensave_percent_of_wall": 0.0
+          }
         },
         "split_instructions": {
           "trials": 5,
@@ -4642,7 +5092,17 @@
           "native_after_tokensave": 0,
           "native_errors": 1,
           "tokensave_errors": 0,
-          "unprefixed_calls": 0
+          "unprefixed_calls": 0,
+          "median_seconds": {
+            "wall": 24.867,
+            "startup": 0.395,
+            "model": 24.442,
+            "tools": 0.05,
+            "tokensave": 0.0,
+            "tail": 0.014,
+            "tokensave_percent_of_wall": 0.0,
+            "max_tokensave_percent_of_wall": 0.0
+          }
         }
       },
       "examples": []
@@ -4671,7 +5131,17 @@
           "native_after_tokensave": 0,
           "native_errors": 0,
           "tokensave_errors": 0,
-          "unprefixed_calls": 0
+          "unprefixed_calls": 0,
+          "median_seconds": {
+            "wall": 9.049,
+            "startup": 0.396,
+            "model": 8.634,
+            "tools": 0.026,
+            "tokensave": 0.0,
+            "tail": 0.014,
+            "tokensave_percent_of_wall": 0.0,
+            "max_tokensave_percent_of_wall": 0.0
+          }
         },
         "split_instructions": {
           "trials": 5,
@@ -4693,7 +5163,17 @@
           "native_after_tokensave": 0,
           "native_errors": 2,
           "tokensave_errors": 0,
-          "unprefixed_calls": 0
+          "unprefixed_calls": 0,
+          "median_seconds": {
+            "wall": 11.351,
+            "startup": 0.415,
+            "model": 10.842,
+            "tools": 0.052,
+            "tokensave": 0.0,
+            "tail": 0.015,
+            "tokensave_percent_of_wall": 0.0,
+            "max_tokensave_percent_of_wall": 0.0
+          }
         }
       },
       "examples": []
@@ -4724,7 +5204,17 @@
           "native_after_tokensave": 0,
           "native_errors": 0,
           "tokensave_errors": 0,
-          "unprefixed_calls": 0
+          "unprefixed_calls": 0,
+          "median_seconds": {
+            "wall": 23.127,
+            "startup": 0.405,
+            "model": 22.54,
+            "tools": 0.167,
+            "tokensave": 0.0,
+            "tail": 0.015,
+            "tokensave_percent_of_wall": 0.0,
+            "max_tokensave_percent_of_wall": 0.0
+          }
         },
         "split_instructions": {
           "trials": 5,
@@ -4747,7 +5237,17 @@
           "native_after_tokensave": 4,
           "native_errors": 4,
           "tokensave_errors": 1,
-          "unprefixed_calls": 0
+          "unprefixed_calls": 0,
+          "median_seconds": {
+            "wall": 19.667,
+            "startup": 0.426,
+            "model": 19.087,
+            "tools": 0.126,
+            "tokensave": 0.0,
+            "tail": 0.015,
+            "tokensave_percent_of_wall": 0.0,
+            "max_tokensave_percent_of_wall": 0.004512635379061372
+          }
         }
       },
       "examples": []
@@ -4778,7 +5278,17 @@
           "native_after_tokensave": 0,
           "native_errors": 5,
           "tokensave_errors": 0,
-          "unprefixed_calls": 0
+          "unprefixed_calls": 0,
+          "median_seconds": {
+            "wall": 34.547,
+            "startup": 0.40800000000000003,
+            "model": 33.908500000000004,
+            "tools": 0.28400000000000003,
+            "tokensave": 0.0,
+            "tail": 0.014,
+            "tokensave_percent_of_wall": 0.0,
+            "max_tokensave_percent_of_wall": 0.0
+          }
         },
         "tokensave_guided": {
           "trials": 6,
@@ -4800,7 +5310,17 @@
           "native_after_tokensave": 0,
           "native_errors": 0,
           "tokensave_errors": 2,
-          "unprefixed_calls": 0
+          "unprefixed_calls": 0,
+          "median_seconds": {
+            "wall": 22.563499999999998,
+            "startup": 0.469,
+            "model": 21.886,
+            "tools": 0.136,
+            "tokensave": 0.134,
+            "tail": 0.0295,
+            "tokensave_percent_of_wall": 0.6082383865124567,
+            "max_tokensave_percent_of_wall": 0.8841234010534236
+          }
         },
         "tokensave_previous": {
           "trials": 6,
@@ -4822,7 +5342,17 @@
           "native_after_tokensave": 0,
           "native_errors": 0,
           "tokensave_errors": 0,
-          "unprefixed_calls": 0
+          "unprefixed_calls": 0,
+          "median_seconds": {
+            "wall": 24.7585,
+            "startup": 0.451,
+            "model": 24.067500000000003,
+            "tools": 0.16599999999999998,
+            "tokensave": 0.16149999999999998,
+            "tail": 0.0305,
+            "tokensave_percent_of_wall": 0.5907602338260425,
+            "max_tokensave_percent_of_wall": 0.9553816444760647
+          }
         }
       },
       "examples": []
@@ -4853,7 +5383,17 @@
           "native_after_tokensave": 0,
           "native_errors": 23,
           "tokensave_errors": 0,
-          "unprefixed_calls": 0
+          "unprefixed_calls": 0,
+          "median_seconds": {
+            "wall": 38.128,
+            "startup": 0.3745,
+            "model": 37.314499999999995,
+            "tools": 0.3845,
+            "tokensave": 0.0,
+            "tail": 0.014,
+            "tokensave_percent_of_wall": 0.0,
+            "max_tokensave_percent_of_wall": 0.0
+          }
         },
         "tokensave_guided": {
           "trials": 20,
@@ -4875,7 +5415,17 @@
           "native_after_tokensave": 4,
           "native_errors": 1,
           "tokensave_errors": 9,
-          "unprefixed_calls": 0
+          "unprefixed_calls": 0,
+          "median_seconds": {
+            "wall": 19.272,
+            "startup": 0.464,
+            "model": 18.688000000000002,
+            "tools": 0.1545,
+            "tokensave": 0.14250000000000002,
+            "tail": 0.0365,
+            "tokensave_percent_of_wall": 0.7300700622901835,
+            "max_tokensave_percent_of_wall": 1.3481561372215538
+          }
         },
         "tokensave_previous": {
           "trials": 20,
@@ -4897,7 +5447,17 @@
           "native_after_tokensave": 2,
           "native_errors": 0,
           "tokensave_errors": 4,
-          "unprefixed_calls": 0
+          "unprefixed_calls": 0,
+          "median_seconds": {
+            "wall": 25.772,
+            "startup": 0.46599999999999997,
+            "model": 25.064,
+            "tools": 0.16,
+            "tokensave": 0.155,
+            "tail": 0.0385,
+            "tokensave_percent_of_wall": 0.7352444372904731,
+            "max_tokensave_percent_of_wall": 1.9611659934790013
+          }
         }
       },
       "examples": [
@@ -5327,7 +5887,17 @@
           "native_after_tokensave": 0,
           "native_errors": 27,
           "tokensave_errors": 0,
-          "unprefixed_calls": 0
+          "unprefixed_calls": 0,
+          "median_seconds": {
+            "wall": 65.935,
+            "startup": 0.3955,
+            "model": 64.97,
+            "tools": 0.592,
+            "tokensave": 0.0,
+            "tail": 0.014499999999999999,
+            "tokensave_percent_of_wall": 0.0,
+            "max_tokensave_percent_of_wall": 0.0
+          }
         },
         "tokensave_guided": {
           "trials": 20,
@@ -5349,7 +5919,17 @@
           "native_after_tokensave": 7,
           "native_errors": 0,
           "tokensave_errors": 9,
-          "unprefixed_calls": 0
+          "unprefixed_calls": 0,
+          "median_seconds": {
+            "wall": 25.4715,
+            "startup": 0.455,
+            "model": 24.067,
+            "tools": 0.263,
+            "tokensave": 0.2575,
+            "tail": 0.032,
+            "tokensave_percent_of_wall": 0.9193299102085962,
+            "max_tokensave_percent_of_wall": 5.924317617866005
+          }
         },
         "tokensave_previous": {
           "trials": 20,
@@ -5371,7 +5951,17 @@
           "native_after_tokensave": 38,
           "native_errors": 1,
           "tokensave_errors": 12,
-          "unprefixed_calls": 0
+          "unprefixed_calls": 0,
+          "median_seconds": {
+            "wall": 26.107999999999997,
+            "startup": 0.48,
+            "model": 25.319499999999998,
+            "tools": 0.339,
+            "tokensave": 0.337,
+            "tail": 0.0325,
+            "tokensave_percent_of_wall": 1.1642775176855333,
+            "max_tokensave_percent_of_wall": 1.7335799514017336
+          }
         }
       },
       "examples": [

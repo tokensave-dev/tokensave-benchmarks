@@ -35,7 +35,7 @@ Index trials use unindexed copies of the same checkout. The report retains the
 first index measurement in `index` and every measurement in `index_trials`.
 MCP and grep alternate order between trials, and successful checks supply the
 latency samples. Evidence bytes count returned text and the estimate divides by
-four. The [agent workflow benchmark](../../scripts/agent-bench/) measures
+four. The [agent benchmark](../agent-pilot/RESULTS.md) measures
 end-to-end task accuracy, model token consumption and cost.
 
 ## Correctness baseline
