@@ -38,6 +38,8 @@ enum Commands {
         command: tokensave_benchmarks::agent_bench::AgentCommand,
     },
 
+    /// Run and compare the weekly source benchmarks without a model provider.
+    Weekly(tokensave_benchmarks::weekly::WeeklyArgs),
     /// Check graph and stdio retrieval correctness on a pinned language corpus.
     Corpus(tokensave_benchmarks::corpus_bench::CorpusArgs),
 
@@ -139,6 +141,9 @@ enum Commands {
         /// Optional external binary for stdio subprocess MCP round-trip comparison.
         #[arg(long)]
         external_bin: Option<PathBuf>,
+        /// Symbol for the queries. Without it, the first node of the graph is used.
+        #[arg(long)]
+        probe_symbol: Option<String>,
         #[arg(long)]
         out_json: Option<PathBuf>,
         #[arg(long)]
@@ -428,6 +433,7 @@ async fn dispatch(cli: Cli) -> Result<bool, String> {
             tokensave_benchmarks::agent_bench::dispatch(command).await?;
             Ok(true)
         }
+        Commands::Weekly(args) => tokensave_benchmarks::weekly::run(args).await,
         Commands::Info => {
             let doc = serde_json::json!({
                 "build": BuildInfo::current(),
@@ -499,6 +505,7 @@ async fn dispatch(cli: Cli) -> Result<bool, String> {
             iterations,
             cpu_usage,
             external_bin,
+            probe_symbol,
             out_json,
             out_md,
         } => {
@@ -516,6 +523,7 @@ async fn dispatch(cli: Cli) -> Result<bool, String> {
                 iterations,
                 &cpu_usage,
                 external_bin.as_deref(),
+                probe_symbol.as_deref(),
             )
             .await?;
             let json_str = serde_json::to_string_pretty(&res).map_err(|e| e.to_string())?;

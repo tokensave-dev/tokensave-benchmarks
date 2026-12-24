@@ -1,0 +1,333 @@
+name: Weekly Source Benchmarks
+
+on:
+  schedule:
+    # Separate from the comprehensive benchmark window.
+    - cron: "0 9 * * 0"
+  workflow_dispatch:
+    inputs:
+      core_ref:
+        description: "Core commit, tag, or branch"
+        type: string
+        default: "refs/heads/main"
+      mcp_ref:
+        description: "MCP commit, tag, or branch"
+        type: string
+        default: "refs/heads/main"
+      previous_core_ref:
+        description: "Previous Core commit (empty: the archived reference)"
+        type: string
+        default: ""
+      previous_mcp_ref:
+        description: "Previous MCP commit (empty: the archived reference)"
+        type: string
+        default: ""
+      accept:
+        description: "Accept intended changes: use this run as the new reference, even with a regression"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: weekly-source-benchmarks
+  cancel-in-progress: false
+
+env:
+  HISTORY_BRANCH: benchmark-history
+  # ripgrep 16.0.0
+  PROJECT_URL: https://github.com/BurntSushi/ripgrep.git
+  PROJECT_COMMIT: 669cb4c755db20b26c3af3d923c042ae224c7496
+
+jobs:
+  weekly:
+    runs-on: ${{ vars.BENCHMARK_RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 150
+    outputs:
+      verified: ${{ steps.verify.outputs.verified }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Fetch the archive
+        run: |
+          mkdir -p artifacts/weekly "$RUNNER_TEMP/history/weekly"
+          # 2 means that there is no such branch yet. Any other error must not
+          # look like an empty archive.
+          code=0
+          git ls-remote --exit-code origin "refs/heads/$HISTORY_BRANCH" > /dev/null || code=$?
+          case "$code" in
+            0)
+              git fetch --depth=1 origin "$HISTORY_BRANCH"
+              git archive FETCH_HEAD | tar -x -C "$RUNNER_TEMP/history"
+              ;;
+            2) echo 'There is no archive yet' ;;
+            *) exit "$code" ;;
+          esac
+
+      - name: Fetch the pinned project
+        run: |
+          git init --quiet "$RUNNER_TEMP/project"
+          git -C "$RUNNER_TEMP/project" fetch --quiet --depth=1 "$PROJECT_URL" "$PROJECT_COMMIT"
+          git -C "$RUNNER_TEMP/project" checkout --quiet --detach "$PROJECT_COMMIT"
+
+      - name: Build the current sources
+        env:
+          CORE_REF: ${{ inputs.core_ref || 'refs/heads/main' }}
+          MCP_REF: ${{ inputs.mcp_ref || 'refs/heads/main' }}
+        shell: bash
+        run: |
+          source_dir="$RUNNER_TEMP/current"
+          cargo source-bench --output "$source_dir" --patched \
+            --core-ref "$CORE_REF" --mcp-ref "$MCP_REF" 2>&1 | tee artifacts/weekly/source.log
+          cp "$source_dir/sources.json" "$source_dir/benchmarks/Cargo.lock" artifacts/weekly/
+          cd "$source_dir/benchmarks"
+          cargo build --locked --target-dir "$GITHUB_WORKSPACE/target" --release \
+            --bin tokensave-bench --config .cargo/patched-libsql.toml \
+            2>&1 | tee "$GITHUB_WORKSPACE/artifacts/weekly/build.log"
+          cp "$GITHUB_WORKSPACE/target/release/tokensave-bench" "$RUNNER_TEMP/runner-current"
+
+      # Unchanged sources are measured too and reported as a repeat.
+      - name: Build the previous sources
+        id: previous
+        env:
+          PREVIOUS_CORE: ${{ inputs.previous_core_ref }}
+          PREVIOUS_MCP: ${{ inputs.previous_mcp_ref }}
+        shell: bash
+        run: |
+          latest="$RUNNER_TEMP/history/latest.json"
+          if [ -z "$PREVIOUS_CORE$PREVIOUS_MCP" ] && [ -f "$latest" ]; then
+            PREVIOUS_CORE=$(jq -r .current.core_revision "$latest")
+            PREVIOUS_MCP=$(jq -r .current.mcp_revision "$latest")
+          fi
+          if [ -z "$PREVIOUS_CORE$PREVIOUS_MCP" ]; then
+            echo 'note=No previous source pair is archived' >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [ -z "$PREVIOUS_CORE" ] || [ -z "$PREVIOUS_MCP" ]; then
+            echo 'Enter both previous commits, or neither' >&2
+            exit 1
+          fi
+          source_dir="$RUNNER_TEMP/previous"
+          # A commit that cannot be prepared is an error. Only an older API that
+          # does not compile with this benchmark leaves the run without a comparison.
+          cargo source-bench --output "$source_dir" --patched \
+            --core-ref "$PREVIOUS_CORE" --mcp-ref "$PREVIOUS_MCP" 2>&1 |
+            tee artifacts/weekly/previous-source.log
+          cp "$source_dir/sources.json" artifacts/weekly/previous-sources.json
+          cd "$source_dir/benchmarks"
+          if cargo build --locked --target-dir "$RUNNER_TEMP/target-previous" --release \
+              --bin tokensave-bench --config .cargo/patched-libsql.toml \
+              2>&1 | tee "$GITHUB_WORKSPACE/artifacts/weekly/previous-build.log"; then
+            echo "runner=$RUNNER_TEMP/target-previous/release/tokensave-bench" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::The previous sources do not build with this benchmark"
+            echo "note=The previous sources $PREVIOUS_CORE and $PREVIOUS_MCP do not build with this benchmark" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Run and compare the suites
+        id: compare
+        env:
+          PREVIOUS: ${{ steps.previous.outputs.runner }}
+          NOTE: ${{ steps.previous.outputs.note }}
+          INDEX_THRESHOLD: ${{ vars.WEEKLY_INDEX_THRESHOLD_PCT || '10' }}
+          MCP_THRESHOLD: ${{ vars.WEEKLY_MCP_THRESHOLD_PCT || '15' }}
+          MEMORY_THRESHOLD: ${{ vars.WEEKLY_MEMORY_THRESHOLD_PCT || '10' }}
+          SIZE_THRESHOLD: ${{ vars.WEEKLY_SIZE_THRESHOLD_PCT || '15' }}
+        run: |
+          if [ -n "$PREVIOUS" ]; then
+            flags=(--previous-runner "$PREVIOUS")
+          else
+            flags=(--previous-note "$NOTE")
+          fi
+          "$RUNNER_TEMP/runner-current" weekly --project "$RUNNER_TEMP/project" \
+            --project-revision "$PROJECT_COMMIT" --output artifacts/weekly \
+            --history "$RUNNER_TEMP/history/weekly" \
+            --index-threshold-pct "$INDEX_THRESHOLD" --mcp-threshold-pct "$MCP_THRESHOLD" \
+            --memory-threshold-pct "$MEMORY_THRESHOLD" --size-threshold-pct "$SIZE_THRESHOLD" \
+            "${flags[@]}"
+
+      # A runner with other sources than prepared would make the comparison wrong.
+      - name: Check that the reports are from the prepared sources
+        id: verify
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: |
+          [ -f artifacts/weekly/weekly.json ] || exit 0
+          pair() { jq -r "[$1] | join(\" \")" "$2"; }
+          [ "$(pair '.current.core_revision, .current.mcp_revision' artifacts/weekly/weekly.json)" = \
+            "$(pair '.core.commit, .mcp.commit' artifacts/weekly/sources.json)" ]
+          if jq -e .previous artifacts/weekly/weekly.json > /dev/null; then
+            [ "$(pair '.previous.core_revision, .previous.mcp_revision' artifacts/weekly/weekly.json)" = \
+              "$(pair '.core.commit, .mcp.commit' artifacts/weekly/previous-sources.json)" ]
+          fi
+          echo 'verified=true' >> "$GITHUB_OUTPUT"
+
+      - name: Publish the job summary
+        if: always()
+        run: |
+          if [ -f artifacts/weekly/weekly.md ]; then
+            cat artifacts/weekly/weekly.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload the reports and logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: weekly-source-benchmarks
+          path: artifacts/weekly/
+          retention-days: 90
+          overwrite: true
+
+  # Separate jobs, so that no benchmarked code runs with write access.
+  archive:
+    needs: weekly
+    if: ${{ !cancelled() && github.ref_name == github.event.repository.default_branch }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      # There is no artifact if the run failed before its first file.
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: weekly-source-benchmarks
+          path: weekly
+      - name: Add the report to the archive branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ACCEPT: ${{ inputs.accept || 'false' }}
+          VERIFIED: ${{ needs.weekly.outputs.verified }}
+        shell: bash
+        run: |
+          if [ ! -f weekly/weekly.json ]; then
+            jq -n --arg run "$GITHUB_RUN_ID" --arg date "$(date -u +%FT%TZ)" \
+              '{run: $run, date: $date, error: "the run ended before the report"}' > failed.json
+          fi
+          gh auth setup-git
+          url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git"
+          if ! git clone --quiet --depth=1 --branch "$HISTORY_BRANCH" "$url" history 2> /dev/null; then
+            git init --quiet --initial-branch="$HISTORY_BRANCH" history
+            git -C history remote add origin "$url"
+            echo 'Reports of the weekly source benchmarks. Written by a workflow.' > history/README.md
+          fi
+          name="$(date -u +%F)-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          mkdir -p history/weekly history/manual history/failed
+          if [ -f failed.json ]; then
+            cp failed.json "history/failed/$name.json"
+          elif [ "$GITHUB_EVENT_NAME" = schedule ]; then
+            cp weekly/weekly.json "history/weekly/$name.json"
+            if [ -f weekly/website.json ]; then cp weekly/website.json history/website.json; fi
+          else
+            cp weekly/weekly.json "history/manual/$name.json"
+          fi
+          # The reference stays at the last good run, so that a regression is
+          # reported every week until it is fixed or accepted. A run without a
+          # comparison could hide one, so it counts only if there is no reference.
+          if [ "$VERIFIED" = true ] && [ ! -f failed.json ]; then
+            if [ "$ACCEPT" = true ]; then
+              good='.failures == []'
+            elif [ "$GITHUB_EVENT_NAME" != schedule ]; then
+              good=false
+            elif [ -f history/latest.json ]; then
+              good='.passed and .status != "not_compared"'
+            else
+              good=.passed
+            fi
+            if jq -e "$good" weekly/weekly.json > /dev/null; then
+              cp weekly/weekly.json history/latest.json
+            else
+              echo 'The reference stays the same'
+            fi
+          fi
+          cd history
+          git add .
+          git -c user.name='github-actions[bot]' \
+            -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit --quiet -m "Add weekly report $name"
+          git push --quiet origin "$HISTORY_BRANCH"
+
+  report:
+    needs: weekly
+    if: ${{ !cancelled() && github.event_name == 'schedule' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      issues: write
+    steps:
+      # There is no artifact if the run failed before its first file.
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: weekly-source-benchmarks
+          path: weekly
+      # The workflow token cannot write to other repositories, so regressions
+      # are reported here.
+      - name: Open or update one issue for each suite with a regression, or for a failed run
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERIFIED: ${{ needs.weekly.outputs.verified }}
+          RESULT: ${{ needs.weekly.result }}
+        shell: bash
+        run: |
+          run_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          # Reads the text from body.md.
+          report() {
+            number=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --limit 200 \
+              --json number,title | jq -r --arg title "$1" \
+              'map(select(.title == $title)) | .[0].number // empty')
+            if [ -n "$number" ]; then
+              gh issue comment "$number" --repo "$GITHUB_REPOSITORY" --body-file body.md
+            else
+              gh issue create --repo "$GITHUB_REPOSITORY" --title "$1" --body-file body.md \
+                --label P2-medium --label "$2"
+            fi
+          }
+
+          suites=()
+          status=missing
+          if [ "$VERIFIED" = true ]; then
+            mapfile -t suites < <(jq -r '[.regressions[] | split(": ")[0]] | unique[]' weekly/weekly.json)
+            status=$(jq -r .status weekly/weekly.json)
+          fi
+          for suite in "${suites[@]}"; do
+            {
+              jq -r --arg suite "$suite" '
+                "The weekly comparison found a slowdown or a worse result in every round.\n",
+                (.regressions[] | select(startswith($suite + ": ")) | "- `\(.)`"),
+                "\n- Core: `\(.previous.core_revision)` to `\(.current.core_revision)`",
+                "- MCP: `\(.previous.mcp_revision)` to `\(.current.mcp_revision)`"' weekly/weekly.json
+              echo "- Benchmark: \`$GITHUB_SHA\`"
+              echo "- Results: $run_url"
+              printf '\nTo repeat it, start the workflow by hand with these commits:\n\n```bash\n'
+              jq -r '"gh workflow run weekly-source-benchmarks.yml \\\n  -f core_ref=\(.current.core_revision) -f mcp_ref=\(.current.mcp_revision) \\\n  -f previous_core_ref=\(.previous.core_revision) -f previous_mcp_ref=\(.previous.mcp_revision)"' weekly/weekly.json
+              printf '```\n\nIf the change is intended, add `-f accept=true`.\n\nRefs #13\n'
+            } > body.md
+            report "Weekly benchmark regression: $suite" performance
+          done
+
+          # The first run has no reference and needs no issue.
+          lost=false
+          if [ "$status" = not_compared ] && [ -f weekly/previous-sources.json ]; then lost=true; fi
+          failures=0
+          if [ "$status" != missing ]; then failures=$(jq '.failures | length' weekly/weekly.json); fi
+          if [ "$lost" = true ] || [ "$failures" -gt 0 ] ||
+            { [ "$RESULT" != success ] && [ "${#suites[@]}" -eq 0 ]; }; then
+            {
+              echo 'The scheduled weekly benchmarks could not compare everything.'
+              echo
+              echo "- Result of the job: $RESULT"
+              echo "- Comparison: $status"
+              if [ "$status" != missing ]; then
+                jq -r '(.note // empty | "- \(.)"), (.failures[] | "- `\(.)`")' weekly/weekly.json
+              fi
+              echo "- Logs: $run_url"
+              printf '\nThe reference stays the same until a run passes or is accepted.\n\nRefs #13\n'
+            } > body.md
+            report 'Weekly benchmark run failed' ci/cd
+          fi

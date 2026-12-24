@@ -24,7 +24,7 @@ fn create_fixture() -> TempDir {
 async fn mcp_bench_measures_direct_and_roundtrip_without_errors() {
     init_bench_host();
     let fixture = create_fixture();
-    let res = run_mcp_benchmark(fixture.path(), "fixture", 1, 5, "balanced", None)
+    let res = run_mcp_benchmark(fixture.path(), "fixture", 1, 5, "balanced", None, None)
         .await
         .expect("mcp benchmark");
     assert!(res.passed, "expected zero tool errors");

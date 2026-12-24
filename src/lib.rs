@@ -31,4 +31,5 @@ mod shared_mcp;
 pub mod stats;
 mod stdio_mcp;
 pub mod token_savior;
+pub mod weekly;
 pub mod workspace_bench;

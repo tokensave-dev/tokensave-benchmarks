@@ -10,7 +10,7 @@ use tokensave_core::db::migrations::read_schema_version;
 use tokensave_core::host as core_host;
 use tokensave_core::tokensave::{current_timestamp, TokenSave};
 
-fn format_rfc3339(unix_secs: i64) -> String {
+pub(crate) fn format_rfc3339(unix_secs: i64) -> String {
     let days = unix_secs.div_euclid(86_400);
     let secs_of_day = unix_secs.rem_euclid(86_400);
     let hour = secs_of_day / 3600;
