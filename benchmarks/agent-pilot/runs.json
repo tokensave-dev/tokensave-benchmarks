@@ -207,5 +207,26 @@
     "file": "results/2026-12-24-instructions/release-page.jsonl",
     "kind": "pilot",
     "note": "One trial with split files counts as failed because the agent called a TokenSave tool that it did not have. The cause is not known. Its page has the right content and the same relative link as the others."
+  },
+  {
+    "file": "results/2026-12-24-release-rc8/helix-home-path-callers-calibration.jsonl",
+    "kind": "calibration"
+  },
+  {
+    "file": "results/2026-12-24-release-rc8/helix-home-path-callers-interrupted.jsonl",
+    "kind": "pilot",
+    "note": "Stopped at trial 19 of 60 by the account's usage limit. Not pooled with the complete run."
+  },
+  {
+    "file": "results/2026-12-24-release-rc8/helix-home-path-callers.jsonl",
+    "kind": "main"
+  },
+  {
+    "file": "results/2026-12-24-release-rc8/source-reader-callers-calibration.jsonl",
+    "kind": "calibration"
+  },
+  {
+    "file": "results/2026-12-24-release-rc8/source-reader-callers.jsonl",
+    "kind": "main"
   }
 ]

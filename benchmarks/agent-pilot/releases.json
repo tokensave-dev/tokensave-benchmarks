@@ -86,6 +86,66 @@
       },
       "cost_threshold": 1.274808320223132,
       "cost_result": "inconclusive"
+    },
+    {
+      "file": "results/2026-12-24-release-rc8/helix-home-path-callers-interrupted.jsonl",
+      "task": "helix-home-path-callers",
+      "model": "claude-haiku-4-5-20251001",
+      "previous": "tokensave 8.0.0-rc.7",
+      "candidate": "tokensave 8.0.0-rc.8",
+      "pairs": 6,
+      "left_out": 0,
+      "previous_passed": 4,
+      "candidate_passed": 6,
+      "mcnemar_p": 0.5,
+      "pass_result": "no_regression_shown",
+      "cost": {
+        "mean": 0.9582060480861081,
+        "low": 0.5240299066717387,
+        "high": 1.752111509093597
+      },
+      "cost_threshold": 1.674338773174301,
+      "cost_result": "inconclusive"
+    },
+    {
+      "file": "results/2026-12-24-release-rc8/helix-home-path-callers.jsonl",
+      "task": "helix-home-path-callers",
+      "model": "claude-haiku-4-5-20251001",
+      "previous": "tokensave 8.0.0-rc.7",
+      "candidate": "tokensave 8.0.0-rc.8",
+      "pairs": 20,
+      "left_out": 0,
+      "previous_passed": 12,
+      "candidate_passed": 20,
+      "mcnemar_p": 0.0078125,
+      "pass_result": "no_regression_shown",
+      "cost": {
+        "mean": 0.9236586852378964,
+        "low": 0.7600651404056823,
+        "high": 1.12246348564287
+      },
+      "cost_threshold": 1.274808320223132,
+      "cost_result": "no_regression_shown"
+    },
+    {
+      "file": "results/2026-12-24-release-rc8/source-reader-callers.jsonl",
+      "task": "source-reader-callers",
+      "model": "claude-haiku-4-5-20251001",
+      "previous": "tokensave 8.0.0-rc.7",
+      "candidate": "tokensave 8.0.0-rc.8",
+      "pairs": 20,
+      "left_out": 0,
+      "previous_passed": 19,
+      "candidate_passed": 18,
+      "mcnemar_p": 1.0,
+      "pass_result": "no_regression_shown",
+      "cost": {
+        "mean": 0.9277256232174123,
+        "low": 0.7090715073311806,
+        "high": 1.2138054104212468
+      },
+      "cost_threshold": 1.328891836404507,
+      "cost_result": "no_regression_shown"
     }
   ]
 }
