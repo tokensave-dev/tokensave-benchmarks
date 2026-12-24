@@ -1,0 +1,718 @@
+{
+  "schema": 3,
+  "language": "ruby",
+  "binary": "tokensave 8.0.0-rc.8",
+  "binary_sha256": "332de0b0c3114fd54bdcadef960e2486693f9b3e1fab6c5e1995f594f5e75cc8",
+  "lock_sha256": "b23b5aad5cd31519fd43dae2fac7a88f4c2c691f3dc5a3d349033c0f6ea0dcdb",
+  "build_features": "full",
+  "db_backend": "patched",
+  "extraction_mode": "subprocess",
+  "rustc": "1.100.1",
+  "hardware": {
+    "os": "Linux 26.04 Ubuntu",
+    "cpu": "Intel(R) Core(TM) i5-8350U CPU @ 1.70GHz",
+    "logical_cpus": 8
+  },
+  "corpus_sha256": "1b01409aaf4a4604dbf5e460566804701712a2a3b0b49ed92c7d8cb7412dd422",
+  "cpu_usage": "balanced",
+  "index_repetitions": 3,
+  "query_warmup": 1,
+  "query_repetitions": 5,
+  "repos": {
+    "rails": {
+      "commit": "c7c03a3c608b5d773dcb07ee17fc1f8288a0415f",
+      "paths": [
+        "actionpack/lib",
+        "activemodel/lib",
+        "activerecord/lib",
+        "activesupport/lib"
+      ],
+      "index": {
+        "seconds": 2.685112945,
+        "peak_process_rss_kib": 116116,
+        "database_bytes": 49692672,
+        "ruby_tracked_files": 971,
+        "ruby_indexed_files": 971,
+        "ruby_missing_files": [],
+        "ruby_files_without_nodes": [],
+        "ruby_nodes": 18764,
+        "reported_warnings_and_errors": []
+      },
+      "index_trials": [
+        {
+          "seconds": 2.685112945,
+          "peak_process_rss_kib": 116116,
+          "database_bytes": 49692672,
+          "ruby_tracked_files": 971,
+          "ruby_indexed_files": 971,
+          "ruby_missing_files": [],
+          "ruby_files_without_nodes": [],
+          "ruby_nodes": 18764,
+          "reported_warnings_and_errors": []
+        },
+        {
+          "seconds": 2.668865576,
+          "peak_process_rss_kib": 116492,
+          "database_bytes": 49692672,
+          "ruby_tracked_files": 971,
+          "ruby_indexed_files": 971,
+          "ruby_missing_files": [],
+          "ruby_files_without_nodes": [],
+          "ruby_nodes": 18764,
+          "reported_warnings_and_errors": []
+        },
+        {
+          "seconds": 2.670820827,
+          "peak_process_rss_kib": 116072,
+          "database_bytes": 49692672,
+          "ruby_tracked_files": 971,
+          "ruby_indexed_files": 971,
+          "ruby_missing_files": [],
+          "ruby_files_without_nodes": [],
+          "ruby_nodes": 18764,
+          "reported_warnings_and_errors": []
+        }
+      ],
+      "edge_sample": {
+        "tp": 7,
+        "fp": 0,
+        "fn": 2,
+        "precision": 1.0,
+        "recall": 0.7777777777777778
+      },
+      "edge_checks": {
+        "module-method-from-reopened-class": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "module-method-is-not-recursion": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "extend-module": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            7
+          ]
+        },
+        "prepend-module": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            5
+          ]
+        },
+        "superclass-in-nested-module": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            9
+          ]
+        },
+        "method-from-superclass": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "method-from-module-of-superclass": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            31
+          ]
+        },
+        "overridden-method": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            338
+          ]
+        },
+        "overridden-method-not-superclass": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [
+            "activesupport/lib/active_support/message_verifier.rb"
+          ],
+          "same_file_target_lines": []
+        },
+        "call-inside-block": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            350
+          ]
+        },
+        "singleton-method-of-reopened-core-class": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            41
+          ]
+        },
+        "local-variable-is-not-method": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        }
+      },
+      "symbol_checks": {
+        "reopened-core-class": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "class",
+              "qualified_name": "activesupport/lib/active_support/core_ext/string/inflections.rb::String",
+              "file": "activesupport/lib/active_support/core_ext/string/inflections.rb",
+              "line": 13
+            }
+          ]
+        },
+        "method-in-reopened-core-class": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "method",
+              "qualified_name": "activesupport/lib/active_support/core_ext/string/inflections.rb::String::constantize",
+              "file": "activesupport/lib/active_support/core_ext/string/inflections.rb",
+              "line": 83
+            }
+          ]
+        },
+        "singleton-method": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "singleton_method",
+              "qualified_name": "activesupport/lib/active_support/core_ext/array/wrap.rb::Array::wrap",
+              "file": "activesupport/lib/active_support/core_ext/array/wrap.rb",
+              "line": 41
+            }
+          ]
+        },
+        "private-method": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "method",
+              "qualified_name": "activesupport/lib/active_support/message_verifier.rb::ActiveSupport::MessageVerifier::sign_encoded",
+              "file": "activesupport/lib/active_support/message_verifier.rb",
+              "line": 345
+            }
+          ]
+        },
+        "same-class-name-in-other-file": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "class",
+              "qualified_name": "activesupport/lib/active_support/core_ext/object/blank.rb::String",
+              "file": "activesupport/lib/active_support/core_ext/object/blank.rb",
+              "line": 163
+            }
+          ]
+        }
+      },
+      "queries": [
+        {
+          "id": "private-method-definition",
+          "grep_correct": true,
+          "mcp_correct": true,
+          "grep_samples_ms": [
+            3.712834,
+            4.377056,
+            3.68658,
+            4.017161,
+            3.788773
+          ],
+          "grep_median_ms": 3.788773,
+          "mcp_samples_ms": [
+            5.372498,
+            5.3291520000000006,
+            5.6163050000000005,
+            5.8566709999999995,
+            5.70441
+          ],
+          "mcp_median_ms": 5.6163050000000005,
+          "grep_bytes": 111.0,
+          "mcp_bytes": 154.0,
+          "grep_tokens_est": 27.75,
+          "mcp_tokens_est": 38.5,
+          "mcp_vs_grep_savings_pct": -38.738738738738746,
+          "failures": []
+        },
+        {
+          "id": "singleton-method-callers",
+          "grep_correct": true,
+          "mcp_correct": false,
+          "grep_samples_ms": [
+            3.855865,
+            3.7858330000000002,
+            3.765511,
+            3.697129,
+            3.656282
+          ],
+          "grep_median_ms": 3.765511,
+          "mcp_samples_ms": [],
+          "mcp_median_ms": null,
+          "grep_bytes": 84.0,
+          "mcp_bytes": null,
+          "grep_tokens_est": 21.0,
+          "mcp_tokens_est": null,
+          "mcp_vs_grep_savings_pct": null,
+          "failures": [
+            {
+              "trial": -1,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "activerecord/lib/active_record/persistence.rb",
+                  "name": "update_columns"
+                }
+              ]
+            },
+            {
+              "trial": 0,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "activerecord/lib/active_record/persistence.rb",
+                  "name": "update_columns"
+                }
+              ]
+            },
+            {
+              "trial": 1,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "activerecord/lib/active_record/persistence.rb",
+                  "name": "update_columns"
+                }
+              ]
+            },
+            {
+              "trial": 2,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "activerecord/lib/active_record/persistence.rb",
+                  "name": "update_columns"
+                }
+              ]
+            },
+            {
+              "trial": 3,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "activerecord/lib/active_record/persistence.rb",
+                  "name": "update_columns"
+                }
+              ]
+            },
+            {
+              "trial": 4,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "activerecord/lib/active_record/persistence.rb",
+                  "name": "update_columns"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "subclasses",
+          "grep_correct": true,
+          "mcp_correct": true,
+          "grep_samples_ms": [
+            3.596758,
+            3.7973719999999997,
+            3.8433859999999997,
+            5.272654,
+            4.149889
+          ],
+          "grep_median_ms": 3.8433859999999997,
+          "mcp_samples_ms": [
+            4.1841669999999995,
+            4.094531,
+            4.5205779999999995,
+            4.563672,
+            4.5614289999999995
+          ],
+          "mcp_median_ms": 4.5205779999999995,
+          "grep_bytes": 99.0,
+          "mcp_bytes": 412.0,
+          "grep_tokens_est": 24.75,
+          "mcp_tokens_est": 103.0,
+          "mcp_vs_grep_savings_pct": -316.16161616161617,
+          "failures": []
+        }
+      ]
+    },
+    "discourse": {
+      "commit": "c2c903c12029f391192821f34f46abd0f69d039a",
+      "paths": [
+        "app",
+        "lib"
+      ],
+      "index": {
+        "seconds": 5.573428182,
+        "peak_process_rss_kib": 210972,
+        "database_bytes": 92659712,
+        "ruby_tracked_files": 2497,
+        "ruby_indexed_files": 2497,
+        "ruby_missing_files": [],
+        "ruby_files_without_nodes": [],
+        "ruby_nodes": 29611,
+        "reported_warnings_and_errors": []
+      },
+      "index_trials": [
+        {
+          "seconds": 5.573428182,
+          "peak_process_rss_kib": 210972,
+          "database_bytes": 92659712,
+          "ruby_tracked_files": 2497,
+          "ruby_indexed_files": 2497,
+          "ruby_missing_files": [],
+          "ruby_files_without_nodes": [],
+          "ruby_nodes": 29611,
+          "reported_warnings_and_errors": []
+        },
+        {
+          "seconds": 5.308067096,
+          "peak_process_rss_kib": 217796,
+          "database_bytes": 92659712,
+          "ruby_tracked_files": 2497,
+          "ruby_indexed_files": 2497,
+          "ruby_missing_files": [],
+          "ruby_files_without_nodes": [],
+          "ruby_nodes": 29611,
+          "reported_warnings_and_errors": []
+        },
+        {
+          "seconds": 5.219335873,
+          "peak_process_rss_kib": 218092,
+          "database_bytes": 92659712,
+          "ruby_tracked_files": 2497,
+          "ruby_indexed_files": 2497,
+          "ruby_missing_files": [],
+          "ruby_files_without_nodes": [],
+          "ruby_nodes": 29611,
+          "reported_warnings_and_errors": []
+        }
+      ],
+      "edge_sample": {
+        "tp": 8,
+        "fp": 0,
+        "fn": 1,
+        "precision": 1.0,
+        "recall": 0.8888888888888888
+      },
+      "edge_checks": {
+        "instance-method-from-singleton-method": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "instance-method-from-singleton-method-is-not-recursion": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "method-from-included-module": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            32
+          ]
+        },
+        "singleton-method-on-constant": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            294
+          ]
+        },
+        "method-without-bang": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            82
+          ]
+        },
+        "call-with-block": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            28
+          ]
+        },
+        "parameter-is-not-method": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "method-in-same-class": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            45
+          ]
+        },
+        "assigned-parameter-is-not-method": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "include-module-from-same-namespace": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            5
+          ]
+        },
+        "include-module-from-outer-namespace": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            4
+          ]
+        },
+        "superclass": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            3
+          ]
+        }
+      },
+      "symbol_checks": {
+        "singleton-method": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "singleton_method",
+              "qualified_name": "lib/topic_creator.rb::TopicCreator::create",
+              "file": "lib/topic_creator.rb",
+              "line": 8
+            }
+          ]
+        },
+        "instance-method-with-same-name": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "method",
+              "qualified_name": "lib/topic_creator.rb::TopicCreator::create",
+              "file": "lib/topic_creator.rb",
+              "line": 56
+            }
+          ]
+        },
+        "method-in-singleton-class": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "singleton_method",
+              "qualified_name": "lib/post_action_creator.rb::PostActionCreator::create",
+              "file": "lib/post_action_creator.rb",
+              "line": 10
+            }
+          ]
+        },
+        "method-with-bang": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "method",
+              "qualified_name": "lib/topic_creator.rb::TopicCreator::validate_visibility!",
+              "file": "lib/topic_creator.rb",
+              "line": 89
+            }
+          ]
+        },
+        "reopened-application-class": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "class",
+              "qualified_name": "app/models/topic/keyword_search.rb::Topic",
+              "file": "app/models/topic/keyword_search.rb",
+              "line": 3
+            }
+          ]
+        }
+      },
+      "queries": [
+        {
+          "id": "module-method-definition",
+          "grep_correct": true,
+          "mcp_correct": true,
+          "grep_samples_ms": [
+            7.537545,
+            8.012934,
+            7.482825,
+            7.590315,
+            7.2453259999999995
+          ],
+          "grep_median_ms": 7.537545,
+          "mcp_samples_ms": [
+            4.9462839999999995,
+            4.896272,
+            5.095541,
+            5.7526340000000005,
+            4.901054
+          ],
+          "mcp_median_ms": 4.9462839999999995,
+          "grep_bytes": 48.0,
+          "mcp_bytes": 89.0,
+          "grep_tokens_est": 12.0,
+          "mcp_tokens_est": 22.25,
+          "mcp_vs_grep_savings_pct": -85.41666666666667,
+          "failures": []
+        },
+        {
+          "id": "singleton-method-callers",
+          "grep_correct": true,
+          "mcp_correct": true,
+          "grep_samples_ms": [
+            7.096723999999999,
+            7.376438,
+            7.491519,
+            8.598147,
+            7.704369
+          ],
+          "grep_median_ms": 7.491519,
+          "mcp_samples_ms": [
+            4.0648919999999995,
+            4.240773,
+            4.6971419999999995,
+            5.308251,
+            4.80744
+          ],
+          "mcp_median_ms": 4.6971419999999995,
+          "grep_bytes": 103.0,
+          "mcp_bytes": 1271.0,
+          "grep_tokens_est": 25.75,
+          "mcp_tokens_est": 317.75,
+          "mcp_vs_grep_savings_pct": -1133.9805825242718,
+          "failures": []
+        },
+        {
+          "id": "module-users",
+          "grep_correct": true,
+          "mcp_correct": true,
+          "grep_samples_ms": [
+            7.735068,
+            8.714217,
+            7.898505999999999,
+            8.060708,
+            8.128805
+          ],
+          "grep_median_ms": 8.060708,
+          "mcp_samples_ms": [
+            4.453131,
+            4.318333,
+            5.15444,
+            4.544395,
+            5.061129
+          ],
+          "mcp_median_ms": 4.544395,
+          "grep_bytes": 43.0,
+          "mcp_bytes": 601.0,
+          "grep_tokens_est": 10.75,
+          "mcp_tokens_est": 150.25,
+          "mcp_vs_grep_savings_pct": -1297.6744186046512,
+          "failures": []
+        }
+      ]
+    }
+  }
+}

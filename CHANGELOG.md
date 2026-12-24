@@ -164,6 +164,10 @@ No benchmark release has been tagged yet. The changes below are on `main`.
   and the rules followed separately, without TokenSave.
   [`INSTRUCTIONS.md`](benchmarks/agent-pilot/INSTRUCTIONS.md) describes the method. There are no
   results yet (Refs #26).
+- **Ruby corpus.** `tokensave-bench corpus` accepts `--language ruby`. It checks mixins, reopened
+  classes, blocks and local variables with the name of a method on Rails and Discourse. The first
+  run, with 8.0.0-rc.8, has no wrong link, but misses calls to modules with `extend self`. CI checks
+  both repositories on every pull request (Refs #8).
 - **PHP corpus.** `tokensave-bench corpus` accepts `--language php`. It checks traits, aliases,
   static calls and namespaces on Laravel and Symfony. The first run, with 8.0.0-rc.8, shows that
   calls to PHP methods and `implements` are not recorded at all. CI checks both repositories on

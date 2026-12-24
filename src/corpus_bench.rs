@@ -42,6 +42,7 @@ enum Language {
     #[value(name = "csharp")]
     CSharp,
     Php,
+    Ruby,
 }
 
 impl Language {
@@ -58,6 +59,7 @@ impl Language {
             Self::JavaScript => "javascript",
             Self::CSharp => "csharp",
             Self::Php => "php",
+            Self::Ruby => "ruby",
         }
     }
 
@@ -74,6 +76,7 @@ impl Language {
             Self::JavaScript => include_bytes!("../benchmarks/javascript/corpus.json"),
             Self::CSharp => include_bytes!("../benchmarks/csharp/corpus.json"),
             Self::Php => include_bytes!("../benchmarks/php/corpus.json"),
+            Self::Ruby => include_bytes!("../benchmarks/ruby/corpus.json"),
         }
     }
 
@@ -90,6 +93,7 @@ impl Language {
             Self::JavaScript => &["*.js", "*.mjs", "*.cjs", "*.jsx"],
             Self::CSharp => &["*.cs"],
             Self::Php => &["*.php"],
+            Self::Ruby => &["*.rb"],
         }
     }
 
