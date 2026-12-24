@@ -9,6 +9,7 @@
     {"id": "context", "tool": "tokensave_context", "arguments": {"task": "how are migrations applied"}, "contains": "migration"},
     {"id": "read", "tool": "tokensave_read", "arguments": {"file": "django/db/models/query.py", "lines": "1-80"}, "contains": "import"}
   ],
+  "unread_query": {"id": "read-large-file", "tool": "tokensave_read", "arguments": {"file": "django/db/models/query.py"}, "contains": "class ModelIterable"},
   "source_directory": "django",
   "bursts": [
     {"files": 1, "new_directory": false},

@@ -49,12 +49,15 @@ impl ProcUnits {
         let ppid = fields.nth(1)?.parse().ok()?;
         let user = fields.nth(9)?.parse::<f64>().ok()?;
         let system = fields.next()?.parse::<f64>().ok()?;
-        let start = fields.nth(6)?.parse().ok()?;
+        let child_user = fields.next()?.parse::<f64>().ok()?;
+        let child_system = fields.next()?.parse::<f64>().ok()?;
+        let start = fields.nth(4)?.parse().ok()?;
         let rss = fields.nth(1)?.parse::<f64>().ok()?;
         Some(Process {
             ppid,
             start,
             cpu_s: (user + system) / self.ticks,
+            finished_children_cpu_s: (child_user + child_system) / self.ticks,
             rss_mib: rss * self.page_mib,
         })
     }
@@ -116,6 +119,9 @@ pub(crate) struct Process {
     ppid: u32,
     pub(crate) start: u64,
     pub(crate) cpu_s: f64,
+    /// Processor time of the child processes that ended and were waited for.
+    #[serde(skip)]
+    pub(crate) finished_children_cpu_s: f64,
     pub(crate) rss_mib: f64,
 }
 

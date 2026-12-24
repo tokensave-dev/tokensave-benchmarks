@@ -7,6 +7,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
+use std::mem;
 use std::path::{Path, PathBuf};
 use std::process::Stdio;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
@@ -40,7 +41,7 @@ const VISIBLE_INTERVAL: Duration = Duration::from_millis(100);
 /// The watcher is given this long. The on-demand check runs every 30 s.
 const VISIBLE_DEADLINE: Duration = Duration::from_secs(90);
 /// Requests that the slow client sends before it reads anything.
-const UNREAD_REQUESTS: usize = 200;
+const UNREAD_REQUESTS: usize = 2_000;
 const UNREAD_PAUSE: Duration = Duration::from_secs(5);
 /// Clients that query while the project is synced.
 const CLIENTS_DURING_SYNCS: usize = 4;
@@ -93,6 +94,8 @@ pub struct LoadArgs {
 struct Suite {
     project: Project,
     queries: Vec<Query>,
+    /// A query with a large answer, for the client that reads late.
+    unread_query: Query,
     source_directory: String,
     bursts: Vec<Burst>,
 }
@@ -177,21 +180,21 @@ impl Bench {
         Ok(answers)
     }
 
+    /// Processor time of the servers and of the processes that they started.
     fn cpu_seconds(&self, servers: &[Arc<SharedMcp>]) -> f64 {
         servers
             .iter()
             .filter_map(|server| self.units.process(server.pid()?))
-            .map(|process| process.cpu_s)
+            .map(|process| process.cpu_s + process.finished_children_cpu_s)
             .sum()
     }
 
     /// Median time of the Git command that rc.8 starts three times for each tool
-    /// call. It shows whether the machine was equally fast in all rounds.
+    /// call, also on a branch. It shows whether the machine was equally fast in all rounds.
     async fn git_command_ms(&self) -> Result<f64> {
         let mut times = Vec::new();
         for _ in 0..CONTROL_COMMANDS {
             let started = Instant::now();
-            // The project is checked out without a branch, so Git exits with 1.
             let mut command = isolated(&self.iso, &self.project, Path::new("git"));
             command.args(["symbolic-ref", "-q", "HEAD"]);
             process::output(command, CALL_DEADLINE).await?;
@@ -208,20 +211,30 @@ impl Bench {
 }
 
 fn text(message: &Value) -> String {
+    text_blocks(message).collect()
+}
+
+/// The server puts each warning in a block of its own in front of the answer.
+fn text_without_warnings(message: &Value) -> String {
+    text_blocks(message)
+        .filter(|block| !block.starts_with("WARNING: "))
+        .collect()
+}
+
+fn text_blocks(message: &Value) -> impl Iterator<Item = &str> {
     message["result"]["content"]
         .as_array()
         .into_iter()
         .flatten()
         .filter_map(|block| block["text"].as_str())
-        .collect()
 }
 
-/// Calls a tool and returns the text of its answer.
+/// Calls a tool and returns the text of its answer without warnings.
 async fn ask(server: &SharedMcp, tool: &str, arguments: &Value) -> Result<String> {
     let reply = server.call(tool, arguments, CALL_DEADLINE).await?;
     match response_error(&reply.message) {
         Some(error) => Err(format!("{tool}: {error}").into()),
-        None => Ok(text(&reply.message)),
+        None => Ok(text_without_warnings(&reply.message)),
     }
 }
 
@@ -344,17 +357,22 @@ impl Calls {
         self.bytes += reply.bytes;
     }
 
-    fn merge(&mut self, other: Self) {
-        for (query, times) in other.round_trips {
-            self.round_trips.entry(query).or_default().extend(times);
-        }
-        self.handlers.extend(other.handlers);
-        self.outside_handler.extend(other.outside_handler);
-        self.bytes += other.bytes;
-        self.warnings += other.warnings;
+    fn merge_problems(&mut self, other: Self) {
         self.problem_count += other.problem_count;
         self.problems.extend(other.problems);
         self.problems.truncate(MAX_PROBLEMS);
+    }
+
+    fn merge(&mut self, mut other: Self) {
+        let round_trips = mem::take(&mut other.round_trips);
+        for (query, times) in round_trips {
+            self.round_trips.entry(query).or_default().extend(times);
+        }
+        self.handlers.append(&mut other.handlers);
+        self.outside_handler.append(&mut other.outside_handler);
+        self.bytes += other.bytes;
+        self.warnings += other.warnings;
+        self.merge_problems(other);
     }
 
     fn count(&self) -> usize {
@@ -435,6 +453,8 @@ async fn run_clients(
 }
 
 /// Runs all futures on this task at the same time.
+///
+/// `JoinSet` would need `'static` futures, and these borrow the benchmark.
 async fn futures_all<F: std::future::Future>(futures: impl Iterator<Item = F>) -> Vec<F::Output> {
     let mut pending: Vec<_> = futures.map(|future| (Box::pin(future), None)).collect();
     std::future::poll_fn(move |context| {
@@ -528,6 +548,9 @@ async fn execute(args: LoadArgs) -> Result<bool> {
         &suite.project.commit,
     )
     .await?;
+    // Agents normally work on a branch, and the server looks up its name.
+    let git = Path::new("git");
+    checked(&iso, &project, git, &["checkout", "-q", "-B", "main"]).await?;
     let version = checked(&iso, &project, &binary, &["--version"]).await?;
     println!("Indexing the project");
     checked(&iso, &project, &binary, &["init"]).await?;
@@ -544,7 +567,7 @@ async fn execute(args: LoadArgs) -> Result<bool> {
 
     let parallel = measure_parallel(&args, &bench, &expected).await?;
     println!("Reading late");
-    let unread = measure_unread(&bench, &expected).await?;
+    let unread = measure_unread(&bench, &suite.unread_query).await?;
     println!("Syncing during queries");
     let syncs = measure_syncs(&args, &bench, &expected).await?;
     println!("Changing files with the watcher");
@@ -649,14 +672,21 @@ async fn measure_parallel(args: &LoadArgs, bench: &Bench, expected: &[String]) -
                 settle(server).await?;
             }
             let clients: Vec<_> = servers.iter().cloned().cycle().take(count).collect();
-            // Every server has answered each query before the measurement.
-            let warm_up = Schedule::new(
-                count * bench.queries.len() * 2,
-                bench.queries.len(),
-                args.seed,
-                false,
-            );
-            run_clients(bench, &clients, expected, &warm_up).await;
+            let level = levels.entry((layout, count)).or_default();
+            // Every server answers each query twice before the measurement. The
+            // problems count, but not the times.
+            for server in &servers {
+                let own = [Arc::clone(server)];
+                for index in 0..bench.queries.len() {
+                    let warm_up = Schedule {
+                        order: vec![index; 2],
+                        next: AtomicUsize::new(0),
+                        repeat: AtomicBool::new(false),
+                    };
+                    let calls = run_clients(bench, &own, expected, &warm_up).await;
+                    level.calls.merge_problems(calls);
+                }
+            }
 
             let seed = args.seed.wrapping_add((round * 100 + count) as u64);
             let schedule = Schedule::new(args.calls, bench.queries.len(), seed, false);
@@ -669,7 +699,6 @@ async fn measure_parallel(args: &LoadArgs, bench: &Bench, expected: &[String]) -
             let cpu = bench.cpu_seconds(&servers) - cpu;
             let resources = monitor.finish()?;
 
-            let level = levels.entry((layout, count)).or_default();
             level.git_command_ms.push(control);
             level.throughput.push(calls.count() as f64 / elapsed);
             level.cores.push(cpu / elapsed);
@@ -686,7 +715,7 @@ async fn measure_parallel(args: &LoadArgs, bench: &Bench, expected: &[String]) -
         let mut value = level.calls.report();
         value["calls_per_second"] = json!(median(&level.throughput).map(round));
         value["calls_per_second_by_round"] = json!(rounded(&level.throughput));
-        value["server_cpu_cores"] = json!(median(&level.cores).map(round));
+        value["cpu_cores_with_children"] = json!(median(&level.cores).map(round));
         value["git_command_ms_by_round"] = json!(level.git_command_ms);
         value["highest"] = json!(level.resources);
         report
@@ -698,23 +727,31 @@ async fn measure_parallel(args: &LoadArgs, bench: &Bench, expected: &[String]) -
 }
 
 /// One client sends many requests and reads the answers at once, or only after a pause.
-async fn measure_unread(bench: &Bench, expected: &[String]) -> Result<Value> {
+///
+/// The answers are large, so that a server that keeps them all would need
+/// clearly more memory.
+async fn measure_unread(bench: &Bench, query: &Query) -> Result<Value> {
+    let server = bench.start(false).await?;
+    settle(&server).await?;
+    let expected = ask(&server, &query.tool, &query.arguments).await?;
+    server.shutdown(STOP_DEADLINE).await?;
+    if !expected.contains(&query.contains) {
+        return Err(format!("{}: `{}` is missing", query.id, query.contains).into());
+    }
     let mut report = BTreeMap::new();
     for (name, pause) in [
         ("reads_at_once", Duration::ZERO),
         ("reads_late", UNREAD_PAUSE),
     ] {
         let server = bench.start_unread(false).await?;
-        let schedule = Schedule::new(UNREAD_REQUESTS, bench.queries.len(), 1, false);
         let monitor = ResourceMonitor::start(bench.units);
         let started = Instant::now();
         let send = async {
             let mut sent = Vec::new();
-            while let Some(index) = schedule.take() {
-                let query = &bench.queries[index];
+            for _ in 0..UNREAD_REQUESTS {
                 let time = Instant::now();
                 let reply = server.send_call(&query.tool, &query.arguments).await?;
-                sent.push((index, time, reply));
+                sent.push((time, reply));
             }
             Ok::<_, String>((sent, started.elapsed()))
         };
@@ -730,10 +767,9 @@ async fn measure_unread(bench: &Bench, expected: &[String]) -> Result<Value> {
         let (sent, rss_before_reading) = tokio::join!(send, read);
         let (sent, sending) = sent?;
         let mut calls = Calls::default();
-        for (index, time, reply) in sent {
-            let query = &bench.queries[index];
+        for (time, reply) in sent {
             match tokio::time::timeout(CALL_DEADLINE, reply).await {
-                Ok(Ok(reply)) => calls.add(query, &expected[index], time, &reply),
+                Ok(Ok(reply)) => calls.add(query, &expected, time, &reply),
                 _ => calls.problem(format!("{}: no answer", query.id)),
             }
         }
@@ -765,18 +801,30 @@ async fn files_with(server: &SharedMcp, symbol: &str) -> Result<BTreeSet<String>
         &json!({"query": symbol, "limit": 5, "format": "json"}),
     )
     .await?;
-    Ok(files_in_hits(&answer, symbol))
+    files_in_hits(&answer, symbol).ok_or_else(|| {
+        let start: String = answer.chars().take(300).collect();
+        format!("unreadable answer to a search for {symbol}: {start}").into()
+    })
 }
 
-fn files_in_hits(answer: &str, symbol: &str) -> BTreeSet<String> {
-    // An empty result is text and not JSON.
-    serde_json::from_str::<Vec<Value>>(answer)
-        .unwrap_or_default()
-        .iter()
-        .filter(|hit| hit["name"] == symbol)
-        .filter_map(|hit| hit["file"].as_str())
-        .map(str::to_owned)
-        .collect()
+/// `None` if the answer is neither a list of hits nor the known empty result.
+/// Text after the list is allowed.
+fn files_in_hits(answer: &str, symbol: &str) -> Option<BTreeSet<String>> {
+    let hits = if answer.starts_with("count: 0\n") {
+        Vec::new()
+    } else {
+        serde_json::Deserializer::from_str(answer)
+            .into_iter::<Vec<Value>>()
+            .next()?
+            .ok()?
+    };
+    Some(
+        hits.iter()
+            .filter(|hit| hit["name"] == symbol)
+            .filter_map(|hit| hit["file"].as_str())
+            .map(str::to_owned)
+            .collect(),
+    )
 }
 
 /// Another process adds, moves and deletes a file and syncs after each step,
@@ -850,6 +898,18 @@ fn function(name: &str) -> String {
     format!("def {name}():\n    return 1\n")
 }
 
+/// The watcher starts in the background and can be active later than the index.
+async fn wait_for_watcher(server: &SharedMcp) -> Result<()> {
+    let started = Instant::now();
+    while status(server).await?["server"]["filesystem_watch"]["state"] == "starting" {
+        if started.elapsed() > START_DEADLINE {
+            return Err("the watcher did not start".into());
+        }
+        tokio::time::sleep(VISIBLE_INTERVAL).await;
+    }
+    Ok(())
+}
+
 /// How long it takes until the changes of a burst are visible, with the watcher.
 async fn measure_watcher(
     args: &LoadArgs,
@@ -859,6 +919,7 @@ async fn measure_watcher(
 ) -> Result<Value> {
     let server = bench.start(true).await?;
     settle(&server).await?;
+    wait_for_watcher(&server).await?;
     let mut order: Vec<usize> = (0..args.bursts * kinds.len())
         .map(|burst| burst % kinds.len())
         .collect();
@@ -974,8 +1035,11 @@ async fn one_burst(
     Ok(Visible { added, deleted })
 }
 
-/// Time until a search agrees and the index has exactly `count` functions of
-/// this burst. `None` after the deadline.
+/// Time until the index has exactly `count` functions of this burst. `None`
+/// after the deadline.
+///
+/// Only the database is read while waiting: a tool call could sync the project
+/// by itself, and the watcher would get the credit. A search checks the result.
 async fn wait_for_count(
     bench: &Bench,
     server: &SharedMcp,
@@ -987,18 +1051,19 @@ async fn wait_for_count(
     let db = graph::open(&graph::database(&bench.project)?).await?;
     let pattern = format!("zz_burst_{burst}_*");
     while started.elapsed() < VISIBLE_DEADLINE {
-        let found = !files_with(server, last).await?.is_empty();
-        if found == (count > 0) {
-            let mut rows = db
-                .query(
-                    "SELECT count(*) FROM nodes WHERE kind = 'function' AND name GLOB ?",
-                    [pattern.as_str()],
-                )
-                .await?;
-            let row = rows.next().await?.ok_or("missing count row")?;
-            if row.get::<i64>(0)? == i64::try_from(count)? {
-                return Ok(Some(started.elapsed()));
+        let mut rows = db
+            .query(
+                "SELECT count(*) FROM nodes WHERE kind = 'function' AND name GLOB ?",
+                [pattern.as_str()],
+            )
+            .await?;
+        let row = rows.next().await?.ok_or("missing count row")?;
+        if row.get::<i64>(0)? == i64::try_from(count)? {
+            let elapsed = started.elapsed();
+            if files_with(server, last).await?.is_empty() == (count > 0) {
+                return Err(format!("the search for {last} does not match the index").into());
             }
+            return Ok(Some(elapsed));
         }
         tokio::time::sleep(VISIBLE_INTERVAL).await;
     }
@@ -1087,7 +1152,20 @@ mod tests {
     #[test]
     fn only_exact_names_count_as_found() {
         let hits = r#"[{"name":"zz_1","file":"a.py"},{"name":"zz_10","file":"b.py"}]"#;
-        assert_eq!(files_in_hits(hits, "zz_1"), BTreeSet::from(["a.py".into()]));
-        assert!(files_in_hits("count: 0", "zz_1").is_empty());
+        let found = Some(BTreeSet::from(["a.py".into()]));
+        assert_eq!(files_in_hits(hits, "zz_1"), found);
+        let with_note = format!("{hits}\n\nnote");
+        assert_eq!(files_in_hits(&with_note, "zz_1"), found);
+        let empty = Some(BTreeSet::new());
+        assert_eq!(files_in_hits("count: 0\n\nfallback", "zz_1"), empty);
+        assert_eq!(files_in_hits("[]", "zz_1"), empty);
+        let warning = "WARNING: index: building. Wait.";
+        assert_eq!(files_in_hits(warning, "zz_1"), None);
+        let message = json!({"result": {"content": [
+            {"type": "text", "text": warning},
+            {"type": "text", "text": hits},
+        ]}});
+        assert_eq!(text(&message), format!("{warning}{hits}"));
+        assert_eq!(text_without_warnings(&message), hits);
     }
 }
