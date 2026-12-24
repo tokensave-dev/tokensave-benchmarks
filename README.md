@@ -434,6 +434,7 @@ made fewer native and TokenSave calls in total but used more input tokens.
 | Database workload latency harness | `benches/db_workloads/` | Native (`tokensave-core`) |
 | Language detection benchmark | `benches/language_detection.rs` | Native (`tokensave-core`) |
 | Single-file C/C++ extractor micro-bench | `examples/bench_extract.rs` | Native (`tokensave-core`) |
+| Query plans for removing stale edges, with old and new statements and indexes | [`benchmarks/edge-invalidation/`](benchmarks/edge-invalidation/) | Standalone Rust crate (SQLite) |
 | Database compatibility & Turso FTS probes | `benchmarks/db-compat/` | Standalone Rust crate |
 | CPU & RAM profile contention harness | `tokensave-bench cpu-profiles` | External TokenSave CLI |
 | MCP startup, idle & footprint probes | `tokensave-bench mcp-startup`, `tokensave-bench mcp-footprint` | External TokenSave CLI |
