@@ -202,6 +202,22 @@ No benchmark release has been tagged yet. The changes below are on `main`.
   named and factory constructors and part files on Flutter and the Dart SDK. The first run, with
   8.0.0-rc.8, shows that `with`, `implements` and calls to named constructors give no link and that
   extension types are not indexed. CI checks the Dart SDK on every pull request (Refs #8).
+- **PHP corpus.** `tokensave-bench corpus` accepts `--language php`. It checks traits, aliases,
+  static calls and namespaces on Laravel and Symfony. The first run, with 8.0.0-rc.8, shows that
+  calls to PHP methods and `implements` are not recorded at all. CI checks both repositories on
+  every pull request (Refs #8).
+- **Ruby corpus.** `tokensave-bench corpus` accepts `--language ruby`. It checks mixins, reopened
+  classes, blocks and local variables with the name of a method on Rails and Discourse. The first
+  run, with 8.0.0-rc.8, has no wrong link, but misses calls to modules with `extend self`. CI checks
+  both repositories on every pull request (Refs #8).
+- **Kotlin corpus.** `tokensave-bench corpus` accepts `--language kotlin`. It checks extension
+  functions, companion objects, import aliases and overloads on kotlinx.coroutines and the Kotlin
+  repository. The first run, with 8.0.0-rc.8, shows that import aliases are ignored, which can link a
+  call to the wrong function. CI checks kotlinx.coroutines on every pull request (Refs #8).
+- **Swift corpus.** `tokensave-bench corpus` accepts `--language swift`. It checks protocols,
+  extensions, overloads by label and targets with copied code on SwiftNIO and SwiftPM. The first
+  run, with 8.0.0-rc.8, shows that two valid statements make the index lose code, such as the class
+  `BuildOperation`. CI checks both repositories on every pull request (Refs #8).
 - **C++, JavaScript and C# corpora.** `tokensave-bench corpus` accepts `--language cpp`,
   `javascript` and `csharp`. They check overloads, headers, templates, CommonJS and ES modules,
   partial types and extension methods on OpenCV, LLVM, webpack, Node.js, ASP.NET Core and Roslyn.

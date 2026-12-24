@@ -1,0 +1,314 @@
+{
+  "rails": {
+    "url": "https://github.com/rails/rails.git",
+    "commit": "c7c03a3c608b5d773dcb07ee17fc1f8288a0415f",
+    "paths": [
+      "actionpack/lib",
+      "activemodel/lib",
+      "activerecord/lib",
+      "activesupport/lib"
+    ],
+    "queries": [
+      {
+        "id": "private-method-definition",
+        "tool": "tokensave_search",
+        "args": {"query": "serialize_with_metadata", "path_include": ["activesupport/lib/active_support/messages/metadata.rb"], "limit": 10},
+        "grep": "def serialize_with_metadata\\(",
+        "grep_paths": ["activesupport/lib/active_support/messages/metadata.rb"],
+        "grep_expected": ["metadata\\.rb:31:"],
+        "mcp_expected": ["^activesupport/lib/active_support/messages/metadata\\.rb:31(?:-\\d+)?: serialize_with_metadata \\(method\\)"]
+      },
+      {
+        "id": "singleton-method-callers",
+        "tool": "tokensave_callers",
+        "args": {"symbol": "wrap", "limit": 100, "max_matches": 20},
+        "grep": "names = Array\\.wrap\\(names\\)",
+        "grep_paths": ["activerecord/lib/active_record/persistence.rb"],
+        "grep_expected": ["persistence\\.rb:656:"],
+        "mcp_subject": {"file": "activesupport/lib/active_support/core_ext/array/wrap.rb"},
+        "mcp_records": [{"file": "activerecord/lib/active_record/persistence.rb", "name": "update_columns"}]
+      },
+      {
+        "id": "subclasses",
+        "tool": "tokensave_type_hierarchy",
+        "args": {"symbol": "Codec", "max_depth": 1, "limit": 50},
+        "grep": "class MessageVerifier < Messages::Codec",
+        "grep_paths": ["activesupport/lib/active_support/message_verifier.rb"],
+        "grep_expected": ["message_verifier\\.rb:113:"],
+        "mcp_expected": ["extends MessageVerifier \\(class\\) -- activesupport/lib/active_support/message_verifier\\.rb:113\\b"]
+      }
+    ],
+    "symbols": [
+      {"id": "reopened-core-class", "name": "String", "file": "activesupport/lib/active_support/core_ext/string/inflections.rb", "line": 13, "expected": true},
+      {"id": "method-in-reopened-core-class", "name": "constantize", "file": "activesupport/lib/active_support/core_ext/string/inflections.rb", "line": 83, "expected": true},
+      {"id": "singleton-method", "name": "wrap", "file": "activesupport/lib/active_support/core_ext/array/wrap.rb", "line": 41, "expected": true},
+      {"id": "private-method", "name": "sign_encoded", "file": "activesupport/lib/active_support/message_verifier.rb", "line": 345, "expected": true},
+      {"id": "same-class-name-in-other-file", "name": "String", "file": "activesupport/lib/active_support/core_ext/object/blank.rb", "line": 163, "expected": true}
+    ],
+    "edges": [
+      {
+        "id": "module-method-from-reopened-class",
+        "source": ["activesupport/lib/active_support/core_ext/string/inflections.rb", "constantize"],
+        "source_line": 83,
+        "target": ["activesupport/lib/active_support/inflector/methods.rb", "constantize"],
+        "target_line": 330,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "module-method-is-not-recursion",
+        "source": ["activesupport/lib/active_support/core_ext/string/inflections.rb", "constantize"],
+        "source_line": 83,
+        "target": ["activesupport/lib/active_support/core_ext/string/inflections.rb", "constantize"],
+        "target_line": 83,
+        "kind": "calls",
+        "expected": false
+      },
+      {
+        "id": "extend-module",
+        "source": ["activesupport/lib/active_support/message_pack.rb", "MessagePack"],
+        "source_line": 16,
+        "target": ["activesupport/lib/active_support/message_pack/serializer.rb", "Serializer"],
+        "target_line": 7,
+        "kind": "implements",
+        "expected": true
+      },
+      {
+        "id": "prepend-module",
+        "source": ["activesupport/lib/active_support/message_verifier.rb", "MessageVerifier"],
+        "source_line": 113,
+        "target": ["activesupport/lib/active_support/messages/rotator.rb", "Rotator"],
+        "target_line": 5,
+        "kind": "implements",
+        "expected": true
+      },
+      {
+        "id": "superclass-in-nested-module",
+        "source": ["activesupport/lib/active_support/message_verifier.rb", "MessageVerifier"],
+        "source_line": 113,
+        "target": ["activesupport/lib/active_support/messages/codec.rb", "Codec"],
+        "target_line": 9,
+        "kind": "extends",
+        "expected": true
+      },
+      {
+        "id": "method-from-superclass",
+        "source": ["activesupport/lib/active_support/message_verifier.rb", "create_message"],
+        "source_line": 315,
+        "target": ["activesupport/lib/active_support/messages/codec.rb", "encode"],
+        "target_line": 25,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "method-from-module-of-superclass",
+        "source": ["activesupport/lib/active_support/message_verifier.rb", "create_message"],
+        "source_line": 315,
+        "target": ["activesupport/lib/active_support/messages/metadata.rb", "serialize_with_metadata"],
+        "target_line": 31,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "overridden-method",
+        "source": ["activesupport/lib/active_support/message_verifier.rb", "read_message"],
+        "source_line": 319,
+        "target": ["activesupport/lib/active_support/message_verifier.rb", "decode"],
+        "target_line": 338,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "overridden-method-not-superclass",
+        "source": ["activesupport/lib/active_support/message_verifier.rb", "read_message"],
+        "source_line": 319,
+        "target": ["activesupport/lib/active_support/messages/codec.rb", "decode"],
+        "target_line": 29,
+        "kind": "calls",
+        "expected": false
+      },
+      {
+        "id": "call-inside-block",
+        "source": ["activesupport/lib/active_support/message_verifier.rb", "valid_message?"],
+        "source_line": 188,
+        "target": ["activesupport/lib/active_support/message_verifier.rb", "extract_encoded"],
+        "target_line": 350,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "singleton-method-of-reopened-core-class",
+        "source": ["activerecord/lib/active_record/persistence.rb", "update_columns"],
+        "source_line": 643,
+        "target": ["activesupport/lib/active_support/core_ext/array/wrap.rb", "wrap"],
+        "target_line": 41,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "local-variable-is-not-method",
+        "source": ["activerecord/lib/active_record/touch_later.rb", "touch_later"],
+        "source_line": 12,
+        "target": ["activerecord/lib/active_record/touch_later.rb", "touch"],
+        "target_line": 38,
+        "kind": "calls",
+        "expected": false
+      }
+    ]
+  },
+  "discourse": {
+    "url": "https://github.com/discourse/discourse.git",
+    "commit": "c2c903c12029f391192821f34f46abd0f69d039a",
+    "paths": [
+      "app",
+      "lib"
+    ],
+    "queries": [
+      {
+        "id": "module-method-definition",
+        "tool": "tokensave_search",
+        "args": {"query": "add_errors_from", "path_include": ["lib/has_errors.rb"], "limit": 10},
+        "grep": "def add_errors_from\\(",
+        "grep_paths": ["lib/has_errors.rb"],
+        "grep_expected": ["has_errors\\.rb:32:"],
+        "mcp_expected": ["^lib/has_errors\\.rb:32(?:-\\d+)?: add_errors_from \\(method\\)"]
+      },
+      {
+        "id": "singleton-method-callers",
+        "tool": "tokensave_callers",
+        "args": {"symbol": "validate_category_tags", "limit": 60, "max_matches": 20},
+        "grep": "DiscourseTagging\\.validate_category_tags\\(",
+        "grep_paths": ["lib/topic_creator.rb"],
+        "grep_expected": ["topic_creator\\.rb:45:"],
+        "mcp_subject": {"file": "lib/discourse_tagging.rb"},
+        "mcp_records": [{"file": "lib/topic_creator.rb", "name": "valid?"}]
+      },
+      {
+        "id": "module-users",
+        "tool": "tokensave_type_hierarchy",
+        "args": {"symbol": "HasErrors", "max_depth": 1, "limit": 50},
+        "grep": "include HasErrors",
+        "grep_paths": ["lib/topic_creator.rb"],
+        "grep_expected": ["topic_creator\\.rb:6:"],
+        "mcp_expected": ["implements TopicCreator \\(class\\) -- lib/topic_creator\\.rb:3\\b"]
+      }
+    ],
+    "symbols": [
+      {"id": "singleton-method", "name": "create", "kind": "singleton_method", "file": "lib/topic_creator.rb", "line": 8, "expected": true},
+      {"id": "instance-method-with-same-name", "name": "create", "kind": "method", "file": "lib/topic_creator.rb", "line": 56, "expected": true},
+      {"id": "method-in-singleton-class", "name": "create", "file": "lib/post_action_creator.rb", "line": 10, "expected": true},
+      {"id": "method-with-bang", "name": "validate_visibility!", "file": "lib/topic_creator.rb", "line": 89, "expected": true},
+      {"id": "reopened-application-class", "name": "Topic", "file": "app/models/topic/keyword_search.rb", "line": 3, "expected": true}
+    ],
+    "edges": [
+      {
+        "id": "instance-method-from-singleton-method",
+        "source": ["lib/topic_creator.rb", "create"],
+        "source_line": 8,
+        "target": ["lib/topic_creator.rb", "create"],
+        "target_line": 56,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "instance-method-from-singleton-method-is-not-recursion",
+        "source": ["lib/topic_creator.rb", "create"],
+        "source_line": 8,
+        "target": ["lib/topic_creator.rb", "create"],
+        "target_line": 8,
+        "kind": "calls",
+        "expected": false
+      },
+      {
+        "id": "method-from-included-module",
+        "source": ["lib/topic_creator.rb", "valid?"],
+        "source_line": 19,
+        "target": ["lib/has_errors.rb", "add_errors_from"],
+        "target_line": 32,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "singleton-method-on-constant",
+        "source": ["lib/topic_creator.rb", "valid?"],
+        "source_line": 19,
+        "target": ["lib/discourse_tagging.rb", "validate_category_tags"],
+        "target_line": 294,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "method-without-bang",
+        "source": ["lib/topic_creator.rb", "validate_visibility!"],
+        "source_line": 89,
+        "target": ["lib/topic_creator.rb", "validate_visibility"],
+        "target_line": 82,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "call-with-block",
+        "source": ["lib/discourse_redis.rb", "del"],
+        "source_line": 164,
+        "target": ["lib/discourse_redis.rb", "ignore_readonly"],
+        "target_line": 28,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "parameter-is-not-method",
+        "source": ["lib/discourse_redis.rb", "del"],
+        "source_line": 164,
+        "target": ["lib/discourse_redis.rb", "keys"],
+        "target_line": 198,
+        "kind": "calls",
+        "expected": false
+      },
+      {
+        "id": "method-in-same-class",
+        "source": ["lib/suggested_topics_builder.rb", "add_results"],
+        "source_line": 13,
+        "target": ["lib/suggested_topics_builder.rb", "splice_results"],
+        "target_line": 45,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "assigned-parameter-is-not-method",
+        "source": ["lib/suggested_topics_builder.rb", "add_results"],
+        "source_line": 13,
+        "target": ["lib/suggested_topics_builder.rb", "results"],
+        "target_line": 65,
+        "kind": "calls",
+        "expected": false
+      },
+      {
+        "id": "include-module-from-same-namespace",
+        "source": ["lib/onebox/engine/github_repo_onebox.rb", "GithubRepoOnebox"],
+        "source_line": 8,
+        "target": ["lib/onebox/engine/json.rb", "JSON"],
+        "target_line": 5,
+        "kind": "implements",
+        "expected": true
+      },
+      {
+        "id": "include-module-from-outer-namespace",
+        "source": ["lib/onebox/engine/github_repo_onebox.rb", "GithubRepoOnebox"],
+        "source_line": 8,
+        "target": ["lib/onebox/layout_support.rb", "LayoutSupport"],
+        "target_line": 4,
+        "kind": "implements",
+        "expected": true
+      },
+      {
+        "id": "superclass",
+        "source": ["lib/validators/css_color_with_blank_validator.rb", "CssColorWithBlankValidator"],
+        "source_line": 3,
+        "target": ["lib/validators/css_color_validator.rb", "CssColorValidator"],
+        "target_line": 3,
+        "kind": "extends",
+        "expected": true
+      }
+    ]
+  }
+}

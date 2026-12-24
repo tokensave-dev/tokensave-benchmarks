@@ -45,6 +45,10 @@ enum Language {
     Lua,
     Scala,
     Dart,
+    Php,
+    Ruby,
+    Kotlin,
+    Swift,
 }
 
 impl Language {
@@ -64,6 +68,10 @@ impl Language {
             Self::Lua => "lua",
             Self::Scala => "scala",
             Self::Dart => "dart",
+            Self::Php => "php",
+            Self::Ruby => "ruby",
+            Self::Kotlin => "kotlin",
+            Self::Swift => "swift",
         }
     }
 
@@ -83,6 +91,10 @@ impl Language {
             Self::Lua => include_bytes!("../benchmarks/lua/corpus.json"),
             Self::Scala => include_bytes!("../benchmarks/scala/corpus.json"),
             Self::Dart => include_bytes!("../benchmarks/dart/corpus.json"),
+            Self::Php => include_bytes!("../benchmarks/php/corpus.json"),
+            Self::Ruby => include_bytes!("../benchmarks/ruby/corpus.json"),
+            Self::Kotlin => include_bytes!("../benchmarks/kotlin/corpus.json"),
+            Self::Swift => include_bytes!("../benchmarks/swift/corpus.json"),
         }
     }
 
@@ -102,6 +114,10 @@ impl Language {
             Self::Lua => &["*.lua"],
             Self::Scala => &["*.scala", "*.sc"],
             Self::Dart => &["*.dart"],
+            Self::Php => &["*.php"],
+            Self::Ruby => &["*.rb"],
+            Self::Kotlin => &["*.kt", "*.kts"],
+            Self::Swift => &["*.swift"],
         }
     }
 
