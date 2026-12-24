@@ -33,11 +33,28 @@ pub(crate) fn format_rfc3339(unix_secs: i64) -> String {
 use crate::host;
 use crate::process;
 
+/// Runner version with the Core and MCP that it was built with. Reports store
+/// the `--version` of an external binary, so they then name these commits.
+pub const VERSION: &str = concat!(
+    env!("CARGO_PKG_VERSION"),
+    " (",
+    env!("TOKENSAVE_BENCH_ORIGINS"),
+    ")"
+);
+
 pub const RESULT_SCHEMA: &str = "tokensave-benchmarks/1";
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct BuildInfo {
     pub bench_version: String,
+    #[serde(default)]
+    pub bench_repo_commit: Option<String>,
+    #[serde(default)]
+    pub bench_repo_dirty: Option<bool>,
+    /// `published` when Core and MCP are crates.io releases, `source` when
+    /// both come from Git or a local path, and otherwise `mixed`.
+    #[serde(default)]
+    pub dependencies: String,
     pub core_version: String,
     pub mcp_version: String,
     pub host_version: String,
@@ -122,8 +139,12 @@ pub struct RunManifest {
 
 impl BuildInfo {
     pub fn current() -> Self {
+        let (bench_repo_commit, bench_repo_dirty) = bench_repo();
         Self {
             bench_version: env!("CARGO_PKG_VERSION").to_string(),
+            bench_repo_commit,
+            bench_repo_dirty,
+            dependencies: dependencies().to_string(),
             core_version: core_host::CORE_VERSION.to_string(),
             mcp_version: tokensave_mcp::VERSION.to_string(),
             host_version: core_host::version().to_string(),
@@ -145,6 +166,52 @@ impl BuildInfo {
             mcp_repository: env!("TOKENSAVE_BENCH_MCP_REPOSITORY").to_string(),
         }
     }
+}
+
+/// Where Core and MCP come from. See [`BuildInfo::dependencies`].
+fn dependencies() -> &'static str {
+    dependency_kind(
+        env!("TOKENSAVE_BENCH_CORE_SOURCE"),
+        env!("TOKENSAVE_BENCH_MCP_SOURCE"),
+    )
+}
+
+fn dependency_kind(core: &str, mcp: &str) -> &'static str {
+    let from_source = |source: &str| matches!(source, "git" | "path");
+    match (core, mcp) {
+        ("registry", "registry") => "published",
+        _ if from_source(core) && from_source(mcp) => "source",
+        _ => "mixed",
+    }
+}
+
+/// A line for stderr when this runner does not have both Core and MCP from
+/// source, because its results say nothing about the latest `main`.
+pub fn published_notice() -> Option<String> {
+    (dependencies() != "source").then(|| {
+        format!(
+            "tokensave-bench: built with {}, not the latest main. \
+             For main, use `cargo source-bench -- <command>`.",
+            env!("TOKENSAVE_BENCH_ORIGINS")
+        )
+    })
+}
+
+/// Commit of the benchmark code, and whether it had uncommitted changes. A
+/// prepared workspace is no Git checkout, so its values are set at build time.
+fn bench_repo() -> (Option<String>, Option<bool>) {
+    let prepared_commit = env!("TOKENSAVE_BENCH_BENCH_REPO_COMMIT");
+    if !prepared_commit.is_empty() {
+        return (
+            Some(prepared_commit.to_owned()),
+            env!("TOKENSAVE_BENCH_BENCH_REPO_DIRTY").parse().ok(),
+        );
+    }
+    let directory = Path::new(env!("CARGO_MANIFEST_DIR"));
+    (
+        git_stdout(directory, &["rev-parse", "HEAD"]),
+        git_stdout(directory, &["status", "--porcelain"]).map(|status| !status.is_empty()),
+    )
 }
 
 impl HardwareInfo {
@@ -186,12 +253,7 @@ pub fn file_sha256(path: &Path) -> Option<String> {
 }
 
 pub async fn query_db_info(cg: &TokenSave) -> (Option<String>, Option<u32>) {
-    let sqlite_version = match cg
-        .db()
-        .conn()
-        .query("SELECT sqlite_version()", ())
-        .await
-    {
+    let sqlite_version = match cg.db().conn().query("SELECT sqlite_version()", ()).await {
         Ok(mut rows) => rows
             .next()
             .await
@@ -244,19 +306,6 @@ pub fn build_manifest(
     mut disclosures: Vec<String>,
 ) -> RunManifest {
     let ts = current_timestamp();
-    let repo_dir = Path::new(env!("CARGO_MANIFEST_DIR"));
-    let prepared_commit = env!("TOKENSAVE_BENCH_BENCH_REPO_COMMIT");
-    let (bench_repo_commit, bench_repo_dirty) = if prepared_commit.is_empty() {
-        (
-            git_stdout(repo_dir, &["rev-parse", "HEAD"]),
-            git_stdout(repo_dir, &["status", "--porcelain"]).map(|s| !s.is_empty()),
-        )
-    } else {
-        (
-            Some(prepared_commit.to_owned()),
-            env!("TOKENSAVE_BENCH_BENCH_REPO_DIRTY").parse().ok(),
-        )
-    };
     let build = BuildInfo::current();
 
     if execution.mode == "native" && build.extraction_mode == "in-process" {
@@ -272,8 +321,8 @@ pub fn build_manifest(
         suite: suite.to_string(),
         timestamp_unix: ts,
         timestamp_utc: format_rfc3339(ts),
-        bench_repo_commit,
-        bench_repo_dirty,
+        bench_repo_commit: build.bench_repo_commit.clone(),
+        bench_repo_dirty: build.bench_repo_dirty,
         build,
         sqlite_version,
         db_schema_version,
@@ -287,5 +336,55 @@ pub fn build_manifest(
         repetition_count,
         datasets,
         methodology_disclosures: disclosures,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn labels_where_core_and_mcp_come_from() {
+        assert_eq!(dependency_kind("registry", "registry"), "published");
+        assert_eq!(dependency_kind("path", "path"), "source");
+        assert_eq!(dependency_kind("git", "path"), "source");
+        assert_eq!(dependency_kind("path", "registry"), "mixed");
+        assert_eq!(dependency_kind("registry", "git"), "mixed");
+        assert_eq!(dependency_kind("unknown", "path"), "mixed");
+    }
+
+    #[test]
+    fn the_notice_and_the_version_name_what_was_built() {
+        let build = BuildInfo::current();
+        assert_eq!(published_notice().is_none(), build.dependencies == "source");
+        for (source, version, revision) in [
+            (
+                &build.core_source,
+                &build.core_version,
+                &build.core_revision,
+            ),
+            (&build.mcp_source, &build.mcp_version, &build.mcp_revision),
+        ] {
+            let expected = if source == "registry" {
+                version
+            } else {
+                revision
+            };
+            assert!(VERSION.contains(expected), "{VERSION} lacks {expected}");
+        }
+    }
+
+    #[test]
+    fn earlier_reports_without_the_new_fields_can_be_read() -> serde_json::Result<()> {
+        let mut build = serde_json::to_value(BuildInfo::current())?;
+        if let Some(fields) = build.as_object_mut() {
+            for field in ["bench_repo_commit", "bench_repo_dirty", "dependencies"] {
+                assert!(fields.remove(field).is_some());
+            }
+        }
+        let build: BuildInfo = serde_json::from_value(build)?;
+        assert_eq!(build.bench_repo_commit, None);
+        assert!(build.dependencies.is_empty());
+        Ok(())
     }
 }

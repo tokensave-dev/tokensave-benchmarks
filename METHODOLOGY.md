@@ -46,7 +46,7 @@ Every published comparison or report MUST disclose:
   sample wrapped in one profiler invocation so nested phases report exclusive
   time. Profiling overhead is part of wall time; publish wall-time comparisons
   from `--profile off` runs and phase breakdowns from `--profile light` runs.
-- Disclose `build.core_source` and `build.core_revision`. A `path` source with
+- Disclose `build.dependencies`, `build.core_source` and `build.core_revision`. A `path` source with
   an empty revision is not reproducible and must not be published.
 - Peak RSS is this process's `VmHWM`, reset per sample through
   `/proc/self/clear_refs` (Linux only); extraction runs in-process.

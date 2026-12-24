@@ -10,6 +10,7 @@ use serde::Deserialize;
 use serde_json::{json, Map, Value};
 
 use crate::isolation::IsolatedEnv;
+use crate::manifest::{BuildInfo, HardwareInfo};
 use crate::process;
 use crate::stats::{median, shuffle};
 
@@ -107,6 +108,8 @@ async fn execute(args: ProfileArgs) -> Result<(), Box<dyn std::error::Error>> {
         runs.push(run);
     }
     let mut summary = summarize(&runs)?;
+    summary["runner_build"] = json!(BuildInfo::current());
+    summary["hardware"] = json!(HardwareInfo::collect());
     summary["seed"] = json!(args.seed);
     summary["schedule"] = json!(schedule);
     fs::write(

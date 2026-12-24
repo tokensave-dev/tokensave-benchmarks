@@ -5,24 +5,25 @@
 use std::path::PathBuf;
 
 use clap::{Parser, Subcommand};
-use tokensave_benchmarks::compat;
+use tokensave_benchmarks::agent_bench::AgentCommand;
 use tokensave_benchmarks::compare::{compare_files, RegressionConfig};
+use tokensave_benchmarks::compat;
 use tokensave_benchmarks::edge_probe;
 use tokensave_benchmarks::host::init_bench_host;
 use tokensave_benchmarks::index_bench::run_index_benchmark;
-use tokensave_benchmarks::manifest::{BuildInfo, HardwareInfo};
+use tokensave_benchmarks::manifest::{self, BuildInfo, HardwareInfo};
 use tokensave_benchmarks::mcp_bench::run_mcp_benchmark;
-use tokensave_benchmarks::resolution_bench::{run_resolution_benchmark, ResolutionBenchConfig};
 use tokensave_benchmarks::report::{
     render_comparison_markdown, render_index_markdown, render_mcp_markdown,
     render_resolution_markdown, render_retrieval_suite_markdown, to_website_retrieval_export,
 };
+use tokensave_benchmarks::resolution_bench::{run_resolution_benchmark, ResolutionBenchConfig};
 use tokensave_benchmarks::retrieval::run_retrieval_suite;
 
 #[derive(Parser)]
 #[command(
     name = "tokensave-bench",
-    version,
+    version = manifest::VERSION,
     about = "Standalone benchmark runner for TokenSave (tokensave-core + tokensave-mcp)"
 )]
 struct Cli {
@@ -35,7 +36,7 @@ enum Commands {
     /// Run the paired native-agent and TokenSave evaluation.
     Agent {
         #[command(subcommand)]
-        command: tokensave_benchmarks::agent_bench::AgentCommand,
+        command: AgentCommand,
     },
 
     /// Run and compare the weekly source benchmarks without a model provider.
@@ -244,7 +245,6 @@ enum Commands {
     },
 
     // ---- Minimal CLI compatibility interface for migrated scripts ----
-
     /// Compatibility: initialize and index a project directory.
     Init {
         path: Option<PathBuf>,
@@ -319,6 +319,28 @@ enum Commands {
     ExtractWorker,
 }
 
+impl Commands {
+    /// Whether the command runs a benchmark, unlike the commands that print
+    /// or compare reports and the ones that other benchmarks start.
+    fn measures(&self) -> bool {
+        match self {
+            Self::Agent { command } => matches!(command, AgentCommand::Run { .. }),
+            Self::Info
+            | Self::Compare { .. }
+            | Self::Init { .. }
+            | Self::Sync { .. }
+            | Self::Status { .. }
+            | Self::Bench { .. }
+            | Self::Serve { .. }
+            | Self::Tool { .. }
+            | Self::GraphifyExport { .. }
+            | Self::DisableUploadCounter
+            | Self::ExtractWorker => false,
+            _ => true,
+        }
+    }
+}
+
 #[derive(Subcommand)]
 enum ToolSubcommand {
     Search {
@@ -357,12 +379,19 @@ fn write_optional(path: Option<&PathBuf>, content: &str) -> Result<(), String> {
 
 fn main() {
     // Handle hidden extract-worker before starting Tokio runtime.
-    if std::env::args().nth(1).as_deref() == Some(tokensave_core::extraction_worker::WORKER_SUBCOMMAND) {
+    if std::env::args().nth(1).as_deref()
+        == Some(tokensave_core::extraction_worker::WORKER_SUBCOMMAND)
+    {
         tokensave_core::extraction_worker::run_worker();
     }
 
     init_bench_host();
     let cli = Cli::parse();
+    if cli.command.measures() {
+        if let Some(notice) = manifest::published_notice() {
+            eprintln!("{notice}");
+        }
+    }
 
     let rt = tokio::runtime::Builder::new_multi_thread()
         .enable_all()
@@ -559,9 +588,8 @@ async fn dispatch(cli: Cli) -> Result<bool, String> {
                     .unwrap_or("project")
                     .to_string()
             });
-            let res =
-                run_index_benchmark(&project, &proj_name, runs, sync_iterations, &cpu_usage)
-                    .await?;
+            let res = run_index_benchmark(&project, &proj_name, runs, sync_iterations, &cpu_usage)
+                .await?;
             let json_str = serde_json::to_string_pretty(&res).map_err(|e| e.to_string())?;
             let md_str = render_index_markdown(&res);
             write_optional(out_json.as_ref(), &json_str)?;

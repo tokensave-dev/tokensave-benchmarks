@@ -4,7 +4,7 @@ use std::path::Path;
 use std::process::Command;
 
 use serde_json::{json, Value};
-use tokensave_benchmarks::manifest::query_db_info;
+use tokensave_benchmarks::manifest::{query_db_info, BuildInfo};
 use tokensave_core::tokensave::TokenSave;
 
 fn command_line(program: &str, args: &[&str], dir: &Path) -> Option<String> {
@@ -25,14 +25,15 @@ pub async fn collect(repo_root: &Path, cg: &TokenSave) -> Value {
             .with_cpu(sysinfo::CpuRefreshKind::new()),
     );
     let cpu = sys.cpus().first().map(|c| c.brand().trim().to_string());
-    let dirty = command_line("git", &["status", "--porcelain"], repo_root).map(|s| !s.is_empty());
+    let build = BuildInfo::current();
     let (sqlite_version, schema_version) = query_db_info(cg).await;
     json!({
+        "build": build,
         "bench_version": env!("CARGO_PKG_VERSION"),
         "core_version": tokensave_core::host::CORE_VERSION,
         "mcp_version": tokensave_mcp::VERSION,
-        "git_commit": command_line("git", &["rev-parse", "HEAD"], repo_root),
-        "git_dirty": dirty,
+        "git_commit": build.bench_repo_commit,
+        "git_dirty": build.bench_repo_dirty,
         "rustc": command_line("rustc", &["--version"], repo_root),
         "cargo_lock_sha256": env!("TOKENSAVE_BENCH_CARGO_LOCK_SHA256"),
         "feature_tier": env!("TOKENSAVE_BENCH_FEATURE_TIER"),

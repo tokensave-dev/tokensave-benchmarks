@@ -26,7 +26,10 @@ the production `tokensave` CLI crate.
 ## Quick Start
 
 ```bash
-# Prepare from the latest Core and MCP main commits, then build with the effective lockfile
+# Build from the latest Core and MCP main commits and run one benchmark
+cargo source-bench --patched -- index --project src --name tokensave-benchmarks --runs 3
+
+# Or prepare the workspace once, and build a runner for several benchmarks
 cargo source-bench --output target/source-run --patched
 (
   bench_target="$PWD/target"
@@ -82,11 +85,25 @@ cargo source-bench --output target/source-run --patched
   --out-md target/resolution.md
 ```
 
-The preparer fetches each requested ref once and verifies that the runner and
-MCP link the same Core checkout. It writes the resolved pair to
-`target/source-run/sources.json` and the effective lockfile to
-`target/source-run/benchmarks/Cargo.lock`. Use a new output directory for
-each preparation and pass matching tier and backend flags to Cargo.
+### Build from source
+
+`cargo source-bench` fetches each requested ref once, by default the `main` of
+Core and MCP. It checks that the runner and MCP link the same Core checkout.
+
+**With arguments after `--`,** it also builds a release runner with the
+effective lockfile and runs it with these arguments in the current directory:
+
+- Without `--output`, the workspace is a new folder under `target/source-bench/`.
+  It has the runner, `sources.json` and `benchmarks/Cargo.lock`. Delete old
+  folders when you no longer need them.
+- The build files are in `target/source-bench/build`, or in `CARGO_TARGET_DIR`.
+- Before the benchmark starts, the runner must report the two fetched commits.
+- The exit code is that of the benchmark. An error names both commits, or the
+  refs if a fetch failed. It never falls back to published crates or older commits.
+- `--tier lite` builds faster than the default, `full`.
+
+**Without them,** it only prepares the workspace in `--output`, which must be a
+new directory. Pass matching tier and backend flags when you build it.
 
 To reproduce a run, pass the recorded full SHAs as `--core-ref` and
 `--mcp-ref`. Branches and tags are also supported. Use `--core-source` and
@@ -99,9 +116,18 @@ cargo source-bench --output target/source-repro --tier lite \
 ```
 
 Build that workspace with `--locked --no-default-features --features lite`.
-For a published Core and MCP comparison, explicitly build from the repository
-root with `cargo build --locked --release --bin tokensave-bench`. The output
-records `registry` for the Core and MCP source fields.
+
+### Build with the published crates
+
+A plain `cargo run` or `cargo build` in this repository uses the published Core
+and MCP versions in `Cargo.toml`, not the latest `main`. Use it only to check
+published versions: `cargo build --locked --release --bin tokensave-bench`.
+Such a runner says so:
+
+- `info` and the reports have `"dependencies": "published"` in the build
+  section. A build from source has `"source"`.
+- `--version` names the published versions, or the commits of a build from source.
+- Each benchmark starts with a notice on stderr.
 
 ## Weekly source benchmarks
 
@@ -504,16 +530,11 @@ Core and MCP as path dependencies, so their version pins do not apply. This
 pair was tested and passes:
 
 ```sh
-cargo source-bench --output target/source-rattle \
+cargo source-bench \
   --core-ref 68bb214270b9ff94a4f85e0198187dc2f25bc175 \
-  --mcp-ref 0848a36f96cd686c43f623d78eff8c73f8d025e5
-(
-  bench_target="$PWD/target"
-  cd target/source-rattle/benchmarks
-  cargo build --locked --target-dir "$bench_target" --bin tokensave-bench
-  "$bench_target/debug/tokensave-bench" edge-probe \
-    --spec benchmarks/edges/rattle-examples.toml --out-json edge.json --out-md edge.md
-)
+  --mcp-ref 0848a36f96cd686c43f623d78eff8c73f8d025e5 \
+  -- edge-probe --spec benchmarks/edges/rattle-examples.toml \
+  --out-json target/edge.json --out-md target/edge.md
 ```
 
 The workspace has its own `Cargo.lock`, so this checkout's lockfile is never
@@ -525,6 +546,9 @@ revisions and repositories, and the real Core version (`0.1.10`).
 ```bash
 # Rust tests (automatically sandboxed to target/test-home via .cargo/config.toml)
 cargo test --tests
+
+# Tests of cargo source-bench, with local Git repositories and no network
+cargo test --locked --manifest-path tools/source-bench/Cargo.toml
 
 # Python infrastructure tests
 python3 -m unittest discover -s benchmarks/tests -v

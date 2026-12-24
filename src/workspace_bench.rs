@@ -20,7 +20,7 @@ use sha2::{Digest, Sha256};
 
 use crate::corpus_bench::graph;
 use crate::isolation::IsolatedEnv;
-use crate::manifest::{file_sha256, HardwareInfo};
+use crate::manifest::{file_sha256, BuildInfo, HardwareInfo};
 use crate::plugin_hooks::{check_out, checked, isolated, milliseconds};
 use crate::process;
 use crate::stats::shuffle;
@@ -256,6 +256,7 @@ async fn execute(args: WorkspaceArgs) -> Result<bool> {
         "db_backend": args.db_backend,
         "extraction_mode": args.extraction_mode,
         "rustc": args.rustc_version,
+        "runner_build": BuildInfo::current(),
         "hardware": {"os": hardware.os, "cpu": hardware.cpu_brand.unwrap_or_default(),
                      "logical_cpus": hardware.logical_cpus},
         "suite_sha256": hex::encode(Sha256::digest(&suite_text)),

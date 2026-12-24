@@ -22,7 +22,7 @@ use tokio::io::AsyncWriteExt;
 use tokio::time;
 
 use crate::isolation::IsolatedEnv;
-use crate::manifest::{file_sha256, HardwareInfo};
+use crate::manifest::{file_sha256, BuildInfo, HardwareInfo};
 use crate::process;
 use crate::stats::{shuffle, Summary};
 
@@ -313,6 +313,7 @@ async fn execute(args: PluginHooksArgs) -> Result<bool> {
         "db_backend": args.db_backend,
         "extraction_mode": args.extraction_mode,
         "rustc": args.rustc_version,
+        "runner_build": BuildInfo::current(),
         "hardware": {"os": hardware.os, "cpu": hardware.cpu_brand.unwrap_or_default(),
                      "logical_cpus": hardware.logical_cpus},
         "suite_sha256": hex::encode(Sha256::digest(&suite_text)),

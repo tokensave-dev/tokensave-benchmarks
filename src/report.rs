@@ -6,6 +6,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::compare::ComparisonReport;
 use crate::index_bench::IndexBenchResult;
+use crate::manifest::BuildInfo;
 use crate::mcp_bench::McpBenchResult;
 use crate::resolution_bench::ResolutionBenchResult;
 use crate::retrieval::{BenchReport, RetrievalSuiteResult};
@@ -25,6 +26,16 @@ pub struct WebsiteRetrievalMeta {
     pub tokensave: String,
     pub core_version: String,
     pub mcp_version: String,
+    /// Empty when Core comes from crates.io.
+    #[serde(default)]
+    pub core_revision: String,
+    #[serde(default)]
+    pub mcp_revision: String,
+    /// See [`BuildInfo::dependencies`].
+    #[serde(default)]
+    pub dependencies: String,
+    #[serde(default)]
+    pub cargo_lock_sha256: String,
     pub db_backend: String,
     pub host: String,
     pub runs: usize,
@@ -91,15 +102,29 @@ pub fn render_bench_markdown(report: &BenchReport) -> String {
     s
 }
 
+/// Names the Core and MCP of the runner, and labels published crates.
+fn dependency_line(build: &BuildInfo) -> String {
+    let origin = |version: &str, source: &str, revision: &str| match (source, revision) {
+        ("registry", _) => format!("`{version}` (published crate)"),
+        (_, "") => format!("`{version}` ({source}, unknown commit)"),
+        _ => format!("`{version}` ({source} @ `{revision}`)"),
+    };
+    format!(
+        "- **Core / MCP:** {} / {}",
+        origin(
+            &build.core_version,
+            &build.core_source,
+            &build.core_revision
+        ),
+        origin(&build.mcp_version, &build.mcp_source, &build.mcp_revision)
+    )
+}
+
 pub fn render_retrieval_suite_markdown(res: &RetrievalSuiteResult) -> String {
     let mut s = String::new();
     let _ = writeln!(s, "# Retrieval Benchmark Report — {}\n", res.project_name);
     let _ = writeln!(s, "- **Timestamp (UTC):** `{}`", res.manifest.timestamp_utc);
-    let _ = writeln!(
-        s,
-        "- **Core / MCP:** `tokensave-core {}` / `tokensave-mcp {}`",
-        res.manifest.build.core_version, res.manifest.build.mcp_version
-    );
+    let _ = writeln!(s, "{}", dependency_line(&res.manifest.build));
     let _ = writeln!(
         s,
         "- **Execution mode:** `{}` (extraction: `{}`)",
@@ -130,10 +155,7 @@ pub fn render_retrieval_suite_markdown(res: &RetrievalSuiteResult) -> String {
         res.runs.len(),
         res.failures
     );
-    let _ = writeln!(
-        s,
-        "| Metric | Median | Range |"
-    );
+    let _ = writeln!(s, "| Metric | Median | Range |");
     let _ = writeln!(s, "|---|---:|---:|");
     let _ = writeln!(
         s,
@@ -162,7 +184,11 @@ pub fn render_retrieval_suite_markdown(res: &RetrievalSuiteResult) -> String {
     );
 
     if let Some(first_ok) = res.runs.iter().find(|r| r.error.is_none()) {
-        let _ = writeln!(s, "## Per-question breakdown (Run {})\n", first_ok.run_index);
+        let _ = writeln!(
+            s,
+            "## Per-question breakdown (Run {})\n",
+            first_ok.run_index
+        );
         let _ = writeln!(s, "{}", render_bench_markdown(&first_ok.report));
     }
 
@@ -178,11 +204,10 @@ pub fn render_retrieval_suite_markdown(res: &RetrievalSuiteResult) -> String {
 pub fn render_mcp_markdown(res: &McpBenchResult) -> String {
     let mut s = String::new();
     let _ = writeln!(s, "# MCP Latency Report — {}\n", res.project_name);
+    let _ = writeln!(s, "{}", dependency_line(&res.manifest.build));
     let _ = writeln!(
         s,
-        "- **Core / MCP:** `{}` / `{}` | **Backend:** `{}` | **Status:** `{}`\n",
-        res.manifest.build.core_version,
-        res.manifest.build.mcp_version,
+        "- **Backend:** `{}` | **Status:** `{}`\n",
         res.manifest.build.db_backend,
         if res.passed { "PASSED" } else { "FAILED" }
     );
@@ -211,7 +236,10 @@ pub fn render_mcp_markdown(res: &McpBenchResult) -> String {
         );
     }
     if !res.protocol_overhead_us.is_empty() {
-        let _ = writeln!(s, "\n## Protocol overhead (In-Process MCP − Direct Handler)\n");
+        let _ = writeln!(
+            s,
+            "\n## Protocol overhead (In-Process MCP − Direct Handler)\n"
+        );
         let _ = writeln!(
             s,
             "| Tool | Direct p50 (µs) | Round-trip p50 (µs) | Overhead (µs) |"
@@ -231,6 +259,7 @@ pub fn render_mcp_markdown(res: &McpBenchResult) -> String {
 pub fn render_index_markdown(res: &IndexBenchResult) -> String {
     let mut s = String::new();
     let _ = writeln!(s, "# Indexing Benchmark Report — {}\n", res.project_name);
+    let _ = writeln!(s, "{}", dependency_line(&res.manifest.build));
     let _ = writeln!(
         s,
         "- **Graph:** {} files, {} nodes, {} edges, {} bytes DB",
@@ -239,9 +268,7 @@ pub fn render_index_markdown(res: &IndexBenchResult) -> String {
     let _ = writeln!(
         s,
         "- **Determinism:** `{}` | **Backend:** `{}` | **Extraction:** `{}`",
-        res.deterministic_graph,
-        res.manifest.build.db_backend,
-        res.manifest.build.extraction_mode
+        res.deterministic_graph, res.manifest.build.db_backend, res.manifest.build.extraction_mode
     );
     let _ = writeln!(
         s,
@@ -286,23 +313,11 @@ pub fn render_resolution_markdown(res: &ResolutionBenchResult) -> String {
         "- **Graph:** {} files, {} nodes, {} edges",
         res.files, res.nodes, res.edges
     );
-    let origin = |source: &str, revision: &str| {
-        if revision.is_empty() {
-            source.to_string()
-        } else {
-            format!("{source} @ {revision}")
-        }
-    };
+    let _ = writeln!(s, "{}", dependency_line(b));
     let _ = writeln!(
         s,
-        "- **Build:** core `{}` ({}), mcp `{}` ({}), `{}` tier, `{}` profile, `{}`",
-        b.core_version,
-        origin(&b.core_source, &b.core_revision),
-        b.mcp_version,
-        origin(&b.mcp_source, &b.mcp_revision),
-        b.feature_tier,
-        b.build_profile,
-        b.db_backend
+        "- **Build:** `{}` tier, `{}` profile, `{}`",
+        b.feature_tier, b.build_profile, b.db_backend
     );
     let _ = writeln!(
         s,
@@ -384,7 +399,11 @@ pub fn render_comparison_markdown(cmp: &ComparisonReport) -> String {
     let _ = writeln!(
         s,
         "- **Verdict:** {}\n",
-        if cmp.passed { "PASS" } else { "REGRESSION DETECTED" }
+        if cmp.passed {
+            "PASS"
+        } else {
+            "REGRESSION DETECTED"
+        }
     );
     let _ = writeln!(
         s,
@@ -450,6 +469,10 @@ pub fn to_website_retrieval_export(
                 }),
             core_version: res.manifest.build.core_version.clone(),
             mcp_version: res.manifest.build.mcp_version.clone(),
+            core_revision: res.manifest.build.core_revision.clone(),
+            mcp_revision: res.manifest.build.mcp_revision.clone(),
+            dependencies: res.manifest.build.dependencies.clone(),
+            cargo_lock_sha256: res.manifest.build.cargo_lock_sha256.clone(),
             db_backend: res.manifest.build.db_backend.clone(),
             host: format!(
                 "{} {}, {} CPUs",
@@ -481,5 +504,26 @@ pub fn to_website_retrieval_export(
             total_with: res.median_total_with,
             mean_savings_pct: res.median_mean_savings_pct,
         }],
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn labels_published_crates_and_source_commits() {
+        let mut build = BuildInfo::current();
+        build.core_version = "0.1.9".into();
+        build.core_source = "registry".into();
+        build.mcp_version = "0.2.7".into();
+        build.mcp_source = "path".into();
+        build.mcp_revision = "abc123".into();
+        assert_eq!(
+            dependency_line(&build),
+            "- **Core / MCP:** `0.1.9` (published crate) / `0.2.7` (path @ `abc123`)"
+        );
+        build.mcp_revision.clear();
+        assert!(dependency_line(&build).ends_with("`0.2.7` (path, unknown commit)"));
     }
 }
