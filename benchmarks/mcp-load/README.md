@@ -17,33 +17,38 @@ memory, see below.
 
 **One server for all clients**, like several subagents of one session:
 
-| Clients | Calls per second | Round trip, ms | Handler, ms | Server CPU cores | Memory |
+| Clients | Calls per second | Round trip, ms | Handler, ms | CPU cores | Memory |
 | ---: | ---: | ---: | ---: | ---: | ---: |
-| 1 | 133 | 6.9 / 14 / 16 | 3.2 | 0.8 | 91 MB |
-| 2 | 146 | 13 / 25 / 27 | 3.1 | 0.8 | 92 MB |
-| 4 | 145 | 27 / 40 / 48 | 3.1 | 0.8 | 93 MB |
-| 8 | 145 | 54 / 80 / 88 | 3.1 | 0.8 | 94 MB |
-| 16 | 145 | 109 / 147 / 165 | 3.2 | 0.8 | 94 MB |
+| 1 | 78 | 11 / 23 / 27 | 3.3 | 1.0 | 91 MB |
+| 2 | 102 | 19 / 30 / 33 | 3.0 | 1.0 | 92 MB |
+| 4 | 103 | 38 / 52 / 61 | 3.0 | 1.0 | 93 MB |
+| 8 | 103 | 77 / 104 / 117 | 3.0 | 1.0 | 93 MB |
+| 16 | 101 | 156 / 197 / 255 | 3.0 | 1.0 | 93 MB |
 
 **One server for each client**, like several sessions in the same project:
 
-| Clients | Calls per second | Round trip, ms | Handler, ms | Server CPU cores | Memory |
+| Clients | Calls per second | Round trip, ms | Handler, ms | CPU cores | Memory |
 | ---: | ---: | ---: | ---: | ---: | ---: |
-| 1 | 135 | 6.8 / 14 / 17 | 3.2 | 0.8 | 91 MB |
-| 2 | 200 | 8.4 / 22 / 26 | 4.3 | 1.7 | 138 MB |
-| 4 | 345 | 9.8 / 27 / 30 | 5.9 | 3.5 | 220 MB |
-| 8 | 446 | 14 / 38 / 44 | 8.5 | 6.1 | 422 MB |
-| 16 | 449 | 29 / 83 / 99 | 15 | 6.7 | 750 MB |
+| 1 | 93 | 9.7 / 17 / 26 | 3.1 | 1.0 | 91 MB |
+| 2 | 148 | 12 / 26 / 28 | 4.4 | 2.0 | 177 MB |
+| 4 | 263 | 13 / 31 / 33 | 5.9 | 4.0 | 282 MB |
+| 8 | 354 | 19 / 43 / 55 | 8.5 | 7.3 | 633 MB |
+| 16 | 355 | 39 / 88 / 102 | 16 | 7.6 | 1246 MB |
 
-- **One server does not get faster with more clients.** It answers about 145 calls per second with 2 or
-  with 16 clients, and uses less than one CPU core. The other calls wait. The server's source allows
-  four reads at the same time, but that does not show in these results.
-- **Separate servers do scale,** to about 450 calls per second with 8 clients on this processor with
-  four cores and eight threads. Each server needs about 45 to 90 MB.
+- **One server does not get faster with more than two clients.** It answers about 100 calls per
+  second with 2 or with 16 clients, and the other calls wait. The server's source allows four reads
+  at the same time, but each call locks the project until it ends (`BranchRuntime::lease` in
+  `tokensave-core` 0.1.11). So the calls run one after the other.
+- **Separate servers do scale,** to about 350 calls per second with 8 clients on this processor with
+  four cores and eight threads. Then all threads are busy. Each server needs about 70 to 90 MB.
 - **Short calls take much longer than their handler.** Outside the handler, a call by a single client
-  takes about 3 ms at the median here, and more with the data on disk. A trace of ten `read` calls
-  shows that the server starts `git symbolic-ref` three times for each one
-  (tokensave-dev/tokensave-cli#1450).
+  takes 6 to 7 ms at the median. A trace of `read`, `search`, `callers` and `context` calls shows that
+  the server starts `git symbolic-ref` three times for each one (tokensave-dev/tokensave-cli#1450).
+
+**Compare only values of the same run.** An earlier run on the same day reached about 145 calls per
+second with one server and 450 with 8 servers. In between, the project was put on a branch, but in a
+direct comparison that costs only about 2%. The laptop itself was probably slower. Both runs show the
+same pattern.
 
 ### With the data on disk
 
@@ -52,16 +57,17 @@ second for each round:
 
 | Clients | One server | One server for each client |
 | ---: | ---: | ---: |
-| 1 | 112, 54, 52 | 94, 52, 40 |
-| 2 | 114, 58, 39 | 184, 104, 95 |
-| 4 | 112, 40, 62 | 302, 112, 67 |
-| 8 | 111, 107, 37 | 419, 85, 139 |
-| 16 | 109, 53, 36 | 438, 140, 138 |
+| 1 | 65, 60, 34 | 53, 24, 26 |
+| 2 | 75, 30, 29 | 135, 133, 66 |
+| 4 | 76, 43, 43 | 241, 92, 88 |
+| 8 | 78, 75, 45 | 331, 76, 72 |
+| 16 | 77, 75, 45 | 341, 66, 96 |
 
-The rounds differ by up to a factor of six, so the table above uses the run in memory. In a separate
-test, two servers with the same project were called in turn. Only the one on disk had slow
-spells, with medians of up to 77 ms in one second, against 22 ms in memory. Each call writes about
-70 KB to disk. Which file causes the slow spells was not looked into.
+The rounds of one setup differ by up to a factor of five, so the table above uses the run in memory,
+where they differ by at most 20%. In a separate test, two servers with the same project were called in
+turn. Only the one on disk had slow spells, with medians of up to 77 ms in one second, against 22 ms
+in memory. Each call writes about 70 KB to disk. Which file causes the slow spells was not looked
+into.
 
 ### Syncs during queries
 
@@ -70,10 +76,10 @@ step. Meanwhile four clients query one server. On disk:
 
 | | Round trip |
 | --- | ---: |
-| Without syncs (400 calls) | 36 / 57 / 75 ms |
-| With syncs (3,415 calls) | 41 / 172 / 1,144 ms |
+| Without syncs (400 calls) | 66 / 255 / 277 ms |
+| With syncs (2,747 calls) | 54 / 286 / 1,192 ms |
 
-- **The answers stay correct.** 1,604 answers started with a warning that the index is being
+- **The answers stay correct.** 1,262 answers started with a warning that the index is being
   synced, followed by the full answer.
 - **After each sync, a search found the file in its new place or not at all,** as expected, in all
   30 checks.
@@ -81,8 +87,9 @@ step. Meanwhile four clients query one server. On disk:
 
 ### A client that reads late
 
-A client sends 200 requests at once and reads nothing for five seconds. All 200 answers arrive and
-are correct. The server's memory stays at 91 MB, the same as with a client that reads at once.
+A client sends 2,000 requests at once and reads nothing for five seconds. All answers arrive and are
+correct, 32 MB in total. The server's memory stays at 61 MB, the same as with a client that reads at
+once. So the server does not collect unread answers without a limit.
 
 ### Bursts of changes with the watcher
 
@@ -91,17 +98,19 @@ bursts. On disk:
 
 | Change | Added | Deleted |
 | --- | ---: | ---: |
-| 1 file | 4.0 s (2.1 to 4.1) | 3.8 s (3.7 to 3.8) |
-| 100 files | 5.5 s (3.7 to 5.6) | 5.4 s (5.3 to 5.6) |
-| 1,000 files | 19.9 s (17.6 to 31.8) | 19.3 s (19.1 to 19.6) |
-| 100 files in a new folder | 5.8 s (4.1 to 8.0) | 15.7 s (5.4 to 15.8) |
+| 1 file | 3.9 s (3.8 to 3.9) | 3.9 s (3.8 to 3.9) |
+| 100 files | 5.1 s (3.5 to 5.5) | 5.4 s (5.2 to 5.6) |
+| 1,000 files | 17.9 s (16.9 to 29.1) | 17.1 s (17.0 to 18.0) |
+| 100 files in a new folder | 5.4 s (5.4 to 6.3) | 15.7 s (15.5 to 16.3) |
 
 - **All changes became visible.** The watcher waits for two seconds without changes before it starts.
-- **With 1,000 files its event queue overflowed** in 4 of 5 bursts. It noticed this and checked the
+  The time ends when the index has all changed functions, and a search then confirms it. While
+  waiting, no tool is called, because a call can start a sync itself.
+- **With 1,000 files its event queue overflowed** in all 5 bursts. It noticed this and checked the
   whole project, so nothing was lost.
 - **Deleting a new folder takes longer than deleting files in an old one.** The cause was not looked
   into.
-- The server used up to 530 MB, including its worker processes.
+- The server used up to 605 MB, including its worker processes.
 
 ## What is checked
 
@@ -122,6 +131,7 @@ bursts. On disk:
   were running: the load average was about 1 before each run. Windows and macOS are not measured.
 - The clients send calls without a pause. Real agents think in between, so they wait less.
 - Agents in separate Git worktrees, each with its own index, are not measured.
+- CPU time contains finished child processes, but memory does not show the short Git processes.
 - Memory is the sum of all server processes and counts shared pages more than once.
 
 ## Running it
