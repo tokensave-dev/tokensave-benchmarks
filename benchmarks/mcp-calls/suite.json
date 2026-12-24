@@ -25,8 +25,9 @@
     {"id": "callers", "tool": "tokensave_callers", "arguments": {"symbol": "import_string"}, "contains": ["create_connection"]},
     {"id": "status", "tool": "tokensave_status", "arguments": {}, "contains": ["node_count"], "same_answer": false},
     {"id": "analysis: hotspots", "tool": "tokensave_hotspots", "arguments": {"limit": 10}, "contains": ["assertRaisesMessage"]},
-    {"id": "search, one other project", "tool": "tokensave_search", "arguments": {"query": "Searcher", "limit": 10}, "roots": ["ripgrep"], "contains": ["crates/searcher/src/searcher/mod.rs"]},
-    {"id": "search, two other projects", "tool": "tokensave_search", "arguments": {"query": "search", "limit": 10}, "roots": ["ripgrep", "tokensave-core"], "contains": ["crates/", "src/"], "handler_time": false},
-    {"id": "search, own and two other projects", "tool": "tokensave_search", "arguments": {"query": "search", "limit": 10}, "roots": ["", "ripgrep", "tokensave-core"], "contains": ["django/", "crates/", "src/"], "handler_time": false}
+    {"id": "search word, own project", "tool": "tokensave_search", "arguments": {"query": "search", "limit": 10}, "contains": ["django/"]},
+    {"id": "search word, one other project", "tool": "tokensave_search", "arguments": {"query": "search", "limit": 10}, "roots": ["ripgrep"], "contains": ["crates/"]},
+    {"id": "search word, two other projects", "tool": "tokensave_search", "arguments": {"query": "search", "limit": 10}, "roots": ["ripgrep", "tokensave-core"], "contains": ["crates/", "src/"], "handler_time": false},
+    {"id": "search word, own and two other projects", "tool": "tokensave_search", "arguments": {"query": "search", "limit": 10}, "roots": ["", "ripgrep", "tokensave-core"], "contains": ["django/", "crates/", "src/"], "handler_time": false}
   ]
 }

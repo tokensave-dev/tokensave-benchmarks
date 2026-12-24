@@ -138,6 +138,9 @@ No benchmark release has been tagged yet. The changes below are on `main`.
   of the last scheduled run that passed or was accepted. Both run in turn on the same machine, and a
   slowdown counts only if all three rounds show it. Reports go to the `benchmark-history` branch with
   a trend file for the website, and regressions and failed runs open or update an issue (Refs #13).
+- **MCP call benchmark.** `tokensave-bench mcp-calls` measures the start of a server, its first answer
+  and single warm calls, with one project and with several. With 8.0.0-rc.8 every answer is correct,
+  and the first one comes after about 30 ms, also on Django. CI checks the answers (Refs #4).
 - **MCP load benchmark.** `tokensave-bench mcp-load` checks answers and times with 1 to 16 clients,
   during syncs, with a client that reads late and with bursts of changes for the watcher. With
   8.0.0-rc.8 every answer is correct. One server does not get faster with more clients, while

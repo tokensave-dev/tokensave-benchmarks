@@ -275,6 +275,15 @@ jobs:
             --baseline benchmarks/workspace/results/2026-12-24/8.0.0-rc.8.json \
             --output artifacts/workspace/rc8.json
 
+      - name: Check startup and single calls
+        if: ${{ !cancelled() }}
+        run: |
+          ./target/debug/tokensave-bench mcp-calls --starts 3 --calls 5 \
+            --external-bin "$RUNNER_TEMP/tokensave" \
+            --features full --db-backend patched --extraction-mode subprocess \
+            --lockfile "$RUNNER_TEMP/Cargo.lock" --rustc-version 1.100.1 \
+            --output artifacts/mcp-calls/rc8.json
+
       - name: Check answers under load
         if: ${{ !cancelled() }}
         run: |
@@ -293,6 +302,7 @@ jobs:
           path: |
             artifacts/plugin-hooks/
             artifacts/workspace/
+            artifacts/mcp-calls/
             artifacts/mcp-load/
           retention-days: 14
 
