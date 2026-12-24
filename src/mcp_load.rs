@@ -215,7 +215,7 @@ fn text(message: &Value) -> String {
 }
 
 /// The server puts each warning in a block of its own in front of the answer.
-fn text_without_warnings(message: &Value) -> String {
+pub(crate) fn text_without_warnings(message: &Value) -> String {
     text_blocks(message)
         .filter(|block| !block.starts_with("WARNING: "))
         .collect()
@@ -230,7 +230,7 @@ fn text_blocks(message: &Value) -> impl Iterator<Item = &str> {
 }
 
 /// Calls a tool and returns the text of its answer without warnings.
-async fn ask(server: &SharedMcp, tool: &str, arguments: &Value) -> Result<String> {
+pub(crate) async fn ask(server: &SharedMcp, tool: &str, arguments: &Value) -> Result<String> {
     let reply = server.call(tool, arguments, CALL_DEADLINE).await?;
     match response_error(&reply.message) {
         Some(error) => Err(format!("{tool}: {error}").into()),
@@ -245,7 +245,7 @@ async fn status(server: &SharedMcp) -> Result<Value> {
 }
 
 /// Waits for the end of the sync that every server starts with.
-async fn settle(server: &SharedMcp) -> Result<()> {
+pub(crate) async fn settle(server: &SharedMcp) -> Result<()> {
     let started = Instant::now();
     let mut quiet = 0;
     while quiet < 3 {
@@ -399,7 +399,7 @@ impl Calls {
 }
 
 /// Percentiles only with enough samples: 20 for the 95th and 100 for the 99th.
-fn times_json(times: &[Duration]) -> Option<Value> {
+pub(crate) fn times_json(times: &[Duration]) -> Option<Value> {
     if times.is_empty() {
         return None;
     }

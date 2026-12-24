@@ -58,6 +58,9 @@ enum Commands {
     /// Measure the hooks of the Claude Code plugin: time, decisions and added text.
     PluginHooks(tokensave_benchmarks::plugin_hooks::PluginHooksArgs),
 
+    /// Measure startup, the first call and warm calls of an MCP server, with one and several projects
+    McpCalls(tokensave_benchmarks::mcp_calls::CallsArgs),
+
     /// Measure MCP servers under load: parallel clients, syncs, a slow reader and the watcher (Linux).
     McpLoad(tokensave_benchmarks::mcp_load::LoadArgs),
 
@@ -409,6 +412,7 @@ async fn dispatch(cli: Cli) -> Result<bool, String> {
         }
         Commands::McpProbe(args) => tokensave_benchmarks::mcp_probe::run(args).await,
         Commands::PluginHooks(args) => tokensave_benchmarks::plugin_hooks::run(args).await,
+        Commands::McpCalls(args) => tokensave_benchmarks::mcp_calls::run(args).await,
         Commands::McpLoad(args) => tokensave_benchmarks::mcp_load::run(args).await,
         Commands::Workspace(args) => tokensave_benchmarks::workspace_bench::run(args).await,
         Commands::GraphifyCompat(args) => {

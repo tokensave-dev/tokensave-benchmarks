@@ -1,0 +1,32 @@
+{
+  "project": {
+    "url": "https://github.com/django/django.git",
+    "commit": "56b3b1bf02099ec86c6a4ef7ed17dd674689cedd"
+  },
+  "other_projects": {
+    "ripgrep": {
+      "url": "https://github.com/BurntSushi/ripgrep.git",
+      "commit": "669cb4c755db20b26c3af3d923c042ae224c7496"
+    },
+    "tokensave-core": {
+      "url": "https://github.com/tokensave-dev/tokensave-core.git",
+      "commit": "18263d38f92176f2c8f388a3238df0e37f401d6f"
+    }
+  },
+  "small_project": {"file": "only.py", "text": "def only_function():\n    return 1\n"},
+  "first_call": {
+    "small": {"id": "search", "tool": "tokensave_search", "arguments": {"query": "only_function", "limit": 10}, "contains": ["only.py"]},
+    "large": {"id": "search", "tool": "tokensave_search", "arguments": {"query": "QuerySet", "limit": 10}, "contains": ["django/db/models/query.py"]}
+  },
+  "calls": [
+    {"id": "search", "tool": "tokensave_search", "arguments": {"query": "QuerySet", "limit": 10}, "contains": ["django/db/models/query.py"]},
+    {"id": "context", "tool": "tokensave_context", "arguments": {"task": "how are migrations applied"}, "contains": ["migration"]},
+    {"id": "read", "tool": "tokensave_read", "arguments": {"file": "django/db/models/query.py", "lines": "1-80"}, "contains": ["import"]},
+    {"id": "callers", "tool": "tokensave_callers", "arguments": {"symbol": "import_string"}, "contains": ["create_connection"]},
+    {"id": "status", "tool": "tokensave_status", "arguments": {}, "contains": ["node_count"], "same_answer": false},
+    {"id": "analysis: hotspots", "tool": "tokensave_hotspots", "arguments": {"limit": 10}, "contains": ["assertRaisesMessage"]},
+    {"id": "search, one other project", "tool": "tokensave_search", "arguments": {"query": "Searcher", "limit": 10}, "roots": ["ripgrep"], "contains": ["crates/searcher/src/searcher/mod.rs"]},
+    {"id": "search, two other projects", "tool": "tokensave_search", "arguments": {"query": "search", "limit": 10}, "roots": ["ripgrep", "tokensave-core"], "contains": ["crates/", "src/"], "handler_time": false},
+    {"id": "search, own and two other projects", "tool": "tokensave_search", "arguments": {"query": "search", "limit": 10}, "roots": ["", "ripgrep", "tokensave-core"], "contains": ["django/", "crates/", "src/"], "handler_time": false}
+  ]
+}
