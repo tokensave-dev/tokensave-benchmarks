@@ -36,7 +36,7 @@ const GRAPH_COUNTS: [&str; 3] = ["files", "nodes", "edges"];
 const MIN_TIME_CHANGE_US: f64 = 100.0;
 /// A larger loss of files, nodes or edges is a regression.
 const GRAPH_LOSS_PCT: f64 = 5.0;
-/// A suite takes about a minute. After a timeout it does not run again with
+/// A suite took about 15 seconds on a laptop. After a timeout it does not run again with
 /// the same runner, so that a hang does not cost the whole report.
 const SUITE_DEADLINE: Duration = Duration::from_secs(600);
 /// A function of the pinned project. Both runners must send the same queries.
