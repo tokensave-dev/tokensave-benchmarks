@@ -1,0 +1,88 @@
+# Checking the effect of a change
+
+How to show what a change in Core, MCP or the CLI does to speed and correctness.
+[`benchmarks/change-examples/`](../benchmarks/change-examples/README.md) has three worked examples.
+
+## Steps
+
+1. **Write down the expected effect first,** in the issue or pull request: what improves, by how
+   much, and what must stay the same.
+2. **Choose the check** from the table below. If none fits, add a case to an existing suite or
+   explain why there is nothing to measure.
+3. **Try a new case on both versions first.** It must fail or differ on the old one.
+4. **Build the commit before and the commit after** with the same benchmark code and settings.
+5. **Run both in turns,** for example before, after, after, before. Do not build or test anything
+   else meanwhile. Two runs at different times of the day are not a comparison.
+6. **Compare correctness together with speed.** A failed or wrong answer is never a time.
+7. **Report everything,** also an expected effect that did not appear. If the ranges of both
+   versions overlap, say "no difference shown".
+
+## Which check fits
+
+| The change affects | Command | What it shows |
+| --- | --- | --- |
+| Symbols, calls and other links | `corpus` | Known symbols and links on pinned repositories, and the answers of the MCP tools |
+| Index or sync time, memory, index size | `index`, `resolution` | Full build, sync without changes, sync after edits |
+| Search and context answers | `retrieval` | Tokens with and without TokenSave, and questions without a result |
+| MCP tools: time or size of an answer | `corpus`, `mcp`, `mcp-calls` | The handler alone, a complete call, the first call, several projects |
+| MCP servers under load | `mcp-load` | Parallel clients, syncs meanwhile, a client that reads slowly |
+| Start of the server, tool descriptions | `mcp-startup`, `mcp-footprint` | Time, memory and bytes |
+| Hooks | `plugin-hooks` | Answers, time and added text |
+| Several projects in one folder | `workspace` | Separation, links between projects, sync |
+| Rules, tool descriptions, anything that changes what an agent does | `agent run` | Correct answers, cost and time of real sessions. **Every trial costs money** |
+| Database queries | `cargo bench --bench db_workloads` | Time and number of statements |
+
+`tokensave-bench <command> --help` lists the options.
+
+## Build both versions
+
+For Core and MCP, `cargo source-bench` puts exact commits under the benchmark code of this
+repository. Change only the commit that you want to check:
+
+```bash
+export CARGO_TARGET_DIR=$PWD/target/change-build
+MCP=<full MCP commit>
+for side in before:<parent commit> after:<your commit>; do
+  dir=target/change-${side%%:*}
+  cargo source-bench --output "$dir" --patched --core-ref "${side#*:}" --mcp-ref "$MCP"
+  (cd "$dir/benchmarks" && cargo build --locked --release --bin tokensave-bench \
+    --config .cargo/patched-libsql.toml)
+  cp "$CARGO_TARGET_DIR/release/tokensave-bench" "target/bench-${side%%:*}"
+done
+```
+
+- **Local commits:** add `--core-source ../tokensave-core` or `--mcp-source ../tokensave-mcp`.
+- **Check the build:** `target/bench-after info` prints both commits.
+- `tokensave-bench` also works as the binary under test. It has the `init`, `sync` and `serve`
+  commands of TokenSave, so these checks need no build of the CLI.
+
+For the CLI, build both commits in `tokensave-cli` with `cargo build --release --locked`, and pass
+each binary with `--external-bin`.
+
+## Run both versions
+
+This is the Core example. `tokensave-bench` runs the check, and `--external-bin` is the version
+under test:
+
+```bash
+for run in 1:before 1:after 2:after 2:before 3:before 3:after; do
+  target/bench-before corpus --language rust \
+    --corpus benchmarks/change-examples/core-helix.json \
+    --external-bin "target/bench-${run#*:}" \
+    --lockfile "target/change-${run#*:}/benchmarks/Cargo.lock" \
+    --features full --db-backend patched --extraction-mode in-process \
+    --rustc-version "$(rustc --version | cut -d' ' -f2)" \
+    --repetitions 20 --output "target/${run#*:}-${run%%:*}.json"
+done
+```
+
+The report has the answers in `edge_checks`, `symbol_checks` and `mcp_correct`, and the times in
+`index` and `mcp_median_ms`. A query with a wrong answer has no time. The command itself fails only
+on errors. To make it fail on answers that got worse, pass an earlier report with `--baseline`.
+
+## Agent sessions
+
+Use `agent run` only if the change can alter what an agent does, and first look for a cheaper check
+that shows the direct effect. Before the first trial, post the plan, the highest cost and the one
+result that decides. `agent plan` prints the plan without calling a model. Do not add trials because
+of a result. [Rust agent pilot](../README.md#rust-agent-pilot) describes the options.

@@ -1,0 +1,1625 @@
+{
+  "schema": 3,
+  "language": "rust",
+  "binary": "tokensave-bench 0.1.0",
+  "binary_sha256": "0b04b9b56a59781cc8d97accd952a3297b2c19ef1b065c0cab04ee95932a951d",
+  "lock_sha256": "5acbd041a5e610cad766954c43c758f70e413af8260e9792af85dd343187cdfc",
+  "build_features": "full",
+  "db_backend": "patched",
+  "extraction_mode": "in-process",
+  "rustc": "1.100.1",
+  "hardware": {
+    "os": "Linux 26.04 Ubuntu",
+    "cpu": "Intel(R) Core(TM) i5-8350U CPU @ 1.70GHz",
+    "logical_cpus": 8
+  },
+  "corpus_sha256": "daaa6a930a68b14ee77ca0226150b32c8643b9a436bb0b7822d4e334021313ce",
+  "cpu_usage": "balanced",
+  "index_repetitions": 1,
+  "query_warmup": 2,
+  "query_repetitions": 20,
+  "repos": {
+    "tokio": {
+      "commit": "c0187b1b035d88c25f42d1fc3e60011791ad8196",
+      "paths": [],
+      "index": {
+        "seconds": 4.962644494,
+        "peak_process_rss_kib": 180320,
+        "database_bytes": 72278016,
+        "rust_tracked_files": 816,
+        "rust_indexed_files": 816,
+        "rust_missing_files": [],
+        "rust_files_without_nodes": [],
+        "rust_nodes": 22294,
+        "reported_warnings_and_errors": []
+      },
+      "index_trials": [
+        {
+          "seconds": 4.962644494,
+          "peak_process_rss_kib": 180320,
+          "database_bytes": 72278016,
+          "rust_tracked_files": 816,
+          "rust_indexed_files": 816,
+          "rust_missing_files": [],
+          "rust_files_without_nodes": [],
+          "rust_nodes": 22294,
+          "reported_warnings_and_errors": []
+        }
+      ],
+      "edge_sample": {
+        "tp": 5,
+        "fp": 3,
+        "fn": 2,
+        "precision": 0.625,
+        "recall": 0.7142857142857143
+      },
+      "edge_checks": {
+        "import-through-reexport": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            123
+          ]
+        },
+        "import-does-not-reach-test-function": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [
+            "tokio/src/time/sleep.rs"
+          ],
+          "same_file_target_lines": []
+        },
+        "crate-root-reexport": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 0,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "module-path-reexport": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 0,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "other-crate-same-name": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "imported-module-constructor": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            278
+          ]
+        },
+        "cross-crate-method": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            114
+          ]
+        },
+        "method-on-local-value": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            64
+          ]
+        },
+        "integer-method-is-not-instant-method": {
+          "expected": false,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            133
+          ]
+        },
+        "trait-implementation": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": []
+        },
+        "trait-not-implemented": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 6,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": []
+        },
+        "macro-call-is-not-method-call": {
+          "expected": false,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            334
+          ]
+        },
+        "macro-quoted-tokens-are-not-calls": {
+          "expected": false,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            293
+          ]
+        }
+      },
+      "symbol_checks": {
+        "plain-function": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "function",
+              "qualified_name": "tokio/src/time/sleep.rs::sleep",
+              "file": "tokio/src/time/sleep.rs",
+              "line": 123
+            }
+          ]
+        },
+        "function-in-item-macro": {
+          "expected": true,
+          "observed": false,
+          "matches": []
+        },
+        "struct-in-item-macro": {
+          "expected": true,
+          "observed": false,
+          "matches": []
+        },
+        "method-in-item-macro": {
+          "expected": true,
+          "observed": false,
+          "matches": []
+        },
+        "binary-main": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "function",
+              "qualified_name": "examples/hello_world.rs::main",
+              "file": "examples/hello_world.rs",
+              "line": 20
+            }
+          ]
+        },
+        "doc-comment-example-is-not-a-symbol": {
+          "expected": false,
+          "observed": false,
+          "matches": []
+        }
+      },
+      "queries": [
+        {
+          "id": "plain-function-definition",
+          "grep_correct": true,
+          "mcp_correct": true,
+          "grep_samples_ms": [
+            2.58368,
+            2.66248,
+            2.585428,
+            2.592539,
+            2.678486,
+            2.915229,
+            2.446587,
+            2.766576,
+            2.6956990000000003,
+            2.667344,
+            2.44853,
+            2.711865,
+            2.393058,
+            2.81677,
+            2.5988949999999997,
+            2.572068,
+            3.2967169999999997,
+            2.7364960000000003,
+            2.673706,
+            2.713317
+          ],
+          "grep_median_ms": 2.670525,
+          "mcp_samples_ms": [
+            9.439856,
+            9.713267,
+            9.608207,
+            9.364591,
+            9.609911,
+            9.351803,
+            9.445189,
+            9.538577,
+            9.629363999999999,
+            9.690739,
+            9.473468,
+            9.793762,
+            9.550982,
+            9.405791,
+            9.819782,
+            9.823996999999999,
+            10.043577999999998,
+            9.629208,
+            10.165327999999999,
+            9.721604
+          ],
+          "mcp_median_ms": 9.619559500000001,
+          "grep_bytes": 76.0,
+          "mcp_bytes": 211.0,
+          "grep_tokens_est": 19.0,
+          "mcp_tokens_est": 52.75,
+          "mcp_vs_grep_savings_pct": -177.6315789473684,
+          "failures": []
+        },
+        {
+          "id": "macro-wrapped-function-definition",
+          "grep_correct": true,
+          "mcp_correct": false,
+          "grep_samples_ms": [
+            2.577078,
+            2.8026,
+            2.633512,
+            2.8025770000000003,
+            2.942259,
+            2.975765,
+            2.783401,
+            3.061029,
+            3.124262,
+            2.95788,
+            2.774927,
+            3.026192,
+            3.041373,
+            3.0899199999999998,
+            2.790403,
+            2.847341,
+            2.8603069999999997,
+            2.718677,
+            2.802135,
+            2.8825600000000002
+          ],
+          "grep_median_ms": 2.853824,
+          "mcp_samples_ms": [],
+          "mcp_median_ms": null,
+          "grep_bytes": 84.0,
+          "mcp_bytes": null,
+          "grep_tokens_est": 21.0,
+          "mcp_tokens_est": null,
+          "mcp_vs_grep_savings_pct": null,
+          "failures": [
+            {
+              "trial": -2,
+              "kind": "missing_evidence",
+              "missing": [
+                "^tokio/src/task/spawn\\.rs:17[34](?:-\\d+)?: spawn \\(function\\)"
+              ]
+            },
+            {
+              "trial": -1,
+              "kind": "missing_evidence",
+              "missing": [
+                "^tokio/src/task/spawn\\.rs:17[34](?:-\\d+)?: spawn \\(function\\)"
+              ]
+            },
+            {
+              "trial": 0,
+              "kind": "missing_evidence",
+              "missing": [
+                "^tokio/src/task/spawn\\.rs:17[34](?:-\\d+)?: spawn \\(function\\)"
+              ]
+            },
+            {
+              "trial": 1,
+              "kind": "missing_evidence",
+              "missing": [
+                "^tokio/src/task/spawn\\.rs:17[34](?:-\\d+)?: spawn \\(function\\)"
+              ]
+            },
+            {
+              "trial": 2,
+              "kind": "missing_evidence",
+              "missing": [
+                "^tokio/src/task/spawn\\.rs:17[34](?:-\\d+)?: spawn \\(function\\)"
+              ]
+            },
+            {
+              "trial": 3,
+              "kind": "missing_evidence",
+              "missing": [
+                "^tokio/src/task/spawn\\.rs:17[34](?:-\\d+)?: spawn \\(function\\)"
+              ]
+            },
+            {
+              "trial": 4,
+              "kind": "missing_evidence",
+              "missing": [
+                "^tokio/src/task/spawn\\.rs:17[34](?:-\\d+)?: spawn \\(function\\)"
+              ]
+            },
+            {
+              "trial": 5,
+              "kind": "missing_evidence",
+              "missing": [
+                "^tokio/src/task/spawn\\.rs:17[34](?:-\\d+)?: spawn \\(function\\)"
+              ]
+            },
+            {
+              "trial": 6,
+              "kind": "missing_evidence",
+              "missing": [
+                "^tokio/src/task/spawn\\.rs:17[34](?:-\\d+)?: spawn \\(function\\)"
+              ]
+            },
+            {
+              "trial": 7,
+              "kind": "missing_evidence",
+              "missing": [
+                "^tokio/src/task/spawn\\.rs:17[34](?:-\\d+)?: spawn \\(function\\)"
+              ]
+            },
+            {
+              "trial": 8,
+              "kind": "missing_evidence",
+              "missing": [
+                "^tokio/src/task/spawn\\.rs:17[34](?:-\\d+)?: spawn \\(function\\)"
+              ]
+            },
+            {
+              "trial": 9,
+              "kind": "missing_evidence",
+              "missing": [
+                "^tokio/src/task/spawn\\.rs:17[34](?:-\\d+)?: spawn \\(function\\)"
+              ]
+            },
+            {
+              "trial": 10,
+              "kind": "missing_evidence",
+              "missing": [
+                "^tokio/src/task/spawn\\.rs:17[34](?:-\\d+)?: spawn \\(function\\)"
+              ]
+            },
+            {
+              "trial": 11,
+              "kind": "missing_evidence",
+              "missing": [
+                "^tokio/src/task/spawn\\.rs:17[34](?:-\\d+)?: spawn \\(function\\)"
+              ]
+            },
+            {
+              "trial": 12,
+              "kind": "missing_evidence",
+              "missing": [
+                "^tokio/src/task/spawn\\.rs:17[34](?:-\\d+)?: spawn \\(function\\)"
+              ]
+            },
+            {
+              "trial": 13,
+              "kind": "missing_evidence",
+              "missing": [
+                "^tokio/src/task/spawn\\.rs:17[34](?:-\\d+)?: spawn \\(function\\)"
+              ]
+            },
+            {
+              "trial": 14,
+              "kind": "missing_evidence",
+              "missing": [
+                "^tokio/src/task/spawn\\.rs:17[34](?:-\\d+)?: spawn \\(function\\)"
+              ]
+            },
+            {
+              "trial": 15,
+              "kind": "missing_evidence",
+              "missing": [
+                "^tokio/src/task/spawn\\.rs:17[34](?:-\\d+)?: spawn \\(function\\)"
+              ]
+            },
+            {
+              "trial": 16,
+              "kind": "missing_evidence",
+              "missing": [
+                "^tokio/src/task/spawn\\.rs:17[34](?:-\\d+)?: spawn \\(function\\)"
+              ]
+            },
+            {
+              "trial": 17,
+              "kind": "missing_evidence",
+              "missing": [
+                "^tokio/src/task/spawn\\.rs:17[34](?:-\\d+)?: spawn \\(function\\)"
+              ]
+            },
+            {
+              "trial": 18,
+              "kind": "missing_evidence",
+              "missing": [
+                "^tokio/src/task/spawn\\.rs:17[34](?:-\\d+)?: spawn \\(function\\)"
+              ]
+            },
+            {
+              "trial": 19,
+              "kind": "missing_evidence",
+              "missing": [
+                "^tokio/src/task/spawn\\.rs:17[34](?:-\\d+)?: spawn \\(function\\)"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "cross-crate-method-callers",
+          "grep_correct": true,
+          "mcp_correct": true,
+          "grep_samples_ms": [
+            2.528502,
+            2.552,
+            2.437298,
+            2.7938020000000003,
+            2.606454,
+            2.592445,
+            2.624123,
+            2.77766,
+            2.410082,
+            2.7459189999999998,
+            2.616583,
+            2.660565,
+            2.44062,
+            8.650601,
+            8.180646,
+            5.766294,
+            5.483229,
+            3.109061,
+            2.733542,
+            2.833938
+          ],
+          "grep_median_ms": 2.6970535,
+          "mcp_samples_ms": [
+            8.617612,
+            8.635743,
+            9.205556999999999,
+            8.560108,
+            8.982487,
+            8.662197,
+            8.8492,
+            8.697476,
+            9.279205000000001,
+            8.575754,
+            8.99606,
+            8.61909,
+            8.841882,
+            8.769993,
+            26.862131,
+            18.228747,
+            18.669729999999998,
+            13.445298,
+            9.170162000000001,
+            17.134569999999997
+          ],
+          "mcp_median_ms": 8.915843500000001,
+          "grep_bytes": 70.0,
+          "mcp_bytes": 1996.0,
+          "grep_tokens_est": 17.5,
+          "mcp_tokens_est": 499.0,
+          "mcp_vs_grep_savings_pct": -2751.4285714285716,
+          "failures": []
+        },
+        {
+          "id": "reexported-import-callees",
+          "grep_correct": true,
+          "mcp_correct": false,
+          "grep_samples_ms": [
+            2.3932670000000003,
+            2.690019,
+            2.531048,
+            2.914677,
+            2.424197,
+            2.587568,
+            2.4104579999999998,
+            2.759201,
+            2.579768,
+            2.732759,
+            2.521376,
+            2.724916,
+            2.3770140000000004,
+            2.8391129999999998,
+            2.603837,
+            2.844081,
+            2.468379,
+            2.6564959999999997,
+            2.651092,
+            2.675087
+          ],
+          "grep_median_ms": 2.6274645,
+          "mcp_samples_ms": [],
+          "mcp_median_ms": null,
+          "grep_bytes": 117.0,
+          "mcp_bytes": null,
+          "grep_tokens_est": 29.25,
+          "mcp_tokens_est": null,
+          "mcp_vs_grep_savings_pct": null,
+          "failures": [
+            {
+              "trial": -2,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "tokio/src/time/sleep.rs",
+                  "name": "sleep"
+                }
+              ]
+            },
+            {
+              "trial": -1,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "tokio/src/time/sleep.rs",
+                  "name": "sleep"
+                }
+              ]
+            },
+            {
+              "trial": 0,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "tokio/src/time/sleep.rs",
+                  "name": "sleep"
+                }
+              ]
+            },
+            {
+              "trial": 1,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "tokio/src/time/sleep.rs",
+                  "name": "sleep"
+                }
+              ]
+            },
+            {
+              "trial": 2,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "tokio/src/time/sleep.rs",
+                  "name": "sleep"
+                }
+              ]
+            },
+            {
+              "trial": 3,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "tokio/src/time/sleep.rs",
+                  "name": "sleep"
+                }
+              ]
+            },
+            {
+              "trial": 4,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "tokio/src/time/sleep.rs",
+                  "name": "sleep"
+                }
+              ]
+            },
+            {
+              "trial": 5,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "tokio/src/time/sleep.rs",
+                  "name": "sleep"
+                }
+              ]
+            },
+            {
+              "trial": 6,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "tokio/src/time/sleep.rs",
+                  "name": "sleep"
+                }
+              ]
+            },
+            {
+              "trial": 7,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "tokio/src/time/sleep.rs",
+                  "name": "sleep"
+                }
+              ]
+            },
+            {
+              "trial": 8,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "tokio/src/time/sleep.rs",
+                  "name": "sleep"
+                }
+              ]
+            },
+            {
+              "trial": 9,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "tokio/src/time/sleep.rs",
+                  "name": "sleep"
+                }
+              ]
+            },
+            {
+              "trial": 10,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "tokio/src/time/sleep.rs",
+                  "name": "sleep"
+                }
+              ]
+            },
+            {
+              "trial": 11,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "tokio/src/time/sleep.rs",
+                  "name": "sleep"
+                }
+              ]
+            },
+            {
+              "trial": 12,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "tokio/src/time/sleep.rs",
+                  "name": "sleep"
+                }
+              ]
+            },
+            {
+              "trial": 13,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "tokio/src/time/sleep.rs",
+                  "name": "sleep"
+                }
+              ]
+            },
+            {
+              "trial": 14,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "tokio/src/time/sleep.rs",
+                  "name": "sleep"
+                }
+              ]
+            },
+            {
+              "trial": 15,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "tokio/src/time/sleep.rs",
+                  "name": "sleep"
+                }
+              ]
+            },
+            {
+              "trial": 16,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "tokio/src/time/sleep.rs",
+                  "name": "sleep"
+                }
+              ]
+            },
+            {
+              "trial": 17,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "tokio/src/time/sleep.rs",
+                  "name": "sleep"
+                }
+              ]
+            },
+            {
+              "trial": 18,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "tokio/src/time/sleep.rs",
+                  "name": "sleep"
+                }
+              ]
+            },
+            {
+              "trial": 19,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "tokio/src/time/sleep.rs",
+                  "name": "sleep"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "rust-library": {
+      "commit": "d86925bfe1319e9ebbc307d00853e12f38dd7103",
+      "paths": [
+        "library"
+      ],
+      "index": {
+        "seconds": 35.604254102,
+        "peak_process_rss_kib": 884104,
+        "database_bytes": 426041344,
+        "rust_tracked_files": 2098,
+        "rust_indexed_files": 2092,
+        "rust_missing_files": [
+          "library/stdarch/crates/core_arch/src/aarch64/neon/generated.rs",
+          "library/stdarch/crates/core_arch/src/aarch64/sve/generated.rs",
+          "library/stdarch/crates/core_arch/src/aarch64/sve2/generated.rs",
+          "library/stdarch/crates/core_arch/src/arm_shared/neon/generated.rs",
+          "library/stdarch/crates/core_arch/src/x86/avx512f.rs",
+          "library/stdarch/crates/core_arch/src/x86/avx512fp16.rs"
+        ],
+        "rust_files_without_nodes": [],
+        "rust_nodes": 150758,
+        "reported_warnings_and_errors": []
+      },
+      "index_trials": [
+        {
+          "seconds": 35.604254102,
+          "peak_process_rss_kib": 884104,
+          "database_bytes": 426041344,
+          "rust_tracked_files": 2098,
+          "rust_indexed_files": 2092,
+          "rust_missing_files": [
+            "library/stdarch/crates/core_arch/src/aarch64/neon/generated.rs",
+            "library/stdarch/crates/core_arch/src/aarch64/sve/generated.rs",
+            "library/stdarch/crates/core_arch/src/aarch64/sve2/generated.rs",
+            "library/stdarch/crates/core_arch/src/arm_shared/neon/generated.rs",
+            "library/stdarch/crates/core_arch/src/x86/avx512f.rs",
+            "library/stdarch/crates/core_arch/src/x86/avx512fp16.rs"
+          ],
+          "rust_files_without_nodes": [],
+          "rust_nodes": 150758,
+          "reported_warnings_and_errors": []
+        }
+      ],
+      "edge_sample": {
+        "tp": 7,
+        "fp": 2,
+        "fn": 2,
+        "precision": 0.7777777777777778,
+        "recall": 0.7777777777777778
+      },
+      "edge_checks": {
+        "reexported-module-replace": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            963
+          ]
+        },
+        "reexported-module-replace-not-ptr": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [
+            "library/core/src/mem/mod.rs"
+          ],
+          "same_file_target_lines": []
+        },
+        "reexported-module-take": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "reexported-module-take-not-method": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "reexported-function-import": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "same-name-in-ptr-module": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            1587
+          ]
+        },
+        "same-name-in-mem-module": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [
+            "library/core/src/ptr/mod.rs"
+          ],
+          "same_file_target_lines": []
+        },
+        "self-method": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [
+            "library/std/src/sync/nonpoison/mutex.rs"
+          ],
+          "same_file_target_lines": [
+            468
+          ]
+        },
+        "self-method-not-sibling-type": {
+          "expected": false,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [
+            "library/std/src/sync/poison/mutex.rs"
+          ],
+          "same_file_target_lines": [
+            267
+          ]
+        },
+        "trait-impl-method-calls-inherent": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            56
+          ]
+        },
+        "inherent-method-is-not-option-take": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [
+            "library/std/src/sys/sync/once_box.rs"
+          ],
+          "same_file_target_lines": []
+        },
+        "cross-crate-slice-method": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            372
+          ]
+        },
+        "binary-calls-library": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            702
+          ]
+        },
+        "iterator-any-is-not-simd-mask-any": {
+          "expected": false,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            284
+          ]
+        },
+        "trait-implementation": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            1120
+          ]
+        },
+        "trait-not-implemented": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 6,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        }
+      },
+      "symbol_checks": {
+        "generic-function": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "function",
+              "qualified_name": "library/core/src/mem/mod.rs::replace",
+              "file": "library/core/src/mem/mod.rs",
+              "line": 963
+            }
+          ]
+        },
+        "const-trait-bound-function": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "function",
+              "qualified_name": "library/core/src/mem/mod.rs::take",
+              "file": "library/core/src/mem/mod.rs",
+              "line": 896
+            }
+          ]
+        },
+        "trait": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "trait",
+              "qualified_name": "library/core/src/fmt/mod.rs::Debug",
+              "file": "library/core/src/fmt/mod.rs",
+              "line": 1120
+            }
+          ]
+        },
+        "binary-function": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "function",
+              "qualified_name": "library/compiler-builtins/crates/symcheck/src/main.rs::exec_cargo_with_args",
+              "file": "library/compiler-builtins/crates/symcheck/src/main.rs",
+              "line": 361
+            }
+          ]
+        },
+        "doc-comment-example-is-not-a-symbol": {
+          "expected": false,
+          "observed": false,
+          "matches": []
+        }
+      },
+      "queries": [
+        {
+          "id": "generic-function-definition",
+          "grep_correct": true,
+          "mcp_correct": true,
+          "grep_samples_ms": [
+            12.165742,
+            11.711068,
+            11.853128,
+            11.812094,
+            11.89011,
+            12.341688999999999,
+            12.466092,
+            12.749395999999999,
+            12.754446,
+            13.014234,
+            14.226427999999999,
+            12.870759000000001,
+            12.53965,
+            12.647461,
+            13.991923,
+            13.177509,
+            12.546509,
+            13.421517000000001,
+            12.270668,
+            13.152405
+          ],
+          "grep_median_ms": 12.596985,
+          "mcp_samples_ms": [
+            11.155856,
+            9.374142,
+            10.131035,
+            11.014258,
+            8.54047,
+            12.349659,
+            10.625839999999998,
+            10.060467,
+            9.891238,
+            9.911726,
+            9.784209,
+            9.924081,
+            9.566078000000001,
+            9.753239,
+            9.682612,
+            10.341467,
+            10.643063,
+            9.961988999999999,
+            10.85872,
+            10.129623
+          ],
+          "mcp_median_ms": 10.011228,
+          "grep_bytes": 79.0,
+          "mcp_bytes": 527.0,
+          "grep_tokens_est": 19.75,
+          "mcp_tokens_est": 131.75,
+          "mcp_vs_grep_savings_pct": -567.0886075949367,
+          "failures": []
+        },
+        {
+          "id": "reexported-module-callees",
+          "grep_correct": true,
+          "mcp_correct": false,
+          "grep_samples_ms": [
+            13.525575,
+            12.420683,
+            12.009862,
+            12.665523,
+            12.412389,
+            12.899502,
+            13.453415999999999,
+            12.973481,
+            12.370337000000001,
+            13.37518,
+            14.019564,
+            12.706994,
+            12.390728,
+            12.891359,
+            13.153493000000001,
+            13.768320000000001,
+            12.85726,
+            13.104648,
+            14.074219000000001,
+            13.175666000000001
+          ],
+          "grep_median_ms": 12.936491499999999,
+          "mcp_samples_ms": [],
+          "mcp_median_ms": null,
+          "grep_bytes": 82.0,
+          "mcp_bytes": null,
+          "grep_tokens_est": 20.5,
+          "mcp_tokens_est": null,
+          "mcp_vs_grep_savings_pct": null,
+          "failures": [
+            {
+              "trial": -2,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "library/core/src/mem/mod.rs",
+                  "name": "take"
+                }
+              ]
+            },
+            {
+              "trial": -1,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "library/core/src/mem/mod.rs",
+                  "name": "take"
+                }
+              ]
+            },
+            {
+              "trial": 0,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "library/core/src/mem/mod.rs",
+                  "name": "take"
+                }
+              ]
+            },
+            {
+              "trial": 1,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "library/core/src/mem/mod.rs",
+                  "name": "take"
+                }
+              ]
+            },
+            {
+              "trial": 2,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "library/core/src/mem/mod.rs",
+                  "name": "take"
+                }
+              ]
+            },
+            {
+              "trial": 3,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "library/core/src/mem/mod.rs",
+                  "name": "take"
+                }
+              ]
+            },
+            {
+              "trial": 4,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "library/core/src/mem/mod.rs",
+                  "name": "take"
+                }
+              ]
+            },
+            {
+              "trial": 5,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "library/core/src/mem/mod.rs",
+                  "name": "take"
+                }
+              ]
+            },
+            {
+              "trial": 6,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "library/core/src/mem/mod.rs",
+                  "name": "take"
+                }
+              ]
+            },
+            {
+              "trial": 7,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "library/core/src/mem/mod.rs",
+                  "name": "take"
+                }
+              ]
+            },
+            {
+              "trial": 8,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "library/core/src/mem/mod.rs",
+                  "name": "take"
+                }
+              ]
+            },
+            {
+              "trial": 9,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "library/core/src/mem/mod.rs",
+                  "name": "take"
+                }
+              ]
+            },
+            {
+              "trial": 10,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "library/core/src/mem/mod.rs",
+                  "name": "take"
+                }
+              ]
+            },
+            {
+              "trial": 11,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "library/core/src/mem/mod.rs",
+                  "name": "take"
+                }
+              ]
+            },
+            {
+              "trial": 12,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "library/core/src/mem/mod.rs",
+                  "name": "take"
+                }
+              ]
+            },
+            {
+              "trial": 13,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "library/core/src/mem/mod.rs",
+                  "name": "take"
+                }
+              ]
+            },
+            {
+              "trial": 14,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "library/core/src/mem/mod.rs",
+                  "name": "take"
+                }
+              ]
+            },
+            {
+              "trial": 15,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "library/core/src/mem/mod.rs",
+                  "name": "take"
+                }
+              ]
+            },
+            {
+              "trial": 16,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "library/core/src/mem/mod.rs",
+                  "name": "take"
+                }
+              ]
+            },
+            {
+              "trial": 17,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "library/core/src/mem/mod.rs",
+                  "name": "take"
+                }
+              ]
+            },
+            {
+              "trial": 18,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "library/core/src/mem/mod.rs",
+                  "name": "take"
+                }
+              ]
+            },
+            {
+              "trial": 19,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "library/core/src/mem/mod.rs",
+                  "name": "take"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "same-name-function-callees",
+          "grep_correct": true,
+          "mcp_correct": false,
+          "grep_samples_ms": [
+            12.261667000000001,
+            12.507118,
+            11.924731,
+            12.749907,
+            11.976543,
+            12.937934,
+            12.499647,
+            12.908377999999999,
+            12.738766,
+            13.291471,
+            12.225497,
+            13.119479,
+            14.136557,
+            13.133415000000001,
+            12.396619,
+            12.801862,
+            12.487753000000001,
+            12.631471999999999,
+            11.927463,
+            12.745369
+          ],
+          "grep_median_ms": 12.685119,
+          "mcp_samples_ms": [],
+          "mcp_median_ms": null,
+          "grep_bytes": 137.0,
+          "mcp_bytes": null,
+          "grep_tokens_est": 34.25,
+          "mcp_tokens_est": null,
+          "mcp_vs_grep_savings_pct": null,
+          "failures": [
+            {
+              "trial": -2,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "library/core/src/ptr/mod.rs",
+                  "name": "replace"
+                }
+              ]
+            },
+            {
+              "trial": -1,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "library/core/src/ptr/mod.rs",
+                  "name": "replace"
+                }
+              ]
+            },
+            {
+              "trial": 0,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "library/core/src/ptr/mod.rs",
+                  "name": "replace"
+                }
+              ]
+            },
+            {
+              "trial": 1,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "library/core/src/ptr/mod.rs",
+                  "name": "replace"
+                }
+              ]
+            },
+            {
+              "trial": 2,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "library/core/src/ptr/mod.rs",
+                  "name": "replace"
+                }
+              ]
+            },
+            {
+              "trial": 3,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "library/core/src/ptr/mod.rs",
+                  "name": "replace"
+                }
+              ]
+            },
+            {
+              "trial": 4,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "library/core/src/ptr/mod.rs",
+                  "name": "replace"
+                }
+              ]
+            },
+            {
+              "trial": 5,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "library/core/src/ptr/mod.rs",
+                  "name": "replace"
+                }
+              ]
+            },
+            {
+              "trial": 6,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "library/core/src/ptr/mod.rs",
+                  "name": "replace"
+                }
+              ]
+            },
+            {
+              "trial": 7,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "library/core/src/ptr/mod.rs",
+                  "name": "replace"
+                }
+              ]
+            },
+            {
+              "trial": 8,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "library/core/src/ptr/mod.rs",
+                  "name": "replace"
+                }
+              ]
+            },
+            {
+              "trial": 9,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "library/core/src/ptr/mod.rs",
+                  "name": "replace"
+                }
+              ]
+            },
+            {
+              "trial": 10,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "library/core/src/ptr/mod.rs",
+                  "name": "replace"
+                }
+              ]
+            },
+            {
+              "trial": 11,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "library/core/src/ptr/mod.rs",
+                  "name": "replace"
+                }
+              ]
+            },
+            {
+              "trial": 12,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "library/core/src/ptr/mod.rs",
+                  "name": "replace"
+                }
+              ]
+            },
+            {
+              "trial": 13,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "library/core/src/ptr/mod.rs",
+                  "name": "replace"
+                }
+              ]
+            },
+            {
+              "trial": 14,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "library/core/src/ptr/mod.rs",
+                  "name": "replace"
+                }
+              ]
+            },
+            {
+              "trial": 15,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "library/core/src/ptr/mod.rs",
+                  "name": "replace"
+                }
+              ]
+            },
+            {
+              "trial": 16,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "library/core/src/ptr/mod.rs",
+                  "name": "replace"
+                }
+              ]
+            },
+            {
+              "trial": 17,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "library/core/src/ptr/mod.rs",
+                  "name": "replace"
+                }
+              ]
+            },
+            {
+              "trial": 18,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "library/core/src/ptr/mod.rs",
+                  "name": "replace"
+                }
+              ]
+            },
+            {
+              "trial": 19,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "library/core/src/ptr/mod.rs",
+                  "name": "replace"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

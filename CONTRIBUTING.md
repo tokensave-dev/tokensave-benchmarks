@@ -9,6 +9,11 @@ Thank you for contributing to TokenSave's benchmarking infrastructure.
 - **MCP server, tools, transport, hooks, registry:** [`tokensave-mcp`](https://github.com/tokensave-dev/tokensave-mcp).
 - **CLI front-end UX:** [`tokensave-cli`](https://github.com/tokensave-dev/tokensave-cli).
 
+## Checking the Effect of a Change
+
+[`docs/VALIDATING-CHANGES.md`](docs/VALIDATING-CHANGES.md) says which benchmark fits which change in Core,
+MCP or the CLI, and how to compare two commits.
+
 ## Adding or Updating a Benchmark Suite
 
 1. **Use isolated environments.** Every new Rust benchmark must initialize

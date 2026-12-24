@@ -533,6 +533,7 @@ python3 -m unittest discover -s benchmarks/tests -v
 ## Documentation
 
 - [`CHANGELOG.md`](CHANGELOG.md) — notable changes to the benchmark runner, suites, methodology, and schemas.
+- [`docs/VALIDATING-CHANGES.md`](docs/VALIDATING-CHANGES.md) — which benchmark fits which change, and how to compare two commits, with [three examples](benchmarks/change-examples/README.md).
 - [`METHODOLOGY.md`](METHODOLOGY.md) — measurement methodology, methodological fixes, and disclosure rules.
 - [`historical/INDEX.md`](historical/INDEX.md) — catalog of immutable historical results and the December 6, 2026 `7.19.1` baseline.
 - [`docs/API-LIMITATIONS.md`](docs/API-LIMITATIONS.md) — upstream `tokensave-core` / `tokensave-mcp` API gaps and proposed minimal changes.

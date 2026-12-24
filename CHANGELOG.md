@@ -138,6 +138,8 @@ No benchmark release has been tagged yet. The changes below are on `main`.
   of the last scheduled run that passed or was accepted. Both run in turn on the same machine, and a
   slowdown counts only if all three rounds show it. Reports go to the `benchmark-history` branch with
   a trend file for the website, and regressions and failed runs open or update an issue (Refs #13).
+- **Guide for checking a change.** [`VALIDATING-CHANGES.md`](docs/VALIDATING-CHANGES.md) lists which benchmark
+  fits which change and how to compare two commits, with an example each from Core, MCP and the CLI (Refs #47).
 - **Time split of agent trials.** `agent trajectories` shows how long each trial waited for the model,
   the tools and TokenSave. In every arm of the published comparisons, the median share of TokenSave
   calls is at most 1.5%. The highest share in one trial is 17.6% (Refs #23).
