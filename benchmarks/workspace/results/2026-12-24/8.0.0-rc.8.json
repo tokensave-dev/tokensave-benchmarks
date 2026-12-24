@@ -26,6 +26,7 @@
   "repetitions": 50,
   "seed": 47,
   "answers": {
+    "shared_index_finds_a_new_function": true,
     "shared_index_lists_only_the_workspace": true,
     "submodule_without_index_is_refused": {
       "benchmarks": true,
@@ -147,98 +148,98 @@
     "shared_index": {
       "build": {
         "samples": 3,
-        "p50_ms": 10855.03,
+        "p50_ms": 11431.35,
         "p95_ms": null,
-        "max_ms": 10996.38
+        "max_ms": 11435.86
       },
       "bytes": 184123392,
       "sync": {
         "unchanged": {
           "samples": 50,
-          "p50_ms": 584.51,
-          "p95_ms": 593.09,
-          "max_ms": 597.48
+          "p50_ms": 584.99,
+          "p95_ms": 598.44,
+          "max_ms": 667.31
         },
         "one_file": {
           "samples": 50,
-          "p50_ms": 1672.67,
-          "p95_ms": 1755.82,
-          "max_ms": 1778.4
+          "p50_ms": 1682.54,
+          "p95_ms": 1696.05,
+          "max_ms": 1742.72
         }
       }
     },
     "separate_indexes": {
       "build_all": {
         "samples": 3,
-        "p50_ms": 11825.07,
+        "p50_ms": 11547.87,
         "p95_ms": null,
-        "max_ms": 13131.79
+        "max_ms": 11558.53
       },
       "build": {
         "benchmarks": {
           "samples": 3,
-          "p50_ms": 1008.86,
+          "p50_ms": 974.77,
           "p95_ms": null,
-          "max_ms": 1333.3
+          "max_ms": 1067.17
         },
         "cli": {
           "samples": 3,
-          "p50_ms": 5770.32,
+          "p50_ms": 5700.19,
           "p95_ms": null,
-          "max_ms": 6564.24
+          "max_ms": 5809.11
         },
         "core": {
           "samples": 3,
-          "p50_ms": 3604.35,
+          "p50_ms": 3664.12,
           "p95_ms": null,
-          "max_ms": 3745.12
+          "max_ms": 3709.77
         },
         "mcp": {
           "samples": 3,
-          "p50_ms": 1157.79,
+          "p50_ms": 895.05,
           "p95_ms": null,
-          "max_ms": 1194.37
+          "max_ms": 984.99
         },
         "plugins": {
           "samples": 3,
-          "p50_ms": 294.75,
+          "p50_ms": 235.84,
           "p95_ms": null,
-          "max_ms": 302.1
+          "max_ms": 259.3
         }
       },
       "bytes": 195125248,
       "sync": {
         "unchanged": {
           "samples": 50,
-          "p50_ms": 182.97,
-          "p95_ms": 197.85,
-          "max_ms": 207.48
+          "p50_ms": 183.95,
+          "p95_ms": 196.54,
+          "max_ms": 205.0
         },
         "one_file": {
           "samples": 50,
-          "p50_ms": 525.49,
-          "p95_ms": 537.18,
-          "max_ms": 601.39
+          "p50_ms": 529.02,
+          "p95_ms": 544.54,
+          "max_ms": 603.16
         }
       },
       "search": {
         "all_projects": {
           "samples": 150,
-          "p50_ms": 42.44,
-          "p95_ms": 54.64,
-          "max_ms": 60.79
+          "p50_ms": 40.54,
+          "p95_ms": 50.43,
+          "max_ms": 69.61
         },
         "one_other_project": {
           "samples": 100,
-          "p50_ms": 5.65,
-          "p95_ms": 6.36,
-          "max_ms": 7.32
+          "p50_ms": 5.49,
+          "p95_ms": 5.92,
+          "max_ms": 6.53
         },
         "served_project": {
           "samples": 150,
-          "p50_ms": 6.03,
-          "p95_ms": 6.73,
-          "max_ms": 7.9
+          "p50_ms": 5.97,
+          "p95_ms": 6.45,
+          "max_ms": 11.33
         }
       }
     }
