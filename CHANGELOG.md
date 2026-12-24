@@ -122,6 +122,12 @@ No benchmark release has been tagged yet. The changes below are on `main`.
 - **No CI for results-only changes.** Pull requests and pushes that only
   change `benchmarks/*/results/**` or `historical/**` do not start CI.
 
+### Fixed
+
+- **Weekly benchmarks.** The pinned commit of `tokensave-cli` v7.19.1 moved when that repository's
+  history was rewritten, which stopped the runs of 2026-12-13 and 2026-12-20. The new commit has the
+  same files. The workflow can now also be started by hand (Refs #13).
+
 ### Added
 
 - **Weekly source benchmarks.** A workflow compares the latest Core and MCP `main` commits with those
