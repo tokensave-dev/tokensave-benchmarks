@@ -34,7 +34,9 @@
             "model": 45.967,
             "tools": 0.606,
             "tokensave": 0.0,
-            "tokensave_percent_of_wall": 0.0
+            "tail": 0.033,
+            "tokensave_percent_of_wall": 0.0,
+            "max_tokensave_percent_of_wall": 0.0
           }
         },
         "tokensave": {
@@ -64,7 +66,9 @@
             "model": 70.657,
             "tools": 0.449,
             "tokensave": 0.0,
-            "tokensave_percent_of_wall": 0.0
+            "tail": 0.018,
+            "tokensave_percent_of_wall": 0.0,
+            "max_tokensave_percent_of_wall": 0.06560489105400538
           }
         },
         "tokensave_guided": {
@@ -95,7 +99,9 @@
             "model": 54.656,
             "tools": 0.724,
             "tokensave": 0.028,
-            "tokensave_percent_of_wall": 0.039659494908004134
+            "tail": 0.02,
+            "tokensave_percent_of_wall": 0.039659494908004134,
+            "max_tokensave_percent_of_wall": 1.3595112190938974
           }
         }
       },
@@ -134,7 +140,9 @@
             "model": 41.8395,
             "tools": 0.571,
             "tokensave": 0.0,
-            "tokensave_percent_of_wall": 0.0
+            "tail": 0.018000000000000002,
+            "tokensave_percent_of_wall": 0.0,
+            "max_tokensave_percent_of_wall": 0.0
           }
         },
         "tokensave": {
@@ -164,7 +172,9 @@
             "model": 56.976,
             "tools": 0.5670000000000001,
             "tokensave": 0.0,
-            "tokensave_percent_of_wall": 0.0
+            "tail": 0.040499999999999994,
+            "tokensave_percent_of_wall": 0.0,
+            "max_tokensave_percent_of_wall": 0.0
           }
         },
         "tokensave_guided": {
@@ -195,7 +205,9 @@
             "model": 51.1725,
             "tools": 0.628,
             "tokensave": 0.3885,
-            "tokensave_percent_of_wall": 0.7550145018768362
+            "tail": 0.0345,
+            "tokensave_percent_of_wall": 0.7550145018768362,
+            "max_tokensave_percent_of_wall": 0.8466443453967712
           }
         }
       },
@@ -234,7 +246,9 @@
             "model": 60.883,
             "tools": 0.548,
             "tokensave": 0.0,
-            "tokensave_percent_of_wall": 0.0
+            "tail": 0.015,
+            "tokensave_percent_of_wall": 0.0,
+            "max_tokensave_percent_of_wall": 0.0
           }
         },
         "tokensave": {
@@ -265,7 +279,9 @@
             "model": 60.892,
             "tools": 0.432,
             "tokensave": 0.0,
-            "tokensave_percent_of_wall": 0.0
+            "tail": 0.023,
+            "tokensave_percent_of_wall": 0.0,
+            "max_tokensave_percent_of_wall": 0.6386684730017418
           }
         },
         "tokensave_guided": {
@@ -295,7 +311,9 @@
             "model": 27.171,
             "tools": 0.317,
             "tokensave": 0.317,
-            "tokensave_percent_of_wall": 0.8533830542507799
+            "tail": 0.016,
+            "tokensave_percent_of_wall": 0.8533830542507799,
+            "max_tokensave_percent_of_wall": 1.29298038096015
           }
         }
       },
@@ -334,7 +352,9 @@
             "model": 40.525,
             "tools": 0.2705,
             "tokensave": 0.0,
-            "tokensave_percent_of_wall": 0.0
+            "tail": 0.0125,
+            "tokensave_percent_of_wall": 0.0,
+            "max_tokensave_percent_of_wall": 0.0
           }
         },
         "tokensave_guided": {
@@ -364,7 +384,9 @@
             "model": 25.7,
             "tools": 0.1795,
             "tokensave": 0.175,
-            "tokensave_percent_of_wall": 0.6873724612327505
+            "tail": 0.029,
+            "tokensave_percent_of_wall": 0.6873724612327505,
+            "max_tokensave_percent_of_wall": 4.231148002250984
           }
         }
       },
@@ -563,7 +585,9 @@
             "model": 66.828,
             "tools": 1.059,
             "tokensave": 0.281,
-            "tokensave_percent_of_wall": 0.489892247544579
+            "tail": 0.036,
+            "tokensave_percent_of_wall": 0.489892247544579,
+            "max_tokensave_percent_of_wall": 3.115296147211041
           }
         },
         "tokensave_candidate": {
@@ -593,7 +617,9 @@
             "model": 84.926,
             "tools": 1.505,
             "tokensave": 0.76,
-            "tokensave_percent_of_wall": 1.196341712972437
+            "tail": 0.056,
+            "tokensave_percent_of_wall": 1.196341712972437,
+            "max_tokensave_percent_of_wall": 2.140501168170782
           }
         }
       },
@@ -632,7 +658,9 @@
             "model": 66.297,
             "tools": 0.507,
             "tokensave": 0.0,
-            "tokensave_percent_of_wall": 0.0
+            "tail": 0.013,
+            "tokensave_percent_of_wall": 0.0,
+            "max_tokensave_percent_of_wall": 0.0
           }
         },
         "tokensave_guided": {
@@ -662,7 +690,9 @@
             "model": 24.0865,
             "tools": 0.36,
             "tokensave": 0.3405,
-            "tokensave_percent_of_wall": 1.1352572547407926
+            "tail": 0.029,
+            "tokensave_percent_of_wall": 1.1352572547407926,
+            "max_tokensave_percent_of_wall": 2.1150278293135436
           }
         }
       },
@@ -962,7 +992,9 @@
             "model": 57.71,
             "tools": 0.746,
             "tokensave": 0.0,
-            "tokensave_percent_of_wall": 0.0
+            "tail": 0.029,
+            "tokensave_percent_of_wall": 0.0,
+            "max_tokensave_percent_of_wall": 0.0
           }
         },
         "tokensave": {
@@ -992,7 +1024,9 @@
             "model": 55.537,
             "tools": 0.725,
             "tokensave": 0.0,
-            "tokensave_percent_of_wall": 0.0
+            "tail": 0.021,
+            "tokensave_percent_of_wall": 0.0,
+            "max_tokensave_percent_of_wall": 0.1927586982362579
           }
         }
       },
@@ -1031,7 +1065,9 @@
             "model": 99.061,
             "tools": 0.758,
             "tokensave": 0.0,
-            "tokensave_percent_of_wall": 0.0
+            "tail": 0.0135,
+            "tokensave_percent_of_wall": 0.0,
+            "max_tokensave_percent_of_wall": 0.0
           }
         },
         "tokensave_guided": {
@@ -1062,7 +1098,9 @@
             "model": 108.725,
             "tools": 1.155,
             "tokensave": 0.8645,
-            "tokensave_percent_of_wall": 0.6771357880770711
+            "tail": 0.03,
+            "tokensave_percent_of_wall": 0.6771357880770711,
+            "max_tokensave_percent_of_wall": 2.3187218353133963
           }
         }
       },
@@ -1702,7 +1740,9 @@
             "model": 64.41,
             "tools": 0.723,
             "tokensave": 0.0,
-            "tokensave_percent_of_wall": 0.0
+            "tail": 0.013,
+            "tokensave_percent_of_wall": 0.0,
+            "max_tokensave_percent_of_wall": 0.0
           }
         },
         "tokensave": {
@@ -1732,7 +1772,9 @@
             "model": 121.503,
             "tools": 0.953,
             "tokensave": 0.0,
-            "tokensave_percent_of_wall": 0.0
+            "tail": 0.036,
+            "tokensave_percent_of_wall": 0.0,
+            "max_tokensave_percent_of_wall": 0.0
           }
         },
         "tokensave_guided": {
@@ -1763,7 +1805,9 @@
             "model": 80.185,
             "tools": 0.814,
             "tokensave": 0.0,
-            "tokensave_percent_of_wall": 0.0
+            "tail": 0.032,
+            "tokensave_percent_of_wall": 0.0,
+            "max_tokensave_percent_of_wall": 0.1599788298691301
           }
         }
       },
@@ -1802,7 +1846,9 @@
             "model": 42.517,
             "tools": 0.036,
             "tokensave": 0.0,
-            "tokensave_percent_of_wall": 0.0
+            "tail": 0.023,
+            "tokensave_percent_of_wall": 0.0,
+            "max_tokensave_percent_of_wall": 0.0
           }
         },
         "tokensave": {
@@ -1832,7 +1878,9 @@
             "model": 32.591,
             "tools": 0.036,
             "tokensave": 0.0,
-            "tokensave_percent_of_wall": 0.0
+            "tail": 0.017,
+            "tokensave_percent_of_wall": 0.0,
+            "max_tokensave_percent_of_wall": 0.0
           }
         }
       },
@@ -1871,7 +1919,9 @@
             "model": 32.796,
             "tools": 0.424,
             "tokensave": 0.0,
-            "tokensave_percent_of_wall": 0.0
+            "tail": 0.013999999999999999,
+            "tokensave_percent_of_wall": 0.0,
+            "max_tokensave_percent_of_wall": 0.0
           }
         },
         "tokensave_guided": {
@@ -1901,7 +1951,9 @@
             "model": 22.11,
             "tools": 0.27249999999999996,
             "tokensave": 0.2395,
-            "tokensave_percent_of_wall": 1.0636780457503008
+            "tail": 0.03,
+            "tokensave_percent_of_wall": 1.0636780457503008,
+            "max_tokensave_percent_of_wall": 1.8538186733610118
           }
         }
       },
@@ -2117,7 +2169,9 @@
             "model": 80.4545,
             "tools": 0.6819999999999999,
             "tokensave": 0.0,
-            "tokensave_percent_of_wall": 0.0
+            "tail": 0.009,
+            "tokensave_percent_of_wall": 0.0,
+            "max_tokensave_percent_of_wall": 0.0
           }
         },
         "tokensave_guided": {
@@ -2147,7 +2201,9 @@
             "model": 83.164,
             "tools": 0.8,
             "tokensave": 0.6205,
-            "tokensave_percent_of_wall": 0.8204928549347907
+            "tail": 0.0305,
+            "tokensave_percent_of_wall": 0.8204928549347907,
+            "max_tokensave_percent_of_wall": 4.2190522243713735
           }
         }
       },
@@ -2559,7 +2615,9 @@
             "model": 12.135000000000002,
             "tools": 0.1285,
             "tokensave": 0.0,
-            "tokensave_percent_of_wall": 0.0
+            "tail": 0.0095,
+            "tokensave_percent_of_wall": 0.0,
+            "max_tokensave_percent_of_wall": 0.0
           }
         },
         "tokensave_guided": {
@@ -2589,7 +2647,9 @@
             "model": 8.945,
             "tools": 0.1485,
             "tokensave": 0.1405,
-            "tokensave_percent_of_wall": 1.4501800751533573
+            "tail": 0.015,
+            "tokensave_percent_of_wall": 1.4501800751533573,
+            "max_tokensave_percent_of_wall": 6.484458735262594
           }
         }
       },
@@ -2693,7 +2753,9 @@
             "model": 82.916,
             "tools": 0.33,
             "tokensave": 0.0,
-            "tokensave_percent_of_wall": 0.0
+            "tail": 0.0095,
+            "tokensave_percent_of_wall": 0.0,
+            "max_tokensave_percent_of_wall": 0.0
           }
         },
         "tokensave_guided": {
@@ -2724,7 +2786,9 @@
             "model": 81.2295,
             "tools": 0.4215,
             "tokensave": 0.0275,
-            "tokensave_percent_of_wall": 0.036741491795984495
+            "tail": 0.020999999999999998,
+            "tokensave_percent_of_wall": 0.036741491795984495,
+            "max_tokensave_percent_of_wall": 5.8816263741199455
           }
         }
       },
@@ -3052,7 +3116,9 @@
             "model": 30.9615,
             "tools": 0.484,
             "tokensave": 0.0,
-            "tokensave_percent_of_wall": 0.0
+            "tail": 0.0175,
+            "tokensave_percent_of_wall": 0.0,
+            "max_tokensave_percent_of_wall": 0.0
           }
         },
         "tokensave_guided": {
@@ -3082,7 +3148,9 @@
             "model": 31.4695,
             "tools": 0.7085,
             "tokensave": 0.246,
-            "tokensave_percent_of_wall": 0.8086150127510654
+            "tail": 0.0235,
+            "tokensave_percent_of_wall": 0.8086150127510654,
+            "max_tokensave_percent_of_wall": 5.755216753301664
           }
         }
       },
@@ -3210,7 +3278,9 @@
             "model": 62.6385,
             "tools": 0.47,
             "tokensave": 0.0,
-            "tokensave_percent_of_wall": 0.0
+            "tail": 0.0235,
+            "tokensave_percent_of_wall": 0.0,
+            "max_tokensave_percent_of_wall": 0.0
           }
         },
         "tokensave_guided": {
@@ -3241,7 +3311,9 @@
             "model": 75.574,
             "tools": 0.548,
             "tokensave": 0.179,
-            "tokensave_percent_of_wall": 0.22732364397110394
+            "tail": 0.023,
+            "tokensave_percent_of_wall": 0.22732364397110394,
+            "max_tokensave_percent_of_wall": 1.4038913687940846
           }
         }
       },
@@ -3653,7 +3725,9 @@
             "model": 38.56,
             "tools": 0.32199999999999995,
             "tokensave": 0.0,
-            "tokensave_percent_of_wall": 0.0
+            "tail": 0.0125,
+            "tokensave_percent_of_wall": 0.0,
+            "max_tokensave_percent_of_wall": 0.0
           }
         },
         "tokensave": {
@@ -3684,7 +3758,9 @@
             "model": 16.5845,
             "tools": 0.11599999999999999,
             "tokensave": 0.07100000000000001,
-            "tokensave_percent_of_wall": 0.3833816454507912
+            "tail": 0.024,
+            "tokensave_percent_of_wall": 0.3833816454507912,
+            "max_tokensave_percent_of_wall": 3.566163964168273
           }
         },
         "tokensave_skill": {
@@ -3714,7 +3790,9 @@
             "model": 19.235,
             "tools": 0.178,
             "tokensave": 0.1175,
-            "tokensave_percent_of_wall": 0.6161281773948303
+            "tail": 0.0295,
+            "tokensave_percent_of_wall": 0.6161281773948303,
+            "max_tokensave_percent_of_wall": 6.370396917838903
           }
         }
       },
@@ -4280,7 +4358,9 @@
             "model": 40.4345,
             "tools": 0.482,
             "tokensave": 0.0,
-            "tokensave_percent_of_wall": 0.0
+            "tail": 0.023,
+            "tokensave_percent_of_wall": 0.0,
+            "max_tokensave_percent_of_wall": 0.0
           }
         },
         "tokensave_guided": {
@@ -4310,7 +4390,9 @@
             "model": 26.2305,
             "tools": 0.36,
             "tokensave": 0.352,
-            "tokensave_percent_of_wall": 1.2948863451466976
+            "tail": 0.057,
+            "tokensave_percent_of_wall": 1.2948863451466976,
+            "max_tokensave_percent_of_wall": 3.574358791424393
           }
         },
         "tokensave_previous": {
@@ -4340,7 +4422,9 @@
             "model": 21.433,
             "tools": 0.359,
             "tokensave": 0.298,
-            "tokensave_percent_of_wall": 1.1987571944593693
+            "tail": 0.0535,
+            "tokensave_percent_of_wall": 1.1987571944593693,
+            "max_tokensave_percent_of_wall": 17.60324398941677
           }
         }
       },
@@ -4912,7 +4996,9 @@
             "model": 41.421,
             "tools": 0.481,
             "tokensave": 0.0,
-            "tokensave_percent_of_wall": 0.0
+            "tail": 0.014,
+            "tokensave_percent_of_wall": 0.0,
+            "max_tokensave_percent_of_wall": 0.0
           }
         },
         "split_instructions": {
@@ -4942,7 +5028,9 @@
             "model": 43.896,
             "tools": 0.571,
             "tokensave": 0.0,
-            "tokensave_percent_of_wall": 0.0
+            "tail": 0.016,
+            "tokensave_percent_of_wall": 0.0,
+            "max_tokensave_percent_of_wall": 0.0
           }
         }
       },
@@ -4979,7 +5067,9 @@
             "model": 19.286,
             "tools": 0.025,
             "tokensave": 0.0,
-            "tokensave_percent_of_wall": 0.0
+            "tail": 0.014,
+            "tokensave_percent_of_wall": 0.0,
+            "max_tokensave_percent_of_wall": 0.0
           }
         },
         "split_instructions": {
@@ -5009,7 +5099,9 @@
             "model": 24.442,
             "tools": 0.05,
             "tokensave": 0.0,
-            "tokensave_percent_of_wall": 0.0
+            "tail": 0.014,
+            "tokensave_percent_of_wall": 0.0,
+            "max_tokensave_percent_of_wall": 0.0
           }
         }
       },
@@ -5046,7 +5138,9 @@
             "model": 8.634,
             "tools": 0.026,
             "tokensave": 0.0,
-            "tokensave_percent_of_wall": 0.0
+            "tail": 0.014,
+            "tokensave_percent_of_wall": 0.0,
+            "max_tokensave_percent_of_wall": 0.0
           }
         },
         "split_instructions": {
@@ -5076,7 +5170,9 @@
             "model": 10.842,
             "tools": 0.052,
             "tokensave": 0.0,
-            "tokensave_percent_of_wall": 0.0
+            "tail": 0.015,
+            "tokensave_percent_of_wall": 0.0,
+            "max_tokensave_percent_of_wall": 0.0
           }
         }
       },
@@ -5115,7 +5211,9 @@
             "model": 22.54,
             "tools": 0.167,
             "tokensave": 0.0,
-            "tokensave_percent_of_wall": 0.0
+            "tail": 0.015,
+            "tokensave_percent_of_wall": 0.0,
+            "max_tokensave_percent_of_wall": 0.0
           }
         },
         "split_instructions": {
@@ -5146,7 +5244,9 @@
             "model": 19.087,
             "tools": 0.126,
             "tokensave": 0.0,
-            "tokensave_percent_of_wall": 0.0
+            "tail": 0.015,
+            "tokensave_percent_of_wall": 0.0,
+            "max_tokensave_percent_of_wall": 0.004512635379061372
           }
         }
       },
@@ -5185,7 +5285,9 @@
             "model": 33.908500000000004,
             "tools": 0.28400000000000003,
             "tokensave": 0.0,
-            "tokensave_percent_of_wall": 0.0
+            "tail": 0.014,
+            "tokensave_percent_of_wall": 0.0,
+            "max_tokensave_percent_of_wall": 0.0
           }
         },
         "tokensave_guided": {
@@ -5215,7 +5317,9 @@
             "model": 21.886,
             "tools": 0.136,
             "tokensave": 0.134,
-            "tokensave_percent_of_wall": 0.6082383865124567
+            "tail": 0.0295,
+            "tokensave_percent_of_wall": 0.6082383865124567,
+            "max_tokensave_percent_of_wall": 0.8841234010534236
           }
         },
         "tokensave_previous": {
@@ -5245,7 +5349,9 @@
             "model": 24.067500000000003,
             "tools": 0.16599999999999998,
             "tokensave": 0.16149999999999998,
-            "tokensave_percent_of_wall": 0.5907602338260425
+            "tail": 0.0305,
+            "tokensave_percent_of_wall": 0.5907602338260425,
+            "max_tokensave_percent_of_wall": 0.9553816444760647
           }
         }
       },
@@ -5284,7 +5390,9 @@
             "model": 37.314499999999995,
             "tools": 0.3845,
             "tokensave": 0.0,
-            "tokensave_percent_of_wall": 0.0
+            "tail": 0.014,
+            "tokensave_percent_of_wall": 0.0,
+            "max_tokensave_percent_of_wall": 0.0
           }
         },
         "tokensave_guided": {
@@ -5314,7 +5422,9 @@
             "model": 18.688000000000002,
             "tools": 0.1545,
             "tokensave": 0.14250000000000002,
-            "tokensave_percent_of_wall": 0.7300700622901835
+            "tail": 0.0365,
+            "tokensave_percent_of_wall": 0.7300700622901835,
+            "max_tokensave_percent_of_wall": 1.3481561372215538
           }
         },
         "tokensave_previous": {
@@ -5344,7 +5454,9 @@
             "model": 25.064,
             "tools": 0.16,
             "tokensave": 0.155,
-            "tokensave_percent_of_wall": 0.7352444372904731
+            "tail": 0.0385,
+            "tokensave_percent_of_wall": 0.7352444372904731,
+            "max_tokensave_percent_of_wall": 1.9611659934790013
           }
         }
       },
@@ -5782,7 +5894,9 @@
             "model": 64.97,
             "tools": 0.592,
             "tokensave": 0.0,
-            "tokensave_percent_of_wall": 0.0
+            "tail": 0.014499999999999999,
+            "tokensave_percent_of_wall": 0.0,
+            "max_tokensave_percent_of_wall": 0.0
           }
         },
         "tokensave_guided": {
@@ -5812,7 +5926,9 @@
             "model": 24.067,
             "tools": 0.263,
             "tokensave": 0.2575,
-            "tokensave_percent_of_wall": 0.9193299102085962
+            "tail": 0.032,
+            "tokensave_percent_of_wall": 0.9193299102085962,
+            "max_tokensave_percent_of_wall": 5.924317617866005
           }
         },
         "tokensave_previous": {
@@ -5842,7 +5958,9 @@
             "model": 25.319499999999998,
             "tools": 0.339,
             "tokensave": 0.337,
-            "tokensave_percent_of_wall": 1.1642775176855333
+            "tail": 0.0325,
+            "tokensave_percent_of_wall": 1.1642775176855333,
+            "max_tokensave_percent_of_wall": 1.7335799514017336
           }
         }
       },

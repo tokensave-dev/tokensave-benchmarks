@@ -70,8 +70,12 @@ struct MedianSeconds {
     tools: f64,
     /// Part of `tools`.
     tokensave: f64,
+    /// After the final result.
+    tail: f64,
     /// Median of each trial's own share of the wall time.
     tokensave_percent_of_wall: f64,
+    /// The largest share of one trial, which is not a median.
+    max_tokensave_percent_of_wall: f64,
 }
 
 impl MedianSeconds {
@@ -90,13 +94,19 @@ impl MedianSeconds {
                 .collect();
             stats::median(&values)
         };
+        let percent = |wall: f64, split: &TimeSplit| 100.0 * split.tokensave as f64 / wall;
         Some(Self {
             wall: median(|wall, _| wall / 1000.0)?,
             startup: median(|_, split| split.startup as f64 / 1000.0)?,
             model: median(|_, split| split.model as f64 / 1000.0)?,
             tools: median(|_, split| split.tools as f64 / 1000.0)?,
             tokensave: median(|_, split| split.tokensave as f64 / 1000.0)?,
-            tokensave_percent_of_wall: median(|wall, split| 100.0 * split.tokensave as f64 / wall)?,
+            tail: median(|_, split| split.tail as f64 / 1000.0)?,
+            tokensave_percent_of_wall: median(percent)?,
+            max_tokensave_percent_of_wall: splits
+                .iter()
+                .map(|(wall, split)| percent(*wall, split))
+                .reduce(f64::max)?,
         })
     }
 }
@@ -458,7 +468,7 @@ impl RunTrajectories {
             let tokensave = |text: String| if arm.indexed() { text } else { "n/a".into() };
             writeln!(
                 out,
-                "| `{}` | {} | {} | {} | {} | {} | {} | {} | {} | {} |",
+                "| `{}` | {} | {} | {} | {} | {} | {} | {} | {} | {} | {} |",
                 self.task,
                 summary::model_name(&self.model),
                 summary::link(&self.file),
@@ -469,6 +479,7 @@ impl RunTrajectories {
                 time(|t| t.tools, 2),
                 tokensave(time(|t| t.tokensave, 2)),
                 tokensave(time(|t| t.tokensave_percent_of_wall, 1)),
+                tokensave(time(|t| t.max_tokensave_percent_of_wall, 1)),
             )?;
         }
         Ok(())
@@ -563,15 +574,15 @@ Median seconds per trial, by the times at which the runner read each event:
 - **Model** is the time without a pending tool call. It includes the network.
 - **Tools** is the time with at least one pending call, so parallel calls count once. It includes
   commands such as builds and tests that the agent ran.
-- **TokenSave** is the part of *Tools* in which a TokenSave call was pending. The last column is its
-  share of the whole trial. Faster answers alone can save at most that much. Fewer calls can
-  save more.
+- **TokenSave** is the part of *Tools* in which a TokenSave call was pending. The last two
+  columns are its share of the whole trial: the median, and the highest of any trial. Faster
+  answers alone can save at most that share. Fewer calls can save more.
 
-Each column has its own median, so the parts need not add up to the total. The time to build the
-index before a trial is not included.
+Each column has its own median, so the parts need not add up to the total. The total also includes the
+time from the final result to the exit, but not the time to build the index before a trial.
 
-| Task | Model | Run | Arm | Total | Startup | Model | Tools | TokenSave | TokenSave, % of total |
-|---|---|---|---|---:|---:|---:|---:|---:|---:|
+| Task | Model | Run | Arm | Total | Startup | Model | Tools | TokenSave | TokenSave, % of total | Highest % |
+|---|---|---|---|---:|---:|---:|---:|---:|---:|---:|
 ";
 
 const EXAMPLES: &str = "
