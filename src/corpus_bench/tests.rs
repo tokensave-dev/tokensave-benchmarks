@@ -53,7 +53,8 @@ async fn indexed_files_cover_every_extension_once() {
         .await
         .unwrap();
     let paths = [
-        "a.ts", "b.tsx", "c.mts", "d.cts", "e.d.ts", "f.js", "g.rs", "h.sh", "i.bash",
+        "a.ts", "b.tsx", "c.mts", "d.cts", "e.d.ts", "f.js", "g.rs", "h.sh", "i.bash", "j.scala",
+        "k.sc",
     ];
     for path in paths {
         db.execute("INSERT INTO files VALUES (?, 1)", [path])
@@ -71,6 +72,8 @@ async fn indexed_files_cover_every_extension_once() {
     assert!(rust.keys().eq(["g.rs"]));
     let bash = graph::indexed_files(&db, Language::Bash).await.unwrap();
     assert!(bash.keys().eq(["h.sh", "i.bash"]));
+    let scala = graph::indexed_files(&db, Language::Scala).await.unwrap();
+    assert!(scala.keys().eq(["j.scala", "k.sc"]));
 }
 
 #[test]

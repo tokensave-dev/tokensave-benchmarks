@@ -172,6 +172,11 @@ No benchmark release has been tagged yet. The changes below are on `main`.
   with `:`, metatables and `require` on Kong and Neovim. The first run, with 8.0.0-rc.8, shows that
   `self:name()` is not linked and that functions assigned to a field or inside a `do` block are not
   indexed. CI checks Kong on every pull request (Refs #8).
+- **Scala corpus.** `tokensave-bench corpus` accepts `--language scala` and checks companion objects,
+  traits, overloads, implicit conversions, extension methods and Scala 3 syntax on Spark and the
+  Scala 3 compiler. The first run, with 8.0.0-rc.8, shows that a call that is the whole body of a
+  method is not linked, overloads are mixed up and a `given` is not indexed. CI checks Spark on every
+  pull request (Refs #8).
 - **C++, JavaScript and C# corpora.** `tokensave-bench corpus` accepts `--language cpp`,
   `javascript` and `csharp`. They check overloads, headers, templates, CommonJS and ES modules,
   partial types and extension methods on OpenCV, LLVM, webpack, Node.js, ASP.NET Core and Roslyn.

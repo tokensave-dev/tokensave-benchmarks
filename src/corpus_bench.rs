@@ -43,6 +43,7 @@ enum Language {
     CSharp,
     Bash,
     Lua,
+    Scala,
 }
 
 impl Language {
@@ -60,6 +61,7 @@ impl Language {
             Self::CSharp => "csharp",
             Self::Bash => "bash",
             Self::Lua => "lua",
+            Self::Scala => "scala",
         }
     }
 
@@ -77,6 +79,7 @@ impl Language {
             Self::CSharp => include_bytes!("../benchmarks/csharp/corpus.json"),
             Self::Bash => include_bytes!("../benchmarks/bash/corpus.json"),
             Self::Lua => include_bytes!("../benchmarks/lua/corpus.json"),
+            Self::Scala => include_bytes!("../benchmarks/scala/corpus.json"),
         }
     }
 
@@ -94,6 +97,7 @@ impl Language {
             Self::CSharp => &["*.cs"],
             Self::Bash => &["*.sh", "*.bash"],
             Self::Lua => &["*.lua"],
+            Self::Scala => &["*.scala", "*.sc"],
         }
     }
 
