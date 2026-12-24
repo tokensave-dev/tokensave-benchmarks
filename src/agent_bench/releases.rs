@@ -80,6 +80,8 @@ struct Release {
     cost: Option<stats::RatioInterval>,
     cost_threshold: Option<f64>,
     cost_result: CostResult,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    note: Option<String>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
@@ -248,6 +250,7 @@ fn compare_run(run: &LoadedRun, variations: &Variations) -> Option<Release> {
         cost,
         cost_threshold: threshold,
         cost_result: CostResult::new(cost.as_ref(), threshold),
+        note: run.note.clone(),
     })
 }
 
@@ -330,6 +333,11 @@ impl Releases {
             )?;
         }
         out.push_str(NOTES);
+        for release in &self.comparisons {
+            if let Some(note) = &release.note {
+                writeln!(out, "- {}: {note}", summary::link(&release.file))?;
+            }
+        }
         out.push_str(THRESHOLD_NOTES);
         for threshold in &self.thresholds {
             writeln!(
