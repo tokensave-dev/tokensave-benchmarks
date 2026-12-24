@@ -427,7 +427,7 @@ made fewer native and TokenSave calls in total but used more input tokens.
 |---|---|---|
 | Standalone runner (retrieval, MCP, index, resolution, compare) | `src/` (`tokensave-bench`) | Native + External |
 | Held-out A/B agent pilot | `src/agent_bench/` (`tokensave-bench agent`) | Claude Code + TokenSave CLI |
-| Retrieval multi-repo shell harness + summarizer | `benchmarks/retrieval/` | `tokensave-bench` or `TOKENSAVE_BIN` |
+| Retrieval on four pinned repositories (`tokensave-bench retrieval-repos`) | `benchmarks/retrieval/` | External TokenSave CLI or `tokensave-bench` |
 | Default query dataset | `benchmarks/queries/default.toml` | Shared |
 | Pinned call-edge probes (`tokensave-bench edge-probe`) | `benchmarks/edges/` | Native, full tier |
 | Criterion large-repo micro-benchmarks | `benches/large_repos.rs` | Native (`tokensave-core` + `tokensave-mcp`) |
@@ -447,7 +447,7 @@ made fewer native and TokenSave calls in total but used more input tokens.
 | MCP client lifecycle tests | `src/stdio_mcp.rs` ([`MCP-LIFECYCLE.md`](benchmarks/MCP-LIFECYCLE.md)) | Real child processes |
 | Graphify coexistence & export probes | `tokensave-bench graphify-compat`, `tokensave-bench graphify-coexistence` ([`scripts/graphify/`](scripts/graphify/)) | External TokenSave CLI + Graphify |
 | Token-Savior comparison | `tokensave-bench token-savior` ([`benchmarks/token-savior/`](benchmarks/token-savior/)) | External TokenSave CLI + Token-Savior |
-| `tsbench` 96-task agent integration | `benchmarks/tsbench/` | External / `tokensave-bench` |
+| `tsbench` 96-task agent run | `benchmarks/tsbench/` | Record of an earlier run with an external Python benchmark |
 | Profiler overhead harness | `tokensave-bench profile-overhead` | `db_workloads` binary |
 | End-to-end agent tasks | `tokensave-bench agent` ([`benchmarks/agent-pilot/`](benchmarks/agent-pilot/)) | Claude Code + external TokenSave CLI |
 | Immutable historical archive & 7.19.1 baseline | `historical/` (`historical/INDEX.md`) | Read-only reference |

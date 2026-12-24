@@ -388,6 +388,11 @@ No benchmark release has been tagged yet. The changes below are on `main`.
 
 ### Removed
 
+- **Retrieval shell script.** `tokensave-bench retrieval-repos` replaces `benchmarks/retrieval/run.sh`,
+  which used Python for its timing. It writes the same reports (Refs #23). The differences:
+  - `--runs` and `--cpu-usage` replace the variables `RUNS` and `TOKENSAVE_CPU_USAGE`.
+  - A report without results is an error, and repositories are fetched by commit.
+  - Error output of a failed command goes to the terminal, not to `.err` files.
 - **Python agent benchmark.** `tokensave-bench agent` replaces `scripts/agent-bench`.
   [`PYTHON-RUNNER.md`](benchmarks/agent-pilot/PYTHON-RUNNER.md) says what was ported, what was not, and
   how to run the old version again (Refs #23, #19).

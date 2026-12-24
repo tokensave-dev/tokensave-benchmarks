@@ -105,8 +105,9 @@ jobs:
               --out-json artifacts/manual/index.json --out-md artifacts/manual/index.md
           fi
           if [ "$SUITE" = "retrieval" ] || [ "$SUITE" = "all" ]; then
-            RUNS="$RUNS" benchmarks/retrieval/run.sh ./target/release/tokensave-bench \
-              /tmp/manual-retrieval-work artifacts/manual/retrieval-raw
+            ./target/release/tokensave-bench retrieval-repos \
+              --external-bin ./target/release/tokensave-bench --runs "$RUNS" \
+              --work /tmp/manual-retrieval-work --output artifacts/manual/retrieval-raw
             python3 benchmarks/retrieval/summarize.py artifacts/manual/retrieval-raw \
               --website-out artifacts/manual/website-retrieval.json > artifacts/manual/retrieval.md
           fi
