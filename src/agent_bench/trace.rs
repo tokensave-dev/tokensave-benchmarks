@@ -637,6 +637,16 @@ impl Trace {
             .is_some_and(|failure| failure.service_error)
     }
 
+    /// How many tool calls returned a result, and how many an error.
+    pub(super) fn tool_results(&self) -> (usize, usize) {
+        let results = self
+            .events
+            .iter()
+            .filter(|event| event["event"] == "tool_result");
+        let (failed, worked): (Vec<_>, Vec<_>) = results.partition(|event| event["error"] == true);
+        (worked.len(), failed.len())
+    }
+
     /// The API retries of the session. They hold codes and numbers only.
     pub(super) fn api_retries(&self) -> Vec<&Value> {
         self.events

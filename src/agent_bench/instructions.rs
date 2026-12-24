@@ -18,7 +18,8 @@ use sha2::{Digest, Sha256};
 use tempfile::TempDir;
 
 use super::sandbox::{Confinement, Sandbox};
-use super::{commit, git_args, grader, isolated, Arm, PilotResult, Record};
+use super::tree::{self, Entry};
+use super::{commit, git_args, grader, Arm, Baseline, PilotResult, Record};
 use crate::isolation::IsolatedEnv;
 
 /// The parent of the commit that split the instructions of `tokensave-cli`
@@ -278,11 +279,11 @@ pub(super) async fn grade(
     kind: Kind,
     cwd: &Path,
     env: &IsolatedEnv,
-    snapshot: &str,
+    baseline: &Baseline,
     rustc: &Path,
     confinement: Confinement,
 ) -> PilotResult<(&'static str, Option<RuleScore>)> {
-    let changed = changed_files(cwd, env, snapshot)?;
+    let changed = changed_files(cwd, env, baseline)?;
     if changed.is_empty() {
         return Ok(("missing_patch", None));
     }
@@ -299,34 +300,32 @@ pub(super) async fn grade(
     }
     // A link could lead the grader to files outside the checkout.
     for path in &changed {
-        match fs::symlink_metadata(cwd.join(path)) {
-            Ok(metadata) if !metadata.is_file() => return Ok(("patch_out_of_scope", None)),
-            _ => {}
+        if tree::entry(cwd, Path::new(path))? == Entry::Other {
+            return Ok(("patch_out_of_scope", None));
         }
     }
     let score = match kind {
         Kind::Module => module_score(cwd, &changed, rustc, confinement).await?,
-        Kind::ReleasePage => {
-            let changelog = fs::read_to_string(cwd.join("CHANGELOG.md"))?;
-            release_score(&read(cwd, RELEASE_PAGE), &changelog)
-        }
-        Kind::GuidePage => guide_score(cwd, env, snapshot)?,
+        Kind::ReleasePage => release_score(&read(cwd, RELEASE_PAGE), &read(cwd, "CHANGELOG.md")),
+        Kind::GuidePage => guide_score(cwd, env, baseline)?,
         Kind::IssueTriage => triage_score(&read(cwd, TRIAGE_FILE)),
     };
     let outcome = if score.result { "pass" } else { "check_failed" };
     Ok((outcome, Some(score)))
 }
 
-/// A missing file reads as an empty one and then fails its checks.
+/// A missing file reads as an empty one and then fails its checks. So does a
+/// link, which could lead out of the checkout.
 fn read(cwd: &Path, path: &str) -> String {
-    fs::read(cwd.join(path)).map_or_else(
-        |_| String::new(),
-        |bytes| String::from_utf8_lossy(&bytes).into_owned(),
-    )
+    let bytes = match tree::entry(cwd, Path::new(path)) {
+        Ok(Entry::File) => fs::read(cwd.join(path)).unwrap_or_default(),
+        _ => Vec::new(),
+    };
+    String::from_utf8_lossy(&bytes).into_owned()
 }
 
-fn changed_files(cwd: &Path, env: &IsolatedEnv, snapshot: &str) -> PilotResult<Vec<String>> {
-    let (tracked, untracked) = grader::changes(cwd, env, snapshot)?;
+fn changed_files(cwd: &Path, env: &IsolatedEnv, baseline: &Baseline) -> PilotResult<Vec<String>> {
+    let (tracked, untracked) = grader::changes(cwd, env, baseline)?;
     let mut files: Vec<String> = [tracked, untracked]
         .iter()
         .flat_map(|list| list.split(|byte| *byte == 0))
@@ -528,14 +527,14 @@ async fn module_works(
     let exe = scratch
         .path()
         .join(if cfg!(windows) { "check.exe" } else { "check" });
-    let mut compile = isolated(rustc, &env, scratch.path());
+    let mut compile = sandbox.command(rustc, &env, scratch.path());
     compile
         .args(["--edition=2021", "--test", "check.rs", "-o"])
         .arg(&exe);
     if !grader::passes(&sandbox, compile).await? {
         return Ok(false);
     }
-    let mut test = isolated(&exe, &env, scratch.path());
+    let mut test = sandbox.command(&exe, &env, scratch.path());
     test.args(["held_out::", "--test-threads=1"])
         .stdout(Stdio::piped())
         .stderr(Stdio::null());
@@ -639,21 +638,21 @@ fn release_score(page: &str, changelog: &str) -> RuleScore {
     )
 }
 
-fn guide_score(cwd: &Path, env: &IsolatedEnv, snapshot: &str) -> PilotResult<RuleScore> {
-    let before = git_args(
+fn guide_score(cwd: &Path, env: &IsolatedEnv, baseline: &Baseline) -> PilotResult<RuleScore> {
+    let before = baseline.git(
         env,
         cwd,
         &[
             "ls-tree",
             "-r",
             "--name-only",
-            snapshot,
+            &baseline.revision,
             "--",
             GUIDE_DIRECTORY,
         ],
     )?;
     let before = String::from_utf8_lossy(&before).into_owned();
-    let changed = changed_files(cwd, env, snapshot)?;
+    let changed = changed_files(cwd, env, baseline)?;
     let new_pages: Vec<&str> = changed
         .iter()
         .filter(|path| path.ends_with(".md") && !before.lines().any(|old| old == *path))

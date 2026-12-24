@@ -10,6 +10,8 @@ use clap::ValueEnum;
 use serde::Serialize;
 use serde_json::Value;
 
+use super::instructions::Kind;
+use super::sandbox::Confinement;
 use super::task::{Check, TaskId};
 use super::{Arm, Records};
 
@@ -25,6 +27,9 @@ pub(super) struct Exposure {
     pub(super) other_files: bool,
     /// The TokenSave arms could query other indexed projects.
     pub(super) other_projects: bool,
+    /// Code that an agent wrote ran in the grader with all rights of the
+    /// operator, in every arm.
+    pub(super) graded_code: bool,
     /// Results of `Read` with exactly the size of the task's held-out test file.
     /// `None` if the run could not read it, or if the records or the file lack
     /// what the comparison needs.
@@ -34,19 +39,27 @@ pub(super) struct Exposure {
 impl Exposure {
     pub(super) fn new(manifest: &Value, records: &Records) -> Self {
         let task = manifest["task"].as_str().unwrap_or_default();
-        let held_out = TaskId::value_variants()
+        let check = TaskId::value_variants()
             .iter()
             .map(|id| id.task())
             .find(|known| known.id == task)
-            .and_then(|known| match &known.check {
-                Check::CargoTests(tests) => Some(tests.held_out),
-                Check::TestWriting(spec) => Some(spec.reference),
-                Check::Patch | Check::Answer(_) | Check::Instructions(_) => None,
-            });
+            .map(|known| &known.check);
+        let held_out = match check {
+            Some(Check::CargoTests(tests)) => Some(tests.held_out),
+            Some(Check::TestWriting(spec)) => Some(spec.reference),
+            _ => None,
+        };
+        let removed = REMOVED_TASKS.contains(&task);
+        let runs_code = match check {
+            Some(Check::Patch | Check::CargoTests(_) | Check::TestWriting(_)) => true,
+            Some(Check::Instructions(kind)) => *kind == Kind::Module,
+            Some(Check::Answer(_)) => false,
+            None => removed,
+        };
         // Older manifests lack both keys, and their runs both protections.
-        let confined = manifest["sandbox"] == "landlock";
+        let confined = manifest["sandbox"] == Confinement::Bubblewrap.name();
         let other_files = !confined && manifest["file_access"] != "checkout only";
-        let held_out_tests = other_files && (held_out.is_some() || REMOVED_TASKS.contains(&task));
+        let held_out_tests = other_files && (held_out.is_some() || removed);
         Self {
             held_out_tests,
             other_files,
@@ -56,6 +69,7 @@ impl Exposure {
                     .flat_map(|arms| arms.keys())
                     .copied()
                     .any(Arm::indexed),
+            graded_code: !confined && runs_code,
             held_out_sized_reads: held_out
                 .filter(|_| held_out_tests)
                 .and_then(|text| reads_of_size(records, read_bytes(text))),
@@ -63,7 +77,7 @@ impl Exposure {
     }
 
     pub(super) fn is_possible(&self) -> bool {
-        self.held_out_tests || self.other_files || self.other_projects
+        self.held_out_tests || self.other_files || self.other_projects || self.graded_code
     }
 }
 
@@ -127,17 +141,27 @@ mod tests {
         let exposure = |manifest: Value, arm: &str| Exposure::new(&manifest, &records(arm, &reads));
         let old = exposure(json!({"task": "undecided-calls"}), "baseline");
         assert!(old.held_out_tests && old.other_files && !old.other_projects);
+        assert!(old.graded_code);
         assert_eq!(old.held_out_sized_reads, Some(0));
         assert!(exposure(json!({"task": REMOVED_TASKS[0]}), "baseline").held_out_tests);
         // An answer task has no held-out tests, but the answers lay elsewhere.
         let search = exposure(json!({"task": "source-reader-callers"}), "tokensave");
         assert!(!search.held_out_tests && search.other_files && search.other_projects);
+        assert!(!search.graded_code);
         let files = json!({"task": "undecided-calls", "file_access": "checkout only"});
         let later = exposure(files.clone(), "tokensave_guided");
         assert!(!later.held_out_tests && !later.other_files && later.other_projects);
-        assert!(!exposure(files.clone(), "baseline").is_possible());
+        // Neither the file tools nor TokenSave, but the grader ran the patch.
+        let graded = exposure(files.clone(), "baseline");
+        assert!(graded.graded_code && graded.is_possible());
+        let instructions = |task: &str| {
+            let manifest = json!({"task": task, "file_access": "checkout only", "sandbox": "none"});
+            exposure(manifest, "split_instructions").is_possible()
+        };
+        assert!(instructions("instructions-module"));
+        assert!(!instructions("instructions-issue-triage"));
         let mut sandboxed = files;
-        sandboxed["sandbox"] = json!("landlock");
+        sandboxed["sandbox"] = json!("bubblewrap");
         assert!(!exposure(sandboxed, "tokensave_guided").is_possible());
     }
 

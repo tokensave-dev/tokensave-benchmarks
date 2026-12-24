@@ -424,6 +424,13 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - name: Build tokensave-bench from the root lockfile
         run: cargo build --locked --bin tokensave-bench
+      # The tests of the agent pilot fail without its sandbox. Ubuntu refuses user
+      # namespaces to programs without an AppArmor profile, such as this package.
+      - name: Install the sandbox of the agent pilot
+        run: |
+          sudo apt-get update --quiet
+          sudo apt-get install --quiet --yes bubblewrap
+          sudo sysctl --write kernel.apparmor_restrict_unprivileged_userns=0
       - name: Run the library tests on the published pins
         run: cargo test --locked --lib
       # No model runs here. A script takes the place of the agent.
@@ -526,6 +533,13 @@ jobs:
           cd "$BENCH_SOURCE_DIR/benchmarks"
           cargo build --locked --target-dir "$GITHUB_WORKSPACE/target" --bin tokensave-bench ${{ matrix.feature_flag }} ${{ matrix.config_flag }}
 
+      # The tests of the agent pilot fail without its sandbox. Ubuntu refuses user
+      # namespaces to programs without an AppArmor profile, such as this package.
+      - name: Install the sandbox of the agent pilot
+        run: |
+          sudo apt-get update --quiet
+          sudo apt-get install --quiet --yes bubblewrap
+          sudo sysctl --write kernel.apparmor_restrict_unprivileged_userns=0
       - name: Run Rust infrastructure tests
         run: |
           cd "$BENCH_SOURCE_DIR/benchmarks"

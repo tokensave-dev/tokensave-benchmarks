@@ -20,7 +20,7 @@ published record file, so it also covers later runs.
 | Built-in tools | The same list and permissions in every arm of a task | **test**, for records with `native_tools` |
 | Limits | The same turn, time and cost limits in every arm | Passed from one configuration. The manifest records them |
 | Fresh session | New home, configuration and checkout for each trial. No memory, instructions, skills or hooks | The preflight must report no instructions. **test**: it passed in every run |
-| Reach | Since 2026-12-24, a sandbox refuses everything outside the trial to the session, its TokenSave server and graded code | The runner checks it before the first paid call. **Negative controls** in `leak_controls.rs` |
+| Reach | Since 2026-12-24, a sandbox hides everything outside the trial from the session, its TokenSave server and graded code. Each grading starts from new copies | The runner checks it before the first paid call. **Negative controls** in `leak_controls.rs` and `escape_controls.rs` |
 | Order | Repetitions are shuffled with a seed, and the arms rotate | **test**: each arm takes each position equally often, or within one |
 | Index | Built from nothing before every TokenSave trial, outside the agent's time | **test**: exactly the TokenSave trials have an index time |
 

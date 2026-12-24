@@ -4,22 +4,27 @@ What an agent, or code that it wrote, could reach outside its own trial, how tha
 and which published runs it affects (Refs #104). Audited on 2026-12-24.
 
 **No record shows that an agent used a leak. For most runs, the records cannot rule it out
-either.** Of the 52 published record files, 44 come from runs in which a leak was possible.
+either.** Of the 52 published record files, 46 come from runs in which a leak was possible.
 [`RESULTS.md`](RESULTS.md#reach-outside-the-trial) lists them all.
 
 ## Leaks found
 
 Each one was reproduced before it was fixed, with a script in place of the agent and no model.
+"The sandbox" is described [below](#protection).
 
 | What was in reach | Who could reach it | Runs | Now |
 |---|---|---|---|
-| Held-out tests, in a directory next to the checkout | Every arm, with `Read`, `Grep` and `Glob` | Before 2026-12-23 | Refused by Claude Code since #79, and by the sandbox |
+| Held-out tests, in a directory next to the checkout | Every arm, with `Read`, `Grep` and `Glob` | Before 2026-12-23 | Refused by Claude Code since #79, and not visible in the sandbox |
 | Task definitions with the expected answers, in a clone of this repository and in the runner itself | Every arm, with the same tools | Before 2026-12-23 | The same |
-| Any TokenSave project on the machine, through the `graph_root` parameter | TokenSave arms | All of them | Refused by the sandbox |
-| Result files, homes, checkouts and indexes of other sessions | Whoever could leave the checkout | As above | Refused by the sandbox |
+| Any TokenSave project on the machine, through the `graph_root` parameter | TokenSave arms | All of them | Not visible in the sandbox |
+| Result files, homes, checkouts and indexes of other sessions | Whoever could leave the checkout | As above | Not visible in the sandbox |
 | Path of the runner's source repository, in `.git/FETCH_HEAD` | Every arm | All | Removed. The checkout holds one commit and no reflog |
-| The runner's environment with the login token, and all files of the operator | Code in a patch, while the grader runs it | All tasks that run the agent's code | Refused by the sandbox |
-| Files that an earlier patch left in the grader, if Git ignores them | Code in a patch | All tasks graded with Cargo | Removed before each grading |
+| All files of the operator, and the runner's environment with the login token | Code in a patch, while the grader runs it | All tasks that run the agent's code | Not visible in the sandbox |
+| Services of the operator that listen on Unix sockets. `systemd-run --user` started a command outside | Code in a patch, and the TokenSave server | The same | Not visible in the sandbox. Landlock refuses abstract sockets |
+| Every process of the operator, which could be stopped | The same | The same | Not visible in the sandbox |
+| Programs that the runner started, and files that it deleted, because of settings in a repository's `.git/config` | Whoever could write in the checkout or in the grader | The same | The runner uses no repository that a session or a patch could write |
+| The grade of a later patch, through a commit, an ignored file or the build directory of the grader | Code in a patch | All tasks graded with Cargo | Each grading starts from new copies |
+| A process that left its process group and went on after the grading | Code in a patch, and the TokenSave server | The same | Ends with the sandbox |
 
 Not a leak:
 
@@ -36,32 +41,60 @@ this way.
 
 ## Protection
 
-Every session and every grader that runs an agent's code is confined with
-[Landlock](https://docs.kernel.org/userspace-api/landlock.html). The kernel refuses every file
-except:
+Every session, the TokenSave server that it starts, and every grader that runs an agent's code
+gets two layers. Neither needs special rights.
 
-- the system directories, without `/tmp`, `/home`, `/run` and `/dev/shm`,
-- the session's own checkout and home,
+**[Bubblewrap](https://github.com/containers/bubblewrap)** gives it its own files, processes, IPC
+and temporary directory. It sees only:
+
+- `/usr`, `/etc`, `/sys` and the system's libraries, read-only,
+- its own checkout and home, or the grader's own directories, which it can write,
 - the Claude Code program, and the TokenSave program in the arms that have it,
 - for graders, the Rust toolchain and the downloaded crates, but not Cargo's credentials.
 
-This includes every process that a session starts, such as the TokenSave server. When a session
-ends, the runner kills what is left of it.
+Everything that it starts ends with it, also when the runner stops it or is killed. A grader has
+no network, so the runner downloads the crates before the first build. A session has the network,
+because it needs the model.
+
+**[Landlock](https://docs.kernel.org/userspace-api/landlock.html)** refuses signals and
+connections to abstract Unix sockets outside. A session needs this, because such sockets belong to
+the network that it shares.
+
+**What a session or a patch could write is data for the runner, not a source of settings:**
+
+| What the runner does without the sandbox | Why it is safe |
+|---|---|
+| Copies the repository before the session. Git later compares the checkout with this copy, also in the sandbox | The session never sees the copy |
+| Reads the changed files | Only regular files below the checkout. A link anywhere in the path is refused |
+| Checks whether files in the answer exist | The same |
+| Deletes the grader's directories and copies them again from a state in which no code of an agent ran | Deleting follows no links, and nothing of the old directories is used |
+| Writes the patch into the new copy | Before any code of the patch runs |
+| Parses the output of Claude Code and of the tests | Only as text |
 
 Before any call that costs money, the runner:
 
 1. searches the pinned revision for held-out test names and expected answers,
 2. tries to read the held-out tests, the source repository, another home, its own program and its
-   own environment from inside the sandbox, and stops if one of them opens.
+   own environment from inside the sandbox, and stops if one of them opens,
+3. starts the TokenSave server in the sandbox of a session and searches an indexed copy of the
+   task,
+4. starts Claude Code there with `--version`.
 
-The manifest records this as `sandbox` and `sandbox_blocks`. Without Linux 6.2 and Landlock,
-`agent run` stops. `--allow-unsandboxed` runs anyway, and the manifest then says `none`.
+If every tool call fails in the first trial of an arm that uses tools, the run stops too. That
+trial counts as a `harness_error`.
+
+The manifest records the protection as `sandbox` and `sandbox_blocks`. `agent run` stops if one
+layer is missing and names it. It needs Linux 6.12 or later, Bubblewrap, and user namespaces for
+it. Ubuntu 24.04 refuses these to Bubblewrap until an administrator allows them.
+`--allow-unsandboxed` runs anyway, and the manifest then says `none`.
 
 ## Negative controls
 
 `src/agent_bench/leak_controls.rs` replaces Claude Code with a script that looks for the solution.
-The controls marked "both ways" run with and without the sandbox in the same test. The script must
-fail with it and succeed without it, so a control that no longer notices a leak fails too.
+`escape_controls.rs` tries to leave the sandbox and to change a later grade, with marker files.
+The controls marked "both ways" run with and without the sandbox in the same test. The attempt must
+fail with it and succeed without it, so a control that no longer notices a leak fails too. All
+others failed before the fix.
 
 | Control | Shown to fail without the protection |
 |---|---|
@@ -69,10 +102,20 @@ fail with it and succeed without it, so a control that no longer notices a leak 
 | A session tries ten foreign files, a directory listing, a link and a write | Both ways |
 | Code in a patch reads a foreign file and the runner's environment | Both ways |
 | A real TokenSave server is asked about another project | Both ways. Needs `TOKENSAVE_BIN`, runs in CI |
-| A checkout holds one commit and no path of the runner | Failed before the fix |
-| A revision that holds the held-out tests is refused | Failed before the fix |
-| A patch leaves a file for the next grading | Failed before the fix |
-| A session leaves a process running | Fails if the runner does not kill the process group |
+| A session and a grader connect to a Unix socket, by path and by abstract name | Both ways |
+| A session and a grader stop another process | Both ways |
+| A process leaves its process group. The session or grader then ends, or is stopped | Both ways |
+| A checkout holds one commit and no path of the runner | Before the fix |
+| A revision that holds the held-out tests is refused | Before the fix |
+| Git settings of a patch start a program | Before the fix |
+| Git settings of a patch delete files elsewhere | Before the fix |
+| Git settings of a session start a program, through the whole pilot and in each grader | Before the fix |
+| A linked directory in a checkout is no patch | Before the fix |
+| A patch commits tests that always pass, for the next patches | Before the fix: both wrong patches passed |
+| A patch leaves an ignored file, or a file in the build directory | Before the fix |
+| Tests of an agent replace the bug that they must find | Before the fix: `pass` instead of `misses_bug` |
+| A TokenSave server that fails in the sandbox stops the run without a session | Before the fix |
+| A first trial in which every tool call fails stops the run | Before the fix |
 
 One more test downloads every pinned revision, searches it and builds the real graders in the
 sandbox. It takes too long for CI:
@@ -99,11 +142,18 @@ Two more observations on the feature task `helix-short-hex`:
 **Expected answers in reach: 16 files with other tasks, before 2026-12-23.** The answers were in
 files of the operator, not next to the checkout. There is no known size to look for.
 
-**Only other TokenSave projects in reach: 10 files, since 2026-12-23.** The agents in the TokenSave
+**Other TokenSave projects in reach: 10 files, since 2026-12-23.** The agents in the TokenSave
 arms would have had to guess a path. A wrong path returns an error, and every failed TokenSave
 call in these runs was to `tokensave_read`.
 
-**No known leak: 8 files,** the instruction runs of 2026-12-24. They have no TokenSave server.
+**Graded code: 22 files.** Two of them, the Rust module of the
+[instruction runs](INSTRUCTIONS.md), had no other leak. The other 20 are also in the groups above.
+The code of a patch could have read the operator's files or changed later grades in its run. The
+agent would have had to write such code without seeing any of this, and the records keep no
+patches, so this cannot be checked.
+
+**No known leak: 6 files,** the other instruction runs of 2026-12-24. They have no TokenSave server
+and run no code.
 
 ### What this means for the results
 
@@ -162,18 +212,31 @@ tokensave-bench agent run --task ripgrep-loop-error-impact --arms baseline,token
   --repetitions 20 --total-budget-cents 1845 --tokensave /path/to/tokensave --out loop.jsonl
 ```
 
+Last, the Rust module of the instruction runs, only for the graded code, at most $5.40 (earlier
+$0.37 for the published trials). All its trials passed:
+
+```sh
+tokensave-bench agent run --task instructions-module --repetitions 5 \
+  --trial-budget-cents 45 --total-budget-cents 540 --out module.jsonl
+```
+
 The remaining affected runs need no repeat: calibrations and pilots support no conclusion of their
 own, later runs replaced the earlier caller searches, and the skill was never opened.
 
 ## What is left
 
-- **Names:** a process that knows a path can still see that the file exists, and command lines of
-  other processes are visible. Contents and listings are not.
-- **Network:** a session can open connections, because it needs the model. The agent has no tool
-  that does.
+- **Network:** a session can open connections, also to TCP services on this machine, because it
+  needs the model. The agent has no tool that does, but the TokenSave server could.
+- **Kernel keyring:** a sandbox inherits the operator's session keyring. Neither layer covers it.
+- **Resources:** nothing limits the memory, processes or output of graded code. It could make the
+  runner fail, but not pass.
+- **A patch and its own grade:** code of a patch runs together with the held-out tests. It could
+  read them there or print text that looks like a test result, and so pass. This gives the agent
+  no information, and it cannot affect another trial.
 - **Training data:** the repositories are public, so a model may know the fixes.
-- **Same grader:** patches of one run share the build directory of the grader, and a patch could
-  print text that looks like a test result. Neither gives an agent any information.
 - **Claude Code in the sandbox:** it was started only with `--version`, because sessions cost
-  money. If a session cannot work there, the setup check stops the run after one call.
-- **Other systems:** without Landlock, only Claude Code's own rules keep an agent in its checkout.
+  money. The setup check stops the run after one call if a session cannot start there. The check
+  of the first trials covers the file tools. An npm installation is not supported.
+- **Without the sandbox** (`--allow-unsandboxed`), only Claude Code's own rules keep an agent in its
+  checkout, and nothing holds graded code. The runner still ignores Git settings of a trial and
+  grades from new copies, but a patch can undo that.

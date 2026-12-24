@@ -251,63 +251,64 @@ leak was possible. No record shows that one was used, and the records cannot rul
   repository, which holds the expected answers.
 - **Other indexed projects:** the TokenSave server answers about any indexed project whose path
   the agent gives it.
+- **Graded code:** the grader ran the code of a patch with all rights of the operator.
 - **Reads of that size:** `Read` results with exactly the size of the held-out test file. This
   would find a complete read, but no partial read or search.
 
-| Task | Run | Held-out tests | Other files | Other indexed projects | Reads of that size | Isolation |
-|---|---|---|---|---|---:|---|
-| `java-enum-members` | [2026-12-20-bug-tasks](results/2026-12-20-bug-tasks), `java-enum-members-calibration` | **every arm** | every arm | TokenSave arms | 0 | not verified |
-| `worktree-config` | [2026-12-20-bug-tasks](results/2026-12-20-bug-tasks), `worktree-config-1` | **every arm** | every arm | TokenSave arms | 0 | not verified |
-| `worktree-config` | [2026-12-20-bug-tasks](results/2026-12-20-bug-tasks), `worktree-config-2` | **every arm** | every arm | TokenSave arms | 0 | not verified |
-| `worktree-config` | [2026-12-20-bug-tasks](results/2026-12-20-bug-tasks), `worktree-config-calibration` | **every arm** | every arm | TokenSave arms | 0 | not verified |
-| `source-reader-callers` | [2026-12-20-guided-rules](results/2026-12-20-guided-rules) | no | every arm | TokenSave arms | n/a | not verified |
-| `helix-home-path-callers` | [2026-12-20-helix-home-path-callers-20](results/2026-12-20-helix-home-path-callers-20), `calibration` | no | every arm | TokenSave arms | n/a | not verified |
-| `helix-home-path-callers` | [2026-12-20-helix-home-path-callers-20](results/2026-12-20-helix-home-path-callers-20) | no | every arm | TokenSave arms | n/a | not verified |
-| `undecided-calls` | [2026-12-20-rules-comparison](results/2026-12-20-rules-comparison) | **every arm** | every arm | TokenSave arms | 0 | not verified |
-| `source-reader-callers` | [2026-12-20-source-reader-callers-20](results/2026-12-20-source-reader-callers-20) | no | every arm | TokenSave arms | n/a | not verified |
-| `source-reader-callers` | [2026-12-20-source-reader-callers](results/2026-12-20-source-reader-callers), `attempt-12-turns` | no | every arm | TokenSave arms | n/a | not verified |
-| `source-reader-callers` | [2026-12-20-source-reader-callers](results/2026-12-20-source-reader-callers), `calibration-30-turns` | no | every arm | TokenSave arms | n/a | not verified |
-| `source-reader-callers` | [2026-12-20-source-reader-callers](results/2026-12-20-source-reader-callers), `five-pairs` | no | every arm | TokenSave arms | n/a | not verified |
-| `undecided-calls` | [2026-12-20-undecided-calls-16](results/2026-12-20-undecided-calls-16) | **every arm** | every arm | TokenSave arms | 0 | not verified |
-| `undecided-calls` | [2026-12-20-undecided-calls](results/2026-12-20-undecided-calls), `calibration` | **every arm** | every arm | TokenSave arms | 0 | not verified |
-| `undecided-calls` | [2026-12-20-undecided-calls](results/2026-12-20-undecided-calls) | **every arm** | every arm | TokenSave arms | 0 | not verified |
-| `build-lock-package-fields` | [2026-12-20](results/2026-12-20) | no | every arm | TokenSave arms | n/a | not verified |
-| `helix-home-path-callers` | [2026-12-21-helix-home-path-callers-isolated-20](results/2026-12-21-helix-home-path-callers-isolated-20) | no | every arm | TokenSave arms | n/a | not verified |
-| `helix-field-impact` | [2026-12-22-helix-field-impact-20](results/2026-12-22-helix-field-impact-20), `calibration-2` | no | every arm | TokenSave arms | n/a | not verified |
-| `helix-field-impact` | [2026-12-22-helix-field-impact-20](results/2026-12-22-helix-field-impact-20), `calibration` | no | every arm | TokenSave arms | n/a | not verified |
-| `helix-field-impact` | [2026-12-22-helix-field-impact-20](results/2026-12-22-helix-field-impact-20) | no | every arm | TokenSave arms | n/a | not verified |
-| `helix-home-path-callers` | [2026-12-22-helix-home-path-callers-sonnet-20](results/2026-12-22-helix-home-path-callers-sonnet-20), `calibration` | no | every arm | TokenSave arms | n/a | not verified |
-| `helix-home-path-callers` | [2026-12-22-helix-home-path-callers-sonnet-20](results/2026-12-22-helix-home-path-callers-sonnet-20) | no | every arm | TokenSave arms | n/a | not verified |
-| `helix-short-hex` | [2026-12-22-helix-new-tasks-calibration-2](results/2026-12-22-helix-new-tasks-calibration-2), `helix-short-hex` | **every arm** | every arm | TokenSave arms | 0 | not verified |
-| `helix-undo-branch-test` | [2026-12-22-helix-new-tasks-calibration-2](results/2026-12-22-helix-new-tasks-calibration-2), `helix-undo-branch-test` | **every arm** | every arm | TokenSave arms | n/a | not verified |
-| `helix-short-hex` | [2026-12-22-helix-new-tasks-calibration-3](results/2026-12-22-helix-new-tasks-calibration-3), `helix-short-hex` | **every arm** | every arm | TokenSave arms | 0 | not verified |
-| `helix-undo-branch-test` | [2026-12-22-helix-new-tasks-calibration-3](results/2026-12-22-helix-new-tasks-calibration-3), `helix-undo-branch-test` | **every arm** | every arm | TokenSave arms | n/a | not verified |
-| `helix-short-hex` | [2026-12-22-helix-new-tasks-calibration](results/2026-12-22-helix-new-tasks-calibration), `helix-short-hex` | **every arm** | every arm | TokenSave arms | 0 | not verified |
-| `helix-undo-branch-test` | [2026-12-22-helix-new-tasks-calibration](results/2026-12-22-helix-new-tasks-calibration), `helix-undo-branch-test` | **every arm** | every arm | TokenSave arms | n/a | not verified |
-| `helix-short-hex` | [2026-12-22-helix-short-hex-20](results/2026-12-22-helix-short-hex-20) | **every arm** | every arm | TokenSave arms | 0 | not verified |
-| `helix-short-hex` | [2026-12-22-helix-short-hex-sonnet-20](results/2026-12-22-helix-short-hex-sonnet-20), `calibration` | **every arm** | every arm | TokenSave arms | 0 | not verified |
-| `helix-short-hex` | [2026-12-22-helix-short-hex-sonnet-20](results/2026-12-22-helix-short-hex-sonnet-20) | **every arm** | every arm | TokenSave arms | 0 | not verified |
-| `ripgrep-loop-error-impact` | [2026-12-22-ripgrep-calibrations](results/2026-12-22-ripgrep-calibrations), `ripgrep-loop-error-impact` | no | every arm | TokenSave arms | n/a | not verified |
-| `ripgrep-posix-classes` | [2026-12-22-ripgrep-calibrations](results/2026-12-22-ripgrep-calibrations), `ripgrep-posix-classes` | **every arm** | every arm | TokenSave arms | 0 | not verified |
-| `ripgrep-loop-error-impact` | [2026-12-22-ripgrep-loop-error-impact-20](results/2026-12-22-ripgrep-loop-error-impact-20) | no | every arm | TokenSave arms | n/a | not verified |
-| `helix-home-path-callers` | [2026-12-23-helix-home-path-callers-skill-20](results/2026-12-23-helix-home-path-callers-skill-20), `calibration` | no | no | TokenSave arms | n/a | not verified |
-| `helix-home-path-callers` | [2026-12-23-helix-home-path-callers-skill-20](results/2026-12-23-helix-home-path-callers-skill-20) | no | no | TokenSave arms | n/a | not verified |
-| `ripgrep-sibling-root-test` | [2026-12-23-ripgrep-sibling-root-test-calibration](results/2026-12-23-ripgrep-sibling-root-test-calibration), `ripgrep-sibling-root-test` | no | no | TokenSave arms | n/a | not verified |
-| `helix-home-path-callers` | [2026-12-23-helix-home-path-callers-release-20](results/2026-12-23-helix-home-path-callers-release-20), `calibration` | no | no | TokenSave arms | n/a | not verified |
-| `helix-home-path-callers` | [2026-12-23-helix-home-path-callers-release-20](results/2026-12-23-helix-home-path-callers-release-20) | no | no | TokenSave arms | n/a | not verified |
-| `instructions-guide-page` | [2026-12-24-instructions](results/2026-12-24-instructions), `guide-page-calibration` | no | no | no | n/a | no known leak |
-| `instructions-guide-page` | [2026-12-24-instructions](results/2026-12-24-instructions), `guide-page` | no | no | no | n/a | no known leak |
-| `instructions-issue-triage` | [2026-12-24-instructions](results/2026-12-24-instructions), `issue-triage-calibration` | no | no | no | n/a | no known leak |
-| `instructions-issue-triage` | [2026-12-24-instructions](results/2026-12-24-instructions), `issue-triage` | no | no | no | n/a | no known leak |
-| `instructions-module` | [2026-12-24-instructions](results/2026-12-24-instructions), `module-calibration` | no | no | no | n/a | no known leak |
-| `instructions-module` | [2026-12-24-instructions](results/2026-12-24-instructions), `module` | no | no | no | n/a | no known leak |
-| `instructions-release-page` | [2026-12-24-instructions](results/2026-12-24-instructions), `release-page-calibration` | no | no | no | n/a | no known leak |
-| `instructions-release-page` | [2026-12-24-instructions](results/2026-12-24-instructions), `release-page` | no | no | no | n/a | no known leak |
-| `helix-home-path-callers` | [2026-12-24-release-rc8](results/2026-12-24-release-rc8), `helix-home-path-callers-calibration` | no | no | TokenSave arms | n/a | not verified |
-| `helix-home-path-callers` | [2026-12-24-release-rc8](results/2026-12-24-release-rc8), `helix-home-path-callers-interrupted` | no | no | TokenSave arms | n/a | not verified |
-| `helix-home-path-callers` | [2026-12-24-release-rc8](results/2026-12-24-release-rc8), `helix-home-path-callers` | no | no | TokenSave arms | n/a | not verified |
-| `source-reader-callers` | [2026-12-24-release-rc8](results/2026-12-24-release-rc8), `source-reader-callers-calibration` | no | no | TokenSave arms | n/a | not verified |
-| `source-reader-callers` | [2026-12-24-release-rc8](results/2026-12-24-release-rc8), `source-reader-callers` | no | no | TokenSave arms | n/a | not verified |
+| Task | Run | Held-out tests | Other files | Other indexed projects | Graded code | Reads of that size | Isolation |
+|---|---|---|---|---|---|---:|---|
+| `java-enum-members` | [2026-12-20-bug-tasks](results/2026-12-20-bug-tasks), `java-enum-members-calibration` | **every arm** | every arm | TokenSave arms | every arm | 0 | not verified |
+| `worktree-config` | [2026-12-20-bug-tasks](results/2026-12-20-bug-tasks), `worktree-config-1` | **every arm** | every arm | TokenSave arms | every arm | 0 | not verified |
+| `worktree-config` | [2026-12-20-bug-tasks](results/2026-12-20-bug-tasks), `worktree-config-2` | **every arm** | every arm | TokenSave arms | every arm | 0 | not verified |
+| `worktree-config` | [2026-12-20-bug-tasks](results/2026-12-20-bug-tasks), `worktree-config-calibration` | **every arm** | every arm | TokenSave arms | every arm | 0 | not verified |
+| `source-reader-callers` | [2026-12-20-guided-rules](results/2026-12-20-guided-rules) | no | every arm | TokenSave arms | no | n/a | not verified |
+| `helix-home-path-callers` | [2026-12-20-helix-home-path-callers-20](results/2026-12-20-helix-home-path-callers-20), `calibration` | no | every arm | TokenSave arms | no | n/a | not verified |
+| `helix-home-path-callers` | [2026-12-20-helix-home-path-callers-20](results/2026-12-20-helix-home-path-callers-20) | no | every arm | TokenSave arms | no | n/a | not verified |
+| `undecided-calls` | [2026-12-20-rules-comparison](results/2026-12-20-rules-comparison) | **every arm** | every arm | TokenSave arms | every arm | 0 | not verified |
+| `source-reader-callers` | [2026-12-20-source-reader-callers-20](results/2026-12-20-source-reader-callers-20) | no | every arm | TokenSave arms | no | n/a | not verified |
+| `source-reader-callers` | [2026-12-20-source-reader-callers](results/2026-12-20-source-reader-callers), `attempt-12-turns` | no | every arm | TokenSave arms | no | n/a | not verified |
+| `source-reader-callers` | [2026-12-20-source-reader-callers](results/2026-12-20-source-reader-callers), `calibration-30-turns` | no | every arm | TokenSave arms | no | n/a | not verified |
+| `source-reader-callers` | [2026-12-20-source-reader-callers](results/2026-12-20-source-reader-callers), `five-pairs` | no | every arm | TokenSave arms | no | n/a | not verified |
+| `undecided-calls` | [2026-12-20-undecided-calls-16](results/2026-12-20-undecided-calls-16) | **every arm** | every arm | TokenSave arms | every arm | 0 | not verified |
+| `undecided-calls` | [2026-12-20-undecided-calls](results/2026-12-20-undecided-calls), `calibration` | **every arm** | every arm | TokenSave arms | every arm | 0 | not verified |
+| `undecided-calls` | [2026-12-20-undecided-calls](results/2026-12-20-undecided-calls) | **every arm** | every arm | TokenSave arms | every arm | 0 | not verified |
+| `build-lock-package-fields` | [2026-12-20](results/2026-12-20) | no | every arm | TokenSave arms | every arm | n/a | not verified |
+| `helix-home-path-callers` | [2026-12-21-helix-home-path-callers-isolated-20](results/2026-12-21-helix-home-path-callers-isolated-20) | no | every arm | TokenSave arms | no | n/a | not verified |
+| `helix-field-impact` | [2026-12-22-helix-field-impact-20](results/2026-12-22-helix-field-impact-20), `calibration-2` | no | every arm | TokenSave arms | no | n/a | not verified |
+| `helix-field-impact` | [2026-12-22-helix-field-impact-20](results/2026-12-22-helix-field-impact-20), `calibration` | no | every arm | TokenSave arms | no | n/a | not verified |
+| `helix-field-impact` | [2026-12-22-helix-field-impact-20](results/2026-12-22-helix-field-impact-20) | no | every arm | TokenSave arms | no | n/a | not verified |
+| `helix-home-path-callers` | [2026-12-22-helix-home-path-callers-sonnet-20](results/2026-12-22-helix-home-path-callers-sonnet-20), `calibration` | no | every arm | TokenSave arms | no | n/a | not verified |
+| `helix-home-path-callers` | [2026-12-22-helix-home-path-callers-sonnet-20](results/2026-12-22-helix-home-path-callers-sonnet-20) | no | every arm | TokenSave arms | no | n/a | not verified |
+| `helix-short-hex` | [2026-12-22-helix-new-tasks-calibration-2](results/2026-12-22-helix-new-tasks-calibration-2), `helix-short-hex` | **every arm** | every arm | TokenSave arms | every arm | 0 | not verified |
+| `helix-undo-branch-test` | [2026-12-22-helix-new-tasks-calibration-2](results/2026-12-22-helix-new-tasks-calibration-2), `helix-undo-branch-test` | **every arm** | every arm | TokenSave arms | every arm | n/a | not verified |
+| `helix-short-hex` | [2026-12-22-helix-new-tasks-calibration-3](results/2026-12-22-helix-new-tasks-calibration-3), `helix-short-hex` | **every arm** | every arm | TokenSave arms | every arm | 0 | not verified |
+| `helix-undo-branch-test` | [2026-12-22-helix-new-tasks-calibration-3](results/2026-12-22-helix-new-tasks-calibration-3), `helix-undo-branch-test` | **every arm** | every arm | TokenSave arms | every arm | n/a | not verified |
+| `helix-short-hex` | [2026-12-22-helix-new-tasks-calibration](results/2026-12-22-helix-new-tasks-calibration), `helix-short-hex` | **every arm** | every arm | TokenSave arms | every arm | 0 | not verified |
+| `helix-undo-branch-test` | [2026-12-22-helix-new-tasks-calibration](results/2026-12-22-helix-new-tasks-calibration), `helix-undo-branch-test` | **every arm** | every arm | TokenSave arms | every arm | n/a | not verified |
+| `helix-short-hex` | [2026-12-22-helix-short-hex-20](results/2026-12-22-helix-short-hex-20) | **every arm** | every arm | TokenSave arms | every arm | 0 | not verified |
+| `helix-short-hex` | [2026-12-22-helix-short-hex-sonnet-20](results/2026-12-22-helix-short-hex-sonnet-20), `calibration` | **every arm** | every arm | TokenSave arms | every arm | 0 | not verified |
+| `helix-short-hex` | [2026-12-22-helix-short-hex-sonnet-20](results/2026-12-22-helix-short-hex-sonnet-20) | **every arm** | every arm | TokenSave arms | every arm | 0 | not verified |
+| `ripgrep-loop-error-impact` | [2026-12-22-ripgrep-calibrations](results/2026-12-22-ripgrep-calibrations), `ripgrep-loop-error-impact` | no | every arm | TokenSave arms | no | n/a | not verified |
+| `ripgrep-posix-classes` | [2026-12-22-ripgrep-calibrations](results/2026-12-22-ripgrep-calibrations), `ripgrep-posix-classes` | **every arm** | every arm | TokenSave arms | every arm | 0 | not verified |
+| `ripgrep-loop-error-impact` | [2026-12-22-ripgrep-loop-error-impact-20](results/2026-12-22-ripgrep-loop-error-impact-20) | no | every arm | TokenSave arms | no | n/a | not verified |
+| `helix-home-path-callers` | [2026-12-23-helix-home-path-callers-skill-20](results/2026-12-23-helix-home-path-callers-skill-20), `calibration` | no | no | TokenSave arms | no | n/a | not verified |
+| `helix-home-path-callers` | [2026-12-23-helix-home-path-callers-skill-20](results/2026-12-23-helix-home-path-callers-skill-20) | no | no | TokenSave arms | no | n/a | not verified |
+| `ripgrep-sibling-root-test` | [2026-12-23-ripgrep-sibling-root-test-calibration](results/2026-12-23-ripgrep-sibling-root-test-calibration), `ripgrep-sibling-root-test` | no | no | TokenSave arms | every arm | n/a | not verified |
+| `helix-home-path-callers` | [2026-12-23-helix-home-path-callers-release-20](results/2026-12-23-helix-home-path-callers-release-20), `calibration` | no | no | TokenSave arms | no | n/a | not verified |
+| `helix-home-path-callers` | [2026-12-23-helix-home-path-callers-release-20](results/2026-12-23-helix-home-path-callers-release-20) | no | no | TokenSave arms | no | n/a | not verified |
+| `instructions-guide-page` | [2026-12-24-instructions](results/2026-12-24-instructions), `guide-page-calibration` | no | no | no | no | n/a | no known leak |
+| `instructions-guide-page` | [2026-12-24-instructions](results/2026-12-24-instructions), `guide-page` | no | no | no | no | n/a | no known leak |
+| `instructions-issue-triage` | [2026-12-24-instructions](results/2026-12-24-instructions), `issue-triage-calibration` | no | no | no | no | n/a | no known leak |
+| `instructions-issue-triage` | [2026-12-24-instructions](results/2026-12-24-instructions), `issue-triage` | no | no | no | no | n/a | no known leak |
+| `instructions-module` | [2026-12-24-instructions](results/2026-12-24-instructions), `module-calibration` | no | no | no | every arm | n/a | not verified |
+| `instructions-module` | [2026-12-24-instructions](results/2026-12-24-instructions), `module` | no | no | no | every arm | n/a | not verified |
+| `instructions-release-page` | [2026-12-24-instructions](results/2026-12-24-instructions), `release-page-calibration` | no | no | no | no | n/a | no known leak |
+| `instructions-release-page` | [2026-12-24-instructions](results/2026-12-24-instructions), `release-page` | no | no | no | no | n/a | no known leak |
+| `helix-home-path-callers` | [2026-12-24-release-rc8](results/2026-12-24-release-rc8), `helix-home-path-callers-calibration` | no | no | TokenSave arms | no | n/a | not verified |
+| `helix-home-path-callers` | [2026-12-24-release-rc8](results/2026-12-24-release-rc8), `helix-home-path-callers-interrupted` | no | no | TokenSave arms | no | n/a | not verified |
+| `helix-home-path-callers` | [2026-12-24-release-rc8](results/2026-12-24-release-rc8), `helix-home-path-callers` | no | no | TokenSave arms | no | n/a | not verified |
+| `source-reader-callers` | [2026-12-24-release-rc8](results/2026-12-24-release-rc8), `source-reader-callers-calibration` | no | no | TokenSave arms | no | n/a | not verified |
+| `source-reader-callers` | [2026-12-24-release-rc8](results/2026-12-24-release-rc8), `source-reader-callers` | no | no | TokenSave arms | no | n/a | not verified |
 
 ## What the records do not hold
 

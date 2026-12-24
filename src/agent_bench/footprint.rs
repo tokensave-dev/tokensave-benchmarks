@@ -1,28 +1,31 @@
 //! Size of what the TokenSave server under test offers before any tool call.
 
-use std::process::Stdio;
+use std::process::{Command, Stdio};
 use std::time::Duration;
 
 use serde_json::{json, Value};
 use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader, Lines};
-use tokio::process::{ChildStdin, ChildStdout, Command};
+use tokio::process::{ChildStdin, ChildStdout};
 
+use super::sandbox::Sandbox;
 use super::trace::TOKENSAVE_TOOL_PREFIX;
 use super::PilotResult;
 
-/// Starts the server, reads its instructions and tool list, and stops it.
+/// Starts the server in the sandbox, reads its instructions and tool list, and
+/// stops it. Fails if a search returns an error, for example because the
+/// server cannot open its index there.
 pub(super) async fn measure(
+    sandbox: &Sandbox,
     mut server: Command,
     limit: Duration,
     allowed: &[&str],
     denied: &[&str],
 ) -> PilotResult<Value> {
-    let mut child = server
+    server
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
-        .stderr(Stdio::null())
-        .kill_on_drop(true)
-        .spawn()?;
+        .stderr(Stdio::null());
+    let (mut child, _running) = sandbox.spawn(server)?;
     let mut stdin = child.stdin.take().ok_or("missing server stdin")?;
     let mut lines = BufReader::new(child.stdout.take().ok_or("missing server stdout")?).lines();
     let listed = tokio::time::timeout(limit, async {
@@ -44,10 +47,14 @@ pub(super) async fn measure(
         if !listed["nextCursor"].is_null() {
             return Err("the server returned its tool list in pages".into());
         }
+        let search = json!({"name": "tokensave_search", "arguments": {"query": "main"}});
+        let found = request(&mut stdin, &mut lines, 3, "tools/call", search).await?;
+        if found["isError"] == true {
+            return Err(format!("tokensave_search failed: {}", found["content"]).into());
+        }
         PilotResult::Ok((initialized, listed))
     })
     .await;
-    let _ = child.kill().await;
     let (initialized, listed) =
         listed.map_err(|_| "timed out measuring the server footprint")??;
     let tools = listed["tools"].as_array().ok_or("missing tool list")?;
@@ -141,7 +148,11 @@ fn summarize(instructions: &str, tools: &[Value], allowed: &[&str], denied: &[&s
 
 #[cfg(test)]
 mod tests {
+    use tempfile::TempDir;
+
+    use super::super::sandbox::Confinement;
     use super::*;
+    use crate::isolation::IsolatedEnv;
 
     fn tool(name: &str, always: bool) -> Value {
         json!({"name": name, "description": "é", "inputSchema": {},
@@ -178,17 +189,27 @@ mod tests {
     #[cfg(unix)]
     #[tokio::test]
     async fn reports_server_errors_and_early_exit() {
+        let env = IsolatedEnv::new("balanced").unwrap();
+        let cwd = TempDir::new().unwrap();
+        let sandbox = Sandbox::new(Confinement::for_tests(), &env, cwd.path());
         let run = |script: &str| {
-            let mut command = Command::new("sh");
+            let mut command = sandbox.command("sh", &env, cwd.path());
             command.args(["-c", script]);
-            measure(command, Duration::from_secs(5), &[], &[])
+            measure(&sandbox, command, Duration::from_secs(5), &[], &[])
         };
         let error = r#"read x; echo '{"jsonrpc":"2.0","id":1,"error":{"message":"no index"}}'"#;
         let message = run(error).await.unwrap_err().to_string();
         assert!(message.contains("no index"), "{message}");
         assert!(run("read x").await.is_err());
         let answers = r#"read x; echo '{"id":1,"result":{"instructions":"hello"}}'; read x; read x
-            echo '{"id":2,"result":{"tools":[]}}'"#;
+            echo '{"id":2,"result":{"tools":[]}}'; read x; echo '{"id":3,"result":{}}'"#;
         assert_eq!(run(answers).await.unwrap()["instructions_bytes"], 5);
+        // The server starts, but cannot use its index.
+        let broken = answers.replace(
+            r#""id":3,"result":{}"#,
+            r#""id":3,"result":{"isError":true,"content":"closed index"}"#,
+        );
+        let message = run(&broken).await.unwrap_err().to_string();
+        assert!(message.contains("closed index"), "{message}");
     }
 }

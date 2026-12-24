@@ -2,19 +2,28 @@
 //!
 //! Claude Code confines its file tools to the checkout, but the TokenSave
 //! server that it starts can open any project on the machine, and a grader
-//! runs code that the agent wrote. Landlock confines all of them the same way,
-//! without privileges. A process may read the system, the programs it needs and
-//! its own trial, and may write only its own trial. File names stay visible to
-//! a process that already knows them. Contents and directory listings do not.
+//! runs code that the agent wrote. Both get the same two layers, which need no
+//! privileges:
+//!
+//! - **Bubblewrap** starts them with their own file system, processes and IPC.
+//!   They see the system, the programs they need and their own trial, and can
+//!   write only their own trial. Everything they start ends with them. A grader
+//!   also has no network, and a session does, because it needs the model.
+//! - **Landlock** refuses signals to processes and connections to abstract
+//!   Unix sockets outside. A session shares the latter with the system through
+//!   the network.
 
-use std::error::Error;
 use std::ffi::OsStr;
+use std::future::Future;
 use std::io;
 use std::path::{Path, PathBuf};
+use std::pin::pin;
 use std::process::{Command, Output, Stdio};
+use std::sync::mpsc;
 use std::thread;
 use std::time::Duration;
 
+use tempfile::TempDir;
 use tokio::process::Child;
 use tokio::runtime::Handle;
 use tokio::time;
@@ -26,30 +35,22 @@ use crate::process::{self, ProcessGroup};
 /// How long one self-check may take.
 const CHECK_LIMIT: Duration = Duration::from_secs(60);
 
-/// Directories that programs need and that hold no evaluation material.
-const SYSTEM: [&str; 9] = [
-    "/usr", "/bin", "/sbin", "/lib", "/lib32", "/lib64", "/etc", "/proc", "/sys",
-];
+/// How long the processes of a sandbox may take to end after they are killed.
+const STOP_LIMIT: Duration = Duration::from_secs(30);
 
-/// Devices without contents. `/dev/shm` is left out, because sessions could
-/// share files there.
-const DEVICES: [&str; 8] = [
-    "/dev/null",
-    "/dev/zero",
-    "/dev/full",
-    "/dev/random",
-    "/dev/urandom",
-    "/dev/tty",
-    "/dev/ptmx",
-    "/dev/pts",
+const BUBBLEWRAP: &str = "bwrap";
+
+/// Directories that programs need and that hold no evaluation material.
+const SYSTEM: [&str; 8] = [
+    "/usr", "/bin", "/sbin", "/lib", "/lib32", "/lib64", "/etc", "/sys",
 ];
 
 /// What stops a process from leaving its trial.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) enum Confinement {
-    /// The kernel refuses every path that the trial does not need.
-    Landlock,
-    /// Nothing. Only for systems without Landlock, and never the default.
+    /// Bubblewrap and Landlock.
+    Bubblewrap,
+    /// Nothing. Only for systems without them, and never the default.
     Off,
 }
 
@@ -60,25 +61,42 @@ impl Confinement {
         if allow_unsandboxed {
             return Ok(Self::Off);
         }
-        let sandbox = Sandbox {
-            confinement: Self::Landlock,
-            readable: Vec::new(),
-            writable: Vec::new(),
-        };
-        sandbox.enter_and(|| Ok(())).map_err(|error| {
+        Self::Bubblewrap.check().map_err(|error| {
             format!(
-                "cannot confine agents to their trial: {error}. This needs Linux 6.2 or later \
-                 with Landlock. --allow-unsandboxed runs without it, and the records say so"
+                "cannot confine agents to their trial: {error}. --allow-unsandboxed runs \
+                 without it, and the records say so"
             )
         })?;
-        Ok(Self::Landlock)
+        Ok(Self::Bubblewrap)
+    }
+
+    /// Starts a program with both layers.
+    fn check(self) -> PilotResult<()> {
+        thread::spawn(|| refuse_signals_and_sockets().map_err(|error| error.to_string()))
+            .join()
+            .map_err(|_| "the Landlock check panicked")?
+            .map_err(|error| format!("Landlock from Linux 6.12 or later is missing ({error})"))?;
+        let env = IsolatedEnv::new("balanced")?;
+        let cwd = TempDir::with_prefix("tokensave-agent-check-")?;
+        let output = Sandbox::new(self, &env, cwd.path())
+            .command("true", &env, cwd.path())
+            .output()
+            .map_err(|error| format!("Bubblewrap ({BUBBLEWRAP}) does not start: {error}"))?;
+        if !output.status.success() {
+            return Err(format!(
+                "Bubblewrap cannot create a sandbox, which needs unprivileged user namespaces: {}",
+                String::from_utf8_lossy(&output.stderr).trim()
+            )
+            .into());
+        }
+        Ok(())
     }
 
     /// The strongest confinement that the tests can expect on this system.
     #[cfg(test)]
     pub(super) fn for_tests() -> Self {
         if cfg!(target_os = "linux") {
-            Self::Landlock
+            Self::Bubblewrap
         } else {
             Self::Off
         }
@@ -87,7 +105,7 @@ impl Confinement {
     /// The name in the manifest.
     pub(super) fn name(self) -> &'static str {
         match self {
-            Self::Landlock => "landlock",
+            Self::Bubblewrap => "bubblewrap",
             Self::Off => "none",
         }
     }
@@ -97,6 +115,7 @@ impl Confinement {
 #[derive(Debug, Clone)]
 pub(super) struct Sandbox {
     confinement: Confinement,
+    network: bool,
     readable: Vec<PathBuf>,
     writable: Vec<PathBuf>,
 }
@@ -104,16 +123,21 @@ pub(super) struct Sandbox {
 impl Sandbox {
     /// Allows the system, and both directories of a trial with full access.
     pub(super) fn new(confinement: Confinement, env: &IsolatedEnv, cwd: &Path) -> Self {
-        let mut readable: Vec<PathBuf> = SYSTEM.iter().map(PathBuf::from).collect();
-        // Often a link into `/run`, which is not allowed as a whole.
-        readable.extend(Path::new("/etc/resolv.conf").canonicalize());
-        let mut writable: Vec<PathBuf> = DEVICES.iter().map(PathBuf::from).collect();
-        writable.extend([env.root().to_owned(), cwd.to_owned()]);
         Self {
             confinement,
-            readable,
-            writable,
+            network: false,
+            readable: SYSTEM.iter().map(PathBuf::from).collect(),
+            writable: vec![env.root().to_owned(), cwd.to_owned()],
         }
+    }
+
+    /// Allows connections, also to services on this machine.
+    pub(super) fn network(mut self) -> Self {
+        self.network = true;
+        // Often a link into `/run`, which is not allowed as a whole.
+        self.readable
+            .extend(Path::new("/etc/resolv.conf").canonicalize());
+        self
     }
 
     pub(super) fn read(mut self, path: impl Into<PathBuf>) -> Self {
@@ -140,37 +164,106 @@ impl Sandbox {
             let needed = ["bin", "registry", "git", "config.toml", "config"];
             self.readable
                 .extend(needed.iter().map(|name| cargo.join(name)));
-            // Lock files, which hold no data.
-            let locks = [".package-cache", ".package-cache-mutate"];
-            self.writable
-                .extend(locks.iter().map(|name| cargo.join(name)));
         }
         self
     }
 
-    /// Starts a command that can use only the allowed paths and its own
-    /// program. Dropping the group kills everything that it started.
-    pub(super) fn spawn(&self, command: Command) -> io::Result<(Child, ProcessGroup)> {
-        let sandbox = self.clone().read(pinned(Path::new(command.get_program())));
+    /// A command that can use only the allowed paths and its own program.
+    /// Arguments and variables that are added to it go to the program.
+    pub(super) fn command(
+        &self,
+        program: impl AsRef<OsStr>,
+        env: &IsolatedEnv,
+        cwd: &Path,
+    ) -> Command {
+        let program = program.as_ref();
+        if self.confinement == Confinement::Off {
+            return isolated(program, env, cwd);
+        }
+        let mut command = isolated(BUBBLEWRAP, env, cwd);
+        // Its own user, process, IPC, network and host name spaces. It ends with
+        // the runner, and cannot type into the operator's terminal.
+        command.args(["--unshare-all", "--die-with-parent", "--new-session"]);
+        if self.network {
+            command.arg("--share-net");
+        }
+        command.args(["--proc", "/proc", "--dev", "/dev", "--tmpfs", "/tmp"]);
+        let mut bind = |option: &str, path: &Path| {
+            if path.exists() {
+                command.arg(option).args([path, path]);
+            }
+        };
+        for path in &self.readable {
+            bind("--ro-bind", path);
+        }
+        bind("--ro-bind", &pinned(Path::new(program)));
+        for path in &self.writable {
+            bind("--bind", path);
+        }
+        command
+            .arg("--chdir")
+            .arg(cwd)
+            .args([OsStr::new("--"), program]);
+        command
+    }
+
+    /// Starts a command from [`Self::command`].
+    pub(super) fn spawn(&self, command: Command) -> io::Result<(Child, Running)> {
+        if self.confinement == Confinement::Off {
+            let (child, group) = process::spawn(command).map_err(io::Error::other)?;
+            let running = Running {
+                group,
+                leader: None,
+                _thread: None,
+            };
+            return Ok((child, running));
+        }
+        if command.get_program() != BUBBLEWRAP {
+            return Err(io::Error::other("the command is not from this sandbox"));
+        }
+        // Landlock restricts one thread and every process that it starts, so the
+        // runner itself keeps its rights. The thread lives as long as the
+        // command, because `--die-with-parent` refers to the thread.
         let runtime = Handle::current();
-        sandbox.enter_and(move || {
-            let _guard = runtime.enter();
-            process::spawn(command).map_err(io::Error::other)
-        })
+        let (started, result) = mpsc::channel();
+        let (keep, end) = mpsc::channel::<()>();
+        thread::spawn(move || {
+            let child = refuse_signals_and_sockets().and_then(|()| {
+                let _guard = runtime.enter();
+                process::spawn(command).map_err(io::Error::other)
+            });
+            if started.send(child).is_ok() {
+                // Fails as soon as the command is no longer needed.
+                let _ = end.recv();
+            }
+        });
+        let (child, group) = result
+            .recv()
+            .map_err(|_| io::Error::other("the sandbox thread stopped"))??;
+        let running = Running {
+            leader: child.id(),
+            group,
+            _thread: Some(keep),
+        };
+        Ok((child, running))
     }
 
     /// Runs a command without input. `None` if it exceeds the limit. Nothing
-    /// that the command started is left when this returns.
+    /// that the command started in the sandbox is left when this returns.
     pub(super) async fn output(
         &self,
         mut command: Command,
         limit: Duration,
     ) -> io::Result<Option<Output>> {
         command.stdin(Stdio::null());
-        let (child, _group) = self.spawn(command)?;
-        match time::timeout(limit, child.wait_with_output()).await {
+        let (child, mut running) = self.spawn(command)?;
+        let mut output = pin!(child.wait_with_output());
+        match time::timeout(limit, &mut output).await {
             Ok(output) => output.map(Some),
-            Err(_) => Ok(None),
+            Err(_) => {
+                running.stop(output).await?;
+                Ok(None)
+            }
         }
     }
 
@@ -200,7 +293,7 @@ impl Sandbox {
 
     /// Whether a command in the sandbox can read a file.
     async fn can_read(&self, env: &IsolatedEnv, cwd: &Path, path: &Path) -> PilotResult<bool> {
-        let mut command = isolated("cat", env, cwd);
+        let mut command = self.command("cat", env, cwd);
         command
             .args([OsStr::new("--"), path.as_os_str()])
             .stdout(Stdio::null())
@@ -208,63 +301,72 @@ impl Sandbox {
         let output = self.output(command, CHECK_LIMIT).await?;
         Ok(output.ok_or("a sandbox check timed out")?.status.success())
     }
+}
 
-    /// Runs `start` on a thread of its own that enters the sandbox first.
-    /// Landlock restricts one thread and every process that it starts, so the
-    /// runner itself keeps its access.
-    fn enter_and<T: Send>(&self, start: impl FnOnce() -> io::Result<T> + Send) -> io::Result<T> {
-        thread::scope(|scope| {
-            let started = scope.spawn(|| {
-                self.enter()
-                    .map_err(|error| io::Error::other(error.to_string()))?;
-                start()
-            });
-            started
-                .join()
-                .unwrap_or_else(|_| Err(io::Error::other("the sandbox thread panicked")))
-        })
-    }
+/// A started command. Dropping it kills everything that the command started,
+/// or without a sandbox, everything in its process group.
+pub(super) struct Running {
+    group: ProcessGroup,
+    /// Bubblewrap itself. `None` without a sandbox.
+    leader: Option<u32>,
+    _thread: Option<mpsc::Sender<()>>,
+}
 
-    #[cfg(target_os = "linux")]
-    fn enter(&self) -> Result<(), Box<dyn Error>> {
-        use landlock::{
-            Access, AccessFs, CompatLevel, Compatible, PathBeneath, PathFd, Ruleset, RulesetAttr,
-            RulesetCreatedAttr, RulesetStatus, ABI,
-        };
-
-        if self.confinement == Confinement::Off {
+impl Running {
+    /// Kills the command. In a sandbox, also waits until nothing of it is left,
+    /// which is when `ended` completes.
+    pub(super) async fn stop<T>(
+        &mut self,
+        ended: impl Future<Output = io::Result<T>>,
+    ) -> io::Result<()> {
+        let Some(leader) = self.leader else {
+            self.group.kill();
             return Ok(());
-        }
-        // The first version that also covers truncating files.
-        let abi = ABI::V3;
-        let mut ruleset = Ruleset::default()
-            .set_compatibility(CompatLevel::HardRequirement)
-            .handle_access(AccessFs::from_all(abi))?
-            .create()?;
-        for (paths, access) in [
-            (&self.readable, AccessFs::from_read(abi)),
-            (&self.writable, AccessFs::from_all(abi)),
-        ] {
-            for path in paths.iter().filter(|path| path.exists()) {
-                let access = if path.is_dir() {
-                    access
-                } else {
-                    access & AccessFs::from_file(abi)
-                };
-                ruleset = ruleset.add_rule(PathBeneath::new(PathFd::new(path)?, access))?;
-            }
-        }
-        match ruleset.restrict_self()?.ruleset {
-            RulesetStatus::FullyEnforced => Ok(()),
-            status => Err(format!("Landlock is {status:?}").into()),
-        }
+        };
+        // The first process of the sandbox. The kernel ends all others with it,
+        // and only then does Bubblewrap see its end and exit.
+        let children = std::fs::read_to_string(format!("/proc/{leader}/task/{leader}/children"))?;
+        kill_all(&children);
+        time::timeout(STOP_LIMIT, ended)
+            .await
+            .map_err(|_| io::Error::other("processes of a sandbox did not end"))??;
+        Ok(())
     }
+}
 
-    #[cfg(not(target_os = "linux"))]
-    fn enter(&self) -> Result<(), Box<dyn Error>> {
-        match self.confinement {
-            Confinement::Off => Ok(()),
-            Confinement::Landlock => Err("Landlock exists only on Linux".into()),
-        }
+fn kill_all(processes: &str) {
+    #[cfg(unix)]
+    for process in processes.split_whitespace().flat_map(str::parse) {
+        use nix::sys::signal::{kill, Signal};
+        // It may have ended by itself.
+        let _ = kill(nix::unistd::Pid::from_raw(process), Signal::SIGKILL);
     }
+    #[cfg(not(unix))]
+    let _ = processes;
+}
+
+/// Restricts this thread and every process that it starts.
+#[cfg(target_os = "linux")]
+fn refuse_signals_and_sockets() -> io::Result<()> {
+    use landlock::{
+        Access, CompatLevel, Compatible, Ruleset, RulesetAttr, RulesetError, RulesetStatus, Scope,
+        ABI,
+    };
+
+    let restrict = || -> Result<_, RulesetError> {
+        Ruleset::default()
+            .set_compatibility(CompatLevel::HardRequirement)
+            .scope(Scope::from_all(ABI::V6))?
+            .create()?
+            .restrict_self()
+    };
+    match restrict().map_err(io::Error::other)?.ruleset {
+        RulesetStatus::FullyEnforced => Ok(()),
+        status => Err(io::Error::other(format!("Landlock is {status:?}"))),
+    }
+}
+
+#[cfg(not(target_os = "linux"))]
+fn refuse_signals_and_sockets() -> io::Result<()> {
+    Err(io::Error::other("Landlock exists only on Linux"))
 }

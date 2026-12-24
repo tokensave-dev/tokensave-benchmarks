@@ -1,7 +1,9 @@
 //! External commands that stop with the runner.
 //!
 //! Every command leads its own process group. Dropping the future or the guard
-//! kills the group, so an interrupted run leaves no descendants behind.
+//! kills the group, so an interrupted run leaves no descendants behind, except
+//! those that moved to a group of their own, for example with `setsid`. Only the
+//! sandbox of the agent pilot also ends those.
 
 use std::process::{Command, Output, Stdio};
 use std::time::Duration;

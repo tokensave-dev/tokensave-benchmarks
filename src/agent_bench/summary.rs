@@ -585,12 +585,13 @@ impl RunSummary {
         let reach = |possible: bool, arms: &'static str| if possible { arms } else { "no" };
         writeln!(
             out,
-            "| `{}` | {} | {} | {} | {} | {} | {} |",
+            "| `{}` | {} | {} | {} | {} | {} | {} | {} |",
             self.task,
             self.link(),
             reach(exposure.held_out_tests, "**every arm**"),
             reach(exposure.other_files, "every arm"),
             reach(exposure.other_projects, "TokenSave arms"),
+            reach(exposure.graded_code, "every arm"),
             exposure
                 .held_out_sized_reads
                 .map_or_else(|| "n/a".into(), |count| count.to_string()),
@@ -703,11 +704,12 @@ leak was possible. No record shows that one was used, and the records cannot rul
   repository, which holds the expected answers.
 - **Other indexed projects:** the TokenSave server answers about any indexed project whose path
   the agent gives it.
+- **Graded code:** the grader ran the code of a patch with all rights of the operator.
 - **Reads of that size:** `Read` results with exactly the size of the held-out test file. This
   would find a complete read, but no partial read or search.
 
-| Task | Run | Held-out tests | Other files | Other indexed projects | Reads of that size | Isolation |
-|---|---|---|---|---|---:|---|
+| Task | Run | Held-out tests | Other files | Other indexed projects | Graded code | Reads of that size | Isolation |
+|---|---|---|---|---|---|---:|---|
 ";
 
 const MISSING: &str = "

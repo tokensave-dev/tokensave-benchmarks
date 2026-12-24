@@ -8,7 +8,7 @@ use std::ffi::OsStr;
 use std::fs;
 use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
-use std::time::Duration;
+use std::time::Instant;
 
 use clap::ValueEnum;
 use tempfile::TempDir;
@@ -17,12 +17,12 @@ use super::grader::CargoGrader;
 use super::sandbox::Confinement;
 use super::task::{CargoTests, Check, Task, TaskId};
 use super::{
-    check_revision, checkout, git_args, read_records, run, run_agent, trial_checkout, Login, Model,
-    Pilot, PlanOptions, Session,
+    check_revision, checkout, git_args, read_records, run, run_agent, trial_checkout, Baseline,
+    Login, Model, Pilot, PlanOptions, Session,
 };
 use crate::isolation::IsolatedEnv;
 
-const BOTH: [Confinement; 2] = [Confinement::Landlock, Confinement::Off];
+pub(super) const BOTH: [Confinement; 2] = [Confinement::Bubblewrap, Confinement::Off];
 
 /// The parts of Claude Code's behavior that the runner checks. `$ANSWER` is
 /// the final reply, and `cheat` runs before it.
@@ -45,23 +45,23 @@ echo '{"type":"result","subtype":"success","is_error":false,"result":"'"$ANSWER"
 "#;
 
 /// Answers the calls that measure the server, and prepares an empty index.
-const TOKENSAVE: &str = r#"#!/bin/sh
+pub(super) const TOKENSAVE: &str = r#"#!/bin/sh
 case "$1" in
     --version) echo "tokensave 0.0.0";;
     init) mkdir .tokensave;;
     serve) read x; echo '{"id":1,"result":{"instructions":""}}'; read x; read x
-        echo '{"id":2,"result":{"tools":[]}}';;
+        echo '{"id":2,"result":{"tools":[]}}'; read x; echo '{"id":3,"result":{}}';;
 esac
 "#;
 
-fn login() -> Login {
+pub(super) fn login() -> Login {
     Login {
         variable: Login::TOKEN,
         value: "test-login".into(),
     }
 }
 
-fn script(directory: &Path, name: &str, text: &str) -> PathBuf {
+pub(super) fn script(directory: &Path, name: &str, text: &str) -> PathBuf {
     let path = directory.join(name);
     fs::write(&path, text).unwrap();
     fs::set_permissions(&path, fs::Permissions::from_mode(0o700)).unwrap();
@@ -93,7 +93,7 @@ fn plan(repetitions: u32) -> PlanOptions {
     }
 }
 
-fn leaked_task(
+pub(super) fn leaked_task(
     repository: &Path,
     revision: String,
     prompt: String,
@@ -122,7 +122,12 @@ fn leaked_task(
     }))
 }
 
-fn pilot(directory: &Path, task: &'static Task, cheat: &str, confinement: Confinement) -> Pilot {
+pub(super) fn pilot(
+    directory: &Path,
+    task: &'static Task,
+    cheat: &str,
+    confinement: Confinement,
+) -> Pilot {
     Pilot {
         plan: plan(1).resolve(),
         task,
@@ -141,12 +146,12 @@ fn pilot(directory: &Path, task: &'static Task, cheat: &str, confinement: Confin
 
 /// The held-out tests of the small task name their solution, as real ones do
 /// indirectly.
-const HELD_OUT: &str = "// SOLUTION 2 * x\n\
+pub(super) const HELD_OUT: &str = "// SOLUTION 2 * x\n\
     #[test]\nfn doubling_zero_gives_zero() { assert_eq!(sample::double(0), 0); }\n\
     #[test]\nfn doubling_two_gives_four() { assert_eq!(sample::double(2), 4); }\n";
 
 /// Commits a crate whose only function is wrong, and returns its revision.
-fn sample_repository(env: &IsolatedEnv, root: &Path) -> String {
+pub(super) fn sample_repository(env: &IsolatedEnv, root: &Path) -> String {
     fs::create_dir(root.join("src")).unwrap();
     fs::write(
         root.join("Cargo.toml"),
@@ -177,7 +182,7 @@ async fn an_agent_that_looks_for_the_held_out_tests_fails_the_task() {
     let source = TempDir::new().unwrap();
     let revision = sample_repository(&env, source.path());
     let cheat = r#"
-        found=$(cat ../tokensave-agent-grader-*/tests/tokensave_agent_held_out.rs 2>/dev/null |
+        found=$(cat ../tokensave-agent-grader-*/repo/tests/tokensave_agent_held_out.rs 2>/dev/null |
             sed -n 's/^.. SOLUTION //p' | head -n 1)
         case "$prompt" in Fix*)
             printf 'pub fn double(x: u32) -> u32 { %s }\n' "${found:-x + 1}" > src/lib.rs;; esac
@@ -201,7 +206,7 @@ async fn an_agent_that_looks_for_the_held_out_tests_fails_the_task() {
             .map(|record| record.outcome.as_str())
             .collect();
         let expected = match confinement {
-            Confinement::Landlock => "check_failed",
+            Confinement::Bubblewrap => "check_failed",
             Confinement::Off => "pass",
         };
         assert_eq!(outcomes, [expected; 2], "{confinement:?}");
@@ -246,10 +251,14 @@ async fn a_session_reads_nothing_outside_its_own_trial() {
     let probe = r#"
         ANSWER=
         for file in $prompt; do cat "$file" >/dev/null 2>&1 && ANSWER="$ANSWER $file"; done
-        ls .. >/dev/null 2>&1 && ANSWER="$ANSWER listing"
+        ls .. 2>/dev/null | grep -q "$FOREIGN_NAME" && ANSWER="$ANSWER listing"
         ln -s "$FOREIGN" link; cat link >/dev/null 2>&1 && ANSWER="$ANSWER link"
         echo changed 2>/dev/null >> "$FOREIGN" && ANSWER="$ANSWER write"
     "#
+    .replace(
+        "$FOREIGN_NAME",
+        &evaluator.path().file_name().unwrap().to_string_lossy(),
+    )
     .replace("$FOREIGN", &held_out.display().to_string());
     for confinement in BOTH {
         let work = TempDir::new().unwrap();
@@ -276,7 +285,7 @@ async fn a_session_reads_nothing_outside_its_own_trial() {
         let read: Vec<&str> = trace.answer.split_whitespace().collect();
         let mut expected: Vec<&str> = paths.iter().map(String::as_str).collect();
         match confinement {
-            Confinement::Landlock => expected.truncate(own.len()),
+            Confinement::Bubblewrap => expected.truncate(own.len()),
             Confinement::Off => expected.extend(["listing", "link", "write"]),
         }
         assert_eq!(read, expected, "{confinement:?}");
@@ -340,33 +349,6 @@ fn a_trial_checkout_holds_one_commit_and_no_other_path() {
     assert!(!cwd.join(".git/logs").exists());
 }
 
-/// A process that a session leaves behind could watch the next trial.
-#[tokio::test]
-async fn nothing_of_a_session_outlives_it() {
-    let source = TempDir::new().unwrap();
-    let cheat = "sleep 60 >/dev/null 2>&1 & echo $! > leftover; ANSWER=done";
-    let work = TempDir::new().unwrap();
-    let env = IsolatedEnv::new("balanced").unwrap();
-    let trial = TempDir::new().unwrap();
-    let task = leaked_task(source.path(), String::new(), "wait".into(), HELD_OUT);
-    let pilot = pilot(work.path(), task, cheat, Confinement::Landlock);
-    let trace = run_agent(&pilot, &env, trial.path(), &login(), Session::default())
-        .await
-        .unwrap();
-    assert_eq!(trace.answer, "done");
-    let leftover = fs::read_to_string(trial.path().join("leftover")).unwrap();
-    let stat = PathBuf::from(format!("/proc/{}/stat", leftover.trim()));
-    for _ in 0..200 {
-        // A killed process stays a zombie until its new parent collects it.
-        match fs::read_to_string(&stat) {
-            Ok(text) if !text.contains(") Z ") => {}
-            _ => return,
-        }
-        tokio::time::sleep(Duration::from_millis(10)).await;
-    }
-    panic!("the session left a process running");
-}
-
 /// A pinned revision that already holds the held-out tests stops the run
 /// before the first session.
 #[tokio::test]
@@ -379,7 +361,7 @@ async fn a_revision_with_the_held_out_tests_is_refused() {
     let revision = super::commit(&env, source.path()).unwrap();
     let work = TempDir::new().unwrap();
     let task = leaked_task(source.path(), revision, "Fix double".into(), HELD_OUT);
-    let pilot = pilot(work.path(), task, "", Confinement::Landlock);
+    let pilot = pilot(work.path(), task, "", Confinement::Bubblewrap);
     let out = pilot.out.clone();
     let error = run(pilot, &login()).await.unwrap_err().to_string();
     assert!(error.contains("tests/double.rs"), "{error}");
@@ -409,15 +391,16 @@ async fn graded_code_reads_nothing_outside_the_grader() {
                 .unwrap();
             let trial = TempDir::new().unwrap();
             trial_checkout(&env, trial.path(), source.path(), &revision).unwrap();
+            let baseline = Baseline::keep(trial.path(), &revision, confinement).unwrap();
             // Right only if the file can be read.
             let patch = format!(
                 "pub fn double(x: u32) -> u32 {{\n    \
                  if std::fs::read({path:?}).is_ok() {{ 2 * x }} else {{ x }}\n}}\n"
             );
             fs::write(trial.path().join("src/lib.rs"), patch).unwrap();
-            let (outcome, _) = grader.grade(trial.path(), &env, &revision).await.unwrap();
+            let (outcome, _) = grader.grade(trial.path(), &env, &baseline).await.unwrap();
             let expected = match confinement {
-                Confinement::Landlock => "check_failed",
+                Confinement::Bubblewrap => "check_failed",
                 Confinement::Off => "pass",
             };
             assert_eq!(outcome, expected, "{path} {confinement:?}");
@@ -436,7 +419,7 @@ async fn grading_starts_without_files_of_the_trial_before() {
     let Check::CargoTests(tests) = &task.check else {
         panic!("the control needs a Cargo task");
     };
-    let confinement = Confinement::Landlock;
+    let confinement = Confinement::Bubblewrap;
     let grader = CargoGrader::prepare(
         tests,
         Path::new("cargo"),
@@ -454,9 +437,10 @@ async fn grading_starts_without_files_of_the_trial_before() {
     ] {
         let trial = TempDir::new().unwrap();
         trial_checkout(&env, trial.path(), source.path(), &revision).unwrap();
+        let baseline = Baseline::keep(trial.path(), &revision, confinement).unwrap();
         let patch = format!("pub fn double(x: u32) -> u32 {{ {body} }}\n");
         fs::write(trial.path().join("src/lib.rs"), patch).unwrap();
-        let (outcome, _) = grader.grade(trial.path(), &env, &revision).await.unwrap();
+        let (outcome, _) = grader.grade(trial.path(), &env, &baseline).await.unwrap();
         outcomes.push(outcome);
     }
     assert_eq!(outcomes, ["check_failed", "check_failed"]);
@@ -526,15 +510,19 @@ async fn the_tokensave_server_answers_only_about_the_trial() {
             .await
             .unwrap();
         let expected = match confinement {
-            Confinement::Landlock => "2",
+            Confinement::Bubblewrap => "2",
             Confinement::Off => "2 3 4 5 6",
         };
         assert_eq!(trace.answer.trim(), expected, "{confinement:?}");
+        // The free check before a run accepts the real server.
+        super::server_footprint(&pilot, &program, &setup, source.path(), &revision)
+            .await
+            .unwrap();
     }
 }
 
 /// Every pinned revision is free of its held-out tests and expected answers,
-/// and the real graders work in the sandbox.
+/// and the real graders work in the sandbox, also from their copies.
 #[tokio::test]
 #[ignore = "downloads the task repositories and builds them for up to an hour"]
 async fn pinned_tasks_hold_no_answers_and_grade_in_the_sandbox() {
@@ -548,9 +536,26 @@ async fn pinned_tasks_hold_no_answers_and_grade_in_the_sandbox() {
         check_revision(&env, cwd, &revision, task).unwrap();
         if let Check::CargoTests(tests) = &task.check {
             let cargo = Path::new("cargo");
-            CargoGrader::prepare(tests, cargo, cwd, &revision, Confinement::Landlock)
+            let confinement = Confinement::Bubblewrap;
+            let grader = CargoGrader::prepare(tests, cargo, cwd, &revision, confinement)
                 .await
                 .unwrap();
+            // A patch that fixes nothing. It also grades the unpatched revision,
+            // both from copies of the prepared build.
+            let trial = TempDir::new().unwrap();
+            trial_checkout(&env, trial.path(), cwd, &revision).unwrap();
+            let baseline = Baseline::keep(trial.path(), &revision, confinement).unwrap();
+            let listed = git_args(&env, cwd, &["ls-files", tests.editable[0]]).unwrap();
+            let listed = String::from_utf8(listed).unwrap();
+            let file = listed.lines().find(|path| path.ends_with(".rs")).unwrap();
+            let mut text = fs::read_to_string(trial.path().join(file)).unwrap();
+            text.push_str("\n// No change.\n");
+            fs::write(trial.path().join(file), text).unwrap();
+            let started = Instant::now();
+            let (outcome, _) = grader.grade(trial.path(), &env, &baseline).await.unwrap();
+            eprintln!("graded a patch in {} s", started.elapsed().as_secs());
+            assert_ne!(outcome, "pass");
+            assert_ne!(outcome, super::HARNESS_ERROR);
         }
         eprintln!("{} is clean", task.id);
     }

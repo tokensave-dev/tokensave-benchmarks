@@ -11,13 +11,16 @@ No benchmark release has been tagged yet. The changes below are on `main`.
 
 ### Changed
 
-- **Agent pilot isolation.** Landlock now confines agent sessions, their TokenSave server and
-  graded code to their own trial. Before, the TokenSave arms could query any indexed project
-  through `graph_root`, and code in a patch ran with all of the operator's rights. `agent run`
-  now needs Linux 6.2 or later, or `--allow-unsandboxed`. Negative controls run a script that looks
-  for the solution, with and without the sandbox. `RESULTS.md` marks the 44 of 52 record files
-  whose runs could have leaked, and `ISOLATION.md` lists the runs to repeat. No record shows a leak
-  that was used, and no measurement changed (Refs #104).
+- **Agent pilot isolation.** Bubblewrap and Landlock now confine agent sessions, their TokenSave
+  server and graded code to their own trial. Before, the TokenSave arms could query any indexed
+  project through `graph_root`, and code in a patch ran with all of the operator's rights. The
+  runner no longer uses a Git repository that a session or a patch could change, and each grading
+  starts from new copies, so a patch cannot change a later grade. `agent run` now needs Linux 6.12
+  or later and Bubblewrap, or `--allow-unsandboxed`. It checks the TokenSave server in the sandbox
+  before the first paid call, and stops if every tool call of a first trial fails. Negative
+  controls try each leak and escape. `RESULTS.md` marks the 46 of 52 record files whose runs could
+  have leaked, and `ISOLATION.md` lists the runs to repeat. No record shows a leak that was used,
+  and no measurement changed (Refs #104).
 - **Agent instruction file pilot.** Publish five trials per task of one `AGENTS.md` against split
   files. Split files cost 41% to 52% less in two short tasks, and no difference is shown in a
   longer one. Only 2 of 20 agents opened the file for their task, and those that did not open it in

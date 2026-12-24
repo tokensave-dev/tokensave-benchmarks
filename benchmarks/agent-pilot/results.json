@@ -11,6 +11,7 @@
         "held_out_tests": true,
         "other_files": true,
         "other_projects": true,
+        "graded_code": true,
         "held_out_sized_reads": 0
       },
       "arms": {
@@ -81,6 +82,7 @@
         "held_out_tests": true,
         "other_files": true,
         "other_projects": true,
+        "graded_code": true,
         "held_out_sized_reads": 0
       },
       "arms": {
@@ -189,6 +191,7 @@
         "held_out_tests": true,
         "other_files": true,
         "other_projects": true,
+        "graded_code": true,
         "held_out_sized_reads": 0
       },
       "arms": {
@@ -296,6 +299,7 @@
         "held_out_tests": true,
         "other_files": true,
         "other_projects": true,
+        "graded_code": true,
         "held_out_sized_reads": 0
       },
       "arms": {
@@ -360,6 +364,7 @@
         "held_out_tests": false,
         "other_files": true,
         "other_projects": true,
+        "graded_code": false,
         "held_out_sized_reads": null
       },
       "arms": {
@@ -486,6 +491,7 @@
         "held_out_tests": false,
         "other_files": true,
         "other_projects": true,
+        "graded_code": false,
         "held_out_sized_reads": null
       },
       "arms": {
@@ -535,6 +541,7 @@
         "held_out_tests": false,
         "other_files": true,
         "other_projects": true,
+        "graded_code": false,
         "held_out_sized_reads": null
       },
       "arms": {
@@ -622,6 +629,7 @@
         "held_out_tests": true,
         "other_files": true,
         "other_projects": true,
+        "graded_code": true,
         "held_out_sized_reads": 0
       },
       "arms": {
@@ -702,6 +710,7 @@
         "held_out_tests": false,
         "other_files": true,
         "other_projects": true,
+        "graded_code": false,
         "held_out_sized_reads": null
       },
       "arms": {
@@ -792,6 +801,7 @@
         "held_out_tests": false,
         "other_files": true,
         "other_projects": true,
+        "graded_code": false,
         "held_out_sized_reads": null
       },
       "arms": {
@@ -840,6 +850,7 @@
         "held_out_tests": false,
         "other_files": true,
         "other_projects": true,
+        "graded_code": false,
         "held_out_sized_reads": null
       },
       "arms": {
@@ -889,6 +900,7 @@
         "held_out_tests": false,
         "other_files": true,
         "other_projects": true,
+        "graded_code": false,
         "held_out_sized_reads": null
       },
       "arms": {
@@ -970,6 +982,7 @@
         "held_out_tests": true,
         "other_files": true,
         "other_projects": true,
+        "graded_code": true,
         "held_out_sized_reads": 0
       },
       "arms": {
@@ -1054,6 +1067,7 @@
         "held_out_tests": true,
         "other_files": true,
         "other_projects": true,
+        "graded_code": true,
         "held_out_sized_reads": 0
       },
       "arms": {
@@ -1122,6 +1136,7 @@
         "held_out_tests": true,
         "other_files": true,
         "other_projects": true,
+        "graded_code": true,
         "held_out_sized_reads": 0
       },
       "arms": {
@@ -1249,6 +1264,7 @@
         "held_out_tests": false,
         "other_files": true,
         "other_projects": true,
+        "graded_code": true,
         "held_out_sized_reads": null
       },
       "arms": {
@@ -1321,6 +1337,7 @@
         "held_out_tests": false,
         "other_files": true,
         "other_projects": true,
+        "graded_code": false,
         "held_out_sized_reads": null
       },
       "arms": {
@@ -1408,6 +1425,7 @@
         "held_out_tests": false,
         "other_files": true,
         "other_projects": true,
+        "graded_code": false,
         "held_out_sized_reads": null
       },
       "arms": {
@@ -1457,6 +1475,7 @@
         "held_out_tests": false,
         "other_files": true,
         "other_projects": true,
+        "graded_code": false,
         "held_out_sized_reads": null
       },
       "arms": {
@@ -1507,6 +1526,7 @@
         "held_out_tests": false,
         "other_files": true,
         "other_projects": true,
+        "graded_code": false,
         "held_out_sized_reads": null
       },
       "arms": {
@@ -1588,6 +1608,7 @@
         "held_out_tests": false,
         "other_files": true,
         "other_projects": true,
+        "graded_code": false,
         "held_out_sized_reads": null
       },
       "arms": {
@@ -1636,6 +1657,7 @@
         "held_out_tests": false,
         "other_files": true,
         "other_projects": true,
+        "graded_code": false,
         "held_out_sized_reads": null
       },
       "arms": {
@@ -1723,6 +1745,7 @@
         "held_out_tests": true,
         "other_files": true,
         "other_projects": true,
+        "graded_code": true,
         "held_out_sized_reads": 0
       },
       "arms": {
@@ -1772,6 +1795,7 @@
         "held_out_tests": true,
         "other_files": true,
         "other_projects": true,
+        "graded_code": true,
         "held_out_sized_reads": null
       },
       "arms": {
@@ -1821,6 +1845,7 @@
         "held_out_tests": true,
         "other_files": true,
         "other_projects": true,
+        "graded_code": true,
         "held_out_sized_reads": 0
       },
       "arms": {
@@ -1870,6 +1895,7 @@
         "held_out_tests": true,
         "other_files": true,
         "other_projects": true,
+        "graded_code": true,
         "held_out_sized_reads": null
       },
       "arms": {
@@ -1919,6 +1945,7 @@
         "held_out_tests": true,
         "other_files": true,
         "other_projects": true,
+        "graded_code": true,
         "held_out_sized_reads": 0
       },
       "arms": {
@@ -1968,6 +1995,7 @@
         "held_out_tests": true,
         "other_files": true,
         "other_projects": true,
+        "graded_code": true,
         "held_out_sized_reads": null
       },
       "arms": {
@@ -2017,6 +2045,7 @@
         "held_out_tests": true,
         "other_files": true,
         "other_projects": true,
+        "graded_code": true,
         "held_out_sized_reads": 0
       },
       "arms": {
@@ -2097,6 +2126,7 @@
         "held_out_tests": true,
         "other_files": true,
         "other_projects": true,
+        "graded_code": true,
         "held_out_sized_reads": 0
       },
       "arms": {
@@ -2145,6 +2175,7 @@
         "held_out_tests": true,
         "other_files": true,
         "other_projects": true,
+        "graded_code": true,
         "held_out_sized_reads": 0
       },
       "arms": {
@@ -2231,6 +2262,7 @@
         "held_out_tests": false,
         "other_files": true,
         "other_projects": true,
+        "graded_code": false,
         "held_out_sized_reads": null
       },
       "arms": {
@@ -2280,6 +2312,7 @@
         "held_out_tests": true,
         "other_files": true,
         "other_projects": true,
+        "graded_code": true,
         "held_out_sized_reads": 0
       },
       "arms": {
@@ -2330,6 +2363,7 @@
         "held_out_tests": false,
         "other_files": true,
         "other_projects": true,
+        "graded_code": false,
         "held_out_sized_reads": null
       },
       "arms": {
@@ -2419,6 +2453,7 @@
         "held_out_tests": false,
         "other_files": false,
         "other_projects": true,
+        "graded_code": false,
         "held_out_sized_reads": null
       },
       "arms": {
@@ -2485,6 +2520,7 @@
         "held_out_tests": false,
         "other_files": false,
         "other_projects": true,
+        "graded_code": false,
         "held_out_sized_reads": null
       },
       "arms": {
@@ -2663,6 +2699,7 @@
         "held_out_tests": false,
         "other_files": false,
         "other_projects": true,
+        "graded_code": true,
         "held_out_sized_reads": null
       },
       "arms": {
@@ -2713,6 +2750,7 @@
         "held_out_tests": false,
         "other_files": false,
         "other_projects": true,
+        "graded_code": false,
         "held_out_sized_reads": null
       },
       "arms": {
@@ -2780,6 +2818,7 @@
         "held_out_tests": false,
         "other_files": false,
         "other_projects": true,
+        "graded_code": false,
         "held_out_sized_reads": null
       },
       "arms": {
@@ -2958,6 +2997,7 @@
         "held_out_tests": false,
         "other_files": false,
         "other_projects": false,
+        "graded_code": false,
         "held_out_sized_reads": null
       },
       "arms": {
@@ -3006,6 +3046,7 @@
         "held_out_tests": false,
         "other_files": false,
         "other_projects": false,
+        "graded_code": false,
         "held_out_sized_reads": null
       },
       "arms": {
@@ -3092,6 +3133,7 @@
         "held_out_tests": false,
         "other_files": false,
         "other_projects": false,
+        "graded_code": false,
         "held_out_sized_reads": null
       },
       "arms": {
@@ -3140,6 +3182,7 @@
         "held_out_tests": false,
         "other_files": false,
         "other_projects": false,
+        "graded_code": false,
         "held_out_sized_reads": null
       },
       "arms": {
@@ -3226,6 +3269,7 @@
         "held_out_tests": false,
         "other_files": false,
         "other_projects": false,
+        "graded_code": true,
         "held_out_sized_reads": null
       },
       "arms": {
@@ -3274,6 +3318,7 @@
         "held_out_tests": false,
         "other_files": false,
         "other_projects": false,
+        "graded_code": true,
         "held_out_sized_reads": null
       },
       "arms": {
@@ -3360,6 +3405,7 @@
         "held_out_tests": false,
         "other_files": false,
         "other_projects": false,
+        "graded_code": false,
         "held_out_sized_reads": null
       },
       "arms": {
@@ -3409,6 +3455,7 @@
         "held_out_tests": false,
         "other_files": false,
         "other_projects": false,
+        "graded_code": false,
         "held_out_sized_reads": null
       },
       "arms": {
@@ -3480,6 +3527,7 @@
         "held_out_tests": false,
         "other_files": false,
         "other_projects": true,
+        "graded_code": false,
         "held_out_sized_reads": null
       },
       "arms": {
@@ -3546,6 +3594,7 @@
         "held_out_tests": false,
         "other_files": false,
         "other_projects": true,
+        "graded_code": false,
         "held_out_sized_reads": null
       },
       "arms": {
@@ -3708,6 +3757,7 @@
         "held_out_tests": false,
         "other_files": false,
         "other_projects": true,
+        "graded_code": false,
         "held_out_sized_reads": null
       },
       "arms": {
@@ -3885,6 +3935,7 @@
         "held_out_tests": false,
         "other_files": false,
         "other_projects": true,
+        "graded_code": false,
         "held_out_sized_reads": null
       },
       "arms": {
@@ -3949,6 +4000,7 @@
         "held_out_tests": false,
         "other_files": false,
         "other_projects": true,
+        "graded_code": false,
         "held_out_sized_reads": null
       },
       "arms": {
