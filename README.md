@@ -449,7 +449,7 @@ made fewer native and TokenSave calls in total but used more input tokens.
 | Token-Savior comparison | `tokensave-bench token-savior` ([`benchmarks/token-savior/`](benchmarks/token-savior/)) | External TokenSave CLI + Token-Savior |
 | `tsbench` 96-task agent integration | `benchmarks/tsbench/` | External / `tokensave-bench` |
 | Profiler overhead harness | `tokensave-bench profile-overhead` | `db_workloads` binary |
-| End-to-end agent workflow harness | `scripts/agent-bench/` | Claude Code + `TOKENSAVE_BIN` |
+| End-to-end agent tasks | `tokensave-bench agent` ([`benchmarks/agent-pilot/`](benchmarks/agent-pilot/)) | Claude Code + external TokenSave CLI |
 | Immutable historical archive & 7.19.1 baseline | `historical/` (`historical/INDEX.md`) | Read-only reference |
 
 ### Profiler overhead
@@ -528,7 +528,6 @@ cargo test --tests
 
 # Python infrastructure tests
 python3 -m unittest discover -s benchmarks/tests -v
-python3 -m unittest discover -s scripts/agent-bench -v
 ```
 
 ## Documentation

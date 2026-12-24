@@ -12,7 +12,7 @@ use std::path::{Path, PathBuf};
 use serde::Serialize;
 
 use super::summary::{self, Kind, LoadedRun};
-use super::trace::{self, TOKENSAVE_TOOL_PREFIX};
+use super::trace::{self, TimeSplit, TOKENSAVE_TOOL_PREFIX};
 use super::{Arm, Record, HARNESS_ERROR};
 use crate::stats;
 
@@ -57,6 +57,48 @@ struct ArmTrajectories {
     tokensave_errors: usize,
     /// Calls to a TokenSave tool by a name without the MCP prefix. All fail.
     unprefixed_calls: usize,
+    /// `None` if a trial has no usable event times.
+    median_seconds: Option<MedianSeconds>,
+}
+
+/// Medians over the trials, each part on its own, so they need not add up.
+#[derive(Debug, Serialize)]
+struct MedianSeconds {
+    wall: f64,
+    startup: f64,
+    model: f64,
+    tools: f64,
+    /// Part of `tools`.
+    tokensave: f64,
+    /// Median of each trial's own share of the wall time.
+    tokensave_percent_of_wall: f64,
+}
+
+impl MedianSeconds {
+    fn new(trials: &[&Record]) -> Option<Self> {
+        let splits: Vec<(f64, TimeSplit)> = trials
+            .iter()
+            .map(|record| {
+                let wall = record.metrics.wall_ms as f64;
+                Some((wall, record.metrics.time_split().filter(|_| wall > 0.0)?))
+            })
+            .collect::<Option<_>>()?;
+        let median = |value: fn(f64, &TimeSplit) -> f64| {
+            let values: Vec<f64> = splits
+                .iter()
+                .map(|(wall, split)| value(*wall, split))
+                .collect();
+            stats::median(&values)
+        };
+        Some(Self {
+            wall: median(|wall, _| wall / 1000.0)?,
+            startup: median(|_, split| split.startup as f64 / 1000.0)?,
+            model: median(|_, split| split.model as f64 / 1000.0)?,
+            tools: median(|_, split| split.tools as f64 / 1000.0)?,
+            tokensave: median(|_, split| split.tokensave as f64 / 1000.0)?,
+            tokensave_percent_of_wall: median(|wall, split| 100.0 * split.tokensave as f64 / wall)?,
+        })
+    }
 }
 
 #[derive(Debug, Default, Serialize)]
@@ -183,6 +225,7 @@ fn summarize_arm(records: &[&Record]) -> ArmTrajectories {
         trials: trials.len(),
         median_tokensave_calls: median(|record| record.metrics.tokensave_calls),
         median_native_calls: median(|record| record.metrics.native_calls),
+        median_seconds: MedianSeconds::new(&trials),
         ..Default::default()
     };
     for record in &trials {
@@ -407,6 +450,30 @@ impl RunTrajectories {
         Ok(())
     }
 
+    fn write_times(&self, out: &mut String) -> std::fmt::Result {
+        for (arm, t) in &self.arms {
+            let time = |value: fn(&MedianSeconds) -> f64, decimals| {
+                summary::number(t.median_seconds.as_ref().map(value), decimals)
+            };
+            let tokensave = |text: String| if arm.indexed() { text } else { "n/a".into() };
+            writeln!(
+                out,
+                "| `{}` | {} | {} | {} | {} | {} | {} | {} | {} | {} |",
+                self.task,
+                summary::model_name(&self.model),
+                summary::link(&self.file),
+                summary::arm_name(*arm),
+                time(|t| t.wall, 1),
+                time(|t| t.startup, 1),
+                time(|t| t.model, 1),
+                time(|t| t.tools, 2),
+                tokensave(time(|t| t.tokensave, 2)),
+                tokensave(time(|t| t.tokensave_percent_of_wall, 1)),
+            )?;
+        }
+        Ok(())
+    }
+
     fn write_examples(&self, out: &mut String) -> std::fmt::Result {
         write!(
             out,
@@ -488,6 +555,25 @@ Medians are per trial. The other columns are totals for the arm.
 |---|---|---|---|---:|---:|---:|---:|---:|---:|---:|
 ";
 
+const TIMES: &str = "
+## Where the time goes
+
+Median seconds per trial, by the times at which the runner read each event:
+
+- **Model** is the time without a pending tool call. It includes the network.
+- **Tools** is the time with at least one pending call, so parallel calls count once. It includes
+  commands such as builds and tests that the agent ran.
+- **TokenSave** is the part of *Tools* in which a TokenSave call was pending. The last column is its
+  share of the whole trial. Faster answers alone can save at most that much. Fewer calls can
+  save more.
+
+Each column has its own median, so the parts need not add up to the total. The time to build the
+index before a trial is not included.
+
+| Task | Model | Run | Arm | Total | Startup | Model | Tools | TokenSave | TokenSave, % of total |
+|---|---|---|---|---:|---:|---:|---:|---:|---:|
+";
+
 const EXAMPLES: &str = "
 ## Representative pairs
 
@@ -517,6 +603,10 @@ impl Report {
         out.push_str(CALLS);
         for run in ordered() {
             run.write_calls(&mut out)?;
+        }
+        out.push_str(TIMES);
+        for run in ordered() {
+            run.write_times(&mut out)?;
         }
         out.push_str(EXAMPLES);
         for run in ordered().filter(|run| !run.examples.is_empty()) {

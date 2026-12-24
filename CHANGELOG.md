@@ -138,6 +138,8 @@ No benchmark release has been tagged yet. The changes below are on `main`.
   of the last scheduled run that passed or was accepted. Both run in turn on the same machine, and a
   slowdown counts only if all three rounds show it. Reports go to the `benchmark-history` branch with
   a trend file for the website, and regressions and failed runs open or update an issue (Refs #13).
+- **Time split of agent trials.** `agent trajectories` shows how long each trial waited for the model,
+  the tools and TokenSave. In the published runs, TokenSave calls take at most 1.5% of a trial (Refs #23).
 - **MCP call benchmark.** `tokensave-bench mcp-calls` measures the start of a server, its first answer
   and single warm calls, with one project and with several. With 8.0.0-rc.8 and an up-to-date index,
   the first answer comes after about 30 ms, also on Django. CI checks the answers (Refs #4).
@@ -380,3 +382,9 @@ No benchmark release has been tagged yet. The changes below are on `main`.
 - Replace yanked Serde packages in both lockfiles. The database compatibility
   probes now build only libSQL's local engine and use patched JSON, Rustix and
   Zstandard dependencies.
+
+### Removed
+
+- **Python agent benchmark.** `tokensave-bench agent` replaces `scripts/agent-bench`.
+  [`PYTHON-RUNNER.md`](benchmarks/agent-pilot/PYTHON-RUNNER.md) says what was ported, what was not, and
+  how to run the old version again (Refs #23, #19).
