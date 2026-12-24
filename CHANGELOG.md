@@ -169,6 +169,23 @@ No benchmark release has been tagged yet. The changes below are on `main`.
   and the rules followed separately, without TokenSave.
   [`INSTRUCTIONS.md`](benchmarks/agent-pilot/INSTRUCTIONS.md) describes the method. There are no
   results yet (Refs #26).
+- **Bash corpus.** `tokensave-bench corpus` accepts `--language bash` and checks sourced files,
+  functions that hide commands, and names in strings and heredocs on Kubernetes and Homebrew. The
+  first run, with 8.0.0-rc.8, finds all links correct but does not index a function inside another
+  function. CI checks Kubernetes on every pull request (Refs #8).
+- **Lua corpus.** `tokensave-bench corpus` accepts `--language lua` and checks module tables, methods
+  with `:`, metatables and `require` on Kong and Neovim. The first run, with 8.0.0-rc.8, shows that
+  `self:name()` is not linked and that functions assigned to a field or inside a `do` block are not
+  indexed. CI checks Kong on every pull request (Refs #8).
+- **Scala corpus.** `tokensave-bench corpus` accepts `--language scala` and checks companion objects,
+  traits, overloads, implicit conversions, extension methods and Scala 3 syntax on Spark and the
+  Scala 3 compiler. The first run, with 8.0.0-rc.8, shows that a call that is the whole body of a
+  method is not linked, overloads are mixed up and a `given` is not indexed. CI checks Spark on every
+  pull request (Refs #8).
+- **Dart corpus.** `tokensave-bench corpus` accepts `--language dart` and checks mixins, extensions,
+  named and factory constructors and part files on Flutter and the Dart SDK. The first run, with
+  8.0.0-rc.8, shows that `with`, `implements` and calls to named constructors give no link and that
+  extension types are not indexed. CI checks the Dart SDK on every pull request (Refs #8).
 - **C++, JavaScript and C# corpora.** `tokensave-bench corpus` accepts `--language cpp`,
   `javascript` and `csharp`. They check overloads, headers, templates, CommonJS and ES modules,
   partial types and extension methods on OpenCV, LLVM, webpack, Node.js, ASP.NET Core and Roslyn.

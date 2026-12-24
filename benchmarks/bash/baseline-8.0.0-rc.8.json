@@ -1,0 +1,13 @@
+{
+  "binary": "tokensave 8.0.0-rc.8",
+  "binary_sha256": "332de0b0c3114fd54bdcadef960e2486693f9b3e1fab6c5e1995f594f5e75cc8",
+  "corpus_sha256": "4b58a583e299595da6b7aeecc245f0203ef6e12c27229292fd6663df4279e0bb",
+  "known_misses": {
+    "kubernetes": {
+      "symbols": [
+        "function-inside-function"
+      ]
+    },
+    "brew": {}
+  }
+}

@@ -41,6 +41,10 @@ enum Language {
     JavaScript,
     #[value(name = "csharp")]
     CSharp,
+    Bash,
+    Lua,
+    Scala,
+    Dart,
 }
 
 impl Language {
@@ -56,6 +60,10 @@ impl Language {
             Self::Cpp => "cpp",
             Self::JavaScript => "javascript",
             Self::CSharp => "csharp",
+            Self::Bash => "bash",
+            Self::Lua => "lua",
+            Self::Scala => "scala",
+            Self::Dart => "dart",
         }
     }
 
@@ -71,6 +79,10 @@ impl Language {
             Self::Cpp => include_bytes!("../benchmarks/cpp/corpus.json"),
             Self::JavaScript => include_bytes!("../benchmarks/javascript/corpus.json"),
             Self::CSharp => include_bytes!("../benchmarks/csharp/corpus.json"),
+            Self::Bash => include_bytes!("../benchmarks/bash/corpus.json"),
+            Self::Lua => include_bytes!("../benchmarks/lua/corpus.json"),
+            Self::Scala => include_bytes!("../benchmarks/scala/corpus.json"),
+            Self::Dart => include_bytes!("../benchmarks/dart/corpus.json"),
         }
     }
 
@@ -86,6 +98,10 @@ impl Language {
             Self::Cpp => &["*.cpp", "*.cc", "*.cxx", "*.hpp", "*.hh", "*.hxx", "*.h"],
             Self::JavaScript => &["*.js", "*.mjs", "*.cjs", "*.jsx"],
             Self::CSharp => &["*.cs"],
+            Self::Bash => &["*.sh", "*.bash"],
+            Self::Lua => &["*.lua"],
+            Self::Scala => &["*.scala", "*.sc"],
+            Self::Dart => &["*.dart"],
         }
     }
 

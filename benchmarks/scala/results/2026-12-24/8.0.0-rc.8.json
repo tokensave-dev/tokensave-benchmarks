@@ -1,0 +1,701 @@
+{
+  "schema": 3,
+  "language": "scala",
+  "binary": "tokensave 8.0.0-rc.8",
+  "binary_sha256": "332de0b0c3114fd54bdcadef960e2486693f9b3e1fab6c5e1995f594f5e75cc8",
+  "lock_sha256": "b23b5aad5cd31519fd43dae2fac7a88f4c2c691f3dc5a3d349033c0f6ea0dcdb",
+  "build_features": "full",
+  "db_backend": "patched",
+  "extraction_mode": "subprocess",
+  "rustc": "1.100.1",
+  "hardware": {
+    "os": "Linux 26.04 Ubuntu",
+    "cpu": "Intel(R) Core(TM) i5-8350U CPU @ 1.70GHz",
+    "logical_cpus": 8
+  },
+  "corpus_sha256": "6b99977acbfda221ef0eedafcbf3b2787097c49f97679b6cc91e2531a4f9a258",
+  "cpu_usage": "balanced",
+  "index_repetitions": 3,
+  "query_warmup": 1,
+  "query_repetitions": 5,
+  "repos": {
+    "spark": {
+      "commit": "9cdb531421c5b6ce34f863d4445cf932cef7b1fa",
+      "paths": [
+        "core/src/main/scala",
+        "common/utils/src/main/scala"
+      ],
+      "index": {
+        "seconds": 4.521863623,
+        "peak_process_rss_kib": 117968,
+        "database_bytes": 61259776,
+        "scala_tracked_files": 671,
+        "scala_indexed_files": 671,
+        "scala_missing_files": [],
+        "scala_files_without_nodes": [],
+        "scala_nodes": 24463,
+        "reported_warnings_and_errors": []
+      },
+      "index_trials": [
+        {
+          "seconds": 4.521863623,
+          "peak_process_rss_kib": 117968,
+          "database_bytes": 61259776,
+          "scala_tracked_files": 671,
+          "scala_indexed_files": 671,
+          "scala_missing_files": [],
+          "scala_files_without_nodes": [],
+          "scala_nodes": 24463,
+          "reported_warnings_and_errors": []
+        },
+        {
+          "seconds": 3.944633991,
+          "peak_process_rss_kib": 112544,
+          "database_bytes": 61259776,
+          "scala_tracked_files": 671,
+          "scala_indexed_files": 671,
+          "scala_missing_files": [],
+          "scala_files_without_nodes": [],
+          "scala_nodes": 24463,
+          "reported_warnings_and_errors": []
+        },
+        {
+          "seconds": 3.745059393,
+          "peak_process_rss_kib": 117580,
+          "database_bytes": 61259776,
+          "scala_tracked_files": 671,
+          "scala_indexed_files": 671,
+          "scala_missing_files": [],
+          "scala_files_without_nodes": [],
+          "scala_nodes": 24463,
+          "reported_warnings_and_errors": []
+        }
+      ],
+      "edge_sample": {
+        "tp": 3,
+        "fp": 0,
+        "fn": 5,
+        "precision": 1.0,
+        "recall": 0.375
+      },
+      "edge_checks": {
+        "companion-object-method": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "imported-object-method": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            66
+          ]
+        },
+        "renamed-import": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "overload-by-argument-count": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "overload-is-not-recursion": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "overload-by-argument-count-second": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            128
+          ]
+        },
+        "trait-implementation": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            23
+          ]
+        },
+        "class-extends-class": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            41
+          ]
+        },
+        "class-extends-not-companion": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            41
+          ]
+        },
+        "implicit-conversion": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "receiver-type-decides": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        }
+      },
+      "symbol_checks": {
+        "companion-class": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "class",
+              "qualified_name": "core/src/main/scala/org/apache/spark/Partitioner.scala::Partitioner",
+              "file": "core/src/main/scala/org/apache/spark/Partitioner.scala",
+              "line": 41
+            }
+          ]
+        },
+        "companion-object": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "object",
+              "qualified_name": "core/src/main/scala/org/apache/spark/Partitioner.scala::Partitioner",
+              "file": "core/src/main/scala/org/apache/spark/Partitioner.scala",
+              "line": 46
+            }
+          ]
+        },
+        "trait": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "trait",
+              "qualified_name": "core/src/main/scala/org/apache/spark/util/Clock.scala::Clock",
+              "file": "core/src/main/scala/org/apache/spark/util/Clock.scala",
+              "line": 23
+            }
+          ]
+        },
+        "case-class": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "case_class",
+              "qualified_name": "core/src/main/scala/org/apache/spark/storage/BlockId.scala::RDDBlockId",
+              "file": "core/src/main/scala/org/apache/spark/storage/BlockId.scala",
+              "line": 54
+            }
+          ]
+        },
+        "implicit-conversion": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "method",
+              "qualified_name": "core/src/main/scala/org/apache/spark/rdd/RDD.scala::RDD::rddToPairRDDFunctions",
+              "file": "core/src/main/scala/org/apache/spark/rdd/RDD.scala",
+              "line": 2242
+            }
+          ]
+        }
+      },
+      "queries": [
+        {
+          "id": "trait-definition",
+          "grep_correct": true,
+          "mcp_correct": true,
+          "grep_samples_ms": [
+            7.823883,
+            8.366842,
+            7.7983009999999995,
+            7.505759,
+            7.508369
+          ],
+          "grep_median_ms": 7.7983009999999995,
+          "mcp_samples_ms": [
+            5.863594,
+            6.15192,
+            6.315485,
+            5.531746,
+            5.861662
+          ],
+          "mcp_median_ms": 5.863594,
+          "grep_bytes": 86.0,
+          "mcp_bytes": 1121.0,
+          "grep_tokens_est": 21.5,
+          "mcp_tokens_est": 280.25,
+          "mcp_vs_grep_savings_pct": -1203.4883720930231,
+          "failures": []
+        },
+        {
+          "id": "companion-object-callers",
+          "grep_correct": true,
+          "mcp_correct": true,
+          "grep_samples_ms": [
+            8.143647,
+            8.471424,
+            8.035436,
+            8.909529,
+            8.020874000000001
+          ],
+          "grep_median_ms": 8.143647,
+          "mcp_samples_ms": [
+            4.735562,
+            4.352411,
+            4.646146,
+            4.560538,
+            4.418504
+          ],
+          "mcp_median_ms": 4.560538,
+          "grep_bytes": 235.0,
+          "mcp_bytes": 1324.0,
+          "grep_tokens_est": 58.75,
+          "mcp_tokens_est": 331.0,
+          "mcp_vs_grep_savings_pct": -463.4042553191489,
+          "failures": []
+        },
+        {
+          "id": "trait-implementations",
+          "grep_correct": true,
+          "mcp_correct": true,
+          "grep_samples_ms": [
+            8.603014000000002,
+            8.176139000000001,
+            8.255763,
+            8.301236,
+            8.079664000000001
+          ],
+          "grep_median_ms": 8.255763,
+          "mcp_samples_ms": [
+            4.5105509999999995,
+            4.876203,
+            4.212955,
+            4.178793,
+            4.170051999999999
+          ],
+          "mcp_median_ms": 4.212955,
+          "grep_bytes": 302.0,
+          "mcp_bytes": 512.0,
+          "grep_tokens_est": 75.5,
+          "mcp_tokens_est": 128.0,
+          "mcp_vs_grep_savings_pct": -69.5364238410596,
+          "failures": []
+        }
+      ]
+    },
+    "scala3": {
+      "commit": "e658a8724eb847b3b490cbe459f7550ba0490923",
+      "paths": [
+        "compiler/src",
+        "library/src"
+      ],
+      "index": {
+        "seconds": 9.813528327,
+        "peak_process_rss_kib": 257356,
+        "database_bytes": 129171456,
+        "scala_tracked_files": 1205,
+        "scala_indexed_files": 1205,
+        "scala_missing_files": [],
+        "scala_files_without_nodes": [],
+        "scala_nodes": 62907,
+        "reported_warnings_and_errors": []
+      },
+      "index_trials": [
+        {
+          "seconds": 9.813528327,
+          "peak_process_rss_kib": 257356,
+          "database_bytes": 129171456,
+          "scala_tracked_files": 1205,
+          "scala_indexed_files": 1205,
+          "scala_missing_files": [],
+          "scala_files_without_nodes": [],
+          "scala_nodes": 62907,
+          "reported_warnings_and_errors": []
+        },
+        {
+          "seconds": 9.85751532,
+          "peak_process_rss_kib": 258076,
+          "database_bytes": 129171456,
+          "scala_tracked_files": 1205,
+          "scala_indexed_files": 1205,
+          "scala_missing_files": [],
+          "scala_files_without_nodes": [],
+          "scala_nodes": 62907,
+          "reported_warnings_and_errors": []
+        },
+        {
+          "seconds": 9.375195107,
+          "peak_process_rss_kib": 258176,
+          "database_bytes": 129171456,
+          "scala_tracked_files": 1205,
+          "scala_indexed_files": 1205,
+          "scala_missing_files": [],
+          "scala_files_without_nodes": [],
+          "scala_nodes": 62907,
+          "reported_warnings_and_errors": []
+        }
+      ],
+      "edge_sample": {
+        "tp": 1,
+        "fp": 2,
+        "fn": 7,
+        "precision": 0.3333333333333333,
+        "recall": 0.125
+      },
+      "edge_checks": {
+        "extension-by-receiver-java-file": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "extension-by-receiver-not-abstract-file": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "extension-is-not-recursion": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "extension-by-receiver-abstract-file": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "extension-calls-object-method": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            67
+          ]
+        },
+        "object-method": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "overload-by-char": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            74
+          ]
+        },
+        "overload-by-code-point": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "overload-by-char-not-code-point": {
+          "expected": false,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            74
+          ]
+        },
+        "overload-by-argument-count": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            138
+          ]
+        },
+        "overload-is-not-recursion": {
+          "expected": false,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            138
+          ]
+        },
+        "class-extends-trait": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        }
+      },
+      "symbol_checks": {
+        "object-without-braces": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "object",
+              "qualified_name": "compiler/src/dotty/tools/dotc/util/Chars.scala::Chars",
+              "file": "compiler/src/dotty/tools/dotc/util/Chars.scala",
+              "line": 10
+            }
+          ]
+        },
+        "extension-method-in-braces": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "method",
+              "qualified_name": "compiler/src/dotty/tools/dotc/classpath/FileUtils.scala::FileUtils::isClassContainer",
+              "file": "compiler/src/dotty/tools/dotc/classpath/FileUtils.scala",
+              "line": 18
+            }
+          ]
+        },
+        "extension-method-without-braces": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "method",
+              "qualified_name": "compiler/src/dotty/tools/dotc/semanticdb/ConstantOps.scala::ConstantOps::toSemanticConst",
+              "file": "compiler/src/dotty/tools/dotc/semanticdb/ConstantOps.scala",
+              "line": 12
+            }
+          ]
+        },
+        "inline-method": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "method",
+              "qualified_name": "compiler/src/dotty/tools/dotc/util/Chars.scala::Chars::requiresFormat",
+              "file": "compiler/src/dotty/tools/dotc/util/Chars.scala",
+              "line": 115
+            }
+          ]
+        },
+        "named-given": {
+          "expected": true,
+          "observed": false,
+          "matches": []
+        },
+        "trait-in-object": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "trait",
+              "qualified_name": "compiler/src/dotty/tools/dotc/core/Constants.scala::Constants::Constant::ValueToConstant",
+              "file": "compiler/src/dotty/tools/dotc/core/Constants.scala",
+              "line": 229
+            }
+          ]
+        }
+      },
+      "queries": [
+        {
+          "id": "extension-method-definition",
+          "grep_correct": true,
+          "mcp_correct": true,
+          "grep_samples_ms": [
+            7.717891,
+            23.729571,
+            23.769508000000002,
+            23.93661,
+            23.690210999999998
+          ],
+          "grep_median_ms": 23.729571,
+          "mcp_samples_ms": [
+            46.103442,
+            50.513191,
+            53.703269,
+            51.161683,
+            82.86695800000001
+          ],
+          "mcp_median_ms": 51.161683,
+          "grep_bytes": 188.0,
+          "mcp_bytes": 252.0,
+          "grep_tokens_est": 47.0,
+          "mcp_tokens_est": 63.0,
+          "mcp_vs_grep_savings_pct": -34.04255319148937,
+          "failures": []
+        },
+        {
+          "id": "object-method-callers",
+          "grep_correct": true,
+          "mcp_correct": false,
+          "grep_samples_ms": [
+            25.059286,
+            7.371872,
+            7.307696,
+            9.939146,
+            13.014428
+          ],
+          "grep_median_ms": 9.939146,
+          "mcp_samples_ms": [],
+          "mcp_median_ms": null,
+          "grep_bytes": 123.0,
+          "mcp_bytes": null,
+          "grep_tokens_est": 30.75,
+          "mcp_tokens_est": null,
+          "mcp_vs_grep_savings_pct": null,
+          "failures": [
+            {
+              "trial": -1,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "compiler/src/dotty/tools/dotc/classpath/ClassPath.scala",
+                  "name": "name"
+                }
+              ]
+            },
+            {
+              "trial": 0,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "compiler/src/dotty/tools/dotc/classpath/ClassPath.scala",
+                  "name": "name"
+                }
+              ]
+            },
+            {
+              "trial": 1,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "compiler/src/dotty/tools/dotc/classpath/ClassPath.scala",
+                  "name": "name"
+                }
+              ]
+            },
+            {
+              "trial": 2,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "compiler/src/dotty/tools/dotc/classpath/ClassPath.scala",
+                  "name": "name"
+                }
+              ]
+            },
+            {
+              "trial": 3,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "compiler/src/dotty/tools/dotc/classpath/ClassPath.scala",
+                  "name": "name"
+                }
+              ]
+            },
+            {
+              "trial": 4,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "compiler/src/dotty/tools/dotc/classpath/ClassPath.scala",
+                  "name": "name"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "object-method-callees",
+          "grep_correct": true,
+          "mcp_correct": true,
+          "grep_samples_ms": [
+            24.084671,
+            23.740174,
+            24.076539,
+            25.675643,
+            19.754714
+          ],
+          "grep_median_ms": 24.076539,
+          "mcp_samples_ms": [
+            35.635185,
+            37.395524,
+            39.009174,
+            37.408826,
+            30.571327999999998
+          ],
+          "mcp_median_ms": 37.395524,
+          "grep_bytes": 126.0,
+          "mcp_bytes": 1275.0,
+          "grep_tokens_est": 31.5,
+          "mcp_tokens_est": 318.75,
+          "mcp_vs_grep_savings_pct": -911.9047619047618,
+          "failures": []
+        }
+      ]
+    }
+  }
+}
