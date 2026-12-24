@@ -124,6 +124,8 @@ No benchmark release has been tagged yet. The changes below are on `main`.
 
 ### Fixed
 
+- **Missing external binary.** `retrieval --use-env-bin` fails without `TOKENSAVE_BIN`. It tested the
+  runner instead (Refs #15).
 - **Weekly benchmarks.** The pinned commit of `tokensave-cli` v7.19.1 moved when that repository's
   history was rewritten, which stopped the runs of 2026-12-13 and 2026-12-20. The new commit has the
   same files. The workflow can now also be started by hand (Refs #13).
@@ -131,15 +133,19 @@ No benchmark release has been tagged yet. The changes below are on `main`.
 ### Added
 
 - **One command for the latest `main`.** `cargo source-bench -- <command>` builds `tokensave-bench`
-  from the latest `main` of Core and MCP, or from given refs, and runs it. A failure names both
-  commits and never falls back to other versions (Refs #15).
+  from the latest `main` of Core and MCP, or from given refs, and runs it. An error before the start
+  names both commits, and it never falls back to other versions. Suites that test a program, such as
+  `corpus`, use the new build if you do not pass another one (Refs #15).
 - **Label for published builds.** `info` and the reports have `dependencies`: `published`, `source`
   or `mixed`. A runner without both Core and MCP from source prints a notice on stderr before a
-  benchmark. `--version` names the versions or commits of Core and MCP (Refs #15).
+  benchmark. `--version` names the versions or commits of Core and MCP. Markdown reports about an
+  external program name it, and mark the Core and MCP of the runner as such (Refs #15).
 - **Runner build in every report.** The `corpus`, `plugin-hooks`, `mcp-calls`, `mcp-load`,
   `workspace`, `retrieval-repos`, `profile-overhead` and `db_workloads` reports now have the build of
-  the runner: Core and MCP commits, lockfile hash, features and benchmark commit. The website export
-  has the commits and the lockfile hash. Existing fields did not change (Refs #15).
+  the runner: Core and MCP commits, lockfile hash, features and benchmark commit. The benchmark
+  commit is now read when the runner is built. The export of `retrieval --website-out` has the
+  commits and the lockfile hash of native runs. For an external program, its fields about Core, MCP
+  and the database are now empty, because they described the runner (Refs #15).
 - **Release comparison rc.8 against rc.7.** On `helix-home-path-callers`, rc.8 gave the full answer in 20
   of 20 trials and rc.7 in 12. Six of the eight failed rc.7 answers miss only the caller that
   tokensave-core#113 fixed. On `source-reader-callers` it was 18 and 19 of 20. No difference in cost

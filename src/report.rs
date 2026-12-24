@@ -6,7 +6,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::compare::ComparisonReport;
 use crate::index_bench::IndexBenchResult;
-use crate::manifest::BuildInfo;
+use crate::manifest::{BuildInfo, RunManifest};
 use crate::mcp_bench::McpBenchResult;
 use crate::resolution_bench::ResolutionBenchResult;
 use crate::retrieval::{BenchReport, RetrievalSuiteResult};
@@ -26,7 +26,8 @@ pub struct WebsiteRetrievalMeta {
     pub tokensave: String,
     pub core_version: String,
     pub mcp_version: String,
-    /// Empty when Core comes from crates.io.
+    /// The build fields are empty for an external program, and the revisions
+    /// also for published crates.
     #[serde(default)]
     pub core_revision: String,
     #[serde(default)]
@@ -102,15 +103,30 @@ pub fn render_bench_markdown(report: &BenchReport) -> String {
     s
 }
 
-/// Names the Core and MCP of the runner, and labels published crates.
-fn dependency_line(build: &BuildInfo) -> String {
+/// Names the tested versions. An external program is not built with the Core
+/// and MCP of the runner, so both are listed then.
+fn version_lines(manifest: &RunManifest) -> String {
+    let runner = dependencies(&manifest.build);
+    let execution = &manifest.execution;
+    if execution.mode != "external" {
+        return format!("- **Core / MCP:** {runner}");
+    }
+    format!(
+        "- **External program:** `{}` (SHA-256 `{}`)\n- **Runner Core / MCP:** {runner}",
+        execution.external_version.as_deref().unwrap_or("unknown"),
+        execution.external_sha256.as_deref().unwrap_or("unknown"),
+    )
+}
+
+/// The Core and MCP of the runner. Published crates are labeled.
+fn dependencies(build: &BuildInfo) -> String {
     let origin = |version: &str, source: &str, revision: &str| match (source, revision) {
         ("registry", _) => format!("`{version}` (published crate)"),
         (_, "") => format!("`{version}` ({source}, unknown commit)"),
         _ => format!("`{version}` ({source} @ `{revision}`)"),
     };
     format!(
-        "- **Core / MCP:** {} / {}",
+        "{} / {}",
         origin(
             &build.core_version,
             &build.core_source,
@@ -124,15 +140,17 @@ pub fn render_retrieval_suite_markdown(res: &RetrievalSuiteResult) -> String {
     let mut s = String::new();
     let _ = writeln!(s, "# Retrieval Benchmark Report — {}\n", res.project_name);
     let _ = writeln!(s, "- **Timestamp (UTC):** `{}`", res.manifest.timestamp_utc);
-    let _ = writeln!(s, "{}", dependency_line(&res.manifest.build));
+    let _ = writeln!(s, "{}", version_lines(&res.manifest));
+    let external = res.manifest.execution.mode == "external";
+    let runner = if external { "Runner: " } else { "" };
     let _ = writeln!(
         s,
-        "- **Execution mode:** `{}` (extraction: `{}`)",
+        "- **Execution mode:** `{}` ({runner}extraction: `{}`)",
         res.manifest.execution.mode, res.manifest.build.extraction_mode
     );
     let _ = writeln!(
         s,
-        "- **Database backend:** `{}` (SQLite `{}`, schema `{}`)",
+        "- **{runner}Database backend:** `{}` (SQLite `{}`, schema `{}`)",
         res.manifest.build.db_backend,
         res.manifest.sqlite_version.as_deref().unwrap_or("unknown"),
         res.manifest
@@ -141,7 +159,7 @@ pub fn render_retrieval_suite_markdown(res: &RetrievalSuiteResult) -> String {
     );
     let _ = writeln!(
         s,
-        "- **Build:** tier=`{}`, profile=`{}`, opt_level=`{}`, rustc=`{}`",
+        "- **{runner}Build:** tier=`{}`, profile=`{}`, opt_level=`{}`, rustc=`{}`",
         res.manifest.build.feature_tier,
         res.manifest.build.build_profile,
         res.manifest.build.opt_level,
@@ -155,7 +173,10 @@ pub fn render_retrieval_suite_markdown(res: &RetrievalSuiteResult) -> String {
         res.runs.len(),
         res.failures
     );
-    let _ = writeln!(s, "| Metric | Median | Range |");
+    let _ = writeln!(
+        s,
+        "| Metric | Median | Range |"
+    );
     let _ = writeln!(s, "|---|---:|---:|");
     let _ = writeln!(
         s,
@@ -184,11 +205,7 @@ pub fn render_retrieval_suite_markdown(res: &RetrievalSuiteResult) -> String {
     );
 
     if let Some(first_ok) = res.runs.iter().find(|r| r.error.is_none()) {
-        let _ = writeln!(
-            s,
-            "## Per-question breakdown (Run {})\n",
-            first_ok.run_index
-        );
+        let _ = writeln!(s, "## Per-question breakdown (Run {})\n", first_ok.run_index);
         let _ = writeln!(s, "{}", render_bench_markdown(&first_ok.report));
     }
 
@@ -204,13 +221,20 @@ pub fn render_retrieval_suite_markdown(res: &RetrievalSuiteResult) -> String {
 pub fn render_mcp_markdown(res: &McpBenchResult) -> String {
     let mut s = String::new();
     let _ = writeln!(s, "# MCP Latency Report — {}\n", res.project_name);
-    let _ = writeln!(s, "{}", dependency_line(&res.manifest.build));
+    let _ = writeln!(s, "{}", version_lines(&res.manifest));
     let _ = writeln!(
         s,
         "- **Backend:** `{}` | **Status:** `{}`\n",
         res.manifest.build.db_backend,
         if res.passed { "PASSED" } else { "FAILED" }
     );
+    if res.manifest.execution.mode == "external" {
+        let _ = writeln!(
+            s,
+            "`mcp_stdio_roundtrip` rows measure the external program. All other rows and the \
+             protocol overhead measure the Core and MCP of the runner.\n"
+        );
+    }
     let _ = writeln!(
         s,
         "| Path | Tool | Samples | Errors | p50 (µs) | p95 (µs) | p99 (µs) | ops/s |"
@@ -236,10 +260,7 @@ pub fn render_mcp_markdown(res: &McpBenchResult) -> String {
         );
     }
     if !res.protocol_overhead_us.is_empty() {
-        let _ = writeln!(
-            s,
-            "\n## Protocol overhead (In-Process MCP − Direct Handler)\n"
-        );
+        let _ = writeln!(s, "\n## Protocol overhead (In-Process MCP − Direct Handler)\n");
         let _ = writeln!(
             s,
             "| Tool | Direct p50 (µs) | Round-trip p50 (µs) | Overhead (µs) |"
@@ -259,7 +280,7 @@ pub fn render_mcp_markdown(res: &McpBenchResult) -> String {
 pub fn render_index_markdown(res: &IndexBenchResult) -> String {
     let mut s = String::new();
     let _ = writeln!(s, "# Indexing Benchmark Report — {}\n", res.project_name);
-    let _ = writeln!(s, "{}", dependency_line(&res.manifest.build));
+    let _ = writeln!(s, "{}", version_lines(&res.manifest));
     let _ = writeln!(
         s,
         "- **Graph:** {} files, {} nodes, {} edges, {} bytes DB",
@@ -268,7 +289,9 @@ pub fn render_index_markdown(res: &IndexBenchResult) -> String {
     let _ = writeln!(
         s,
         "- **Determinism:** `{}` | **Backend:** `{}` | **Extraction:** `{}`",
-        res.deterministic_graph, res.manifest.build.db_backend, res.manifest.build.extraction_mode
+        res.deterministic_graph,
+        res.manifest.build.db_backend,
+        res.manifest.build.extraction_mode
     );
     let _ = writeln!(
         s,
@@ -313,7 +336,7 @@ pub fn render_resolution_markdown(res: &ResolutionBenchResult) -> String {
         "- **Graph:** {} files, {} nodes, {} edges",
         res.files, res.nodes, res.edges
     );
-    let _ = writeln!(s, "{}", dependency_line(b));
+    let _ = writeln!(s, "{}", version_lines(&res.manifest));
     let _ = writeln!(
         s,
         "- **Build:** `{}` tier, `{}` profile, `{}`",
@@ -399,11 +422,7 @@ pub fn render_comparison_markdown(cmp: &ComparisonReport) -> String {
     let _ = writeln!(
         s,
         "- **Verdict:** {}\n",
-        if cmp.passed {
-            "PASS"
-        } else {
-            "REGRESSION DETECTED"
-        }
+        if cmp.passed { "PASS" } else { "REGRESSION DETECTED" }
     );
     let _ = writeln!(
         s,
@@ -436,6 +455,12 @@ pub fn to_website_retrieval_export(
     language: &str,
     repo_url: &str,
 ) -> WebsiteRetrievalExport {
+    let build = &res.manifest.build;
+    // The runner's versions say nothing about an external program.
+    let native = |value: &str| match res.manifest.execution.mode.as_str() {
+        "external" => String::new(),
+        _ => value.to_string(),
+    };
     let dataset = res.manifest.datasets.first();
     let first_ok = res.runs.iter().find(|r| r.error.is_none());
     let results = first_ok
@@ -467,13 +492,13 @@ pub fn to_website_retrieval_export(
                         res.manifest.build.core_version, res.manifest.build.mcp_version
                     )
                 }),
-            core_version: res.manifest.build.core_version.clone(),
-            mcp_version: res.manifest.build.mcp_version.clone(),
-            core_revision: res.manifest.build.core_revision.clone(),
-            mcp_revision: res.manifest.build.mcp_revision.clone(),
-            dependencies: res.manifest.build.dependencies.clone(),
-            cargo_lock_sha256: res.manifest.build.cargo_lock_sha256.clone(),
-            db_backend: res.manifest.build.db_backend.clone(),
+            core_version: native(&build.core_version),
+            mcp_version: native(&build.mcp_version),
+            core_revision: native(&build.core_revision),
+            mcp_revision: native(&build.mcp_revision),
+            dependencies: native(&build.dependencies),
+            cargo_lock_sha256: native(&build.cargo_lock_sha256),
+            db_backend: native(&build.db_backend),
             host: format!(
                 "{} {}, {} CPUs",
                 res.manifest.hardware.os,
@@ -510,20 +535,91 @@ pub fn to_website_retrieval_export(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::manifest::{build_manifest, native_execution, ExecutionInfo};
+
+    fn manifest(execution: ExecutionInfo) -> RunManifest {
+        build_manifest(
+            "retrieval",
+            execution,
+            None,
+            None,
+            "balanced",
+            "warm",
+            None,
+            0,
+            1,
+            Vec::new(),
+            Vec::new(),
+        )
+    }
+
+    fn external() -> ExecutionInfo {
+        ExecutionInfo {
+            mode: "external".into(),
+            external_binary: Some("tokensave".into()),
+            external_version: Some("tokensave 8.0.0".into()),
+            external_sha256: Some("cafe".into()),
+        }
+    }
 
     #[test]
     fn labels_published_crates_and_source_commits() {
-        let mut build = BuildInfo::current();
+        let mut manifest = manifest(native_execution());
+        let build = &mut manifest.build;
         build.core_version = "0.1.9".into();
         build.core_source = "registry".into();
+        build.core_revision.clear();
         build.mcp_version = "0.2.7".into();
         build.mcp_source = "path".into();
         build.mcp_revision = "abc123".into();
         assert_eq!(
-            dependency_line(&build),
+            version_lines(&manifest),
             "- **Core / MCP:** `0.1.9` (published crate) / `0.2.7` (path @ `abc123`)"
         );
-        build.mcp_revision.clear();
-        assert!(dependency_line(&build).ends_with("`0.2.7` (path, unknown commit)"));
+        manifest.build.mcp_revision.clear();
+        assert!(version_lines(&manifest).ends_with("`0.2.7` (path, unknown commit)"));
+    }
+
+    #[test]
+    fn an_external_program_is_not_given_the_versions_of_the_runner() {
+        let lines = version_lines(&manifest(external()));
+        assert!(lines.starts_with("- **External program:** `tokensave 8.0.0` (SHA-256 `cafe`)"));
+        assert!(lines.contains("**Runner Core / MCP:**"), "{lines}");
+
+        let export = |execution| {
+            let result = RetrievalSuiteResult {
+                manifest: manifest(execution),
+                project_name: "project".into(),
+                max_nodes: 20,
+                runs: Vec::new(),
+                deterministic_tokens: true,
+                deterministic_graph: true,
+                median_index_seconds: 1.0,
+                median_total_without: 2,
+                total_without_range: [2, 2],
+                median_total_with: 1,
+                total_with_range: [1, 1],
+                median_mean_savings_pct: 50.0,
+                mean_savings_range: [50.0, 50.0],
+                median_weighted_savings_pct: 50.0,
+                failures: 0,
+                passed: true,
+            };
+            to_website_retrieval_export(&result, "Rust", "").meta
+        };
+        let meta = export(external());
+        assert_eq!(meta.tokensave, "tokensave 8.0.0");
+        for field in [
+            &meta.core_version,
+            &meta.mcp_version,
+            &meta.core_revision,
+            &meta.mcp_revision,
+            &meta.dependencies,
+            &meta.cargo_lock_sha256,
+            &meta.db_backend,
+        ] {
+            assert!(field.is_empty(), "{field}");
+        }
+        assert!(!export(native_execution()).cargo_lock_sha256.is_empty());
     }
 }

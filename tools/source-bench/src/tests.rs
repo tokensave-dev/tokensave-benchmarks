@@ -1,5 +1,6 @@
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
+use super::runner::Runner;
 use super::*;
 
 /// One fixture at a time. A program that another test thread starts while a
@@ -13,22 +14,45 @@ struct Fixture {
     _only: MutexGuard<'static, ()>,
 }
 
+/// The real build script, so the tests cover what it writes into a runner.
+const BUILD_SCRIPT: &str = include_str!("../../../build.rs");
+
 const FAKE_RUNNER: &str = r##"
 fn main() {
-    let revisions = include_str!("../.source-revisions");
-    let field = |name: &str| {
-        let line = revisions.lines().find_map(|line| line.strip_prefix(name));
-        line.unwrap_or_default().trim_start_matches('=')
-    };
     match std::env::args().nth(1).as_deref() {
-        Some("info") => println!(
-            r#"{{"build": {{"core_revision": "{}", "mcp_revision": "{}",
-                "feature_tier": "lite", "db_backend_kind": "registry"}}}}"#,
-            field("CORE_REVISION"),
-            field("MCP_REVISION"),
-        ),
+        Some("info") => {
+            let mut fields = Vec::new();
+            for (name, value) in [
+                ("dependencies", dependencies()),
+                ("core_revision", env!("TOKENSAVE_BENCH_CORE_REVISION")),
+                ("mcp_revision", env!("TOKENSAVE_BENCH_MCP_REVISION")),
+                ("core_fetched_from", env!("TOKENSAVE_BENCH_CORE_FETCHED_FROM")),
+                ("bench_repo_commit", env!("TOKENSAVE_BENCH_BENCH_REPO_COMMIT")),
+                ("dirty", env!("TOKENSAVE_BENCH_BENCH_REPO_DIRTY")),
+                ("cargo_lock_sha256", env!("TOKENSAVE_BENCH_CARGO_LOCK_SHA256")),
+                ("feature_tier", env!("TOKENSAVE_BENCH_FEATURE_TIER")),
+                ("db_backend_kind", env!("TOKENSAVE_BENCH_LIBSQL_BACKEND_KIND")),
+                ("extraction_mode", "in-process"),
+                ("rustc_version", "rustc 1.2.3 (abc 2026-01-01)"),
+            ] {
+                fields.push(format!("{name:?}: {value:?}"));
+            }
+            println!("{{\"build\": {{{}}}}}", fields.join(", "));
+        }
         Some("fail") => std::process::exit(7),
+        Some("wait") => {
+            let inherited = std::env::var_os("TOKENSAVE_BIN").is_some();
+            println!("ready {} {inherited}", std::process::id());
+            std::thread::sleep(std::time::Duration::from_secs(60));
+        }
         _ => assert_eq!(tokensave_mcp::answer(), tokensave_core::answer()),
+    }
+}
+
+fn dependencies() -> &'static str {
+    match (env!("TOKENSAVE_BENCH_CORE_SOURCE"), env!("TOKENSAVE_BENCH_MCP_SOURCE")) {
+        ("path", "path") => "source",
+        _ => "other",
     }
 }
 "##;
@@ -68,6 +92,7 @@ impl Fixture {
             "main.rs",
             FAKE_RUNNER,
         )?;
+        fixture.commit("benchmarks", "build.rs", BUILD_SCRIPT)?;
         Ok(fixture)
     }
 
@@ -113,13 +138,16 @@ impl Fixture {
         )
     }
 
-    /// Builds and runs the fake benchmark, and returns its exit code.
-    fn run(&self, prepared: &Prepared, command: &str) -> Result<i32> {
-        prepared.build_and_run(&self.path("target"), &[command.into()])
+    fn build(&self, prepared: &Prepared) -> Result<Runner> {
+        prepared.build(&self.path("target"))
     }
 }
 
-const MAIN: &str = "refs/heads/main";
+/// Runs the fake benchmark beside the tests. `Runner::run` replaces the
+/// process on Unix, so `run_fixture` tests that in a process of its own.
+fn check(runner: &Runner) -> Result<()> {
+    run(Command::new(&runner.path).arg("check")).map(drop)
+}
 
 fn manifest(name: &str, rest: &str) -> String {
     format!("[package]\nname = \"{name}\"\nversion = \"0.1.0\"\nedition = \"2021\"\n{rest}")
@@ -172,14 +200,14 @@ fn every_run_takes_the_main_of_its_start() -> Result<()> {
     // This change on main does not compile. The run that has started must not
     // see it, not even when it builds.
     let broken = fixture.commit("core", "src/lib.rs", "pub fn answer() -> u32 { missing }")?;
-    assert_eq!(fixture.run(&before, "check")?, 0);
+    check(&fixture.build(&before)?)?;
     assert_eq!(before.core_sha, first);
 
     // The next run takes the new main, and does not fall back to the first one.
     let after = fixture.prepare(MAIN, "after")?;
     assert_eq!(after.core_sha, broken);
     assert_names(
-        &error_of(fixture.run(&after, "check")),
+        &error_of(fixture.build(&after)),
         &[&broken, &after.mcp_sha, "build"],
     );
     Ok(())
@@ -192,7 +220,7 @@ fn a_pinned_commit_is_built_after_main_moved() -> Result<()> {
     fixture.commit("core", "src/lib.rs", "pub fn answer() -> u32 { missing }")?;
     let prepared = fixture.prepare(&pinned, "pinned")?;
     assert_eq!(prepared.core_sha, pinned);
-    assert_eq!(fixture.run(&prepared, "check")?, 0);
+    check(&fixture.build(&prepared)?)?;
     let sources: Value =
         serde_json::from_slice(&fs::read(fixture.path("pinned").join("sources.json"))?)?;
     assert_eq!(sources["core"]["commit"], pinned.as_str());
@@ -217,7 +245,7 @@ fn sources_that_do_not_fit_together_name_the_pair() -> Result<()> {
     let fixture = Fixture::new()?;
     let core = fixture.commit("core", "src/lib.rs", "pub fn renamed() -> u32 { 1 }")?;
     let prepared = fixture.prepare(MAIN, "incompatible")?;
-    let error = error_of(fixture.run(&prepared, "check"));
+    let error = error_of(fixture.build(&prepared));
     assert_names(&error, &[&core, &prepared.mcp_sha, "build"]);
     assert!(!fixture.path("incompatible/tokensave-bench").exists());
     Ok(())
@@ -240,12 +268,12 @@ fn an_outdated_lockfile_is_updated_in_the_copy_only() -> Result<()> {
     assert!(lock.contains("0.2.0") && !lock.contains("0.0.9"), "{lock}");
     let original = fixture.path("benchmarks/Cargo.lock");
     assert_eq!(fs::read_to_string(original)?, outdated);
-    assert_eq!(fixture.run(&prepared, "check")?, 0);
+    check(&fixture.build(&prepared)?)?;
 
     // The build must not repair a lockfile that no longer fits.
     fs::write(&effective, outdated)?;
     assert_names(
-        &error_of(fixture.run(&prepared, "check")),
+        &error_of(fixture.build(&prepared)),
         &[&prepared.core_sha, &prepared.mcp_sha, "build"],
     );
     assert_eq!(fs::read_to_string(effective)?, outdated);
@@ -267,12 +295,163 @@ fn a_dependency_that_cannot_be_resolved_names_the_pair() -> Result<()> {
     Ok(())
 }
 
+const ACTION: &str = "SOURCE_BENCH_TEST_ACTION";
+
+/// Started by the next two tests in a process that the runner can replace.
+#[test]
+#[ignore = "needs a process of its own"]
+fn run_fixture() -> Result<()> {
+    let Some(action) = std::env::var_os(ACTION) else {
+        return Ok(());
+    };
+    let fixture = Fixture::new()?;
+    let prepared = fixture.prepare(MAIN, "run")?;
+    let code = fixture.build(&prepared)?.run(&prepared, &[action])?;
+    process::exit(code);
+}
+
+fn start_fixture(action: &str, scratch: &Path) -> Result<Command> {
+    let mut command = Command::new(std::env::current_exe()?);
+    command
+        .args(["--exact", "tests::run_fixture", "--ignored", "--nocapture"])
+        .env(ACTION, action)
+        .env("TOKENSAVE_BIN", "another-program")
+        // A replaced process does not delete its scratch directory.
+        .env("TMPDIR", scratch)
+        .env("TMP", scratch)
+        .stdin(Stdio::null());
+    Ok(command)
+}
+
 #[test]
 fn passes_on_the_exit_code_of_the_benchmark() -> Result<()> {
-    let fixture = Fixture::new()?;
-    let prepared = fixture.prepare(MAIN, "exit")?;
-    assert_eq!(fixture.run(&prepared, "fail")?, 7);
+    let scratch = tempfile::tempdir()?;
+    let output = start_fixture("fail", scratch.path())?.output()?;
+    let errors = String::from_utf8_lossy(&output.stderr);
+    assert_eq!(output.status.code(), Some(7), "{errors}");
+    assert!(errors.contains("starting tokensave-bench"), "{errors}");
     Ok(())
+}
+
+#[cfg(unix)]
+#[test]
+fn a_signal_reaches_the_benchmark() -> Result<()> {
+    use std::io::{BufRead, BufReader};
+    use std::os::unix::process::ExitStatusExt;
+
+    const SIGTERM: i32 = 15;
+    let scratch = tempfile::tempdir()?;
+    let mut child = start_fixture("wait", scratch.path())?
+        .stdout(Stdio::piped())
+        .spawn()?;
+    let stdout = child.stdout.take().ok_or("the test has no stdout")?;
+    let mut ready = None;
+    for line in BufReader::new(stdout).lines() {
+        let line = line?;
+        if let Some(position) = line.find("ready ") {
+            ready = Some(line[position..].to_owned());
+            break;
+        }
+    }
+    // The benchmark has the process ID of the program that was started, and
+    // does not see TOKENSAVE_BIN.
+    assert_eq!(ready, Some(format!("ready {} false", child.id())));
+    run(Command::new("kill").args(["-TERM", &child.id().to_string()]))?;
+    assert_eq!(child.wait()?.signal(), Some(SIGTERM));
+    Ok(())
+}
+
+#[test]
+fn an_edited_workspace_does_not_report_clean_commits() -> Result<()> {
+    let fixture = Fixture::new()?;
+    for (file, field) in [
+        ("core/src/lib.rs", "core_revision"),
+        ("mcp/src/lib.rs", "mcp_revision"),
+        ("mcp/Cargo.toml", "mcp_revision"),
+    ] {
+        let name = file.replace('/', "-");
+        let prepared = fixture.prepare(MAIN, &name)?;
+        // Unedited, and then edited after a build that was clean.
+        check(&fixture.build(&prepared)?)?;
+        let path = fixture.path(&name).join(file);
+        let edited = format!("{}\n{} edited\n", fs::read_to_string(&path)?, comment(file));
+        fs::write(&path, edited)?;
+        assert_names(&error_of(fixture.build(&prepared)), &[field, "-dirty"]);
+    }
+
+    let prepared = fixture.prepare(MAIN, "benchmarks-edited")?;
+    assert_eq!(fixture.build(&prepared)?.build["dirty"], "false");
+    let path = fixture.path("benchmarks-edited/benchmarks/src/main.rs");
+    fs::write(&path, fs::read_to_string(&path)? + "\n// edited\n")?;
+    assert_eq!(fixture.build(&prepared)?.build["dirty"], "true");
+    Ok(())
+}
+
+fn comment(file: &str) -> &'static str {
+    if file.ends_with(".rs") {
+        "//"
+    } else {
+        "#"
+    }
+}
+
+#[test]
+fn a_kept_lockfile_and_the_origin_describe_the_build() -> Result<()> {
+    let fixture = Fixture::new()?;
+    let prepared = fixture.prepare(MAIN, "kept")?;
+    let runner = fixture.build(&prepared)?;
+    assert_eq!(runner.build["core_fetched_from"], "mirror");
+    assert_eq!(
+        fs::read(fixture.path("kept/Cargo.lock"))?,
+        fs::read(fixture.path("kept/benchmarks/Cargo.lock"))?
+    );
+    Ok(())
+}
+
+#[test]
+fn a_suite_without_a_program_tests_the_built_runner() -> Result<()> {
+    let runner = Runner {
+        path: "built".into(),
+        build: json!({
+            "feature_tier": "lite", "db_backend_kind": "patched",
+            "extraction_mode": "in-process", "rustc_version": "rustc 1.2.3 (abc 2026-01-01)",
+        }),
+    };
+    let added = |arguments: &[&str]| {
+        let arguments: Vec<OsString> = arguments.iter().map(OsString::from).collect();
+        runner.own_program(Path::new("lock"), &arguments)
+    };
+    assert_eq!(
+        added(&["mcp-calls", "--features=full", "--output", "out"]),
+        [
+            "--external-bin",
+            "built",
+            "--db-backend",
+            "patched",
+            "--extraction-mode",
+            "in-process",
+            "--lockfile",
+            "lock",
+            "--rustc-version",
+            "1.2.3",
+        ]
+    );
+    assert_eq!(added(&["retrieval-repos"]), ["--external-bin", "built"]);
+    assert!(added(&["corpus", "--external-bin", "other"]).is_empty());
+    assert!(added(&["corpus", "--binary=other"]).is_empty());
+    // These need the real CLI, or test the runner itself.
+    assert!(added(&["plugin-hooks"]).is_empty());
+    assert!(added(&["workspace"]).is_empty());
+    assert!(added(&["index"]).is_empty());
+    Ok(())
+}
+
+#[test]
+fn warns_about_the_main_of_a_mirror() {
+    let notice = |source, reference| mirror_notice("Core", source, CORE_URL, reference);
+    assert!(notice("../tokensave-core", MAIN).is_some_and(|text| text.contains("older")));
+    assert!(notice("../tokensave-core", "refs/remotes/origin/main").is_none());
+    assert!(notice(CORE_URL, MAIN).is_none());
 }
 
 #[test]
@@ -281,7 +460,7 @@ fn a_runner_with_other_commits_is_refused() -> Result<()> {
     let mut prepared = fixture.prepare(MAIN, "other")?;
     prepared.core_sha = "0".repeat(40);
     assert_names(
-        &error_of(fixture.run(&prepared, "check")),
+        &error_of(fixture.build(&prepared)),
         &["the runner reports core_revision", &prepared.core_sha],
     );
     Ok(())

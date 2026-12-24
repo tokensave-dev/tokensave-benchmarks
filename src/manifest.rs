@@ -47,8 +47,10 @@ pub const RESULT_SCHEMA: &str = "tokensave-benchmarks/1";
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct BuildInfo {
     pub bench_version: String,
+    /// Commit of the benchmark code when it was built.
     #[serde(default)]
     pub bench_repo_commit: Option<String>,
+    /// Whether the code had uncommitted changes when it was built.
     #[serde(default)]
     pub bench_repo_dirty: Option<bool>,
     /// `published` when Core and MCP are crates.io releases, `source` when
@@ -84,6 +86,12 @@ pub struct BuildInfo {
     pub core_repository: String,
     #[serde(default)]
     pub mcp_repository: String,
+    /// `repository`, or `mirror` when `cargo source-bench` took the commit
+    /// from another source, where it may not be on the upstream `main`.
+    #[serde(default)]
+    pub core_fetched_from: String,
+    #[serde(default)]
+    pub mcp_fetched_from: String,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -139,11 +147,11 @@ pub struct RunManifest {
 
 impl BuildInfo {
     pub fn current() -> Self {
-        let (bench_repo_commit, bench_repo_dirty) = bench_repo();
+        let commit = env!("TOKENSAVE_BENCH_BENCH_REPO_COMMIT");
         Self {
             bench_version: env!("CARGO_PKG_VERSION").to_string(),
-            bench_repo_commit,
-            bench_repo_dirty,
+            bench_repo_commit: (!commit.is_empty()).then(|| commit.to_string()),
+            bench_repo_dirty: env!("TOKENSAVE_BENCH_BENCH_REPO_DIRTY").parse().ok(),
             dependencies: dependencies().to_string(),
             core_version: core_host::CORE_VERSION.to_string(),
             mcp_version: tokensave_mcp::VERSION.to_string(),
@@ -164,6 +172,8 @@ impl BuildInfo {
             mcp_revision: env!("TOKENSAVE_BENCH_MCP_REVISION").to_string(),
             core_repository: env!("TOKENSAVE_BENCH_CORE_REPOSITORY").to_string(),
             mcp_repository: env!("TOKENSAVE_BENCH_MCP_REPOSITORY").to_string(),
+            core_fetched_from: env!("TOKENSAVE_BENCH_CORE_FETCHED_FROM").to_string(),
+            mcp_fetched_from: env!("TOKENSAVE_BENCH_MCP_FETCHED_FROM").to_string(),
         }
     }
 }
@@ -185,33 +195,29 @@ fn dependency_kind(core: &str, mcp: &str) -> &'static str {
     }
 }
 
-/// A line for stderr when this runner does not have both Core and MCP from
-/// source, because its results say nothing about the latest `main`.
-pub fn published_notice() -> Option<String> {
-    (dependencies() != "source").then(|| {
-        format!(
-            "tokensave-bench: built with {}, not the latest main. \
-             For main, use `cargo source-bench -- <command>`.",
-            env!("TOKENSAVE_BENCH_ORIGINS")
-        )
-    })
+/// The program that a benchmark tests.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Tested {
+    /// The Core and MCP that the runner was built with.
+    Runner,
+    /// A program given on the command line.
+    External,
 }
 
-/// Commit of the benchmark code, and whether it had uncommitted changes. A
-/// prepared workspace is no Git checkout, so its values are set at build time.
-fn bench_repo() -> (Option<String>, Option<bool>) {
-    let prepared_commit = env!("TOKENSAVE_BENCH_BENCH_REPO_COMMIT");
-    if !prepared_commit.is_empty() {
-        return (
-            Some(prepared_commit.to_owned()),
-            env!("TOKENSAVE_BENCH_BENCH_REPO_DIRTY").parse().ok(),
-        );
-    }
-    let directory = Path::new(env!("CARGO_MANIFEST_DIR"));
-    (
-        git_stdout(directory, &["rev-parse", "HEAD"]),
-        git_stdout(directory, &["status", "--porcelain"]).map(|status| !status.is_empty()),
-    )
+/// A line for stderr when this runner does not have both Core and MCP from
+/// source.
+pub fn published_notice(tested: Tested) -> Option<String> {
+    let origins = env!("TOKENSAVE_BENCH_ORIGINS");
+    (dependencies() != "source").then(|| match tested {
+        Tested::Runner => format!(
+            "tokensave-bench: this tests {origins}, not the latest main. \
+             For main, use `cargo source-bench -- <command>`."
+        ),
+        Tested::External => format!(
+            "tokensave-bench: this tests the program that you pass. \
+             The runner itself was built with {origins}."
+        ),
+    })
 }
 
 impl HardwareInfo {
@@ -253,7 +259,12 @@ pub fn file_sha256(path: &Path) -> Option<String> {
 }
 
 pub async fn query_db_info(cg: &TokenSave) -> (Option<String>, Option<u32>) {
-    let sqlite_version = match cg.db().conn().query("SELECT sqlite_version()", ()).await {
+    let sqlite_version = match cg
+        .db()
+        .conn()
+        .query("SELECT sqlite_version()", ())
+        .await
+    {
         Ok(mut rows) => rows
             .next()
             .await
@@ -356,7 +367,13 @@ mod tests {
     #[test]
     fn the_notice_and_the_version_name_what_was_built() {
         let build = BuildInfo::current();
-        assert_eq!(published_notice().is_none(), build.dependencies == "source");
+        for tested in [Tested::Runner, Tested::External] {
+            let silent = published_notice(tested).is_none();
+            assert_eq!(silent, build.dependencies == "source");
+        }
+        if let Some(notice) = published_notice(Tested::External) {
+            assert!(!notice.contains("source-bench"), "{notice}");
+        }
         for (source, version, revision) in [
             (
                 &build.core_source,

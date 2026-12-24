@@ -94,12 +94,24 @@ Core and MCP. It checks that the runner and MCP link the same Core checkout.
 effective lockfile and runs it with these arguments in the current directory:
 
 - Without `--output`, the workspace is a new folder under `target/source-bench/`.
-  It has the runner, `sources.json` and `benchmarks/Cargo.lock`. Delete old
-  folders when you no longer need them.
+  It has the runner, `sources.json` and the used `Cargo.lock`. You can delete
+  its `core`, `mcp` and `benchmarks` folders later. Reports go where `--out-json`
+  or `--output` of the benchmark says.
 - The build files are in `target/source-bench/build`, or in `CARGO_TARGET_DIR`.
-- Before the benchmark starts, the runner must report the two fetched commits.
-- The exit code is that of the benchmark. An error names both commits, or the
-  refs if a fetch failed. It never falls back to published crates or older commits.
+- Before the benchmark starts, the runner must report the fetched commits, the
+  benchmark commit and the hash of the lockfile. If you edit `core` or `mcp` in a
+  prepared workspace, later builds report the commit with `-dirty`. An edit in
+  `benchmarks` sets `bench_repo_dirty`.
+- The exit code is that of the benchmark. An error before it starts names both
+  commits, or the refs if a fetch failed. It never falls back to published crates
+  or older commits.
+- `corpus`, `mcp-calls`, `mcp-load`, `mcp-footprint`, `mcp-probe` and
+  `retrieval-repos` test a program. Without `--external-bin`, that is the new
+  build, and `cargo source-bench` also fills in the options that describe it. With
+  `--external-bin`, they test your program and not the latest `main`.
+- `plugin-hooks` and `workspace` need `--external-bin` with the real CLI. The
+  other suites that compare programs test the ones that you pass.
+- `TOKENSAVE_BIN` is ignored.
 - Each run compiles Core, MCP and the runner again, which takes several minutes.
   `--tier lite` builds faster than the default, `full`. For more benchmarks on
   the same commits, start `tokensave-bench` in the folder of the run directly.
@@ -109,7 +121,9 @@ new directory. Pass matching tier and backend flags when you build it.
 
 To reproduce a run, pass the recorded full SHAs as `--core-ref` and
 `--mcp-ref`. Branches and tags are also supported. Use `--core-source` and
-`--mcp-source` to fetch from local mirrors. For example, with sibling clones:
+`--mcp-source` to fetch from local mirrors. The default ref is then the `main`
+branch of the clone, which can be old, and a notice says so. Reports have
+`core_fetched_from` and `mcp_fetched_from`: `repository` or `mirror`. For example, with sibling clones:
 
 ```bash
 cargo source-bench --output target/source-repro --tier lite \
@@ -130,6 +144,8 @@ Such a runner says so:
   section. A build from source has `"source"`.
 - `--version` names the published versions, or the commits of a build from source.
 - Each benchmark starts with a notice on stderr.
+
+If a benchmark tests an external program, these fields describe only the runner.
 
 ## Weekly source benchmarks
 
