@@ -194,7 +194,7 @@ fn mark_edited(revisions: &str, manifest_dir: &Path) -> String {
         _ => 2,
     };
     // A missing file stops `git hash-object`, so look for those first.
-    let (present, missing): (Vec<(&str, &str)>, Vec<(&str, &str)>) = files
+    let (present, missing): (Vec<_>, Vec<_>) = files
         .into_iter()
         .partition(|(_, path)| manifest_dir.join(path).is_file());
     for (_, path) in &missing {

@@ -142,7 +142,7 @@ pub fn render_retrieval_suite_markdown(res: &RetrievalSuiteResult) -> String {
     let _ = writeln!(s, "- **Timestamp (UTC):** `{}`", res.manifest.timestamp_utc);
     let _ = writeln!(s, "{}", version_lines(&res.manifest));
     let external = res.manifest.execution.mode == "external";
-    let runner = if external { "Runner: " } else { "" };
+    let runner = if external { "Runner " } else { "" };
     let _ = writeln!(
         s,
         "- **Execution mode:** `{}` ({runner}extraction: `{}`)",
@@ -222,13 +222,15 @@ pub fn render_mcp_markdown(res: &McpBenchResult) -> String {
     let mut s = String::new();
     let _ = writeln!(s, "# MCP Latency Report — {}\n", res.project_name);
     let _ = writeln!(s, "{}", version_lines(&res.manifest));
+    let external = res.manifest.execution.mode == "external";
+    let backend = if external { "Runner backend" } else { "Backend" };
     let _ = writeln!(
         s,
-        "- **Backend:** `{}` | **Status:** `{}`\n",
+        "- **{backend}:** `{}` | **Status:** `{}`\n",
         res.manifest.build.db_backend,
         if res.passed { "PASSED" } else { "FAILED" }
     );
-    if res.manifest.execution.mode == "external" {
+    if external {
         let _ = writeln!(
             s,
             "`mcp_stdio_roundtrip` rows measure the external program. All other rows and the \
