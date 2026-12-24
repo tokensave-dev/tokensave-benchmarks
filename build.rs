@@ -4,8 +4,9 @@
 //! - Active libSQL backend (patched vendored vs published crates.io registry)
 //! - Active language tier and optimization settings
 
+use std::io::Write as _;
 use std::path::Path;
-use std::process::Command;
+use std::process::{Command, Stdio};
 
 fn main() {
     let manifest_dir = Path::new(env!("CARGO_MANIFEST_DIR"));
@@ -58,10 +59,13 @@ fn main() {
     println!("cargo:rustc-env=TOKENSAVE_BENCH_LIBSQL_BACKEND_KIND={backend_kind}");
 
     let revisions_path = manifest_dir.join(".source-revisions");
-    if revisions_path.is_file() {
+    let revisions = if revisions_path.is_file() {
         println!("cargo:rerun-if-changed={}", revisions_path.display());
-    }
-    let revisions = std::fs::read_to_string(revisions_path).unwrap_or_default();
+        let revisions = std::fs::read_to_string(revisions_path).unwrap_or_default();
+        mark_edited(&revisions, manifest_dir)
+    } else {
+        checkout_revision(manifest_dir)
+    };
     let prepared = |key: &str| {
         revisions
             .lines()
@@ -71,6 +75,8 @@ fn main() {
     for key in [
         "CORE_REPOSITORY",
         "MCP_REPOSITORY",
+        "CORE_FETCHED_FROM",
+        "MCP_FETCHED_FROM",
         "BENCH_REPO_COMMIT",
         "BENCH_REPO_DIRTY",
     ] {
@@ -81,24 +87,40 @@ fn main() {
     // Where tokensave-core and tokensave-mcp come from, so a run against a
     // local checkout or a Git revision is not mistaken for the published
     // crate of the same version. A path override has no revision in the
-    // lockfile: pass it through TOKENSAVE_BENCH_<CRATE>_REVISION.
+    // lockfile: pass it through TOKENSAVE_BENCH_<CRATE>_REVISION. The
+    // lockfile decides for the other sources, so nothing can relabel them.
+    let mut origins = Vec::new();
     for (crate_name, key) in [("tokensave-core", "CORE"), ("tokensave-mcp", "MCP")] {
         let env_name = format!("TOKENSAVE_BENCH_{key}_REVISION");
         println!("cargo:rerun-if-env-changed={env_name}");
         let (source, lock_revision) = lock_source(&lock_text, crate_name);
         let revision_key = format!("{key}_REVISION");
-        let revision = prepared(&revision_key)
-            .map(str::to_owned)
-            .or_else(|| {
+        let revision = if source == "path" {
+            prepared(&revision_key).map(str::to_owned).or_else(|| {
                 std::env::var(&env_name)
                     .ok()
                     .filter(|v| !v.trim().is_empty())
             })
-            .or(lock_revision)
-            .unwrap_or_default();
+        } else {
+            lock_revision
+        }
+        .unwrap_or_default();
         println!("cargo:rustc-env=TOKENSAVE_BENCH_{key}_SOURCE={source}");
         println!("cargo:rustc-env=TOKENSAVE_BENCH_{key}_REVISION={revision}");
+        let short_name = key.to_lowercase();
+        origins.push(if source == "registry" {
+            let (version, _) = inspect_lock_package(&lock_text, crate_name);
+            format!("published {short_name} {version}")
+        } else if revision.is_empty() {
+            format!("{short_name} from an unknown {source} commit")
+        } else {
+            format!("{short_name} {revision}")
+        });
     }
+    println!(
+        "cargo:rustc-env=TOKENSAVE_BENCH_ORIGINS={}",
+        origins.join(", ")
+    );
 
     let tier = if std::env::var("CARGO_FEATURE_FULL").is_ok() {
         "full"
@@ -108,6 +130,123 @@ fn main() {
         "lite"
     };
     println!("cargo:rustc-env=TOKENSAVE_BENCH_FEATURE_TIER={tier}");
+}
+
+fn git(directory: &Path, args: &[&str]) -> Command {
+    let mut command = Command::new("git");
+    command.current_dir(directory).args(args);
+    // Set in a Git hook, for example. They would select another repository.
+    for (key, _) in std::env::vars_os() {
+        if key.to_string_lossy().starts_with("GIT_") {
+            command.env_remove(key);
+        }
+    }
+    command
+}
+
+fn git_stdout(directory: &Path, args: &[&str]) -> Option<String> {
+    let output = git(directory, args).output().ok()?;
+    let stdout = output.status.success().then_some(output.stdout)?;
+    Some(String::from_utf8_lossy(&stdout).trim().to_string())
+}
+
+/// The commit of the benchmark code in a normal checkout, read when it is
+/// built. The build script runs again after a commit, a checkout or an edit.
+fn checkout_revision(manifest_dir: &Path) -> String {
+    let Some(commit) = git_stdout(manifest_dir, &["rev-parse", "HEAD"]) else {
+        return String::new();
+    };
+    // Watch only files that exist. Cargo always rebuilds for a missing one.
+    let watch = |path: &str| {
+        let path = manifest_dir.join(path);
+        if path.exists() {
+            println!("cargo:rerun-if-changed={}", path.display());
+        }
+    };
+    for name in ["HEAD", "logs/HEAD"] {
+        if let Some(path) = git_stdout(manifest_dir, &["rev-parse", "--git-path", name]) {
+            watch(&path);
+        }
+    }
+    let code = "ls-files -- src benches benchmarks build.rs Cargo.toml";
+    git_stdout(manifest_dir, &code.split(' ').collect::<Vec<_>>())
+        .unwrap_or_default()
+        .lines()
+        .for_each(watch);
+    let status = ["status", "--porcelain", "--untracked-files=no"];
+    let dirty = git_stdout(manifest_dir, &status)
+        .map(|status| (!status.is_empty()).to_string())
+        .unwrap_or_default();
+    format!("BENCH_REPO_COMMIT={commit}\nBENCH_REPO_DIRTY={dirty}\n")
+}
+
+/// Compares the files of a prepared workspace with `.source-files`, which has
+/// their Git hashes, and marks the revision of each edited part.
+fn mark_edited(revisions: &str, manifest_dir: &Path) -> String {
+    let list = manifest_dir.join(".source-files");
+    println!("cargo:rerun-if-changed={}", list.display());
+    let list = std::fs::read_to_string(list).unwrap_or_default();
+    let files: Vec<(&str, &str)> = list.lines().filter_map(|l| l.split_once(' ')).collect();
+    let mut edited = [files.is_empty(); 3];
+    let part = |path: &str| match path.split('/').nth(1) {
+        Some("core") if path.starts_with("../") => 0,
+        Some("mcp") if path.starts_with("../") => 1,
+        _ => 2,
+    };
+    // A missing file stops `git hash-object`, so look for those first.
+    let (present, missing): (Vec<_>, Vec<_>) = files
+        .into_iter()
+        .partition(|(_, path)| manifest_dir.join(path).is_file());
+    for (_, path) in &missing {
+        edited[part(path)] = true;
+    }
+    for (_, path) in &present {
+        println!("cargo:rerun-if-changed={path}");
+    }
+    let hashes = hash_files(manifest_dir, &present).unwrap_or_default();
+    for (index, (expected, path)) in present.iter().enumerate() {
+        if hashes.get(index).map(String::as_str) != Some(*expected) {
+            edited[part(path)] = true;
+        }
+    }
+    let mut marked = String::new();
+    for line in revisions.lines() {
+        match line.split_once('=') {
+            Some((key @ "CORE_REVISION", commit)) if edited[0] => {
+                marked.push_str(&format!("{key}={commit}-dirty"));
+            }
+            Some((key @ "MCP_REVISION", commit)) if edited[1] => {
+                marked.push_str(&format!("{key}={commit}-dirty"));
+            }
+            Some((key @ "BENCH_REPO_DIRTY", _)) if edited[2] => {
+                marked.push_str(&format!("{key}=true"));
+            }
+            _ => marked.push_str(line),
+        }
+        marked.push('\n');
+    }
+    marked
+}
+
+fn hash_files(directory: &Path, files: &[(&str, &str)]) -> Option<Vec<String>> {
+    let mut child = git(directory, &["hash-object", "--no-filters", "--stdin-paths"])
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .spawn()
+        .ok()?;
+    let mut stdin = child.stdin.take()?;
+    // Absolute, because Git reads relative ones from the top of a repository
+    // that contains the workspace.
+    let paths: String = files
+        .iter()
+        .map(|(_, path)| format!("{}\n", directory.join(path).display()))
+        .collect();
+    let writer = std::thread::spawn(move || stdin.write_all(paths.as_bytes()));
+    let output = child.wait_with_output().ok()?;
+    writer.join().ok()?.ok()?;
+    let hashes = String::from_utf8(output.stdout).ok()?;
+    let complete = output.status.success();
+    complete.then(|| hashes.lines().map(str::to_owned).collect())
 }
 
 /// `registry`, `git` or `path` (a lockfile package with no `source`), and

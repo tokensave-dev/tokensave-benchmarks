@@ -14,7 +14,7 @@ use clap::Args;
 use serde_json::Value;
 
 use crate::isolation::IsolatedEnv;
-use crate::manifest::{self, HardwareInfo};
+use crate::manifest::{self, BuildInfo, HardwareInfo};
 use crate::plugin_hooks::{check_out, checked};
 
 /// A repository of the benchmark of December 6, 2026. Change the commit only
@@ -130,6 +130,8 @@ async fn execute(args: RetrievalReposArgs) -> Result<bool> {
         "host: {} {kernel} {}, {} CPUs",
         hardware.os, hardware.arch, hardware.logical_cpus
     )?;
+    let runner = serde_json::to_string(&BuildInfo::current())?;
+    writeln!(info, "runner_build: {runner}")?;
     writeln!(info, "runs: {}", args.runs)?;
     writeln!(
         info,

@@ -5,12 +5,13 @@
 use std::path::PathBuf;
 
 use clap::{Parser, Subcommand};
+use tokensave_benchmarks::agent_bench::AgentCommand;
 use tokensave_benchmarks::compat;
 use tokensave_benchmarks::compare::{compare_files, RegressionConfig};
 use tokensave_benchmarks::edge_probe;
 use tokensave_benchmarks::host::init_bench_host;
 use tokensave_benchmarks::index_bench::run_index_benchmark;
-use tokensave_benchmarks::manifest::{BuildInfo, HardwareInfo};
+use tokensave_benchmarks::manifest::{self, BuildInfo, HardwareInfo, Tested};
 use tokensave_benchmarks::mcp_bench::run_mcp_benchmark;
 use tokensave_benchmarks::resolution_bench::{run_resolution_benchmark, ResolutionBenchConfig};
 use tokensave_benchmarks::report::{
@@ -22,7 +23,7 @@ use tokensave_benchmarks::retrieval::run_retrieval_suite;
 #[derive(Parser)]
 #[command(
     name = "tokensave-bench",
-    version,
+    version = manifest::VERSION,
     about = "Standalone benchmark runner for TokenSave (tokensave-core + tokensave-mcp)"
 )]
 struct Cli {
@@ -35,7 +36,7 @@ enum Commands {
     /// Run the paired native-agent and TokenSave evaluation.
     Agent {
         #[command(subcommand)]
-        command: tokensave_benchmarks::agent_bench::AgentCommand,
+        command: AgentCommand,
     },
 
     /// Run and compare the weekly source benchmarks without a model provider.
@@ -319,6 +320,42 @@ enum Commands {
     ExtractWorker,
 }
 
+impl Commands {
+    /// What a benchmark tests. `None` for the commands that print or compare
+    /// reports, and for the ones that other benchmarks start.
+    fn tested(&self) -> Option<Tested> {
+        match self {
+            Self::Agent {
+                command: AgentCommand::Run { .. },
+            } => Some(Tested::External),
+            Self::Retrieval {
+                external_bin,
+                use_env_bin,
+                ..
+            } if external_bin.is_some() || *use_env_bin => Some(Tested::External),
+            Self::Index { .. }
+            | Self::Resolution { .. }
+            | Self::Retrieval { .. }
+            | Self::Mcp { .. }
+            | Self::EdgeProbe { .. }
+            | Self::Weekly(_) => Some(Tested::Runner),
+            Self::Agent { .. }
+            | Self::Info
+            | Self::Compare { .. }
+            | Self::Init { .. }
+            | Self::Sync { .. }
+            | Self::Status { .. }
+            | Self::Bench { .. }
+            | Self::Serve { .. }
+            | Self::Tool { .. }
+            | Self::GraphifyExport { .. }
+            | Self::DisableUploadCounter
+            | Self::ExtractWorker => None,
+            _ => Some(Tested::External),
+        }
+    }
+}
+
 #[derive(Subcommand)]
 enum ToolSubcommand {
     Search {
@@ -363,6 +400,9 @@ fn main() {
 
     init_bench_host();
     let cli = Cli::parse();
+    if let Some(notice) = cli.command.tested().and_then(manifest::published_notice) {
+        eprintln!("{notice}");
+    }
 
     let rt = tokio::runtime::Builder::new_multi_thread()
         .enable_all()
@@ -475,13 +515,13 @@ async fn dispatch(cli: Cli) -> Result<bool, String> {
                     .unwrap_or("project")
                     .to_string()
             });
-            let ext = external_bin.or_else(|| {
-                if use_env_bin {
-                    std::env::var_os("TOKENSAVE_BIN").map(PathBuf::from)
-                } else {
-                    None
+            let ext = match external_bin {
+                None if use_env_bin => {
+                    let binary = std::env::var_os("TOKENSAVE_BIN");
+                    Some(binary.ok_or("--use-env-bin needs TOKENSAVE_BIN")?.into())
                 }
-            });
+                external_bin => external_bin,
+            };
             let res = run_retrieval_suite(
                 &project,
                 &proj_name,

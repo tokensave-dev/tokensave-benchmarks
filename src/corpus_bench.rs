@@ -18,7 +18,7 @@ use serde_json::{json, Map, Value};
 use sha2::{Digest, Sha256};
 
 use crate::isolation::IsolatedEnv;
-use crate::manifest::{file_sha256, HardwareInfo};
+use crate::manifest::{file_sha256, BuildInfo, HardwareInfo};
 use crate::process;
 use crate::stdio_mcp::StdioMcp;
 
@@ -215,6 +215,7 @@ async fn execute(args: CorpusArgs) -> Result<bool> {
         "db_backend": args.db_backend,
         "extraction_mode": args.extraction_mode,
         "rustc": args.rustc_version,
+        "runner_build": BuildInfo::current(),
         "hardware": {"os": hardware.os, "cpu": hardware.cpu_brand.unwrap_or_default(),
                      "logical_cpus": hardware.logical_cpus},
         "corpus_sha256": corpus_digest,

@@ -1,8 +1,14 @@
+//! Prepares the benchmark workspace from Core and MCP source, and optionally
+//! builds and runs `tokensave-bench` from it.
+
+mod runner;
+
 use std::error::Error;
-use std::ffi::OsStr;
+use std::ffi::{OsStr, OsString};
 use std::fs;
 use std::path::{Path, PathBuf};
-use std::process::{Command, Stdio};
+use std::process::{self, Command, Stdio};
+use std::time::{SystemTime, UNIX_EPOCH};
 
 use clap::{Parser, ValueEnum};
 use serde_json::{json, Value};
@@ -10,6 +16,7 @@ use toml::Value as Toml;
 
 const CORE_URL: &str = "https://github.com/tokensave-dev/tokensave-core.git";
 const MCP_URL: &str = "https://github.com/tokensave-dev/tokensave-mcp.git";
+const MAIN: &str = "refs/heads/main";
 type Result<T> = std::result::Result<T, Box<dyn Error>>;
 
 #[derive(Clone, Copy, ValueEnum)]
@@ -30,14 +37,18 @@ impl Tier {
 }
 
 #[derive(Parser)]
-#[command(about = "Prepare a verified, locked benchmark workspace from Core and MCP source")]
+#[command(
+    about = "Prepare a verified, locked benchmark workspace from Core and MCP source",
+    after_help = "Example: cargo source-bench --patched -- index --project src --runs 3"
+)]
 struct Options {
-    /// New directory for the prepared workspace.
-    #[arg(long)]
-    output: PathBuf,
-    #[arg(long, default_value = "refs/heads/main")]
+    /// New directory for the prepared workspace. Without it, a run uses a new
+    /// folder under target/source-bench.
+    #[arg(long, required_unless_present = "command")]
+    output: Option<PathBuf>,
+    #[arg(long, default_value = MAIN)]
     core_ref: String,
-    #[arg(long, default_value = "refs/heads/main")]
+    #[arg(long, default_value = MAIN)]
     mcp_ref: String,
     /// Optional local Git mirror for fetching the requested Core ref.
     #[arg(long, default_value = CORE_URL)]
@@ -49,23 +60,68 @@ struct Options {
     tier: Tier,
     #[arg(long)]
     patched: bool,
-    /// Use Cargo's local dependency cache during metadata resolution.
+    /// Use only Cargo's local dependency cache.
     #[arg(long)]
+    offline: bool,
+    /// Build tokensave-bench from the prepared workspace, and run it with
+    /// these arguments.
+    #[arg(last = true)]
+    command: Vec<OsString>,
+}
+
+/// A verified workspace. The commits stay fixed, also if the branches move.
+struct Prepared {
+    directory: PathBuf,
+    bench_sha: String,
+    core_sha: String,
+    mcp_sha: String,
+    tier: Tier,
+    patched: bool,
     offline: bool,
 }
 
 fn main() {
-    if let Err(error) = prepare(Options::parse()) {
-        eprintln!("benchmark source preparation failed: {error}");
-        std::process::exit(1);
+    match execute(&Options::parse()) {
+        Ok(code) => process::exit(code),
+        Err(error) => {
+            eprintln!("source-bench: {error}");
+            process::exit(1);
+        }
     }
 }
 
-fn prepare(options: Options) -> Result<()> {
+/// Returns the exit code of the benchmark, or 0 if there is none to run.
+fn execute(options: &Options) -> Result<i32> {
+    // Not canonicalized, because that gives verbatim paths on Windows, which
+    // some programs cannot open.
     let source = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../..")
-        .canonicalize()?;
-    let output = std::path::absolute(&options.output)?;
+        .ancestors()
+        .nth(2)
+        .ok_or("this program is not in the benchmark repository")?;
+    let runs = source.join("target/source-bench");
+    let output = match &options.output {
+        Some(output) => output.clone(),
+        None => runs.join(run_name()?),
+    };
+    let prepared = prepare(options, source, &output)?;
+    if options.command.is_empty() {
+        return Ok(0);
+    }
+    let target = match std::env::var_os("CARGO_TARGET_DIR") {
+        Some(directory) => std::path::absolute(directory)?,
+        None => runs.join("build"),
+    };
+    let runner = prepared.build(&target)?;
+    runner.run(&prepared, &options.command)
+}
+
+fn run_name() -> Result<String> {
+    let seconds = SystemTime::now().duration_since(UNIX_EPOCH)?.as_secs();
+    Ok(format!("run-{seconds}-{}", process::id()))
+}
+
+fn prepare(options: &Options, source: &Path, output: &Path) -> Result<Prepared> {
+    let output = std::path::absolute(output)?;
     if output.symlink_metadata().is_ok() {
         return Err(format!("output already exists: {}", output.display()).into());
     }
@@ -96,19 +152,27 @@ fn prepare(options: Options) -> Result<()> {
         }
     };
 
-    let configure = || -> Result<()> {
-        let bench_sha = git(&source, &["rev-parse", "HEAD"])?;
+    for (name, source, upstream, reference) in [
+        ("Core", &options.core_source, CORE_URL, &options.core_ref),
+        ("MCP", &options.mcp_source, MCP_URL, &options.mcp_ref),
+    ] {
+        if let Some(notice) = mirror_notice(name, source, upstream, reference) {
+            eprintln!("{notice}");
+        }
+    }
+
+    let configure = || -> Result<String> {
+        let bench_sha = git(source, &["rev-parse", "HEAD"])?;
         let bench_dirty =
-            !git(&source, &["status", "--porcelain", "--untracked-files=no"])?.is_empty();
-        copy_tracked(&source, &benchmarks)?;
+            !git(source, &["status", "--porcelain", "--untracked-files=no"])?.is_empty();
+        copy_tracked(source, &benchmarks)?;
         replace_dependencies(
             &benchmarks,
             &[("tokensave-core", "../core"), ("tokensave-mcp", "../mcp")],
         )?;
         replace_dependencies(&mcp, &[("tokensave-core", "../core")])?;
 
-        let cargo = std::env::var_os("CARGO").unwrap_or_else(|| "cargo".into());
-        let mut command = Command::new(cargo);
+        let mut command = cargo();
         command.current_dir(&benchmarks).args([
             "metadata",
             "--format-version",
@@ -131,26 +195,53 @@ fn prepare(options: Options) -> Result<()> {
         verify_edge(&metadata, bench_package, mcp_package)?;
         verify_edge(&metadata, mcp_package, core_package)?;
 
+        let core_from = fetched_from(&options.core_source, CORE_URL);
+        let mcp_from = fetched_from(&options.mcp_source, MCP_URL);
         fs::write(benchmarks.join(".source-revisions"), format!(
-            "CORE_REVISION={core_sha}\nMCP_REVISION={mcp_sha}\nCORE_REPOSITORY={CORE_URL}\nMCP_REPOSITORY={MCP_URL}\nBENCH_REPO_COMMIT={bench_sha}\nBENCH_REPO_DIRTY={bench_dirty}\n"
+            "CORE_REVISION={core_sha}\nMCP_REVISION={mcp_sha}\nCORE_REPOSITORY={CORE_URL}\nMCP_REPOSITORY={MCP_URL}\nCORE_FETCHED_FROM={core_from}\nMCP_FETCHED_FROM={mcp_from}\nBENCH_REPO_COMMIT={bench_sha}\nBENCH_REPO_DIRTY={bench_dirty}\n"
         ))?;
+        write_file_hashes(source, &workspace)?;
         let provenance = json!({
             "benchmarks": {"commit": bench_sha, "dirty": bench_dirty},
-            "core": {"repository": CORE_URL, "fetched_from": fetched_from(&options.core_source, CORE_URL), "ref": options.core_ref, "commit": core_sha, "version": core_package["version"]},
-            "mcp": {"repository": MCP_URL, "fetched_from": fetched_from(&options.mcp_source, MCP_URL), "ref": options.mcp_ref, "commit": mcp_sha, "version": mcp_package["version"]},
+            "core": {"repository": CORE_URL, "fetched_from": core_from, "ref": options.core_ref, "commit": core_sha, "version": core_package["version"]},
+            "mcp": {"repository": MCP_URL, "fetched_from": mcp_from, "ref": options.mcp_ref, "commit": mcp_sha, "version": mcp_package["version"]},
             "feature_tier": options.tier.name(),
-            "db_backend": if options.patched { "patched" } else { "registry" },
+            "db_backend": backend(options.patched),
         });
         fs::write(
             workspace.join("sources.json"),
             serde_json::to_string_pretty(&provenance)? + "\n",
         )?;
         fs::rename(&workspace, &output)?;
-        Ok(())
+        Ok(bench_sha)
     };
-    configure().map_err(|error| format!("Core {core_sha}, MCP {mcp_sha}: {error}"))?;
-    eprintln!("Prepared Core {core_sha} and MCP {mcp_sha}");
-    Ok(())
+    let bench_sha =
+        configure().map_err(|error| format!("Core {core_sha}, MCP {mcp_sha}: {error}"))?;
+    eprintln!(
+        "Prepared Core {core_sha} and MCP {mcp_sha} in {}",
+        output.display()
+    );
+    Ok(Prepared {
+        directory: output,
+        bench_sha,
+        core_sha,
+        mcp_sha,
+        tier: options.tier,
+        patched: options.patched,
+        offline: options.offline,
+    })
+}
+
+fn backend(patched: bool) -> &'static str {
+    if patched {
+        "patched"
+    } else {
+        "registry"
+    }
+}
+
+fn cargo() -> Command {
+    Command::new(std::env::var_os("CARGO").unwrap_or_else(|| "cargo".into()))
 }
 
 /// Whether a commit was fetched from the recorded repository or from a local
@@ -163,13 +254,72 @@ fn fetched_from(source: &str, upstream: &str) -> &'static str {
     }
 }
 
+/// `main` of a local clone is the branch as the clone last had it.
+fn mirror_notice(name: &str, source: &str, upstream: &str, reference: &str) -> Option<String> {
+    (source != upstream && reference == MAIN).then(|| {
+        format!(
+            "{name}: using main of {source}, which can be older than the published main. In a \
+             clone, refs/remotes/origin/main is the main of its last fetch."
+        )
+    })
+}
+
+/// Writes the Git hash of each source file, so that the build can tell whether
+/// the workspace was edited. Cargo.lock is left out: reports have its hash.
+fn write_file_hashes(source: &Path, workspace: &Path) -> Result<()> {
+    let benchmarks = workspace.join("benchmarks");
+    let mut paths = Vec::new();
+    for (list, prefix) in [
+        (source, ""),
+        (&workspace.join("core"), "../core/"),
+        (&workspace.join("mcp"), "../mcp/"),
+    ] {
+        let files = run(git_command(list).args(["ls-files", "-z"]))?;
+        for name in std::str::from_utf8(&files)?.split_terminator('\0') {
+            let path = format!("{prefix}{name}");
+            // Links and submodules have no content of their own here.
+            let regular = benchmarks.join(&path).symlink_metadata()?.is_file();
+            if regular && path != "Cargo.lock" && !path.contains('\n') {
+                paths.push(path);
+            }
+        }
+    }
+    // Absolute, because Git reads relative ones from the top of a repository
+    // that contains the workspace.
+    let absolute: String = paths
+        .iter()
+        .map(|path| format!("{}\n", benchmarks.join(path).display()))
+        .collect();
+    let list = benchmarks.join(".source-files");
+    fs::write(&list, absolute)?;
+    let mut command = git_command(&benchmarks);
+    command
+        .args(["hash-object", "--no-filters", "--stdin-paths"])
+        .stdin(fs::File::open(&list)?);
+    let output = checked(&mut command)?;
+    let hashes = std::str::from_utf8(&output)?;
+    let lines: Vec<String> = hashes
+        .lines()
+        .zip(&paths)
+        .map(|(hash, path)| format!("{hash} {path}"))
+        .collect();
+    if lines.len() != paths.len() {
+        return Err("Git did not hash every source file".into());
+    }
+    fs::write(list, lines.join("\n") + "\n")?;
+    Ok(())
+}
+
 fn resolution(result: Result<String>) -> String {
     result.unwrap_or_else(|error| error.to_string())
 }
 
 fn checkout(path: &Path, source: &str, reference: &str) -> Result<String> {
     let local = Path::new(source);
-    let local = local.exists().then(|| local.canonicalize()).transpose()?;
+    let local = local
+        .exists()
+        .then(|| std::path::absolute(local))
+        .transpose()?;
     let remote = local
         .as_deref()
         .map(Path::as_os_str)
@@ -279,6 +429,12 @@ fn verify_edge(metadata: &Value, parent: &Value, dependency: &Value) -> Result<(
 
 fn git_command(path: &Path) -> Command {
     let mut command = Command::new("git");
+    // Set in a Git hook, for example. They could select another repository.
+    for (key, _) in std::env::vars_os() {
+        if key.to_string_lossy().starts_with("GIT_") {
+            command.env_remove(key);
+        }
+    }
     command
         .current_dir(path)
         .args(["-c", "core.hooksPath="])
@@ -293,7 +449,11 @@ fn git(path: &Path, args: &[&str]) -> Result<String> {
 }
 
 fn run(command: &mut Command) -> Result<Vec<u8>> {
-    let output = command.stdin(Stdio::null()).output()?;
+    checked(command.stdin(Stdio::null()))
+}
+
+fn checked(command: &mut Command) -> Result<Vec<u8>> {
+    let output = command.output()?;
     if !output.status.success() {
         let stderr = String::from_utf8_lossy(&output.stderr);
         return Err(format!(
@@ -308,116 +468,4 @@ fn run(command: &mut Command) -> Result<Vec<u8>> {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn resolves_moving_main_and_keeps_commit_pinned() -> Result<()> {
-        let scratch = tempfile::tempdir()?;
-        let upstream = scratch.path().join("upstream");
-        fs::create_dir(&upstream)?;
-        git(&upstream, &["init", "--quiet", "--template=", "-b", "main"])?;
-        let commit = |message| {
-            git(
-                &upstream,
-                &[
-                    "-c",
-                    "user.name=Benchmark",
-                    "-c",
-                    "user.email=benchmark@example.invalid",
-                    "-c",
-                    "commit.gpgSign=false",
-                    "commit",
-                    "--allow-empty",
-                    "--quiet",
-                    "-m",
-                    message,
-                ],
-            )?;
-            git(&upstream, &["rev-parse", "HEAD"])
-        };
-        let source = upstream.to_str().ok_or("expected a UTF-8 test path")?;
-        let first = commit("first")?;
-        git(&upstream, &["-c", "tag.gpgSign=false", "tag", "v1"])?;
-        let initial = scratch.path().join("initial");
-        assert_eq!(checkout(&initial, source, "refs/heads/main")?, first);
-
-        let second = commit("second")?;
-        assert_ne!(first, second);
-        assert_eq!(
-            checkout(&scratch.path().join("latest"), source, "refs/heads/main")?,
-            second
-        );
-        assert_eq!(git(&initial, &["rev-parse", "HEAD"])?, first);
-        assert_eq!(
-            checkout(&scratch.path().join("commit"), source, &first)?,
-            first
-        );
-        assert_eq!(
-            checkout(&scratch.path().join("tag"), source, "refs/tags/v1")?,
-            first
-        );
-        assert!(checkout(
-            &scratch.path().join("missing"),
-            source,
-            "refs/heads/missing"
-        )
-        .is_err());
-        Ok(())
-    }
-
-    #[test]
-    fn preserves_feature_flags_when_replacing_a_version_pin() -> Result<()> {
-        let scratch = tempfile::tempdir()?;
-        let manifest = scratch.path().join("Cargo.toml");
-        fs::write(
-            &manifest,
-            r#"
-[dependencies]
-tokensave-core = { version = "=0.1.9", default-features = false, features = ["clap"] }
-"#,
-        )?;
-        replace_dependencies(scratch.path(), &[("tokensave-core", "../core")])?;
-        let contents: toml::Table = toml::from_str(&fs::read_to_string(manifest)?)?;
-        let dependency = &contents["dependencies"]["tokensave-core"];
-        assert_eq!(dependency["path"].as_str(), Some("../core"));
-        assert_eq!(dependency["default-features"].as_bool(), Some(false));
-        assert_eq!(dependency["features"][0].as_str(), Some("clap"));
-        assert!(dependency.get("version").is_none());
-        Ok(())
-    }
-
-    #[test]
-    fn records_whether_a_mirror_was_used() {
-        assert_eq!(fetched_from(CORE_URL, CORE_URL), "repository");
-        assert_eq!(fetched_from("../tokensave-core", CORE_URL), "mirror");
-    }
-
-    #[test]
-    fn rejects_a_registry_or_duplicate_core() -> Result<()> {
-        let scratch = tempfile::tempdir()?;
-        let manifest = scratch.path().join("Cargo.toml");
-        fs::write(&manifest, "")?;
-        let local = json!({"name": "tokensave-core", "manifest_path": manifest, "source": null});
-        let registry = json!({"name": "tokensave-core", "source": "registry+https://example.com"});
-        assert!(package(
-            &json!({"packages": [&local]}),
-            "tokensave-core",
-            scratch.path()
-        )
-        .is_ok());
-        assert!(package(
-            &json!({"packages": [&registry]}),
-            "tokensave-core",
-            scratch.path()
-        )
-        .is_err());
-        assert!(package(
-            &json!({"packages": [&local, &registry]}),
-            "tokensave-core",
-            scratch.path()
-        )
-        .is_err());
-        Ok(())
-    }
-}
+mod tests;

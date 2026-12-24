@@ -46,19 +46,19 @@ For Core and MCP, `cargo source-bench` puts exact commits under the benchmark co
 repository. Change only the commit that you want to check:
 
 ```bash
-export CARGO_TARGET_DIR=$PWD/target/change-build
 MCP=<full MCP commit>
 for side in before:<full parent commit> after:<your full commit>; do
-  dir=target/change-${side%%:*}
-  cargo source-bench --output "$dir" --patched --core-ref "${side#*:}" --mcp-ref "$MCP"
-  (cd "$dir/benchmarks" && cargo build --locked --release --bin tokensave-bench \
-    --config .cargo/patched-libsql.toml)
-  cp "$CARGO_TARGET_DIR/release/tokensave-bench" "target/bench-${side%%:*}"
+  cargo source-bench --output "target/change-${side%%:*}" --patched \
+    --core-ref "${side#*:}" --mcp-ref "$MCP" -- info
 done
 ```
 
-- **Local commits:** add `--core-source ../tokensave-core` or `--mcp-source ../tokensave-mcp`.
-- **Check the build:** `target/bench-after info` prints both commits.
+This builds `target/change-before/tokensave-bench` and `target/change-after/tokensave-bench`. `info`
+prints both commits of each build. Without the two `--…-ref` options, you get the latest `main`.
+
+- **Local commits:** add `--core-source ../tokensave-core` or `--mcp-source ../tokensave-mcp`, and
+  name the commit. Without a ref, you get the local `main`, which can be older than the published one.
+  `refs/remotes/origin/main` is the `main` of your last fetch.
 - `tokensave-bench` also works as the binary under test. It has the `init`, `sync` and `serve`
   commands of TokenSave, so most checks need no build of the CLI. The table names the exceptions.
 
@@ -72,17 +72,21 @@ under test:
 
 ```bash
 for run in 1:before 1:after 2:after 2:before 3:before 3:after; do
-  target/bench-before corpus --language rust \
+  target/change-before/tokensave-bench corpus --language rust \
     --corpus benchmarks/change-examples/core-helix.json \
-    --external-bin "target/bench-${run#*:}" \
-    --lockfile "target/change-${run#*:}/benchmarks/Cargo.lock" \
+    --external-bin "target/change-${run#*:}/tokensave-bench" \
+    --lockfile "target/change-${run#*:}/Cargo.lock" \
     --features full --db-backend patched --extraction-mode in-process \
     --rustc-version "$(rustc --version | cut -d' ' -f2)" \
     --repetitions 20 --output "target/${run#*:}-${run%%:*}.json"
 done
 ```
 
-The report has the answers in `edge_checks`, `symbol_checks` and `mcp_correct`, and the times in
+To check only one version, `cargo source-bench -- corpus …` tests its new build and fills in the
+options from `--external-bin` to `--rustc-version`.
+
+`binary` in the report names the commits under test, and `runner_build` those of the program that ran
+the check. The report has the answers in `edge_checks`, `symbol_checks` and `mcp_correct`, and the times in
 `index` and `mcp_median_ms`. A query with a wrong answer has no time. The command itself fails only
 on errors. Compare these fields of the reports. `corpus --baseline` does not accept a report: it
 needs a list of known wrong answers, such as `benchmarks/rust/baseline-8.0.0-rc.8.json`.

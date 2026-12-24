@@ -16,7 +16,7 @@ use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
 
 use crate::isolation::IsolatedEnv;
-use crate::manifest::{file_sha256, HardwareInfo};
+use crate::manifest::{file_sha256, BuildInfo, HardwareInfo};
 use crate::mcp_load::{settle, text, text_without_warnings, times_json};
 use crate::plugin_hooks::{check_out, checked, isolated};
 use crate::shared_mcp::SharedMcp;
@@ -389,6 +389,7 @@ async fn execute(args: CallsArgs) -> Result<bool> {
         "db_backend": args.db_backend,
         "extraction_mode": args.extraction_mode,
         "rustc": args.rustc_version,
+        "runner_build": BuildInfo::current(),
         "hardware": {"os": hardware.os, "cpu": hardware.cpu_brand.unwrap_or_default(),
                      "logical_cpus": hardware.logical_cpus,
                      "memory_bytes": hardware.total_memory_bytes},
