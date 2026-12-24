@@ -10,6 +10,7 @@ use tokio::time::timeout;
 
 use crate::isolation::IsolatedEnv;
 use crate::process::{self, ProcessGroup};
+use crate::shared_mcp::SharedMcp;
 
 /// Longest accepted response line. A server that never ends a line would
 /// otherwise fill the runner's memory until the deadline.
@@ -172,6 +173,17 @@ impl StdioMcp {
                 Err(format!("{method}: MCP request timed out"))
             }
         }
+    }
+
+    /// Lets several tasks use this session at the same time.
+    pub(crate) fn into_shared(self) -> SharedMcp {
+        SharedMcp::new(
+            self.group,
+            self.child,
+            self.input,
+            self.output,
+            self.next_id,
+        )
     }
 
     pub(crate) async fn close(self) {
