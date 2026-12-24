@@ -16,16 +16,16 @@ large one is Django with 3,531 files.
 
 | | Small | Large |
 | --- | ---: | ---: |
-| Start until `initialize` is answered | 12.5 / 13.1 | 16.0 / 43.4 |
-| `tools/list` | 1.4 / 1.9 | 1.4 / 2.0 |
-| First search | 9.0 / 10.2 | 12.7 / 16.3 |
-| Second search | 8.7 / 10.1 | 11.9 / 14.4 |
-| **Start until the first answer** | 23.0 / 24.2 | 30.2 / 60.5 |
+| Start until `initialize` is answered | 12.5 / 13.8 | 15.9 / 19.7 |
+| `tools/list` | 1.4 / 2.0 | 1.4 / 2.1 |
+| First search | 9.0 / 9.5 | 12.8 / 17.2 |
+| Second search | 8.7 / 9.1 | 11.8 / 16.3 |
+| **Start until the first answer** | 22.9 / 24.1 | 30.6 / 38.8 |
 
 - **The first answer comes after about 30 ms,** also for a large project.
-- **The first call is about as fast as the second one.** The index was up to date, and its files were in
-  memory. In a separate test the index of Django was three hours old. Then the first search took about
-  290 ms and the second one 8 ms.
+- **The first call is about as fast as the second one.** The index was up to date, and its files were
+  in memory. In a separate test the index of Django was three hours old. Then the first search took
+  about 290 ms and the second one 8 ms.
 
 ### Warm calls
 
@@ -34,25 +34,26 @@ last two columns are the median with all data in memory, and the size of one rep
 
 | Call | Round trip | Handler | In memory | Bytes |
 | --- | ---: | ---: | ---: | ---: |
-| `search` | 11.5 / 12.9 / 16.6 | 3.8 / 4.6 / 5.3 | 8.9 | 1,372 |
-| `context` | 17.8 / 20.5 / 26.8 | 10.1 / 12.1 / 13.0 | 16.2 | 1,254 |
-| `read`, 80 lines | 7.5 / 8.0 / 8.4 | 0.3 / 0.3 / 0.3 | 6.0 | 3,191 |
-| `callers` | 11.9 / 13.0 / 17.0 | 3.3 / 3.7 / 4.0 | 10.4 | 16,913 |
-| `status` | 28.1 / 31.2 / 37.6 | 22.4 / 25.1 / 28.2 | 26.7 | 2,259 |
-| `hotspots` (analysis) | 136 / 145 / 164 | 128 / 136 / 147 | 133 | 2,984 |
-| `search` in one other project | 14.5 / 16.1 / 18.3 | 2.5 / 3.2 / 3.6 | 13.7 | 1,503 |
-| `search` in two other projects | 22.1 / 24.0 / 26.7 | not reported | 21.9 | 2,603 |
-| `search` in its own and two others | 32.0 / 35.9 / 39.3 | not reported | 30.5 | 3,900 |
+| `search` | 11.4 / 12.5 / 16.6 | 3.7 / 4.5 / 5.3 | 8.8 | 1,372 |
+| `context` | 17.9 / 20.2 / 35.0 | 10.2 / 12.1 / 14.4 | 16.3 | 1,255 |
+| `read`, 80 lines | 7.5 / 8.3 / 11.8 | 0.3 / 0.3 / 0.4 | 6.0 | 3,191 |
+| `callers` | 11.9 / 13.2 / 16.0 | 3.3 / 3.9 / 4.5 | 10.4 | 16,913 |
+| `status` | 28.2 / 32.0 / 44.5 | 22.5 / 25.7 / 37.8 | 26.5 | 2,259 |
+| `hotspots` (analysis) | 137 / 148 / 152 | 129 / 139 / 144 | 133 | 2,984 |
+| `search` for another word | 10.1 / 10.9 / 15.8 | 2.7 / 3.0 / 3.2 | 7.6 | 1,269 |
+| ... in one other project | 15.1 / 17.4 / 20.7 | 3.0 / 3.7 / 4.5 | 13.9 | 1,506 |
+| ... in two other projects | 22.5 / 25.6 / 37.7 | not reported | 21.6 | 2,603 |
+| ... in its own and two others | 32.1 / 37.0 / 46.6 | not reported | 30.3 | 3,900 |
 
-- **About 6 to 9 ms of each call on the own project are outside the handler.** That is most of the time
-  of `read`, `search` and `callers`. The server starts `git symbolic-ref` three times for each call,
-  also on a branch (tokensave-dev/tokensave-cli#1450).
+- **About 6 to 9 ms of each call in the server's own project are outside the handler.** That is most of
+  the time of `read`, `search` and `callers`. The server starts `git symbolic-ref` three times for each
+  call, also on a branch (tokensave-dev/tokensave-cli#1450).
 - **`hotspots` takes about ten times as long as a search,** almost all of it in the handler.
-- **Another project costs little extra, several cost more.** The searches in several projects use
-  another word than the single ones, so do not compare them directly. For these the server reports no
-  handler time.
-- **Tool descriptions:** `tools/list` has 12 tools in 18,859 bytes. Claude Code does not load all of them
-  at the start of a session.
+- **A search in another project takes about 1.5 times as long, and one in three projects 3 times.** All
+  four searches use the same word. The extra time for one other project is outside the handler. For
+  several projects the server reports no handler time.
+- **Tool descriptions:** `tools/list` has 12 tools in 18,859 bytes. Claude Code does not load all
+  of them at the start of a session.
 
 ## What is checked
 
