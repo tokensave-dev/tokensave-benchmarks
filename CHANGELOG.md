@@ -138,6 +138,11 @@ No benchmark release has been tagged yet. The changes below are on `main`.
   of the last scheduled run that passed or was accepted. Both run in turn on the same machine, and a
   slowdown counts only if all three rounds show it. Reports go to the `benchmark-history` branch with
   a trend file for the website, and regressions and failed runs open or update an issue (Refs #13).
+- **Query plans for removing stale edges.** [`edge-invalidation`](benchmarks/edge-invalidation/README.md)
+  moves the harness from the reviews in Core to this repository and adds Core's current statement and
+  indexes. With the current indexes, Core's statement takes 19 to 396 ms on all four
+  graphs, which have reduced tables without Core's triggers. With the
+  earlier ones, two graphs take more than 7 seconds (Refs #18).
 - **Guide for checking a change.** [`VALIDATING-CHANGES.md`](docs/VALIDATING-CHANGES.md) lists which benchmark
   fits which change and how to compare two commits, with an example each from Core, MCP and the CLI (Refs #47).
 - **Time split of agent trials.** `agent trajectories` shows how long each trial waited for the model,
