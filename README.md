@@ -105,34 +105,41 @@ records `registry` for the Core and MCP source fields.
 
 ## Weekly source benchmarks
 
-The **Weekly Source Benchmarks** workflow runs on Sundays at 09:00 UTC and
-can also be dispatched with explicit Core and MCP refs. It runs index and
-incremental sync, retrieval, and direct, in-process JSON-RPC, and stdio MCP
-latency on the Git-pinned profile fixture. It uploads `weekly.json`,
-`weekly.md`, the raw suite reports and logs, `sources.json`, and the
-effective `Cargo.lock` as a 90-day Actions artifact. Language corpora and
-live agent trials are reported as skipped.
+The **Weekly Source Benchmarks** workflow runs on Sundays at 09:00 UTC and can be started by hand.
+It needs no model provider.
 
-The workflow compares with the latest successful scheduled run on the
-default branch. It reports incomparable results when the fixture, benchmark
-revision, build configuration, workload settings, or host differ. Repeated
-source pairs are labeled as repeats. Increased empty retrieval counts fail
-a comparable run. If `BENCHMARK_RUNNER` selects a dedicated runner, set
-`WEEKLY_DEDICATED_RUNNER=true` to flag performance changes for confirmation.
-Thresholds default to 10% for indexing and
-post-index RSS, and 15% for MCP latency and index size. The workflow accepts
-repository variables `WEEKLY_INDEX_THRESHOLD_PCT`, `WEEKLY_MCP_THRESHOLD_PCT`,
-`WEEKLY_MEMORY_THRESHOLD_PCT`, and `WEEKLY_SIZE_THRESHOLD_PCT`.
+1. It takes the latest `main` commits of Core and MCP, or the refs that you enter.
+2. It builds the runner twice with the same benchmark code: with these sources, and with those of the
+   last scheduled run.
+3. Both runners measure indexing, sync, retrieval and MCP latency on the Git-pinned profile fixture.
+   They take turns for three rounds on the same machine, so other hardware than last week does not
+   matter.
+4. A change counts as a regression only if it is above the threshold in every round. One more empty
+   retrieval answer in every round is always a regression. If the sources did not change, the run is
+   a repeat and reports none.
 
-Run the same suite locally with a source-pinned runner from the Quick Start.
+The thresholds are 10% for indexing, sync and memory after indexing, and 15% for MCP latency and index
+size. The repository variables `WEEKLY_INDEX_THRESHOLD_PCT`, `WEEKLY_MEMORY_THRESHOLD_PCT`,
+`WEEKLY_MCP_THRESHOLD_PCT` and `WEEKLY_SIZE_THRESHOLD_PCT` change them.
+
+**Results.** The Actions artifact has the reports, logs, `sources.json` and `Cargo.lock` for 90 days.
+Runs on the default branch also go to the `benchmark-history` branch, which keeps them:
+`weekly/` has every report, `failed/` the runs that ended without one, and `website.json` the trend
+for the website. A scheduled run with a regression opens an issue in this repository, one for each
+suite, or adds a comment if it is still open.
+
+**Not included.** Agent trials and the language corpora are listed as skipped. To add a suite, add an
+entry to `SUITES` in [`src/weekly.rs`](src/weekly.rs).
+
+To run it locally, build a runner with the Quick Start's source pair, and a second one with the
+previous commits:
 
 ```bash
 ./target/release/tokensave-bench weekly --project benchmarks/profile-fixture \
   --fixture-revision "$(git rev-parse HEAD:benchmarks/profile-fixture)" \
+  --previous-runner /path/to/previous/tokensave-bench \
   --output target/weekly-run
 ```
-
-Add `--baseline /path/to/weekly.json` to compare with a saved report.
 
 ## Rust agent pilot
 
