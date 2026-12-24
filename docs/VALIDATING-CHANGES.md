@@ -32,6 +32,7 @@ How to show what a change in Core, MCP or the CLI does to speed and correctness.
 | Hooks | `plugin-hooks` | Answers, time and added text | `--external-bin`, only the real CLI |
 | Several projects in one folder | `workspace` | Separation, links between projects, sync | `--external-bin`, only the real CLI |
 | Rules, tool descriptions, anything that changes what an agent does | `agent run` | Correct answers, cost and time of real sessions. **Every trial costs money** | `--tokensave` |
+| The statement or the indexes that remove stale edges | [`edge-invalidation`](../benchmarks/edge-invalidation/README.md) | Query plans, time and remaining edges | Copied SQL: see its README |
 | Database queries | `cargo bench --bench db_workloads` | Time and number of statements | Built in: run it in each prepared folder |
 
 "Built in" means the Core and MCP that `tokensave-bench` was built with. These commands cannot test

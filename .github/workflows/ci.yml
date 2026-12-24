@@ -377,6 +377,10 @@ jobs:
         if: matrix.tier == 'full'
         run: cargo test --locked --manifest-path tools/source-bench/Cargo.toml
 
+      - name: Test the edge invalidation benchmark
+        if: matrix.tier == 'full'
+        run: cargo test --locked --release --manifest-path benchmarks/edge-invalidation/Cargo.toml
+
       - name: Prepare and verify the Core and MCP source pair
         env:
           TIER: ${{ matrix.tier }}
