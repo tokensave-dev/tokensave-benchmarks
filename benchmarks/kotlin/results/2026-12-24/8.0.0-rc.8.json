@@ -13,7 +13,7 @@
     "cpu": "Intel(R) Core(TM) i5-8350U CPU @ 1.70GHz",
     "logical_cpus": 8
   },
-  "corpus_sha256": "5fc22c754c2b56dbfa1fa6e07a9bc738c9823638fb2d22af1c5fde9a6759fe98",
+  "corpus_sha256": "a291489b15289f2fcd3080773fdca51631329910f238a85a34757384e317b58e",
   "cpu_usage": "balanced",
   "index_repetitions": 3,
   "query_warmup": 1,
@@ -25,8 +25,8 @@
         "kotlinx-coroutines-core"
       ],
       "index": {
-        "seconds": 2.712109815,
-        "peak_process_rss_kib": 79176,
+        "seconds": 1.940595243,
+        "peak_process_rss_kib": 79976,
         "database_bytes": 37109760,
         "kotlin_tracked_files": 712,
         "kotlin_indexed_files": 712,
@@ -37,8 +37,8 @@
       },
       "index_trials": [
         {
-          "seconds": 2.712109815,
-          "peak_process_rss_kib": 79176,
+          "seconds": 1.940595243,
+          "peak_process_rss_kib": 79976,
           "database_bytes": 37109760,
           "kotlin_tracked_files": 712,
           "kotlin_indexed_files": 712,
@@ -48,8 +48,8 @@
           "reported_warnings_and_errors": []
         },
         {
-          "seconds": 1.974327349,
-          "peak_process_rss_kib": 79152,
+          "seconds": 1.840772192,
+          "peak_process_rss_kib": 78692,
           "database_bytes": 37109760,
           "kotlin_tracked_files": 712,
           "kotlin_indexed_files": 712,
@@ -59,8 +59,8 @@
           "reported_warnings_and_errors": []
         },
         {
-          "seconds": 1.585785393,
-          "peak_process_rss_kib": 78856,
+          "seconds": 1.830144338,
+          "peak_process_rss_kib": 79760,
           "database_bytes": 37109760,
           "kotlin_tracked_files": 712,
           "kotlin_indexed_files": 712,
@@ -253,21 +253,21 @@
           "grep_correct": true,
           "mcp_correct": true,
           "grep_samples_ms": [
-            2.696464,
-            3.009738,
-            2.907972,
-            2.8638549999999996,
-            2.8924630000000002
+            3.1188890000000002,
+            2.937125,
+            2.986602,
+            2.942445,
+            2.9769200000000002
           ],
-          "grep_median_ms": 2.8924630000000002,
+          "grep_median_ms": 2.9769200000000002,
           "mcp_samples_ms": [
-            5.069959,
-            5.246199,
-            5.831131,
-            5.932609,
-            5.623880000000001
+            5.323244000000001,
+            5.188403999999999,
+            5.167833,
+            5.236509,
+            5.914578000000001
           ],
-          "mcp_median_ms": 5.623880000000001,
+          "mcp_median_ms": 5.236509,
           "grep_bytes": 179.0,
           "mcp_bytes": 136.0,
           "grep_tokens_est": 44.75,
@@ -280,21 +280,21 @@
           "grep_correct": true,
           "mcp_correct": true,
           "grep_samples_ms": [
-            2.920486,
-            3.047118,
-            3.018776,
-            3.037596,
-            2.81034
+            2.897817,
+            3.2655760000000003,
+            2.993112,
+            3.096022,
+            3.3328339999999996
           ],
-          "grep_median_ms": 3.018776,
+          "grep_median_ms": 3.096022,
           "mcp_samples_ms": [
-            5.258267,
-            5.103197000000001,
-            5.350375,
-            5.16568,
-            5.174084
+            5.313639,
+            6.274896,
+            5.094582,
+            5.232642,
+            5.803799
           ],
-          "mcp_median_ms": 5.174084,
+          "mcp_median_ms": 5.313639,
           "grep_bytes": 184.0,
           "mcp_bytes": 5957.0,
           "grep_tokens_est": 46.0,
@@ -307,21 +307,21 @@
           "grep_correct": true,
           "mcp_correct": true,
           "grep_samples_ms": [
-            2.937358,
-            3.073153,
-            3.190328,
-            3.088184,
-            3.147894
+            3.1400170000000003,
+            3.38971,
+            3.016104,
+            3.106851,
+            3.021317
           ],
-          "grep_median_ms": 3.088184,
+          "grep_median_ms": 3.106851,
           "mcp_samples_ms": [
-            4.411625,
-            4.368167,
-            4.340641,
-            4.502347,
-            4.1349350000000005
+            4.583585,
+            4.427783,
+            4.167826000000001,
+            4.660878,
+            4.042546
           ],
-          "mcp_median_ms": 4.368167,
+          "mcp_median_ms": 4.427783,
           "grep_bytes": 110.0,
           "mcp_bytes": 540.0,
           "grep_tokens_est": 27.5,
@@ -343,8 +343,8 @@
         "libraries/stdlib/src"
       ],
       "index": {
-        "seconds": 8.705696661,
-        "peak_process_rss_kib": 301348,
+        "seconds": 10.13012823,
+        "peak_process_rss_kib": 302104,
         "database_bytes": 147251200,
         "kotlin_tracked_files": 1487,
         "kotlin_indexed_files": 1487,
@@ -355,8 +355,8 @@
       },
       "index_trials": [
         {
-          "seconds": 8.705696661,
-          "peak_process_rss_kib": 301348,
+          "seconds": 10.13012823,
+          "peak_process_rss_kib": 302104,
           "database_bytes": 147251200,
           "kotlin_tracked_files": 1487,
           "kotlin_indexed_files": 1487,
@@ -366,8 +366,8 @@
           "reported_warnings_and_errors": []
         },
         {
-          "seconds": 8.704207384,
-          "peak_process_rss_kib": 300440,
+          "seconds": 9.883994474,
+          "peak_process_rss_kib": 302588,
           "database_bytes": 147251200,
           "kotlin_tracked_files": 1487,
           "kotlin_indexed_files": 1487,
@@ -377,8 +377,8 @@
           "reported_warnings_and_errors": []
         },
         {
-          "seconds": 8.41734202,
-          "peak_process_rss_kib": 301572,
+          "seconds": 10.189440528,
+          "peak_process_rss_kib": 300900,
           "database_bytes": 147251200,
           "kotlin_tracked_files": 1487,
           "kotlin_indexed_files": 1487,
@@ -390,9 +390,9 @@
       ],
       "edge_sample": {
         "tp": 4,
-        "fp": 0,
+        "fp": 1,
         "fn": 4,
-        "precision": 1.0,
+        "precision": 0.8,
         "recall": 0.5
       },
       "edge_checks": {
@@ -475,6 +475,16 @@
         "call-outside-corpus-is-not-recursion": {
           "expected": false,
           "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            856
+          ]
+        },
+        "call-outside-corpus-not-function-with-same-name": {
+          "expected": false,
+          "observed": true,
           "source_nodes": 1,
           "target_nodes": 1,
           "same_name_targets_in_other_files": [],
@@ -571,21 +581,21 @@
           "grep_correct": true,
           "mcp_correct": true,
           "grep_samples_ms": [
-            28.944551,
-            24.663933999999998,
-            27.796751,
-            27.319999000000003,
-            26.776824
+            30.888479,
+            27.783895,
+            29.214931999999997,
+            33.301679,
+            30.193527
           ],
-          "grep_median_ms": 27.319999000000003,
+          "grep_median_ms": 30.193527,
           "mcp_samples_ms": [
-            5.162577,
-            4.973161999999999,
-            5.024544,
-            5.073195,
-            4.909359
+            35.120479,
+            39.619614,
+            38.045702,
+            37.832190000000004,
+            47.693093
           ],
-          "mcp_median_ms": 5.024544,
+          "mcp_median_ms": 38.045702,
           "grep_bytes": 148.0,
           "mcp_bytes": 197.0,
           "grep_tokens_est": 37.0,
@@ -598,21 +608,21 @@
           "grep_correct": true,
           "mcp_correct": true,
           "grep_samples_ms": [
-            26.186439,
-            26.884532,
-            26.547287999999998,
-            29.581405,
-            29.837987
+            33.970724000000004,
+            58.239234,
+            34.859806,
+            35.580275,
+            32.874236
           ],
-          "grep_median_ms": 26.884532,
+          "grep_median_ms": 34.859806,
           "mcp_samples_ms": [
-            4.223103,
-            3.974222,
-            4.590515,
-            4.505374000000001,
-            4.691808
+            60.310192,
+            41.271058,
+            34.604004,
+            25.760026,
+            29.286265
           ],
-          "mcp_median_ms": 4.505374000000001,
+          "mcp_median_ms": 34.604004,
           "grep_bytes": 114.0,
           "mcp_bytes": 1358.0,
           "grep_tokens_est": 28.5,
@@ -625,21 +635,21 @@
           "grep_correct": true,
           "mcp_correct": true,
           "grep_samples_ms": [
-            29.653595000000003,
-            27.702161,
-            29.901978999999997,
-            30.876946999999998,
-            27.578463
+            58.953531000000005,
+            34.907954999999994,
+            33.135075,
+            36.551526,
+            32.584271
           ],
-          "grep_median_ms": 29.653595000000003,
+          "grep_median_ms": 34.907954999999994,
           "mcp_samples_ms": [
-            4.447691,
-            4.169376,
-            4.271708,
-            4.210104,
-            3.965332
+            33.53524,
+            35.009225,
+            34.328419,
+            24.702662,
+            33.62043
           ],
-          "mcp_median_ms": 4.210104,
+          "mcp_median_ms": 33.62043,
           "grep_bytes": 110.0,
           "mcp_bytes": 470.0,
           "grep_tokens_est": 27.5,

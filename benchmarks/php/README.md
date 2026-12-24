@@ -78,11 +78,12 @@ same sources and from the engine's source code)
   index, all 586 calls that end at a method come from plain function calls: 258 calls to PHP's
   `substr()` are linked to a private method `OutputFormatter::substr`, for example.
 
-Because method calls and `implements` are never recorded, 4 of the 6 checks that a wrong link is
-absent could not fail in this version. They say nothing yet about how well TokenSave tells methods apart.
+**Checks that cannot fail here.** 4 of the 6 checks that a link must not exist pass only because
+method calls and `implements` are never recorded: 2 of 3 in Laravel and 2 of 3 in Symfony. Without
+them, the correct links are 3 of 10 in Laravel and 2 of 10 in Symfony.
 
-Every file was indexed. All symbols, calls to global functions, trait use and parent classes in the
-same namespace are correct.
+Every file was indexed. All symbols are correct, and so are the checked call to a global function,
+trait use and parent class in the same namespace.
 
 **Timings.** The 1-minute load average was 1.6 at the start and 1.8 at the end, with 8 logical CPUs.
 Each repository has one query that MCP answered correctly, and its times varied a lot. In Laravel,

@@ -13,7 +13,7 @@
     "cpu": "Intel(R) Core(TM) i5-8350U CPU @ 1.70GHz",
     "logical_cpus": 8
   },
-  "corpus_sha256": "eb2e5525eee43d5267ae0f20938c8d9b71114b21979bc0d5bc25edd1dd4d7dd7",
+  "corpus_sha256": "a34935b37cc567ce9e6b36c6561d8679827b2b77d53bc947f36d14b97c132dab",
   "cpu_usage": "balanced",
   "index_repetitions": 3,
   "query_warmup": 1,
@@ -25,8 +25,8 @@
         "Sources"
       ],
       "index": {
-        "seconds": 2.486131435,
-        "peak_process_rss_kib": 71440,
+        "seconds": 2.315715492,
+        "peak_process_rss_kib": 71008,
         "database_bytes": 32858112,
         "swift_tracked_files": 311,
         "swift_indexed_files": 311,
@@ -37,8 +37,8 @@
       },
       "index_trials": [
         {
-          "seconds": 2.486131435,
-          "peak_process_rss_kib": 71440,
+          "seconds": 2.315715492,
+          "peak_process_rss_kib": 71008,
           "database_bytes": 32858112,
           "swift_tracked_files": 311,
           "swift_indexed_files": 311,
@@ -48,8 +48,8 @@
           "reported_warnings_and_errors": []
         },
         {
-          "seconds": 2.377412818,
-          "peak_process_rss_kib": 71136,
+          "seconds": 2.3205908969999998,
+          "peak_process_rss_kib": 71252,
           "database_bytes": 32858112,
           "swift_tracked_files": 311,
           "swift_indexed_files": 311,
@@ -59,8 +59,8 @@
           "reported_warnings_and_errors": []
         },
         {
-          "seconds": 2.097235005,
-          "peak_process_rss_kib": 68520,
+          "seconds": 3.269520391,
+          "peak_process_rss_kib": 71204,
           "database_bytes": 32858112,
           "swift_tracked_files": 311,
           "swift_indexed_files": 311,
@@ -71,11 +71,11 @@
         }
       ],
       "edge_sample": {
-        "tp": 6,
+        "tp": 5,
         "fp": 0,
-        "fn": 2,
+        "fn": 3,
         "precision": 1.0,
-        "recall": 0.75
+        "recall": 0.625
       },
       "edge_checks": {
         "overload-by-argument-label": {
@@ -126,13 +126,13 @@
         },
         "overload-with-other-label": {
           "expected": true,
-          "observed": true,
+          "observed": false,
           "source_nodes": 1,
           "target_nodes": 1,
-          "same_name_targets_in_other_files": [],
-          "same_file_target_lines": [
-            138
-          ]
+          "same_name_targets_in_other_files": [
+            "Sources/NIOCore/NIOScheduledCallback.swift"
+          ],
+          "same_file_target_lines": []
         },
         "overload-with-other-label-is-not-recursion": {
           "expected": false,
@@ -259,21 +259,21 @@
           "grep_correct": true,
           "mcp_correct": true,
           "grep_samples_ms": [
-            3.051538,
-            2.9776569999999998,
-            2.805072,
-            3.213867,
-            2.844245
+            10.801267,
+            13.459333,
+            12.085972,
+            8.364734,
+            4.749588
           ],
-          "grep_median_ms": 2.9776569999999998,
+          "grep_median_ms": 10.801267,
           "mcp_samples_ms": [
-            5.430784999999999,
-            5.595726,
-            5.525933,
-            5.402663,
-            5.63166
+            121.553371,
+            143.683173,
+            119.63585,
+            142.981164,
+            135.80845499999998
           ],
-          "mcp_median_ms": 5.525933,
+          "mcp_median_ms": 135.80845499999998,
           "grep_bytes": 140.0,
           "mcp_bytes": 218.0,
           "grep_tokens_est": 35.0,
@@ -286,21 +286,21 @@
           "grep_correct": true,
           "mcp_correct": true,
           "grep_samples_ms": [
-            2.783148,
-            3.10515,
-            2.819908,
-            2.805072,
-            2.878529
+            11.181306000000001,
+            10.050119,
+            6.395982,
+            11.282314999999999,
+            11.124163
           ],
-          "grep_median_ms": 2.819908,
+          "grep_median_ms": 11.124163,
           "mcp_samples_ms": [
-            4.952935,
-            4.716771,
-            4.627821,
-            4.7463690000000005,
-            4.716488
+            85.665349,
+            96.45933199999999,
+            83.884915,
+            93.95546,
+            75.127604
           ],
-          "mcp_median_ms": 4.716771,
+          "mcp_median_ms": 85.665349,
           "grep_bytes": 122.0,
           "mcp_bytes": 1292.0,
           "grep_tokens_est": 30.5,
@@ -313,21 +313,21 @@
           "grep_correct": true,
           "mcp_correct": true,
           "grep_samples_ms": [
-            2.9342449999999998,
-            3.221185,
-            3.331485,
-            3.4267960000000004,
-            3.323021
+            11.357044,
+            11.676067999999999,
+            18.268784,
+            11.939845,
+            13.603532
           ],
-          "grep_median_ms": 3.323021,
+          "grep_median_ms": 11.939845,
           "mcp_samples_ms": [
-            6.616083,
-            6.001116,
-            6.431859,
-            6.3709370000000005,
-            6.312082
+            115.814656,
+            106.55059,
+            157.62701900000002,
+            102.09532300000001,
+            110.470613
           ],
-          "mcp_median_ms": 6.3709370000000005,
+          "mcp_median_ms": 110.470613,
           "grep_bytes": 130.0,
           "mcp_bytes": 3201.0,
           "grep_tokens_est": 32.5,
@@ -343,8 +343,8 @@
         "Sources"
       ],
       "index": {
-        "seconds": 4.005755964,
-        "peak_process_rss_kib": 91448,
+        "seconds": 6.021174001,
+        "peak_process_rss_kib": 94808,
         "database_bytes": 45490176,
         "swift_tracked_files": 608,
         "swift_indexed_files": 608,
@@ -355,8 +355,8 @@
       },
       "index_trials": [
         {
-          "seconds": 4.005755964,
-          "peak_process_rss_kib": 91448,
+          "seconds": 6.021174001,
+          "peak_process_rss_kib": 94808,
           "database_bytes": 45490176,
           "swift_tracked_files": 608,
           "swift_indexed_files": 608,
@@ -366,8 +366,8 @@
           "reported_warnings_and_errors": []
         },
         {
-          "seconds": 4.010439247,
-          "peak_process_rss_kib": 91464,
+          "seconds": 4.7881794,
+          "peak_process_rss_kib": 91336,
           "database_bytes": 45490176,
           "swift_tracked_files": 608,
           "swift_indexed_files": 608,
@@ -377,8 +377,8 @@
           "reported_warnings_and_errors": []
         },
         {
-          "seconds": 4.351935064,
-          "peak_process_rss_kib": 91032,
+          "seconds": 4.484345692,
+          "peak_process_rss_kib": 91520,
           "database_bytes": 45490176,
           "swift_tracked_files": 608,
           "swift_indexed_files": 608,
@@ -579,21 +579,21 @@
           "grep_correct": true,
           "mcp_correct": true,
           "grep_samples_ms": [
-            11.080138,
-            12.621663,
-            11.483749,
-            12.784395,
-            11.604342
+            3.572547,
+            4.342767,
+            3.456651,
+            3.692563,
+            3.5986439999999997
           ],
-          "grep_median_ms": 11.604342,
+          "grep_median_ms": 3.5986439999999997,
           "mcp_samples_ms": [
-            55.784228,
-            63.356522999999996,
-            55.871345000000005,
-            68.35312,
-            51.966924999999996
+            5.302492,
+            6.167985,
+            5.344451,
+            5.549348,
+            5.427293
           ],
-          "mcp_median_ms": 55.871345000000005,
+          "mcp_median_ms": 5.427293,
           "grep_bytes": 144.0,
           "mcp_bytes": 373.0,
           "grep_tokens_est": 36.0,
@@ -606,21 +606,21 @@
           "grep_correct": true,
           "mcp_correct": true,
           "grep_samples_ms": [
-            12.622271,
-            13.390993,
-            12.197761999999999,
-            12.277661,
-            11.612223
+            3.529402,
+            3.6087469999999997,
+            3.753406,
+            3.759567,
+            4.061659
           ],
-          "grep_median_ms": 12.277661,
+          "grep_median_ms": 3.753406,
           "mcp_samples_ms": [
-            52.817298,
-            78.84308700000001,
-            12.950166000000001,
-            12.850380999999999,
-            13.100202
+            5.245257,
+            5.229662,
+            6.097603,
+            4.914092999999999,
+            5.080705
           ],
-          "mcp_median_ms": 13.100202,
+          "mcp_median_ms": 5.229662,
           "grep_bytes": 250.0,
           "mcp_bytes": 3558.0,
           "grep_tokens_est": 62.5,
@@ -633,13 +633,13 @@
           "grep_correct": true,
           "mcp_correct": false,
           "grep_samples_ms": [
-            11.578648000000001,
-            12.046164,
-            10.814825,
-            6.008745,
-            6.1335749999999996
+            4.408164,
+            4.017479,
+            3.744635,
+            3.5615360000000003,
+            4.663099000000001
           ],
-          "grep_median_ms": 10.814825,
+          "grep_median_ms": 4.017479,
           "mcp_samples_ms": [],
           "mcp_median_ms": null,
           "grep_bytes": 153.0,

@@ -74,7 +74,11 @@ same sources and of small examples)
   from `update_columns` is correct. The MCP answer lists 5 of them and says `"truncated": true`. The
   command-line tool lists all 37, but its answer is 172 KB.
 
-No link was wrong. Mixins, replaced methods, blocks, reopened classes, and local variables and
+**Checks that cannot fail here.** 2 of the 6 checks that a link must not exist pass only because the
+call gets no link: 1 of 3 in Rails (`constantize`) and 1 of 3 in Discourse (`new(...).create`).
+Without them, the correct links are 9 of 11 in Rails and 10 of 11 in Discourse.
+
+No checked link was wrong. Mixins, replaced methods, blocks, reopened classes, and local variables and
 parameters with the name of a method are correct. Every file was indexed.
 
 **Timings.** The 1-minute load average was 1.9 at the start and at the end, with 8 logical CPUs. In

@@ -294,6 +294,15 @@
         "expected": false
       },
       {
+        "id": "call-outside-corpus-not-function-with-same-name",
+        "source": ["compiler/fir/semantics.api/src/org/jetbrains/kotlin/fir/types/TypeUtils.kt", "isSubtypeOf"],
+        "source_line": 925,
+        "target": ["compiler/fir/semantics.api/src/org/jetbrains/kotlin/fir/types/TypeUtils.kt", "isSubtypeOf"],
+        "target_line": 856,
+        "kind": "calls",
+        "expected": false
+      },
+      {
         "id": "sealed-superclass-of-data-class",
         "source": ["compiler/fir/cones/src/org/jetbrains/kotlin/fir/types/ConeTypes.kt", "ConeCapturedType"],
         "source_line": 226,

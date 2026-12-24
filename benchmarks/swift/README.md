@@ -51,11 +51,11 @@ its misses. Pass it with `--baseline` to fail only on new ones.
 | | `swift-nio` | `swiftpm` |
 | --- | --- | --- |
 | Swift files indexed | 311 of 311 | 608 of 608 |
-| Correct graph links | 9 of 12 | 8 of 12 |
+| Correct graph links | 8 of 12 | 8 of 12 |
 | Correct symbols | 5 of 5 | 5 of 5 |
 | Correct MCP answers | 3 of 3 | 2 of 3 |
-| Index time, 3 builds | 2.1 to 2.5 s | 4.0 to 4.4 s |
-| Peak memory | 67 to 70 MiB | 89 MiB |
+| Index time, 3 builds | 2.3 to 3.3 s | 4.5 to 6.0 s |
+| Peak memory | 69 to 70 MiB | 89 to 93 MiB |
 | Index size | 31 MiB | 43 MiB |
 
 The cases were chosen to test difficult code, so these shares do not describe Swift code in general.
@@ -71,7 +71,7 @@ same sources and of small examples)
     `removeOneItem` and other functions.
 
   The files count as indexed, so the coverage row does not show it. With only the statement changed,
-  `BuildOperation` and `removeOneItem` are in the index. This explains 3 of the 7 wrong answers about
+  `BuildOperation` and `removeOneItem` are in the index. This explains 3 of the 8 wrong answers about
   links and the wrong MCP answer.
 - **`self.method()` is not linked when the method is in an extension in another file.**
   `writePlainHexEncodedBytes` calls `self.writeInteger(...)`, which has no link.
@@ -79,11 +79,28 @@ same sources and of small examples)
   calls the overload for `String`, but is linked to itself. The call `emit(warning: "...")` from
   another target has no link. Choosing the right one needs type information.
 
-Overloads chosen by a label, protocols in another target or in an extension, inherited protocols and
-generic superclasses are correct. The only wrong link is the one from `emit` to itself.
+- **A protocol requirement is passed over for its default implementation.** In an extension of
+  `EventLoop`, `scheduleCallback(in:handler:)` calls `self.scheduleCallback(at:handler:)`. Swift uses
+  the requirement in the protocol, so an event loop can supply its own version. The graph links the
+  call to the default implementation in the extension.
 
-**Timings.** The 1-minute load average was 1.5 at the start and 1.7 at the end, with 8 logical CPUs.
-`git grep` was faster in 4 of the 5 queries that MCP answered correctly: 3 ms against 5 to 7 ms in
-SwiftNIO, and 11 to 13 ms against 52 to 68 ms in SwiftPM. The fifth shows no difference, because the MCP
-times varied from 13 to 79 ms. The `git grep` answer was smaller for all 5. `git grep` was given the
-exact file and pattern to search.
+The other checked overloads chosen by a label are correct, and so are protocols in another target or
+in an extension, inherited protocols and generic superclasses. The checks show two wrong links: from
+`emit` to itself, and to the default `scheduleCallback`.
+
+**Checks that cannot fail here.** 2 of the 8 checks that a link must not exist pass only because the
+call gets no link: 1 of 4 in SwiftNIO (`writeInteger`) and 1 of 4 in SwiftPM (`emit(warning:)`).
+Without them, the correct links are 7 of 11 in SwiftNIO and 7 of 11 in SwiftPM.
+
+**One correction.** A [first run](results/2026-12-24/8.0.0-rc.8-first-run.json) expected the call to
+`scheduleCallback(at:handler:)` to reach the default implementation, and counted that link as
+correct. The source shows that this was wrong: the call uses `try`, and only the requirement in
+`protocol EventLoop` throws. The expected target was corrected and Swift was measured again. The other
+answers did not change.
+
+**Timings.** The 1-minute load average was 1.9 at the start and 3.5 at the end, with 8 logical CPUs.
+`git grep` was faster in all 5 queries that MCP answered correctly: 5 to 18 ms against 75 to 158 ms in
+SwiftNIO, and about 4 ms against 5 to 6 ms in SwiftPM. The MCP times are not stable: in the first run
+they were 5 to 7 ms in SwiftNIO and 13 to 79 ms in SwiftPM. The cause was not examined, so do not rely
+on their size. The `git grep` answer was smaller for all 5. `git grep` was given the exact file and
+pattern to search.

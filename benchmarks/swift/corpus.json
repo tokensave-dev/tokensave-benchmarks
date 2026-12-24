@@ -92,8 +92,8 @@
         "id": "overload-with-other-label",
         "source": ["Sources/NIOCore/NIOScheduledCallback.swift", "scheduleCallback"],
         "source_line": 151,
-        "target": ["Sources/NIOCore/NIOScheduledCallback.swift", "scheduleCallback"],
-        "target_line": 140,
+        "target": ["Sources/NIOCore/EventLoop.swift", "scheduleCallback"],
+        "target_line": 383,
         "kind": "calls",
         "expected": true
       },

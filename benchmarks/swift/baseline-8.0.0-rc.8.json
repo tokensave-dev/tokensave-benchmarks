@@ -1,11 +1,12 @@
 {
   "binary": "tokensave 8.0.0-rc.8",
   "binary_sha256": "332de0b0c3114fd54bdcadef960e2486693f9b3e1fab6c5e1995f594f5e75cc8",
-  "corpus_sha256": "eb2e5525eee43d5267ae0f20938c8d9b71114b21979bc0d5bc25edd1dd4d7dd7",
+  "corpus_sha256": "a34935b37cc567ce9e6b36c6561d8679827b2b77d53bc947f36d14b97c132dab",
   "known_misses": {
     "swift-nio": {
       "edges": [
         "method-in-extension-of-same-type",
+        "overload-with-other-label",
         "same-target"
       ],
       "target_endpoints": [
