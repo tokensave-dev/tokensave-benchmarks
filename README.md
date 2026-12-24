@@ -110,13 +110,19 @@ It needs no model provider.
 
 1. It takes the latest `main` commits of Core and MCP, or the refs that you enter.
 2. It builds the runner twice with the same benchmark code: with these sources, and with those of the
-   last scheduled run.
-3. Both runners measure indexing, sync, retrieval and MCP latency on the Git-pinned profile fixture.
+   last scheduled run that passed.
+3. Both runners measure indexing, sync, retrieval and MCP latency on ripgrep 16.0.0.
    They take turns for three rounds on the same machine, so other hardware than last week does not
    matter.
-4. A change counts as a regression only if it is above the threshold in every round. One more empty
-   retrieval answer in every round is always a regression. If the sources did not change, the run is
-   a repeat and reports none.
+4. A slowdown counts as a regression only if it is above the threshold in every round, and at least
+   0.1 ms. A query that no longer finds anything, and a suite that fails in every round but did not
+   before, are always regressions. If the sources did not change, the run is a repeat.
+5. A changed number of files, nodes or edges is a warning, because it can be intended.
+
+A run with a regression does not become the reference, so the regression is reported each week until
+it is fixed. If the change is intended, start the workflow by hand with `accept`. Several small
+slowdowns below the threshold are not reported, but the trend shows them. If the previous sources no
+longer compile with the benchmark code, that run has no comparison and says so.
 
 The thresholds are 10% for indexing, sync and memory after indexing, and 15% for MCP latency and index
 size. The repository variables `WEEKLY_INDEX_THRESHOLD_PCT`, `WEEKLY_MEMORY_THRESHOLD_PCT`,
@@ -124,19 +130,28 @@ size. The repository variables `WEEKLY_INDEX_THRESHOLD_PCT`, `WEEKLY_MEMORY_THRE
 
 **Results.** The Actions artifact has the reports, logs, `sources.json` and `Cargo.lock` for 90 days.
 Runs on the default branch also go to the `benchmark-history` branch, which keeps them:
-`weekly/` has every report, `failed/` the runs that ended without one, and `website.json` the trend
-for the website. A scheduled run with a regression opens an issue in this repository, one for each
-suite, or adds a comment if it is still open.
 
-**Not included.** Agent trials and the language corpora are listed as skipped. To add a suite, add an
+| Path | Content |
+| --- | --- |
+| `weekly/` | reports of the scheduled runs |
+| `manual/` | reports of runs started by hand |
+| `failed/` | runs that ended without a report |
+| `latest.json` | the current reference |
+| `website.json` | the trend of the scheduled runs |
+
+A scheduled run with a regression opens an issue in this repository, one for each suite, or adds a
+comment if it is still open.
+
+**Not included.** Agent trials, language corpora, database workloads, CPU profiles, MCP startup and
+resolver precision are listed as skipped, with the reason. To add a suite, add an
 entry to `SUITES` in [`src/weekly.rs`](src/weekly.rs).
 
 To run it locally, build a runner with the Quick Start's source pair, and a second one with the
 previous commits:
 
 ```bash
-./target/release/tokensave-bench weekly --project benchmarks/profile-fixture \
-  --fixture-revision "$(git rev-parse HEAD:benchmarks/profile-fixture)" \
+./target/release/tokensave-bench weekly --project /path/to/ripgrep \
+  --project-revision "$(git -C /path/to/ripgrep rev-parse HEAD)" \
   --previous-runner /path/to/previous/tokensave-bench \
   --output target/weekly-run
 ```

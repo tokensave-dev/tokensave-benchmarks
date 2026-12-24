@@ -3,13 +3,16 @@
 //! Both source pairs are built with the same benchmark code. They run in turn
 //! on the same machine, so hosted runners with other hardware each week still
 //! give a valid comparison. A slowdown counts only if every round shows it.
+//!
+//! The project is a pinned repository. Its graph must not lose content without
+//! notice: a faster index that is missing links is not an improvement.
 
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
-use std::fs::{self, File};
+use std::fs;
 use std::path::{Path, PathBuf};
-use std::process::{Command, Stdio};
-use std::time::{SystemTime, UNIX_EPOCH};
+use std::process::Command;
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use clap::Args;
 use serde::{de::DeserializeOwned, Deserialize, Serialize};
@@ -19,19 +22,27 @@ use crate::index_bench::IndexBenchResult;
 use crate::isolation::IsolatedEnv;
 use crate::manifest::{self, BuildInfo, RunManifest};
 use crate::mcp_bench::McpBenchResult;
+use crate::process;
 use crate::retrieval::RetrievalSuiteResult;
+use crate::stats::median;
 
 const SCHEMA: &str = "tokensave-weekly-benchmarks/1";
-const EMPTY_QUERIES: &str = "empty_queries";
+/// Start of the names of metrics that are 1 for a query without results.
+const EMPTY: &str = "empty: ";
+/// Counts of the graph. A change is a warning, because it can be intended.
+const GRAPH_COUNTS: [&str; 3] = ["files", "nodes", "edges"];
+/// Smaller changes of a time are not a regression, whatever the percentage.
+const MIN_TIME_CHANGE_US: f64 = 100.0;
+const SUITE_DEADLINE: Duration = Duration::from_secs(1800);
 
 #[derive(Args)]
 pub struct WeeklyArgs {
-    /// Checkout of the benchmark fixture.
+    /// Checkout of the pinned project.
     #[arg(long)]
     project: PathBuf,
-    /// Immutable Git tree or commit identifying the fixture.
+    /// Its exact commit.
     #[arg(long)]
-    fixture_revision: String,
+    project_revision: String,
     /// Output directory. A new raw/ subdirectory holds suite results and logs.
     #[arg(long)]
     output: PathBuf,
@@ -83,12 +94,16 @@ const SUITES: [Suite; 3] = [
     },
 ];
 
-const SKIPPED: [(&str, &str); 2] = [
+const SKIPPED: [(&str, &str); 6] = [
     ("agent", "Agent trials need a model provider and a budget"),
     (
         "corpus",
         "Language corpora run in CI with the published release",
     ),
+    ("database", "Run by the scheduled comprehensive workflow"),
+    ("cpu", "CPU profiles are started by hand"),
+    ("mcp-startup", "Startup is measured by hand on Linux"),
+    ("resolution", "Resolver precision is measured by hand"),
 ];
 
 /// What one run of a suite gave.
@@ -121,14 +136,14 @@ impl From<&BuildInfo> for Sources {
     }
 }
 
-/// One value for each round.
+/// One value for each round. `None` if the suite failed in that round.
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
 struct Metric {
     suite: String,
     name: String,
-    current: Vec<f64>,
-    previous: Vec<f64>,
-    change_pct: Vec<f64>,
+    current: Vec<Option<f64>>,
+    previous: Vec<Option<f64>>,
+    change_pct: Vec<Option<f64>>,
     threshold_pct: Option<f64>,
     regression: bool,
 }
@@ -142,17 +157,19 @@ struct Report {
     note: Option<String>,
     current: Sources,
     previous: Option<Sources>,
-    fixture_revision: String,
+    project_revision: String,
     rounds: u32,
     manifest: Option<RunManifest>,
     metrics: Vec<Metric>,
     regressions: Vec<String>,
+    /// Changes of the graph, which can be intended.
+    warnings: Vec<String>,
     failures: Vec<String>,
     skips: BTreeMap<String, String>,
     passed: bool,
 }
 
-pub fn run(args: WeeklyArgs) -> Result<bool, String> {
+pub async fn run(args: WeeklyArgs) -> Result<bool, String> {
     let thresholds = [
         args.index_threshold_pct,
         args.mcp_threshold_pct,
@@ -172,13 +189,13 @@ pub fn run(args: WeeklyArgs) -> Result<bool, String> {
         || ![
             &build.core_revision,
             &build.mcp_revision,
-            &args.fixture_revision,
+            &args.project_revision,
         ]
         .into_iter()
         .all(|revision| is_commit(revision))
     {
         return Err(
-            "weekly benchmarks require a source-pinned runner and a full fixture revision".into(),
+            "weekly benchmarks require a source-pinned runner and a full project revision".into(),
         );
     }
     let project = args.project.canonicalize().map_err(text)?;
@@ -206,11 +223,12 @@ pub fn run(args: WeeklyArgs) -> Result<bool, String> {
             .then(|| args.previous_note.clone()),
         current: Sources::from(&build),
         previous: None,
-        fixture_revision: args.fixture_revision.clone(),
+        project_revision: args.project_revision.clone(),
         rounds: args.rounds,
         manifest: None,
         metrics: Vec::new(),
         regressions: Vec::new(),
+        warnings: Vec::new(),
         failures: Vec::new(),
         skips: SKIPPED
             .into_iter()
@@ -219,8 +237,10 @@ pub fn run(args: WeeklyArgs) -> Result<bool, String> {
         passed: false,
     };
 
+    let rounds = args.rounds as usize;
     let mut metrics: BTreeMap<(&str, String), Metric> = BTreeMap::new();
-    for round in 0..args.rounds {
+    let mut failed: BTreeMap<(&str, &str), usize> = BTreeMap::new();
+    for round in 0..rounds {
         // The order changes in each round, so that neither runner is always first.
         if round > 0 {
             runners.reverse();
@@ -228,25 +248,46 @@ pub fn run(args: WeeklyArgs) -> Result<bool, String> {
         for suite in &SUITES {
             for (role, runner) in &runners {
                 let label = format!("{}-{role}-{}", suite.name, round + 1);
-                match run_suite(runner, &project, &raw, suite, &label) {
-                    Ok(outcome) => {
-                        let sources = Sources::from(&outcome.manifest.build);
-                        if *role == "current" {
-                            report.manifest.get_or_insert(outcome.manifest);
-                        } else {
-                            report.previous.get_or_insert(sources);
-                        }
-                        for (name, value) in outcome.metrics {
-                            let metric = metrics.entry((suite.name, name)).or_default();
-                            if *role == "current" {
-                                metric.current.push(value);
-                            } else {
-                                metric.previous.push(value);
-                            }
-                        }
+                let outcome = match run_suite(runner, &project, &raw, suite, &label).await {
+                    Ok(outcome) => outcome,
+                    Err(error) => {
+                        report.failures.push(format!("{label}: {error}"));
+                        *failed.entry((suite.name, role)).or_default() += 1;
+                        continue;
                     }
-                    Err(error) => report.failures.push(format!("{label}: {error}")),
+                };
+                let sources = Sources::from(&outcome.manifest.build);
+                let first = report
+                    .manifest
+                    .get_or_insert_with(|| outcome.manifest.clone());
+                if !same_method(first, &outcome.manifest) {
+                    return Err(format!(
+                        "{label}: the runners differ in more than the Core and MCP sources"
+                    ));
                 }
+                if *role == "previous" {
+                    report.previous.get_or_insert(sources);
+                }
+                for (name, value) in outcome.metrics {
+                    let metric = metrics
+                        .entry((suite.name, name))
+                        .or_insert_with(|| Metric::new(rounds));
+                    let values = if *role == "current" {
+                        &mut metric.current
+                    } else {
+                        &mut metric.previous
+                    };
+                    values[round] = Some(value);
+                }
+            }
+        }
+    }
+    // A suite that always fails now, and never did before, is a regression.
+    if args.previous_runner.is_some() {
+        for suite in &SUITES {
+            let count = |role| failed.get(&(suite.name, role)).copied().unwrap_or(0);
+            if count("current") == rounds && count("previous") == 0 {
+                report.regressions.push(format!("{}: fails", suite.name));
             }
         }
     }
@@ -257,7 +298,14 @@ pub fn run(args: WeeklyArgs) -> Result<bool, String> {
     }
     for ((suite, name), mut metric) in metrics {
         metric.threshold_pct = threshold(&args, suite, &name);
-        judge(&mut metric, args.rounds, repeat);
+        judge(&mut metric, &name, repeat);
+        if GRAPH_COUNTS.contains(&name.as_str()) {
+            if let Some((previous, current)) = steady_change(&metric) {
+                report.warnings.push(format!(
+                    "{name} in the graph: {previous} before, {current} now"
+                ));
+            }
+        }
         if metric.regression {
             report.regressions.push(format!("{suite}: {name}"));
         }
@@ -282,10 +330,29 @@ fn is_commit(revision: &str) -> bool {
     revision.len() == 40 && revision.bytes().all(|byte| byte.is_ascii_hexdigit())
 }
 
-/// `None` for the correctness metric, where any increase counts.
+impl Metric {
+    fn new(rounds: usize) -> Self {
+        Self {
+            current: vec![None; rounds],
+            previous: vec![None; rounds],
+            ..Self::default()
+        }
+    }
+
+    /// The values of the rounds in which both runners passed.
+    fn pairs(&self) -> impl Iterator<Item = Option<(f64, f64)>> + '_ {
+        self.previous
+            .iter()
+            .zip(&self.current)
+            .map(|(previous, current)| previous.zip(*current))
+    }
+}
+
+/// `None` for metrics without a percentage.
 fn threshold(args: &WeeklyArgs, suite: &str, metric: &str) -> Option<f64> {
     match (suite, metric) {
-        (_, EMPTY_QUERIES) => None,
+        ("retrieval", _) => None,
+        (_, name) if GRAPH_COUNTS.contains(&name) => None,
         (_, "post_index_rss_bytes") => Some(args.memory_threshold_pct),
         (_, "index_size_bytes") => Some(args.size_threshold_pct),
         ("mcp", _) => Some(args.mcp_threshold_pct),
@@ -293,35 +360,54 @@ fn threshold(args: &WeeklyArgs, suite: &str, metric: &str) -> Option<f64> {
     }
 }
 
-/// A regression needs a result above the threshold in every planned round.
-fn judge(metric: &mut Metric, rounds: u32, repeat: bool) {
+/// A regression needs a worse result in every round.
+fn judge(metric: &mut Metric, name: &str, repeat: bool) {
     metric.change_pct = metric
-        .current
-        .iter()
-        .zip(&metric.previous)
-        .filter(|(_, previous)| **previous > 0.0)
-        .map(|(current, previous)| (current / previous - 1.0) * 100.0)
+        .pairs()
+        .map(|pair| {
+            pair.filter(|(previous, _)| *previous > 0.0)
+                .map(|(previous, current)| (current / previous - 1.0) * 100.0)
+        })
         .collect();
-    let rounds = rounds as usize;
-    let worse = match metric.threshold_pct {
-        Some(threshold) => {
-            metric.change_pct.len() == rounds
-                && metric.change_pct.iter().all(|change| *change > threshold)
-        }
-        None => {
-            metric.current.len() == rounds
-                && metric.previous.len() == rounds
-                && metric
-                    .current
-                    .iter()
-                    .zip(&metric.previous)
-                    .all(|(current, previous)| current > previous)
+    let least = if name.ends_with("_us") {
+        MIN_TIME_CHANGE_US
+    } else {
+        0.0
+    };
+    let worse = |pair: Option<(f64, f64)>| {
+        let Some((previous, current)) = pair else {
+            return false;
+        };
+        match metric.threshold_pct {
+            Some(threshold) => {
+                current > previous * (1.0 + threshold / 100.0) && current - previous > least
+            }
+            None => name.starts_with(EMPTY) && current > previous,
         }
     };
-    metric.regression = worse && !repeat;
+    let worse_in_all = metric.pairs().all(worse);
+    metric.regression = worse_in_all && !repeat;
 }
 
-fn run_suite(
+/// The values before and now, if they differ and are the same in every round.
+fn steady_change(metric: &Metric) -> Option<(f64, f64)> {
+    let first = metric.pairs().next().flatten()?;
+    (first.0 != first.1 && metric.pairs().all(|pair| pair == Some(first))).then_some(first)
+}
+
+/// Whether two runs differ at most in the Core and MCP sources.
+fn same_method(a: &RunManifest, b: &RunManifest) -> bool {
+    a.bench_repo_commit == b.bench_repo_commit
+        && a.bench_repo_dirty == b.bench_repo_dirty
+        && a.build.db_backend == b.build.db_backend
+        && a.build.feature_tier == b.build.feature_tier
+        && a.build.extraction_mode == b.build.extraction_mode
+        && a.build.rustc_version == b.build.rustc_version
+        && a.build.build_profile == b.build.build_profile
+        && a.build.opt_level == b.build.opt_level
+}
+
+async fn run_suite(
     runner: &Path,
     project: &Path,
     raw: &Path,
@@ -330,25 +416,22 @@ fn run_suite(
 ) -> Result<Outcome, String> {
     let env = IsolatedEnv::new("balanced").map_err(text)?;
     let output = raw.join(format!("{label}.json"));
-    let log = File::create(raw.join(format!("{label}.log"))).map_err(text)?;
     let mut command = Command::new(runner);
     command
         .arg(suite.name)
         .arg("--project")
         .arg(project)
-        .args(["--name", "weekly-fixture", "--out-json"])
+        .args(["--name", "weekly-project", "--out-json"])
         .arg(&output)
         .args(suite.flags);
     if suite.name == "mcp" {
         command.arg("--external-bin").arg(runner);
     }
-    let status = env
-        .configure_command(&mut command)
-        .stdin(Stdio::null())
-        .stdout(log.try_clone().map_err(text)?)
-        .stderr(log)
-        .status()
-        .map_err(text)?;
+    env.configure_command(&mut command);
+    let finished = process::output(command, SUITE_DEADLINE).await?;
+    let log = [finished.stdout, finished.stderr].concat();
+    fs::write(raw.join(format!("{label}.log")), log).map_err(text)?;
+    let status = finished.status;
     if !output.is_file() {
         return Err(format!("exited with {status} before writing a report"));
     }
@@ -366,6 +449,9 @@ fn read_index(path: &Path) -> Result<Outcome, String> {
         ("noop_sync_p50_us", result.warm_noop_sync.p50_us),
         ("edit_sync_p50_us", result.incremental_edit_sync.p50_us),
         ("index_size_bytes", result.db_size_bytes as f64),
+        ("files", result.files as f64),
+        ("nodes", result.nodes as f64),
+        ("edges", result.edges as f64),
         (
             "post_index_rss_bytes",
             result.memory_after_index.rss_bytes as f64,
@@ -380,17 +466,22 @@ fn read_index(path: &Path) -> Result<Outcome, String> {
 
 fn read_retrieval(path: &Path) -> Result<Outcome, String> {
     let result: RetrievalSuiteResult = read_json(path)?;
-    let empty = result
+    let mut metrics = BTreeMap::new();
+    for query in result
         .runs
         .iter()
         .filter(|run| run.error.is_none())
-        .map(|run| run.report.aggregate.empty_queries)
-        .max()
-        .unwrap_or_default();
+        .flat_map(|run| &run.report.results)
+    {
+        let empty = metrics
+            .entry(format!("{EMPTY}{}", query.task))
+            .or_insert(0.0_f64);
+        *empty = empty.max(f64::from(u8::from(query.empty_context)));
+    }
     Ok(Outcome {
         manifest: result.manifest,
         passed: result.passed,
-        metrics: [(EMPTY_QUERIES.into(), empty as f64)].into(),
+        metrics,
     })
 }
 
@@ -437,7 +528,11 @@ fn trend(history: Option<&Path>, report: &Report) -> Result<Value, String> {
                 .extension()
                 .is_some_and(|extension| extension == "json")
             {
-                runs.push(trend_entry(&read_json(&path)?));
+                match read_json(&path) {
+                    Ok(report) => runs.push(trend_entry(&report)),
+                    // One damaged or older report must not stop all later runs.
+                    Err(error) => eprintln!("left out of the trend: {error}"),
+                }
             }
         }
     }
@@ -454,8 +549,8 @@ fn trend_entry(report: &Report) -> Value {
             (
                 format!("{}/{}", metric.suite, metric.name),
                 json!({
-                    "value": crate::stats::median(&metric.current),
-                    "change_pct": crate::stats::median(&metric.change_pct),
+                    "value": middle(&metric.current),
+                    "change_pct": middle(&metric.change_pct),
                     "regression": metric.regression,
                 }),
             )
@@ -470,6 +565,12 @@ fn trend_entry(report: &Report) -> Value {
         "cpu": report.manifest.as_ref().and_then(|manifest| manifest.hardware.cpu_brand.clone()),
         "metrics": metrics,
     })
+}
+
+/// Median of the rounds that have a value.
+fn middle(values: &[Option<f64>]) -> Option<f64> {
+    let values: Vec<f64> = values.iter().flatten().copied().collect();
+    median(&values)
 }
 
 fn markdown(report: &Report) -> String {
@@ -490,6 +591,12 @@ fn markdown(report: &Report) -> String {
     if let Some(note) = &report.note {
         let _ = writeln!(output, "- {note}");
     }
+    for regression in &report.regressions {
+        let _ = writeln!(output, "- **Regression:** {regression}");
+    }
+    for warning in &report.warnings {
+        let _ = writeln!(output, "- **Changed:** {warning}");
+    }
     for failure in &report.failures {
         let _ = writeln!(output, "- **Failed:** {failure}");
     }
@@ -499,25 +606,25 @@ fn markdown(report: &Report) -> String {
     let _ = writeln!(
         output,
         "\nValues are medians of {} rounds. A regression needs a change above the threshold in every \
-         round.\n\n| Metric | Previous | Current | Change per round | Threshold |\n| --- | ---: | ---: | --- | ---: |",
+         round, and at least 0.1 ms for a time.\n\n| Metric | Previous | Current | Change per round | Threshold |\n| --- | ---: | ---: | --- | ---: |",
         report.rounds
     );
     for metric in &report.metrics {
-        let median = |values: &[f64]| {
-            crate::stats::median(values).map_or_else(|| "—".into(), |value| format!("{value:.1}"))
+        let value = |values: &[Option<f64>]| {
+            middle(values).map_or_else(|| "—".into(), |value| format!("{value:.1}"))
         };
         let changes: Vec<String> = metric
             .change_pct
             .iter()
-            .map(|change| format!("{change:+.1}%"))
+            .map(|change| change.map_or_else(|| "—".into(), |change| format!("{change:+.1}%")))
             .collect();
         let _ = writeln!(
             output,
             "| `{}/{}` | {} | {} | {}{} | {} |",
             metric.suite,
             metric.name,
-            median(&metric.previous),
-            median(&metric.current),
+            value(&metric.previous),
+            value(&metric.current),
             changes.join(", "),
             if metric.regression {
                 " **regression**"
@@ -526,7 +633,7 @@ fn markdown(report: &Report) -> String {
             },
             metric
                 .threshold_pct
-                .map_or_else(|| "any increase".into(), |percent| format!("+{percent}%")),
+                .map_or_else(|| "—".into(), |percent| format!("+{percent}%")),
         );
     }
     output
@@ -537,44 +644,66 @@ mod tests {
     use super::*;
 
     fn metric(current: &[f64], previous: &[f64], threshold_pct: Option<f64>) -> Metric {
+        let values = |values: &[f64]| (0..3).map(|round| values.get(round).copied()).collect();
         Metric {
             suite: "index".into(),
             name: "metric".into(),
-            current: current.to_vec(),
-            previous: previous.to_vec(),
+            current: values(current),
+            previous: values(previous),
             threshold_pct,
             ..Metric::default()
         }
     }
 
-    fn is_regression(mut metric: Metric, repeat: bool) -> bool {
-        judge(&mut metric, 3, repeat);
+    fn is_regression(mut metric: Metric, name: &str, repeat: bool) -> bool {
+        judge(&mut metric, name, repeat);
         metric.regression
     }
 
     #[test]
     fn a_slowdown_counts_only_if_every_round_shows_it() {
-        let previous = [100.0; 3];
-        let slower = metric(&[120.0, 111.0, 130.0], &previous, Some(10.0));
-        assert!(is_regression(slower.clone(), false));
-        assert!(!is_regression(slower, true), "unchanged sources");
-        let once = metric(&[120.0, 105.0, 130.0], &previous, Some(10.0));
-        assert!(!is_regression(once, false));
-        let missing = metric(&[120.0, 120.0], &previous, Some(10.0));
-        assert!(!is_regression(missing, false), "a round is missing");
-        assert!(!is_regression(metric(&[120.0; 3], &[], Some(10.0)), false));
+        let previous = [1000.0; 3];
+        let slower = metric(&[1200.0, 1110.0, 1300.0], &previous, Some(10.0));
+        assert!(is_regression(slower.clone(), "sync_us", false));
+        assert!(!is_regression(slower, "sync_us", true), "unchanged sources");
+        let once = metric(&[1200.0, 1050.0, 1300.0], &previous, Some(10.0));
+        assert!(!is_regression(once, "sync_us", false));
+        let missing = metric(&[1200.0, 1200.0], &previous, Some(10.0));
+        assert!(!is_regression(missing, "sync_us", false), "a round failed");
+        let alone = metric(&[1200.0; 3], &[], Some(10.0));
+        assert!(!is_regression(alone, "sync_us", false));
+    }
+
+    #[test]
+    fn tiny_time_changes_are_ignored() {
+        let microseconds = metric(&[40.0; 3], &[20.0; 3], Some(15.0));
+        assert!(!is_regression(microseconds.clone(), "call_us", false));
+        assert!(is_regression(microseconds, "size_bytes", false));
     }
 
     #[test]
     fn any_new_empty_query_is_a_regression() {
-        assert!(is_regression(metric(&[1.0; 3], &[0.0; 3], None), false));
-        assert!(!is_regression(metric(&[1.0; 3], &[1.0; 3], None), false));
-        assert!(!is_regression(metric(&[0.0; 3], &[1.0; 3], None), false));
+        let name = format!("{EMPTY}How?");
+        let check = |current: f64, previous: f64| {
+            is_regression(metric(&[current; 3], &[previous; 3], None), &name, false)
+        };
+        assert!(check(1.0, 0.0));
+        assert!(!check(1.0, 1.0));
+        assert!(!check(0.0, 1.0));
+    }
+
+    #[test]
+    fn a_changed_graph_is_a_warning() {
+        let fewer = metric(&[90.0; 3], &[100.0; 3], None);
+        assert_eq!(steady_change(&fewer), Some((100.0, 90.0)));
+        assert!(!is_regression(fewer, "edges", false));
+        assert_eq!(steady_change(&metric(&[100.0; 3], &[100.0; 3], None)), None);
+        assert_eq!(steady_change(&metric(&[90.0; 3], &[], None)), None);
     }
 
     fn report(date: &str) -> Report {
-        let mut slower = metric(&[120.0; 3], &[100.0; 3], Some(10.0));
-        judge(&mut slower, 3, false);
+        let mut slower = metric(&[1200.0; 3], &[1000.0; 3], Some(10.0));
+        judge(&mut slower, "sync_us", false);
         Report {
             schema: SCHEMA.into(),
             date: date.into(),
@@ -582,11 +711,12 @@ mod tests {
             note: None,
             current: Sources::default(),
             previous: None,
-            fixture_revision: String::new(),
+            project_revision: String::new(),
             rounds: 3,
             manifest: None,
             metrics: vec![slower],
             regressions: Vec::new(),
+            warnings: Vec::new(),
             failures: Vec::new(),
             skips: BTreeMap::new(),
             passed: false,
@@ -594,10 +724,11 @@ mod tests {
     }
 
     #[test]
-    fn the_trend_has_all_reports_in_order() {
+    fn the_trend_has_all_readable_reports_in_order() {
         let history = tempfile::tempdir().unwrap();
         write_json(&history.path().join("b.json"), &report("2026-12-27")).unwrap();
         write_json(&history.path().join("a.json"), &report("2026-12-20")).unwrap();
+        fs::write(history.path().join("damaged.json"), "{").unwrap();
         fs::write(history.path().join("notes.md"), "no report").unwrap();
         let trend = trend(Some(history.path()), &report("2027-01-03")).unwrap();
         let runs = trend["runs"].as_array().unwrap();

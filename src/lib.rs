@@ -27,7 +27,7 @@ pub mod resolution_bench;
 pub mod resolver_precision;
 pub mod retrieval;
 pub mod stats;
-pub mod weekly;
 mod stdio_mcp;
 pub mod token_savior;
+pub mod weekly;
 pub mod workspace_bench;

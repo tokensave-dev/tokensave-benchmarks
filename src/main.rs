@@ -426,7 +426,7 @@ async fn dispatch(cli: Cli) -> Result<bool, String> {
             tokensave_benchmarks::agent_bench::dispatch(command).await?;
             Ok(true)
         }
-        Commands::Weekly(args) => tokensave_benchmarks::weekly::run(args),
+        Commands::Weekly(args) => tokensave_benchmarks::weekly::run(args).await,
         Commands::Info => {
             let doc = serde_json::json!({
                 "build": BuildInfo::current(),
