@@ -1,6 +1,6 @@
 //! Minimal CLI compatibility interface for existing benchmark scripts.
 //!
-//! Allows migrated scripts such as `retrieval/run.sh` to run directly against
+//! Allows commands such as `retrieval-repos` and `corpus` to run directly against
 //! `tokensave-bench` via `TOKENSAVE_BIN` without depending on the production
 //! `tokensave` CLI crate.
 

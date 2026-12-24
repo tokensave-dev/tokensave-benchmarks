@@ -41,7 +41,8 @@ checkout was preserved; it is not treated as released behavior.
 
 ## Changes and usage
 
-The Python comparison harness now selects its persistent clone cache using:
+The Python comparison harness, now replaced by `tokensave-bench token-savior`, selected its
+persistent clone cache using:
 
 1. `TOKENSAVE_BENCH_REPOS_DIR`, the existing Criterion setting, when nonempty;
 2. Python's standard temporary-directory selection (`TMPDIR`, `TEMP`, `TMP`,
@@ -63,8 +64,7 @@ For example, choose a directory on a filesystem verified to be disk-backed:
 ```bash
 mkdir -p "$HOME/tokensave-bench-cache" "$HOME/tokensave-bench-build"
 df -h "$HOME/tokensave-bench-cache" "$HOME/tokensave-bench-build"
-TOKENSAVE_BENCH_REPOS_DIR="$HOME/tokensave-bench-cache" \
-  python3 benchmarks/run_benchmarks.py --repos fastapi --skip-token-savior
+TOKENSAVE_BENCH_REPOS_DIR="$HOME/tokensave-bench-cache" cargo bench --bench large_repos
 # For separate baseline/candidate builds, choose separate disk-backed targets:
 cargo build --release --target-dir "$HOME/tokensave-bench-build/baseline"
 ```

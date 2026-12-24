@@ -28,6 +28,7 @@ pub mod report;
 pub mod resolution_bench;
 pub mod resolver_precision;
 pub mod retrieval;
+pub mod retrieval_repos;
 mod shared_mcp;
 pub mod stats;
 mod stdio_mcp;
