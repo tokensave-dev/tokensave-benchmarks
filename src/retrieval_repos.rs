@@ -170,7 +170,13 @@ async fn execute(args: RetrievalReposArgs) -> Result<bool> {
 /// Checks the repository out if needed, and returns the number of tracked files.
 async fn prepare(iso: &IsolatedEnv, repository: &Repository, clone: &Path) -> Result<usize> {
     if !clone.join(".git").exists() {
-        check_out(iso, clone, None, repository.url, repository.commit).await?;
+        // An interrupted checkout must not look like a complete one in the next run.
+        let partial = clone.with_extension("partial");
+        if partial.exists() {
+            fs::remove_dir_all(&partial)?;
+        }
+        check_out(iso, &partial, None, repository.url, repository.commit).await?;
+        fs::rename(&partial, clone)?;
     }
     let git = Path::new("git");
     let head = checked(iso, clone, git, &["rev-parse", "HEAD"]).await?;
@@ -218,6 +224,25 @@ mod tests {
         let one = select(&["ripgrep".to_owned()]).unwrap();
         assert_eq!(one[0].tag, "16.0.0");
         assert!(select(&["rg".to_owned()]).is_err());
+    }
+
+    #[tokio::test]
+    async fn a_failed_checkout_does_not_block_the_next_run() {
+        let iso = IsolatedEnv::new("balanced").unwrap();
+        let directory = tempfile::tempdir().unwrap();
+        let clone = directory.path().join("ripgrep");
+        let missing = directory.path().join("missing");
+        let broken = Repository {
+            name: "ripgrep",
+            url: Box::leak(missing.display().to_string().into_boxed_str()),
+            tag: "16.0.0",
+            commit: REPOSITORIES[0].commit,
+        };
+        for _ in 0..2 {
+            let error = prepare(&iso, &broken, &clone).await.unwrap_err();
+            assert!(error.to_string().contains("fetch"), "{error}");
+            assert!(!clone.exists());
+        }
     }
 
     #[test]

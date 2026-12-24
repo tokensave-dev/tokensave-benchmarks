@@ -416,9 +416,7 @@ async fn dispatch(cli: Cli) -> Result<bool, String> {
         Commands::McpProbe(args) => tokensave_benchmarks::mcp_probe::run(args).await,
         Commands::PluginHooks(args) => tokensave_benchmarks::plugin_hooks::run(args).await,
         Commands::McpCalls(args) => tokensave_benchmarks::mcp_calls::run(args).await,
-        Commands::RetrievalRepos(args) => {
-            tokensave_benchmarks::retrieval_repos::run(args).await
-        }
+        Commands::RetrievalRepos(args) => tokensave_benchmarks::retrieval_repos::run(args).await,
         Commands::McpLoad(args) => tokensave_benchmarks::mcp_load::run(args).await,
         Commands::Workspace(args) => tokensave_benchmarks::workspace_bench::run(args).await,
         Commands::GraphifyCompat(args) => {
