@@ -1,0 +1,825 @@
+{
+  "schema": 3,
+  "language": "php",
+  "binary": "tokensave 8.0.0-rc.8",
+  "binary_sha256": "332de0b0c3114fd54bdcadef960e2486693f9b3e1fab6c5e1995f594f5e75cc8",
+  "lock_sha256": "b23b5aad5cd31519fd43dae2fac7a88f4c2c691f3dc5a3d349033c0f6ea0dcdb",
+  "build_features": "full",
+  "db_backend": "patched",
+  "extraction_mode": "subprocess",
+  "rustc": "1.100.1",
+  "hardware": {
+    "os": "Linux 26.04 Ubuntu",
+    "cpu": "Intel(R) Core(TM) i5-8350U CPU @ 1.70GHz",
+    "logical_cpus": 8
+  },
+  "corpus_sha256": "d20db9164347bb3cffb851eb1f89dbc5090c8a91bfd0decd44932a54f09db1e9",
+  "cpu_usage": "balanced",
+  "index_repetitions": 3,
+  "query_warmup": 1,
+  "query_repetitions": 5,
+  "repos": {
+    "laravel": {
+      "commit": "a88bd96f84806f635c9838da4237c4e5550d6d53",
+      "paths": [
+        "src/Illuminate"
+      ],
+      "index": {
+        "seconds": 3.384759461,
+        "peak_process_rss_kib": 133200,
+        "database_bytes": 107732992,
+        "php_tracked_files": 1762,
+        "php_indexed_files": 1762,
+        "php_missing_files": [],
+        "php_files_without_nodes": [],
+        "php_nodes": 23278,
+        "reported_warnings_and_errors": []
+      },
+      "index_trials": [
+        {
+          "seconds": 3.384759461,
+          "peak_process_rss_kib": 133200,
+          "database_bytes": 107732992,
+          "php_tracked_files": 1762,
+          "php_indexed_files": 1762,
+          "php_missing_files": [],
+          "php_files_without_nodes": [],
+          "php_nodes": 23278,
+          "reported_warnings_and_errors": []
+        },
+        {
+          "seconds": 3.632689083,
+          "peak_process_rss_kib": 133448,
+          "database_bytes": 107732992,
+          "php_tracked_files": 1762,
+          "php_indexed_files": 1762,
+          "php_missing_files": [],
+          "php_files_without_nodes": [],
+          "php_nodes": 23278,
+          "reported_warnings_and_errors": []
+        },
+        {
+          "seconds": 3.738080337,
+          "peak_process_rss_kib": 133404,
+          "database_bytes": 107732992,
+          "php_tracked_files": 1762,
+          "php_indexed_files": 1762,
+          "php_missing_files": [],
+          "php_files_without_nodes": [],
+          "php_nodes": 23278,
+          "reported_warnings_and_errors": []
+        }
+      ],
+      "edge_sample": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 7,
+        "precision": 1.0,
+        "recall": 0.2222222222222222
+      },
+      "edge_checks": {
+        "static-call": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "static-call-by-class-alias": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "static-trait-method-by-class-alias": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "static-trait-method-not-other-class": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "global-function": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            263
+          ]
+        },
+        "global-function-not-method": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [
+            "src/Illuminate/Collections/helpers.php"
+          ],
+          "same_file_target_lines": []
+        },
+        "renamed-trait-method": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "parent-call-to-grandparent": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "parent-class-by-alias-with-same-name": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "interface-by-alias-with-same-name": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "interface-by-alias-not-other-namespace": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "trait-use": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            29
+          ]
+        }
+      },
+      "symbol_checks": {
+        "trait": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "trait",
+              "qualified_name": "src/Illuminate/Database/Concerns/BuildsQueries.php::BuildsQueries",
+              "file": "src/Illuminate/Database/Concerns/BuildsQueries.php",
+              "line": 29
+            }
+          ]
+        },
+        "trait-method": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "method",
+              "qualified_name": "src/Illuminate/Database/Concerns/BuildsQueries.php::BuildsQueries::sole",
+              "file": "src/Illuminate/Database/Concerns/BuildsQueries.php",
+              "line": 457
+            }
+          ]
+        },
+        "function-inside-if": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "function",
+              "qualified_name": "src/Illuminate/Collections/helpers.php::data_set",
+              "file": "src/Illuminate/Collections/helpers.php",
+              "line": 138
+            }
+          ]
+        },
+        "interface-with-same-name-as-class": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "trait",
+              "qualified_name": "src/Illuminate/Contracts/Database/Eloquent/Builder.php::Builder",
+              "file": "src/Illuminate/Contracts/Database/Eloquent/Builder.php",
+              "line": 12
+            }
+          ]
+        },
+        "static-interface-method": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "method",
+              "qualified_name": "src/Illuminate/Collections/Enumerable.php::Enumerable::wrap",
+              "file": "src/Illuminate/Collections/Enumerable.php",
+              "line": 63
+            }
+          ]
+        }
+      },
+      "queries": [
+        {
+          "id": "trait-definition",
+          "grep_correct": true,
+          "mcp_correct": true,
+          "grep_samples_ms": [
+            3.255833,
+            10.943216,
+            11.044191,
+            12.799694,
+            11.9596
+          ],
+          "grep_median_ms": 11.044191,
+          "mcp_samples_ms": [
+            32.499784,
+            29.917462999999998,
+            34.709049,
+            38.008824,
+            40.703182999999996
+          ],
+          "mcp_median_ms": 34.709049,
+          "grep_bytes": 74.0,
+          "mcp_bytes": 1345.0,
+          "grep_tokens_est": 18.5,
+          "mcp_tokens_est": 336.25,
+          "mcp_vs_grep_savings_pct": -1717.5675675675677,
+          "failures": []
+        },
+        {
+          "id": "static-method-callers",
+          "grep_correct": true,
+          "mcp_correct": false,
+          "grep_samples_ms": [
+            12.171714,
+            12.449161,
+            12.228748,
+            10.693872,
+            11.976103
+          ],
+          "grep_median_ms": 12.171714,
+          "mcp_samples_ms": [],
+          "mcp_median_ms": null,
+          "grep_bytes": 105.0,
+          "mcp_bytes": null,
+          "grep_tokens_est": 26.25,
+          "mcp_tokens_est": null,
+          "mcp_vs_grep_savings_pct": null,
+          "failures": [
+            {
+              "trial": -1,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "src/Illuminate/Database/Capsule/Manager.php",
+                  "name": "bootEloquent"
+                }
+              ]
+            },
+            {
+              "trial": 0,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "src/Illuminate/Database/Capsule/Manager.php",
+                  "name": "bootEloquent"
+                }
+              ]
+            },
+            {
+              "trial": 1,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "src/Illuminate/Database/Capsule/Manager.php",
+                  "name": "bootEloquent"
+                }
+              ]
+            },
+            {
+              "trial": 2,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "src/Illuminate/Database/Capsule/Manager.php",
+                  "name": "bootEloquent"
+                }
+              ]
+            },
+            {
+              "trial": 3,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "src/Illuminate/Database/Capsule/Manager.php",
+                  "name": "bootEloquent"
+                }
+              ]
+            },
+            {
+              "trial": 4,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "src/Illuminate/Database/Capsule/Manager.php",
+                  "name": "bootEloquent"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "interface-implementations",
+          "grep_correct": true,
+          "mcp_correct": false,
+          "grep_samples_ms": [
+            12.849749000000001,
+            5.56839,
+            5.137707,
+            12.960749,
+            12.585143
+          ],
+          "grep_median_ms": 12.585143,
+          "mcp_samples_ms": [],
+          "mcp_median_ms": null,
+          "grep_bytes": 89.0,
+          "mcp_bytes": null,
+          "grep_tokens_est": 22.25,
+          "mcp_tokens_est": null,
+          "mcp_vs_grep_savings_pct": null,
+          "failures": [
+            {
+              "trial": -1,
+              "kind": "missing_evidence",
+              "missing": [
+                "implements HtmlString \\(class\\) -- src/Illuminate/Support/HtmlString\\.php:8\\b"
+              ]
+            },
+            {
+              "trial": 0,
+              "kind": "missing_evidence",
+              "missing": [
+                "implements HtmlString \\(class\\) -- src/Illuminate/Support/HtmlString\\.php:8\\b"
+              ]
+            },
+            {
+              "trial": 1,
+              "kind": "missing_evidence",
+              "missing": [
+                "implements HtmlString \\(class\\) -- src/Illuminate/Support/HtmlString\\.php:8\\b"
+              ]
+            },
+            {
+              "trial": 2,
+              "kind": "missing_evidence",
+              "missing": [
+                "implements HtmlString \\(class\\) -- src/Illuminate/Support/HtmlString\\.php:8\\b"
+              ]
+            },
+            {
+              "trial": 3,
+              "kind": "missing_evidence",
+              "missing": [
+                "implements HtmlString \\(class\\) -- src/Illuminate/Support/HtmlString\\.php:8\\b"
+              ]
+            },
+            {
+              "trial": 4,
+              "kind": "missing_evidence",
+              "missing": [
+                "implements HtmlString \\(class\\) -- src/Illuminate/Support/HtmlString\\.php:8\\b"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "symfony": {
+      "commit": "53336f9d72d3bc4a960d0d7b28d24de4474885ae",
+      "paths": [
+        "src/Symfony/Component/Console",
+        "src/Symfony/Component/DependencyInjection",
+        "src/Symfony/Component/EventDispatcher",
+        "src/Symfony/Component/HttpFoundation",
+        "src/Symfony/Component/HttpKernel"
+      ],
+      "index": {
+        "seconds": 2.933879134,
+        "peak_process_rss_kib": 75716,
+        "database_bytes": 44171264,
+        "php_tracked_files": 1843,
+        "php_indexed_files": 1843,
+        "php_missing_files": [],
+        "php_files_without_nodes": [],
+        "php_nodes": 22421,
+        "reported_warnings_and_errors": []
+      },
+      "index_trials": [
+        {
+          "seconds": 2.933879134,
+          "peak_process_rss_kib": 75716,
+          "database_bytes": 44171264,
+          "php_tracked_files": 1843,
+          "php_indexed_files": 1843,
+          "php_missing_files": [],
+          "php_files_without_nodes": [],
+          "php_nodes": 22421,
+          "reported_warnings_and_errors": []
+        },
+        {
+          "seconds": 3.437180237,
+          "peak_process_rss_kib": 75448,
+          "database_bytes": 44171264,
+          "php_tracked_files": 1843,
+          "php_indexed_files": 1843,
+          "php_missing_files": [],
+          "php_files_without_nodes": [],
+          "php_nodes": 22421,
+          "reported_warnings_and_errors": []
+        },
+        {
+          "seconds": 3.880121793,
+          "peak_process_rss_kib": 75512,
+          "database_bytes": 44171264,
+          "php_tracked_files": 1843,
+          "php_indexed_files": 1843,
+          "php_missing_files": [],
+          "php_files_without_nodes": [],
+          "php_nodes": 22421,
+          "reported_warnings_and_errors": []
+        }
+      ],
+      "edge_sample": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 8,
+        "precision": 1.0,
+        "recall": 0.1111111111111111
+      },
+      "edge_checks": {
+        "parent-call": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "parent-call-not-same-class-name-elsewhere": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "parent-class-in-same-namespace": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            24
+          ]
+        },
+        "parent-class-not-same-name-elsewhere": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [
+            "src/Symfony/Component/HttpFoundation/ParameterBag.php"
+          ],
+          "same_file_target_lines": []
+        },
+        "parent-class-by-alias-with-same-name": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "parent-call-by-alias": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "static-call": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "enum-method-on-returned-value": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "renamed-trait-method": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "renamed-trait-method-is-not-recursion": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "method-on-typed-promoted-property": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "method-on-typed-property": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        }
+      },
+      "symbol_checks": {
+        "enum": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "enum",
+              "qualified_name": "src/Symfony/Component/Console/Output/AnsiColorMode.php::AnsiColorMode",
+              "file": "src/Symfony/Component/Console/Output/AnsiColorMode.php",
+              "line": 20
+            }
+          ]
+        },
+        "enum-case": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "enum_variant",
+              "qualified_name": "src/Symfony/Component/Console/Output/AnsiColorMode.php::AnsiColorMode::Ansi8",
+              "file": "src/Symfony/Component/Console/Output/AnsiColorMode.php",
+              "line": 33
+            }
+          ]
+        },
+        "trait-method": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "method",
+              "qualified_name": "src/Symfony/Component/DependencyInjection/Loader/Configurator/Traits/DecorateTrait.php::DecorateTrait::decorate",
+              "file": "src/Symfony/Component/DependencyInjection/Loader/Configurator/Traits/DecorateTrait.php",
+              "line": 28
+            }
+          ]
+        },
+        "interface": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "trait",
+              "qualified_name": "src/Symfony/Component/HttpKernel/HttpKernelInterface.php::HttpKernelInterface",
+              "file": "src/Symfony/Component/HttpKernel/HttpKernelInterface.php",
+              "line": 22
+            }
+          ]
+        },
+        "class-with-same-name-in-other-namespace": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "class",
+              "qualified_name": "src/Symfony/Component/DependencyInjection/Argument/ServiceLocator.php::ServiceLocator",
+              "file": "src/Symfony/Component/DependencyInjection/Argument/ServiceLocator.php",
+              "line": 21
+            }
+          ]
+        }
+      },
+      "queries": [
+        {
+          "id": "enum-method-definition",
+          "grep_correct": true,
+          "mcp_correct": true,
+          "grep_samples_ms": [
+            11.500634,
+            22.717495,
+            22.233544000000002,
+            15.273769,
+            10.958291000000001
+          ],
+          "grep_median_ms": 15.273769,
+          "mcp_samples_ms": [
+            71.26073099999999,
+            90.42865,
+            95.27914,
+            75.653894,
+            8.324993
+          ],
+          "mcp_median_ms": 75.653894,
+          "grep_bytes": 134.0,
+          "mcp_bytes": 187.0,
+          "grep_tokens_est": 33.5,
+          "mcp_tokens_est": 46.75,
+          "mcp_vs_grep_savings_pct": -39.55223880597014,
+          "failures": []
+        },
+        {
+          "id": "method-callers",
+          "grep_correct": true,
+          "mcp_correct": false,
+          "grep_samples_ms": [
+            11.84263,
+            9.49747,
+            10.14108,
+            6.883292,
+            6.705152
+          ],
+          "grep_median_ms": 9.49747,
+          "mcp_samples_ms": [],
+          "mcp_median_ms": null,
+          "grep_bytes": 140.0,
+          "mcp_bytes": null,
+          "grep_tokens_est": 35.0,
+          "mcp_tokens_est": null,
+          "mcp_vs_grep_savings_pct": null,
+          "failures": [
+            {
+              "trial": -1,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "src/Symfony/Component/DependencyInjection/Loader/Configurator/ServicesConfigurator.php",
+                  "name": "remove"
+                }
+              ]
+            },
+            {
+              "trial": 0,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "src/Symfony/Component/DependencyInjection/Loader/Configurator/ServicesConfigurator.php",
+                  "name": "remove"
+                }
+              ]
+            },
+            {
+              "trial": 1,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "src/Symfony/Component/DependencyInjection/Loader/Configurator/ServicesConfigurator.php",
+                  "name": "remove"
+                }
+              ]
+            },
+            {
+              "trial": 2,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "src/Symfony/Component/DependencyInjection/Loader/Configurator/ServicesConfigurator.php",
+                  "name": "remove"
+                }
+              ]
+            },
+            {
+              "trial": 3,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "src/Symfony/Component/DependencyInjection/Loader/Configurator/ServicesConfigurator.php",
+                  "name": "remove"
+                }
+              ]
+            },
+            {
+              "trial": 4,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "src/Symfony/Component/DependencyInjection/Loader/Configurator/ServicesConfigurator.php",
+                  "name": "remove"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "interface-implementations",
+          "grep_correct": true,
+          "mcp_correct": false,
+          "grep_samples_ms": [
+            6.846096999999999,
+            7.2419340000000005,
+            7.025545999999999,
+            7.27126,
+            6.580798
+          ],
+          "grep_median_ms": 7.025545999999999,
+          "mcp_samples_ms": [],
+          "mcp_median_ms": null,
+          "grep_bytes": 117.0,
+          "mcp_bytes": null,
+          "grep_tokens_est": 29.25,
+          "mcp_tokens_est": null,
+          "mcp_vs_grep_savings_pct": null,
+          "failures": [
+            {
+              "trial": -1,
+              "kind": "missing_evidence",
+              "missing": [
+                "implements HttpClientKernel \\(class\\) -- src/Symfony/Component/HttpKernel/HttpClientKernel\\.php:34\\b"
+              ]
+            },
+            {
+              "trial": 0,
+              "kind": "missing_evidence",
+              "missing": [
+                "implements HttpClientKernel \\(class\\) -- src/Symfony/Component/HttpKernel/HttpClientKernel\\.php:34\\b"
+              ]
+            },
+            {
+              "trial": 1,
+              "kind": "missing_evidence",
+              "missing": [
+                "implements HttpClientKernel \\(class\\) -- src/Symfony/Component/HttpKernel/HttpClientKernel\\.php:34\\b"
+              ]
+            },
+            {
+              "trial": 2,
+              "kind": "missing_evidence",
+              "missing": [
+                "implements HttpClientKernel \\(class\\) -- src/Symfony/Component/HttpKernel/HttpClientKernel\\.php:34\\b"
+              ]
+            },
+            {
+              "trial": 3,
+              "kind": "missing_evidence",
+              "missing": [
+                "implements HttpClientKernel \\(class\\) -- src/Symfony/Component/HttpKernel/HttpClientKernel\\.php:34\\b"
+              ]
+            },
+            {
+              "trial": 4,
+              "kind": "missing_evidence",
+              "missing": [
+                "implements HttpClientKernel \\(class\\) -- src/Symfony/Component/HttpKernel/HttpClientKernel\\.php:34\\b"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
