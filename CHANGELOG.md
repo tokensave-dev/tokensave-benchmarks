@@ -168,6 +168,10 @@ No benchmark release has been tagged yet. The changes below are on `main`.
   functions that hide commands, and names in strings and heredocs on Kubernetes and Homebrew. The
   first run, with 8.0.0-rc.8, finds all links correct but does not index a function inside another
   function. CI checks Kubernetes on every pull request (Refs #8).
+- **Lua corpus.** `tokensave-bench corpus` accepts `--language lua` and checks module tables, methods
+  with `:`, metatables and `require` on Kong and Neovim. The first run, with 8.0.0-rc.8, shows that
+  `self:name()` is not linked and that functions assigned to a field or inside a `do` block are not
+  indexed. CI checks Kong on every pull request (Refs #8).
 - **C++, JavaScript and C# corpora.** `tokensave-bench corpus` accepts `--language cpp`,
   `javascript` and `csharp`. They check overloads, headers, templates, CommonJS and ES modules,
   partial types and extension methods on OpenCV, LLVM, webpack, Node.js, ASP.NET Core and Roslyn.
