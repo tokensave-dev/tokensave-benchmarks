@@ -386,6 +386,8 @@ No benchmark release has been tagged yet. The changes below are on `main`.
 
 ### Removed
 
+- **Retrieval shell script.** `tokensave-bench retrieval-repos` replaces `benchmarks/retrieval/run.sh`,
+  which used Python for its timing. It writes the same files (Refs #23).
 - **Python agent benchmark.** `tokensave-bench agent` replaces `scripts/agent-bench`.
   [`PYTHON-RUNNER.md`](benchmarks/agent-pilot/PYTHON-RUNNER.md) says what was ported, what was not, and
   how to run the old version again (Refs #23, #19).

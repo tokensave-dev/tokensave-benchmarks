@@ -1,4 +1,4 @@
-"""Summarise a retrieval benchmark run directory (see run.sh) into summary.json.
+"""Summarise a retrieval benchmark run directory (see `tokensave-bench retrieval-repos`) into summary.json.
 
 For each repository: median and range over the runs (independent index builds) of the
 total tokens without and with TokenSave, and of the mean per-question saving; per question,

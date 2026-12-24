@@ -44,11 +44,13 @@ tokensave-bench compare \
   --repo ripgrep
 ```
 
-### Option 2: Multi-repository shell runner (all 4 pinned repos)
+### Option 2: All four pinned repositories
 
 ```bash
 # Works with either `target/release/tokensave-bench` or production `tokensave`
-RUNS=5 benchmarks/retrieval/run.sh target/release/tokensave-bench /tmp/retrieval-work /tmp/retrieval-results
+./target/release/tokensave-bench retrieval-repos \
+  --external-bin target/release/tokensave-bench --runs 5 \
+  --work /tmp/retrieval-work --output /tmp/retrieval-results
 python3 benchmarks/retrieval/summarize.py /tmp/retrieval-results --website-out /tmp/retrieval-website.json
 ```
 

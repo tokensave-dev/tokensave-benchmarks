@@ -37,10 +37,9 @@ jobs:
       - name: Run 4-repo retrieval benchmark (reproducing Dec 6 methodology)
         run: |
           mkdir -p artifacts/scheduled
-          RUNS=5 benchmarks/retrieval/run.sh \
-            ./target/release/tokensave-bench \
-            /tmp/tokensave-bench-work \
-            artifacts/scheduled/retrieval-raw
+          ./target/release/tokensave-bench retrieval-repos \
+            --external-bin ./target/release/tokensave-bench --runs 5 \
+            --work /tmp/tokensave-bench-work --output artifacts/scheduled/retrieval-raw
           python3 benchmarks/retrieval/summarize.py \
             artifacts/scheduled/retrieval-raw \
             --website-out artifacts/scheduled/website-retrieval.json \
