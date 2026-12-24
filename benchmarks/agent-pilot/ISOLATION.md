@@ -118,7 +118,7 @@ others failed before the fix.
 | A first trial in which every tool call fails stops the run | Before the fix |
 
 One more test downloads every pinned revision, searches it and builds the real graders in the
-sandbox. It takes too long for CI:
+sandbox. It then grades one patch with each grader. It takes about ten minutes, too long for CI:
 
 ```sh
 cargo test --lib -- --ignored pinned_tasks_hold_no_answers

@@ -370,3 +370,26 @@ fn refuse_signals_and_sockets() -> io::Result<()> {
 fn refuse_signals_and_sockets() -> io::Result<()> {
     Err(io::Error::other("Landlock exists only on Linux"))
 }
+
+#[cfg(all(test, target_os = "linux"))]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_run_needs_every_layer_unless_the_operator_accepts_less() {
+        let selected = Confinement::select(false).map_err(|error| error.to_string());
+        assert_eq!(selected, Ok(Confinement::Bubblewrap));
+        assert_eq!(Confinement::select(true).unwrap(), Confinement::Off);
+    }
+
+    /// A command without the sandbox must not start by mistake.
+    #[tokio::test]
+    async fn only_commands_of_the_sandbox_start_in_it() {
+        let env = IsolatedEnv::new("balanced").unwrap();
+        let cwd = TempDir::new().unwrap();
+        let sandbox = Sandbox::new(Confinement::Bubblewrap, &env, cwd.path());
+        assert!(sandbox.spawn(isolated("true", &env, cwd.path())).is_err());
+        let command = sandbox.command("true", &env, cwd.path());
+        assert!(sandbox.output(command, CHECK_LIMIT).await.is_ok());
+    }
+}
