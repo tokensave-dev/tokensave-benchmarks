@@ -131,9 +131,9 @@ No benchmark release has been tagged yet. The changes below are on `main`.
 ### Added
 
 - **Weekly source benchmarks.** A workflow compares the latest Core and MCP `main` commits with those
-  of the last scheduled run. Both run in turn on the same machine, and a slowdown counts only if all
+  of the last scheduled run that passed or was accepted. Both run in turn on the same machine, and a slowdown counts only if all
   three rounds show it. Reports go to the `benchmark-history` branch with a trend file for the
-  website, and confirmed regressions open or update an issue (Refs #13).
+  website, and regressions and failed runs open or update an issue (Refs #13).
 - **Workspace benchmark.** `tokensave-bench workspace` indexes the projects of `tokensave-workspace`
   in one shared index and in separate ones. It checks discovery, separation, links between
   projects, sync and search. With 8.0.0-rc.8 the projects stay separate, but 12% of the links between

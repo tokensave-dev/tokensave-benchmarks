@@ -7,15 +7,16 @@
 //! The project is a pinned repository. Its graph must not lose content without
 //! notice: a faster index that is missing links is not an improvement.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
-use std::time::{Duration, SystemTime, UNIX_EPOCH};
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use clap::Args;
-use serde::{de::DeserializeOwned, Deserialize, Serialize};
+use serde::de::DeserializeOwned;
+use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 
 use crate::index_bench::IndexBenchResult;
@@ -24,16 +25,22 @@ use crate::manifest::{self, BuildInfo, RunManifest};
 use crate::mcp_bench::McpBenchResult;
 use crate::process;
 use crate::retrieval::RetrievalSuiteResult;
-use crate::stats::median;
+use crate::stats;
 
 const SCHEMA: &str = "tokensave-weekly-benchmarks/1";
 /// Start of the names of metrics that are 1 for a query without results.
 const EMPTY: &str = "empty: ";
-/// Counts of the graph. A change is a warning, because it can be intended.
+/// Counts of the graph. A small change is a warning, because it can be intended.
 const GRAPH_COUNTS: [&str; 3] = ["files", "nodes", "edges"];
 /// Smaller changes of a time are not a regression, whatever the percentage.
 const MIN_TIME_CHANGE_US: f64 = 100.0;
-const SUITE_DEADLINE: Duration = Duration::from_secs(1800);
+/// A larger loss of files, nodes or edges is a regression.
+const GRAPH_LOSS_PCT: f64 = 5.0;
+/// A suite takes about a minute. After a timeout it does not run again with
+/// the same runner, so that a hang does not cost the whole report.
+const SUITE_DEADLINE: Duration = Duration::from_secs(600);
+/// A function of the pinned project. Both runners must send the same queries.
+const PROBE_SYMBOL: &str = "matcher_rust";
 
 #[derive(Args)]
 pub struct WeeklyArgs {
@@ -240,6 +247,7 @@ pub async fn run(args: WeeklyArgs) -> Result<bool, String> {
     let rounds = args.rounds as usize;
     let mut metrics: BTreeMap<(&str, String), Metric> = BTreeMap::new();
     let mut failed: BTreeMap<(&str, &str), usize> = BTreeMap::new();
+    let mut timed_out: BTreeSet<(&str, &str)> = BTreeSet::new();
     for round in 0..rounds {
         // The order changes in each round, so that neither runner is always first.
         if round > 0 {
@@ -248,10 +256,21 @@ pub async fn run(args: WeeklyArgs) -> Result<bool, String> {
         for suite in &SUITES {
             for (role, runner) in &runners {
                 let label = format!("{}-{role}-{}", suite.name, round + 1);
+                if timed_out.contains(&(suite.name, *role)) {
+                    report
+                        .failures
+                        .push(format!("{label}: left out after a timeout"));
+                    *failed.entry((suite.name, role)).or_default() += 1;
+                    continue;
+                }
+                let started = Instant::now();
                 let outcome = match run_suite(runner, &project, &raw, suite, &label).await {
                     Ok(outcome) => outcome,
                     Err(error) => {
                         report.failures.push(format!("{label}: {error}"));
+                        if started.elapsed() >= SUITE_DEADLINE {
+                            timed_out.insert((suite.name, role));
+                        }
                         *failed.entry((suite.name, role)).or_default() += 1;
                         continue;
                     }
@@ -309,6 +328,11 @@ pub async fn run(args: WeeklyArgs) -> Result<bool, String> {
         if metric.regression {
             report.regressions.push(format!("{suite}: {name}"));
         }
+        if disappeared(&metric) && !failed.contains_key(&(suite, "current")) {
+            report
+                .regressions
+                .push(format!("{suite}: {name} is no longer measured"));
+        }
         metric.suite = suite.into();
         metric.name = name;
         report.metrics.push(metric);
@@ -348,11 +372,12 @@ impl Metric {
     }
 }
 
-/// `None` for metrics without a percentage.
+/// `None` for metrics without a percentage. A negative threshold means that a
+/// lower value is worse.
 fn threshold(args: &WeeklyArgs, suite: &str, metric: &str) -> Option<f64> {
     match (suite, metric) {
         ("retrieval", _) => None,
-        (_, name) if GRAPH_COUNTS.contains(&name) => None,
+        (_, name) if GRAPH_COUNTS.contains(&name) => Some(-GRAPH_LOSS_PCT),
         (_, "post_index_rss_bytes") => Some(args.memory_threshold_pct),
         (_, "index_size_bytes") => Some(args.size_threshold_pct),
         ("mcp", _) => Some(args.mcp_threshold_pct),
@@ -379,6 +404,7 @@ fn judge(metric: &mut Metric, name: &str, repeat: bool) {
             return false;
         };
         match metric.threshold_pct {
+            Some(threshold) if threshold < 0.0 => current < previous * (1.0 + threshold / 100.0),
             Some(threshold) => {
                 current > previous * (1.0 + threshold / 100.0) && current - previous > least
             }
@@ -387,6 +413,11 @@ fn judge(metric: &mut Metric, name: &str, repeat: bool) {
     };
     let worse_in_all = metric.pairs().all(worse);
     metric.regression = worse_in_all && !repeat;
+}
+
+/// Whether only the previous runner has this metric.
+fn disappeared(metric: &Metric) -> bool {
+    metric.current.iter().all(Option::is_none) && metric.previous.iter().any(Option::is_some)
 }
 
 /// The values before and now, if they differ and are the same in every round.
@@ -425,7 +456,10 @@ async fn run_suite(
         .arg(&output)
         .args(suite.flags);
     if suite.name == "mcp" {
-        command.arg("--external-bin").arg(runner);
+        command
+            .arg("--external-bin")
+            .arg(runner)
+            .args(["--probe-symbol", PROBE_SYMBOL]);
     }
     env.configure_command(&mut command);
     let finished = process::output(command, SUITE_DEADLINE).await?;
@@ -570,7 +604,7 @@ fn trend_entry(report: &Report) -> Value {
 /// Median of the rounds that have a value.
 fn middle(values: &[Option<f64>]) -> Option<f64> {
     let values: Vec<f64> = values.iter().flatten().copied().collect();
-    median(&values)
+    stats::median(&values)
 }
 
 fn markdown(report: &Report) -> String {
@@ -633,7 +667,7 @@ fn markdown(report: &Report) -> String {
             },
             metric
                 .threshold_pct
-                .map_or_else(|| "—".into(), |percent| format!("+{percent}%")),
+                .map_or_else(|| "—".into(), |percent| format!("{percent:+}%")),
         );
     }
     output
@@ -697,8 +731,19 @@ mod tests {
         let fewer = metric(&[90.0; 3], &[100.0; 3], None);
         assert_eq!(steady_change(&fewer), Some((100.0, 90.0)));
         assert!(!is_regression(fewer, "edges", false));
+        let loss = |current: f64| metric(&[current; 3], &[100.0; 3], Some(-GRAPH_LOSS_PCT));
+        assert!(is_regression(loss(90.0), "edges", false));
+        assert!(!is_regression(loss(96.0), "edges", false));
+        assert!(!is_regression(loss(200.0), "edges", false));
         assert_eq!(steady_change(&metric(&[100.0; 3], &[100.0; 3], None)), None);
         assert_eq!(steady_change(&metric(&[90.0; 3], &[], None)), None);
+    }
+
+    #[test]
+    fn a_metric_that_only_the_previous_runner_has_disappeared() {
+        assert!(disappeared(&metric(&[], &[1.0; 3], None)));
+        assert!(!disappeared(&metric(&[1.0], &[1.0; 3], None)));
+        assert!(!disappeared(&metric(&[1.0; 3], &[], None)));
     }
 
     fn report(date: &str) -> Report {

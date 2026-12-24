@@ -83,6 +83,9 @@ fn build_probe_calls(search_term: &str, node_id: Option<&str>) -> Vec<(&'static 
 
 /// Runs direct handler + in-process MCP JSON-RPC round-trip (and optional
 /// external stdio subprocess MCP round-trip) benchmarks on `project_dir`.
+///
+/// The queries use `probe_symbol`, or the first node of the graph. Two builds
+/// can give a graph another first node, so a comparison needs a named symbol.
 pub async fn run_mcp_benchmark(
     project_dir: &Path,
     project_name: &str,
@@ -90,6 +93,7 @@ pub async fn run_mcp_benchmark(
     iterations: usize,
     cpu_usage_str: &str,
     external_bin: Option<&Path>,
+    probe_symbol: Option<&str>,
 ) -> std::result::Result<McpBenchResult, String> {
     let iso = IsolatedEnv::new(cpu_usage_str).map_err(|e| format!("isolated env: {e}"))?;
     iso.apply_to_current_process();
@@ -112,9 +116,16 @@ pub async fn run_mcp_benchmark(
         .map_err(|e| format!("index_all: {e}"))?;
 
     let (sqlite_version, schema_version) = query_db_info(&cg).await;
-    let mut nodes = cg.get_all_nodes().await.unwrap_or_default();
-    nodes.sort_by(|a, b| a.id.cmp(&b.id));
-    let sample_node = nodes.first();
+    let nodes = cg.get_all_nodes().await.unwrap_or_default();
+    let sample_node = if let Some(symbol) = probe_symbol {
+        let node = nodes
+            .iter()
+            .filter(|node| node.name == symbol)
+            .min_by_key(|node| (&node.file_path, node.start_line));
+        Some(node.ok_or_else(|| format!("the index has no symbol {symbol}"))?)
+    } else {
+        nodes.iter().min_by_key(|node| &node.id)
+    };
     let search_term = sample_node
         .map(|n| n.name.clone())
         .unwrap_or_else(|| "main".to_string());

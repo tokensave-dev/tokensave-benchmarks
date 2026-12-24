@@ -43,7 +43,9 @@ env:
 jobs:
   weekly:
     runs-on: ${{ vars.BENCHMARK_RUNNER || 'ubuntu-latest' }}
-    timeout-minutes: 120
+    timeout-minutes: 150
+    outputs:
+      verified: ${{ steps.verify.outputs.verified }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -151,6 +153,7 @@ jobs:
 
       # A runner with other sources than prepared would make the comparison wrong.
       - name: Check that the reports are from the prepared sources
+        id: verify
         if: ${{ !cancelled() }}
         shell: bash
         run: |
@@ -162,6 +165,7 @@ jobs:
             [ "$(pair '.previous.core_revision, .previous.mcp_revision' artifacts/weekly/weekly.json)" = \
               "$(pair '.core.commit, .mcp.commit' artifacts/weekly/previous-sources.json)" ]
           fi
+          echo 'verified=true' >> "$GITHUB_OUTPUT"
 
       - name: Publish the job summary
         if: always()
@@ -184,6 +188,7 @@ jobs:
     needs: weekly
     if: ${{ !cancelled() && github.ref_name == github.event.repository.default_branch }}
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       contents: write
     steps:
@@ -197,6 +202,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           ACCEPT: ${{ inputs.accept || 'false' }}
+          VERIFIED: ${{ needs.weekly.outputs.verified }}
         shell: bash
         run: |
           if [ ! -f weekly/weekly.json ]; then
@@ -221,11 +227,22 @@ jobs:
             cp weekly/weekly.json "history/manual/$name.json"
           fi
           # The reference stays at the last good run, so that a regression is
-          # reported every week until it is fixed or accepted.
-          if [ ! -f failed.json ]; then
-            if [ "$ACCEPT" = true ] ||
-              { [ "$GITHUB_EVENT_NAME" = schedule ] && jq -e .passed weekly/weekly.json > /dev/null; }; then
+          # reported every week until it is fixed or accepted. A run without a
+          # comparison could hide one, so it counts only if there is no reference.
+          if [ "$VERIFIED" = true ] && [ ! -f failed.json ]; then
+            if [ "$ACCEPT" = true ]; then
+              good='.failures == []'
+            elif [ "$GITHUB_EVENT_NAME" != schedule ]; then
+              good=false
+            elif [ -f history/latest.json ]; then
+              good='.passed and .status != "not_compared"'
+            else
+              good=.passed
+            fi
+            if jq -e "$good" weekly/weekly.json > /dev/null; then
               cp weekly/weekly.json history/latest.json
+            else
+              echo 'The reference stays the same'
             fi
           fi
           cd history
@@ -239,6 +256,7 @@ jobs:
     needs: weekly
     if: ${{ !cancelled() && github.event_name == 'schedule' }}
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       issues: write
     steps:
@@ -250,15 +268,34 @@ jobs:
           path: weekly
       # The workflow token cannot write to other repositories, so regressions
       # are reported here.
-      - name: Open or update one issue for each suite with a confirmed regression
+      - name: Open or update one issue for each suite with a regression, or for a failed run
         env:
           GH_TOKEN: ${{ github.token }}
+          VERIFIED: ${{ needs.weekly.outputs.verified }}
+          RESULT: ${{ needs.weekly.result }}
         shell: bash
         run: |
-          [ -f weekly/weekly.json ] || exit 0
-          jq -r '[.regressions[] | split(": ")[0]] | unique[]' weekly/weekly.json |
-          while read -r suite; do
-            title="Weekly benchmark regression: $suite"
+          run_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          # Reads the text from body.md.
+          report() {
+            number=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --limit 200 \
+              --json number,title | jq -r --arg title "$1" \
+              'map(select(.title == $title)) | .[0].number // empty')
+            if [ -n "$number" ]; then
+              gh issue comment "$number" --repo "$GITHUB_REPOSITORY" --body-file body.md
+            else
+              gh issue create --repo "$GITHUB_REPOSITORY" --title "$1" --body-file body.md \
+                --label P2-medium --label "$2"
+            fi
+          }
+
+          suites=()
+          status=missing
+          if [ "$VERIFIED" = true ]; then
+            mapfile -t suites < <(jq -r '[.regressions[] | split(": ")[0]] | unique[]' weekly/weekly.json)
+            status=$(jq -r .status weekly/weekly.json)
+          fi
+          for suite in "${suites[@]}"; do
             {
               jq -r --arg suite "$suite" '
                 "The weekly comparison found a slowdown or a worse result in every round.\n",
@@ -266,17 +303,31 @@ jobs:
                 "\n- Core: `\(.previous.core_revision)` to `\(.current.core_revision)`",
                 "- MCP: `\(.previous.mcp_revision)` to `\(.current.mcp_revision)`"' weekly/weekly.json
               echo "- Benchmark: \`$GITHUB_SHA\`"
-              echo "- Results: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+              echo "- Results: $run_url"
               printf '\nTo repeat it, start the workflow by hand with these commits:\n\n```bash\n'
               jq -r '"gh workflow run weekly-source-benchmarks.yml \\\n  -f core_ref=\(.current.core_revision) -f mcp_ref=\(.current.mcp_revision) \\\n  -f previous_core_ref=\(.previous.core_revision) -f previous_mcp_ref=\(.previous.mcp_revision)"' weekly/weekly.json
-              printf '```\n\nRefs #13\n'
+              printf '```\n\nIf the change is intended, add `-f accept=true`.\n\nRefs #13\n'
             } > body.md
-            number=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --limit 200 \
-              --json number,title | jq -r --arg title "$title" \
-              'map(select(.title == $title)) | .[0].number // empty')
-            if [ -n "$number" ]; then
-              gh issue comment "$number" --repo "$GITHUB_REPOSITORY" --body-file body.md
-            else
-              gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --body-file body.md
-            fi
+            report "Weekly benchmark regression: $suite" performance
           done
+
+          # The first run has no reference and needs no issue.
+          lost=false
+          if [ "$status" = not_compared ] && [ -f weekly/previous-sources.json ]; then lost=true; fi
+          failures=0
+          if [ "$status" != missing ]; then failures=$(jq '.failures | length' weekly/weekly.json); fi
+          if [ "$lost" = true ] || [ "$failures" -gt 0 ] ||
+            { [ "$RESULT" != success ] && [ "${#suites[@]}" -eq 0 ]; }; then
+            {
+              echo 'The scheduled weekly benchmarks could not compare everything.'
+              echo
+              echo "- Result of the job: $RESULT"
+              echo "- Comparison: $status"
+              if [ "$status" != missing ]; then
+                jq -r '(.note // empty | "- \(.)"), (.failures[] | "- `\(.)`")' weekly/weekly.json
+              fi
+              echo "- Logs: $run_url"
+              printf '\nThe reference stays the same until a run passes or is accepted.\n\nRefs #13\n'
+            } > body.md
+            report 'Weekly benchmark run failed' ci/cd
+          fi
