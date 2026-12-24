@@ -7,7 +7,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::process::Stdio;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{mpsc, Arc};
@@ -24,6 +24,7 @@ use crate::isolation::IsolatedEnv;
 use crate::manifest::{file_sha256, HardwareInfo};
 use crate::plugin_hooks::{check_out, checked, isolated};
 use crate::proc_tree::ProcUnits;
+use crate::process;
 use crate::shared_mcp::{Reply, SharedMcp};
 use crate::stats::{median, shuffle, Summary};
 use crate::stdio_mcp::{response_error, StdioMcp};
@@ -43,6 +44,8 @@ const UNREAD_REQUESTS: usize = 200;
 const UNREAD_PAUSE: Duration = Duration::from_secs(5);
 /// Clients that query while the project is synced.
 const CLIENTS_DURING_SYNCS: usize = 4;
+/// Runs of the control command before each measurement.
+const CONTROL_COMMANDS: usize = 50;
 /// Examples of each problem in the report.
 const MAX_PROBLEMS: usize = 5;
 
@@ -180,6 +183,21 @@ impl Bench {
             .filter_map(|server| self.units.process(server.pid()?))
             .map(|process| process.cpu_s)
             .sum()
+    }
+
+    /// Median time of the Git command that rc.8 starts three times for each tool
+    /// call. It shows whether the machine was equally fast in all rounds.
+    async fn git_command_ms(&self) -> Result<f64> {
+        let mut times = Vec::new();
+        for _ in 0..CONTROL_COMMANDS {
+            let started = Instant::now();
+            // The project is checked out without a branch, so Git exits with 1.
+            let mut command = isolated(&self.iso, &self.project, Path::new("git"));
+            command.args(["symbolic-ref", "-q", "HEAD"]);
+            process::output(command, CALL_DEADLINE).await?;
+            times.push(started.elapsed().as_secs_f64() * 1000.0);
+        }
+        median(&times).map(round).ok_or("no control times".into())
     }
 
     async fn sync(&self) -> Result<Duration> {
@@ -609,6 +627,7 @@ struct Level {
     throughput: Vec<f64>,
     cores: Vec<f64>,
     resources: Resources,
+    git_command_ms: Vec<f64>,
 }
 
 /// Several clients of one server, and one server process for each client.
@@ -641,6 +660,7 @@ async fn measure_parallel(args: &LoadArgs, bench: &Bench, expected: &[String]) -
 
             let seed = args.seed.wrapping_add((round * 100 + count) as u64);
             let schedule = Schedule::new(args.calls, bench.queries.len(), seed, false);
+            let control = bench.git_command_ms().await?;
             let monitor = ResourceMonitor::start(bench.units);
             let cpu = bench.cpu_seconds(&servers);
             let started = Instant::now();
@@ -650,6 +670,7 @@ async fn measure_parallel(args: &LoadArgs, bench: &Bench, expected: &[String]) -
             let resources = monitor.finish()?;
 
             let level = levels.entry((layout, count)).or_default();
+            level.git_command_ms.push(control);
             level.throughput.push(calls.count() as f64 / elapsed);
             level.cores.push(cpu / elapsed);
             level.calls.merge(calls);
@@ -666,6 +687,7 @@ async fn measure_parallel(args: &LoadArgs, bench: &Bench, expected: &[String]) -
         value["calls_per_second"] = json!(median(&level.throughput).map(round));
         value["calls_per_second_by_round"] = json!(rounded(&level.throughput));
         value["server_cpu_cores"] = json!(median(&level.cores).map(round));
+        value["git_command_ms_by_round"] = json!(level.git_command_ms);
         value["highest"] = json!(level.resources);
         report
             .entry(LAYOUTS[*layout])

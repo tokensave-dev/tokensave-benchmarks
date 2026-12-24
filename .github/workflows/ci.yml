@@ -219,7 +219,7 @@ jobs:
 
   plugin-hooks:
     # Checks answers. Times on a hosted runner are not compared.
-    name: Plugin hooks and workspace (rc8)
+    name: Plugin hooks, workspace and MCP load (rc8)
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -275,6 +275,16 @@ jobs:
             --baseline benchmarks/workspace/results/2026-12-24/8.0.0-rc.8.json \
             --output artifacts/workspace/rc8.json
 
+      - name: Check answers under load
+        if: ${{ !cancelled() }}
+        run: |
+          ./target/debug/tokensave-bench mcp-load \
+            --clients 1,4 --calls 40 --rounds 1 --change-rounds 1 --bursts 1 \
+            --external-bin "$RUNNER_TEMP/tokensave" \
+            --features full --db-backend patched --extraction-mode subprocess \
+            --lockfile "$RUNNER_TEMP/Cargo.lock" --rustc-version 1.100.1 \
+            --output artifacts/mcp-load/rc8.json
+
       - name: Upload the reports
         if: always()
         uses: actions/upload-artifact@v4
@@ -283,6 +293,7 @@ jobs:
           path: |
             artifacts/plugin-hooks/
             artifacts/workspace/
+            artifacts/mcp-load/
           retention-days: 14
 
   published-pins:
