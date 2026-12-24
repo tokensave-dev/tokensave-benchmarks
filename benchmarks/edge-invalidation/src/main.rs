@@ -20,9 +20,6 @@ struct Db {
     p: *mut ffi::sqlite3,
 }
 
-// SAFETY: each connection is created, used and dropped on one thread.
-unsafe impl Send for Db {}
-
 impl Db {
     fn memory() -> Db {
         let mut p = null_mut();
@@ -105,8 +102,12 @@ impl Db {
     }
 
     /// Interrupts the running statement once `deadline` has passed.
-    fn set_deadline(&self, deadline: Option<&Instant>) {
-        // SAFETY: the caller keeps `deadline` alive until it removes the handler.
+    ///
+    /// # Safety
+    ///
+    /// `deadline` must stay alive until the handler is removed with `None` or this value is dropped.
+    unsafe fn set_deadline(&self, deadline: Option<&Instant>) {
+        // SAFETY: the connection is open, and the caller keeps `deadline` alive.
         unsafe {
             match deadline {
                 Some(d) => ffi::sqlite3_progress_handler(
@@ -139,9 +140,13 @@ struct Stmt {
 }
 
 impl Stmt {
-    /// Binds without copying: the caller keeps `v` alive until `reset`.
-    fn bind_text(&mut self, i: c_int, v: &CStr) {
-        // SAFETY: the statement is valid, and the caller keeps `v` alive until `reset`.
+    /// Binds without copying.
+    ///
+    /// # Safety
+    ///
+    /// `v` must stay alive until `reset` is called or the statement is dropped.
+    unsafe fn bind_text(&mut self, i: c_int, v: &CStr) {
+        // SAFETY: the statement is valid, and the caller keeps `v` alive.
         unsafe { ffi::sqlite3_bind_text(self.s, i, v.as_ptr(), -1, None) };
     }
     fn bind_i64(&mut self, i: c_int, v: i64) {
@@ -511,10 +516,10 @@ impl Variant {
 enum IndexState {
     BeforeV20,
     Current,
-    /// Databases migrated from old schemas keep two extra indexes.
+    /// After an upgrade from an old schema: two extra indexes, until the next full index.
     BeforeV20Migrated,
     CurrentMigrated,
-    /// `idx_edges_unique` missing, as after an interrupted bulk load.
+    /// `idx_edges_unique` missing, as when a bulk load stops just before it recreates it.
     BeforeV20NoUnique,
     CurrentNoUnique,
 }
@@ -638,7 +643,8 @@ fn run_once(db: &Db, v: Variant, input: &Inputs, cap: Duration) -> Run {
     db.exec("BEGIN");
     let mut st = db.prepare(&v.sql());
     let deadline = Instant::now() + cap;
-    db.set_deadline(Some(&deadline));
+    // SAFETY: `deadline` lives until the handler is removed at the end of this function.
+    unsafe { db.set_deadline(Some(&deadline)) };
     let start = Instant::now();
     let mut capped = false;
     let step = |st: &mut Stmt| -> bool {
@@ -653,10 +659,13 @@ fn run_once(db: &Db, v: Variant, input: &Inputs, cap: Duration) -> Run {
     };
     if v == Variant::OldPerRef {
         for (s, l, k, n) in &input.per_ref {
-            st.bind_text(1, s);
-            st.bind_i64(2, *l);
-            st.bind_text(3, k);
-            st.bind_text(4, n);
+            // SAFETY: the texts belong to `input`, which outlives `st`.
+            unsafe {
+                st.bind_text(1, s);
+                st.bind_i64(2, *l);
+                st.bind_text(3, k);
+                st.bind_text(4, n);
+            }
             let ok = step(&mut st);
             st.reset();
             if !ok {
@@ -666,7 +675,8 @@ fn run_once(db: &Db, v: Variant, input: &Inputs, cap: Duration) -> Run {
         }
     } else {
         for b in &input.batches {
-            st.bind_text(1, b);
+            // SAFETY: the text belongs to `input`, which outlives `st`.
+            unsafe { st.bind_text(1, b) };
             let ok = step(&mut st);
             st.reset();
             if !ok {
@@ -676,7 +686,8 @@ fn run_once(db: &Db, v: Variant, input: &Inputs, cap: Duration) -> Run {
         }
     }
     let ms = start.elapsed().as_secs_f64() * 1e3;
-    db.set_deadline(None);
+    // SAFETY: `None` removes the handler and borrows nothing.
+    unsafe { db.set_deadline(None) };
     let remaining_ids = (!capped).then(|| remaining_edges(db));
     drop(st);
     // An interrupted DELETE inside a transaction may already have rolled it back.
@@ -703,7 +714,8 @@ fn measure(db: &Db, v: Variant, input: &Inputs, cap: Duration) -> Run {
 /// Compact plan of the PR statement: the access path of each table, and any full scan.
 fn plan(db: &Db, input: &Inputs, variant: Variant) -> String {
     let mut st = db.prepare(&format!("EXPLAIN QUERY PLAN {}", variant.sql()));
-    st.bind_text(1, &input.batches[0]);
+    // SAFETY: the text belongs to `input`, which outlives `st`.
+    unsafe { st.bind_text(1, &input.batches[0]) };
     let mut parts = Vec::new();
     while st.step() == ffi::SQLITE_ROW {
         let d = st.text(3);
@@ -843,7 +855,7 @@ fn fmt_run(r: &Run, cap: Duration) -> String {
 }
 
 fn main() {
-    let mut cap_ms: u64 = 2_000;
+    let mut cap_ms: u64 = 10_000;
     let mut scale: f64 = 1.0;
     let mut threads = std::thread::available_parallelism().map_or(2, |n| n.get());
     let mut args = std::env::args().skip(1);
@@ -858,7 +870,7 @@ fn main() {
                 cap_ms = 500;
             }
             "-h" | "--help" => {
-                println!("planbench [--cap-ms N (2000)] [--scale F (1.0)] [--threads N (cores)] [--quick]");
+                println!("planbench [--cap-ms N (10000)] [--scale F (1.0)] [--threads N (cores)] [--quick]");
                 return;
             }
             other => panic!("unknown argument {other}"),

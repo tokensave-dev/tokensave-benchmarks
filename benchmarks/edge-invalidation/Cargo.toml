@@ -15,5 +15,5 @@ opt-level = 3
 codegen-units = 1
 debug = false
 
-# Standalone: not a member of the tokensave-core package.
+# Standalone: not a member of the tokensave-benchmarks package.
 [workspace]
