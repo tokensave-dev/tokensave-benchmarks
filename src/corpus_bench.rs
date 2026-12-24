@@ -43,6 +43,7 @@ enum Language {
     CSharp,
     Php,
     Ruby,
+    Kotlin,
 }
 
 impl Language {
@@ -60,6 +61,7 @@ impl Language {
             Self::CSharp => "csharp",
             Self::Php => "php",
             Self::Ruby => "ruby",
+            Self::Kotlin => "kotlin",
         }
     }
 
@@ -77,6 +79,7 @@ impl Language {
             Self::CSharp => include_bytes!("../benchmarks/csharp/corpus.json"),
             Self::Php => include_bytes!("../benchmarks/php/corpus.json"),
             Self::Ruby => include_bytes!("../benchmarks/ruby/corpus.json"),
+            Self::Kotlin => include_bytes!("../benchmarks/kotlin/corpus.json"),
         }
     }
 
@@ -94,6 +97,7 @@ impl Language {
             Self::CSharp => &["*.cs"],
             Self::Php => &["*.php"],
             Self::Ruby => &["*.rb"],
+            Self::Kotlin => &["*.kt", "*.kts"],
         }
     }
 

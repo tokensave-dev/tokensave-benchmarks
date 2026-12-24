@@ -168,6 +168,10 @@ No benchmark release has been tagged yet. The changes below are on `main`.
   classes, blocks and local variables with the name of a method on Rails and Discourse. The first
   run, with 8.0.0-rc.8, has no wrong link, but misses calls to modules with `extend self`. CI checks
   both repositories on every pull request (Refs #8).
+- **Kotlin corpus.** `tokensave-bench corpus` accepts `--language kotlin`. It checks extension
+  functions, companion objects, import aliases and overloads on kotlinx.coroutines and the Kotlin
+  repository. The first run, with 8.0.0-rc.8, shows that import aliases are ignored, which can link a
+  call to the wrong function. CI checks kotlinx.coroutines on every pull request (Refs #8).
 - **PHP corpus.** `tokensave-bench corpus` accepts `--language php`. It checks traits, aliases,
   static calls and namespaces on Laravel and Symfony. The first run, with 8.0.0-rc.8, shows that
   calls to PHP methods and `implements` are not recorded at all. CI checks both repositories on

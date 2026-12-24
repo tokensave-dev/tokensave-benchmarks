@@ -1,0 +1,316 @@
+{
+  "coroutines": {
+    "url": "https://github.com/Kotlin/kotlinx.coroutines.git",
+    "commit": "8de702c6c9d4767607f43e6228825c60ae1c6841",
+    "paths": [
+      "kotlinx-coroutines-core"
+    ],
+    "queries": [
+      {
+        "id": "top-level-function-definition",
+        "tool": "tokensave_search",
+        "args": {"query": "unsafeFlow", "path_include": ["kotlinx-coroutines-core/common/src/flow/internal/SafeCollector.common.kt"], "limit": 10},
+        "grep": "inline fun <T> unsafeFlow\\(",
+        "grep_paths": ["kotlinx-coroutines-core/common/src/flow/internal/SafeCollector.common.kt"],
+        "grep_expected": ["SafeCollector\\.common\\.kt:104:"],
+        "mcp_expected": ["^kotlinx-coroutines-core/common/src/flow/internal/SafeCollector\\.common\\.kt:10[34](?:-\\d+)?: unsafeFlow \\(function\\)"]
+      },
+      {
+        "id": "extension-function-callers",
+        "tool": "tokensave_callers",
+        "args": {"symbol": "distinctUntilChangedBy", "limit": 60, "max_matches": 20},
+        "grep": "areEquivalent = areEquivalent as",
+        "grep_paths": ["kotlinx-coroutines-core/common/src/flow/operators/Distinct.kt"],
+        "grep_expected": ["Distinct\\.kt:31:"],
+        "mcp_subject": {"file": "kotlinx-coroutines-core/common/src/flow/operators/Distinct.kt"},
+        "mcp_records": [{"file": "kotlinx-coroutines-core/common/src/flow/operators/Distinct.kt", "name": "distinctUntilChanged"}]
+      },
+      {
+        "id": "interface-implementations",
+        "tool": "tokensave_type_hierarchy",
+        "args": {"symbol": "SharingStarted", "max_depth": 1, "limit": 50},
+        "grep": "^private class StartedEagerly : SharingStarted",
+        "grep_paths": ["kotlinx-coroutines-core/common/src/flow/SharingStarted.kt"],
+        "grep_expected": ["SharingStarted\\.kt:143:"],
+        "mcp_expected": ["(?:extends|implements) StartedEagerly \\(class\\) -- kotlinx-coroutines-core/common/src/flow/SharingStarted\\.kt:143\\b"]
+      }
+    ],
+    "symbols": [
+      {"id": "extension-function", "name": "ensureActive", "file": "kotlinx-coroutines-core/common/src/Job.kt", "line": 602, "expected": true},
+      {"id": "function-with-name-of-interface", "name": "Job", "file": "kotlinx-coroutines-core/common/src/Job.kt", "line": 391, "expected": true},
+      {"id": "interface", "name": "Job", "file": "kotlinx-coroutines-core/common/src/Job.kt", "line": 120, "expected": true},
+      {"id": "named-companion-object", "name": "Key", "file": "kotlinx-coroutines-core/common/src/Job.kt", "line": 124, "expected": true},
+      {"id": "function-in-companion-object", "name": "WhileSubscribed", "file": "kotlinx-coroutines-core/common/src/flow/SharingStarted.kt", "line": 102, "expected": true}
+    ],
+    "edges": [
+      {
+        "id": "import-alias",
+        "source": ["kotlinx-coroutines-core/common/src/flow/operators/Limit.kt", "take"],
+        "source_line": 47,
+        "target": ["kotlinx-coroutines-core/common/src/flow/internal/SafeCollector.common.kt", "unsafeFlow"],
+        "target_line": 104,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "import-alias-not-function-with-that-name",
+        "source": ["kotlinx-coroutines-core/common/src/flow/operators/Limit.kt", "take"],
+        "source_line": 47,
+        "target": ["kotlinx-coroutines-core/common/src/flow/Builders.kt", "flow"],
+        "target_line": 52,
+        "kind": "calls",
+        "expected": false
+      },
+      {
+        "id": "other-import-alias",
+        "source": ["kotlinx-coroutines-core/common/src/flow/operators/Limit.kt", "transformWhile"],
+        "source_line": 112,
+        "target": ["kotlinx-coroutines-core/common/src/flow/Builders.kt", "flow"],
+        "target_line": 52,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "member-with-name-of-extension",
+        "source": ["kotlinx-coroutines-core/common/src/Job.kt", "cancel"],
+        "source_line": 610,
+        "target": ["kotlinx-coroutines-core/common/src/Job.kt", "cancel"],
+        "target_line": 207,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "member-with-name-of-extension-is-not-recursion",
+        "source": ["kotlinx-coroutines-core/common/src/Job.kt", "cancel"],
+        "source_line": 610,
+        "target": ["kotlinx-coroutines-core/common/src/Job.kt", "cancel"],
+        "target_line": 610,
+        "kind": "calls",
+        "expected": false
+      },
+      {
+        "id": "extension-by-receiver",
+        "source": ["kotlinx-coroutines-core/common/src/CoroutineScope.kt", "ensureActive"],
+        "source_line": 1272,
+        "target": ["kotlinx-coroutines-core/common/src/Job.kt", "ensureActive"],
+        "target_line": 602,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "extension-by-receiver-not-other",
+        "source": ["kotlinx-coroutines-core/common/src/CoroutineScope.kt", "ensureActive"],
+        "source_line": 1272,
+        "target": ["kotlinx-coroutines-core/common/src/Job.kt", "ensureActive"],
+        "target_line": 584,
+        "kind": "calls",
+        "expected": false
+      },
+      {
+        "id": "extension-on-nullable-element",
+        "source": ["kotlinx-coroutines-core/common/src/Job.kt", "ensureActive"],
+        "source_line": 602,
+        "target": ["kotlinx-coroutines-core/common/src/Job.kt", "ensureActive"],
+        "target_line": 584,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "overload-by-named-argument",
+        "source": ["kotlinx-coroutines-core/common/src/flow/operators/Distinct.kt", "distinctUntilChanged"],
+        "source_line": 30,
+        "target": ["kotlinx-coroutines-core/common/src/flow/operators/Distinct.kt", "distinctUntilChangedBy"],
+        "target_line": 53,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "overload-by-named-argument-not-other",
+        "source": ["kotlinx-coroutines-core/common/src/flow/operators/Distinct.kt", "distinctUntilChanged"],
+        "source_line": 30,
+        "target": ["kotlinx-coroutines-core/common/src/flow/operators/Distinct.kt", "distinctUntilChangedBy"],
+        "target_line": 39,
+        "kind": "calls",
+        "expected": false
+      },
+      {
+        "id": "function-with-name-of-interface",
+        "source": ["kotlinx-coroutines-core/common/src/Job.kt", "Job0"],
+        "source_line": 397,
+        "target": ["kotlinx-coroutines-core/common/src/Job.kt", "Job"],
+        "target_line": 391,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "interface-in-same-file",
+        "source": ["kotlinx-coroutines-core/common/src/flow/SharingStarted.kt", "StartedEagerly"],
+        "source_line": 143,
+        "target": ["kotlinx-coroutines-core/common/src/flow/SharingStarted.kt", "SharingStarted"],
+        "target_line": 72,
+        "kind": "implements",
+        "expected": true
+      }
+    ]
+  },
+  "kotlin": {
+    "url": "https://github.com/JetBrains/kotlin.git",
+    "commit": "59bb47bea381c4e606207b0e132a5f3a748c197e",
+    "paths": [
+      "compiler/fir/cones",
+      "compiler/fir/resolve",
+      "compiler/fir/semantics.api",
+      "compiler/fir/tree",
+      "libraries/stdlib/common",
+      "libraries/stdlib/jvm",
+      "libraries/stdlib/src"
+    ],
+    "queries": [
+      {
+        "id": "extension-function-definition",
+        "tool": "tokensave_search",
+        "args": {"query": "replaceIndentByMargin", "path_include": ["libraries/stdlib/src/kotlin/text/Indent.kt"], "limit": 10},
+        "grep": "fun String\\.replaceIndentByMargin\\(",
+        "grep_paths": ["libraries/stdlib/src/kotlin/text/Indent.kt"],
+        "grep_expected": ["Indent\\.kt:38:"],
+        "mcp_expected": ["^libraries/stdlib/src/kotlin/text/Indent\\.kt:38(?:-\\d+)?: replaceIndentByMargin \\(function\\)"]
+      },
+      {
+        "id": "method-callers",
+        "tool": "tokensave_callers",
+        "args": {"symbol": "renderElementWithTypeAsString", "limit": 60, "max_matches": 20},
+        "grep": "FirRenderer\\(\\)\\.renderElementWithTypeAsString\\(",
+        "grep_paths": ["compiler/fir/tree/src/org/jetbrains/kotlin/fir/Utils.kt"],
+        "grep_expected": ["Utils\\.kt:110:"],
+        "mcp_subject": {"file": "compiler/fir/tree/src/org/jetbrains/kotlin/fir/renderer/FirRenderer.kt"},
+        "mcp_records": [{"file": "compiler/fir/tree/src/org/jetbrains/kotlin/fir/Utils.kt", "name": "renderWithType"}]
+      },
+      {
+        "id": "subclasses",
+        "tool": "tokensave_type_hierarchy",
+        "args": {"symbol": "ConeFlexibleType", "max_depth": 1, "limit": 50},
+        "grep": "^class ConeRawType private constructor",
+        "grep_paths": ["compiler/fir/cones/src/org/jetbrains/kotlin/fir/types/ConeTypes.kt"],
+        "grep_expected": ["ConeTypes\\.kt:273:"],
+        "mcp_expected": ["extends ConeRawType \\(class\\) -- compiler/fir/cones/src/org/jetbrains/kotlin/fir/types/ConeTypes\\.kt:273\\b"]
+      }
+    ],
+    "symbols": [
+      {"id": "data-class", "name": "ConeCapturedType", "kind": "data_class", "file": "compiler/fir/cones/src/org/jetbrains/kotlin/fir/types/ConeTypes.kt", "line": 226, "expected": true},
+      {"id": "sealed-class", "name": "ConeSimpleKotlinType", "kind": "sealed_class", "file": "compiler/fir/cones/src/org/jetbrains/kotlin/fir/types/ConeTypes.kt", "line": 78, "expected": true},
+      {"id": "object", "name": "ConeStarProjection", "file": "compiler/fir/cones/src/org/jetbrains/kotlin/fir/types/ConeTypeProjection.kt", "line": 35, "expected": true},
+      {"id": "function-in-companion-object", "name": "create", "file": "compiler/fir/cones/src/org/jetbrains/kotlin/fir/types/ConeTypes.kt", "line": 278, "expected": true},
+      {"id": "function-with-context-parameter", "name": "toSymbol", "file": "compiler/fir/semantics.api/src/org/jetbrains/kotlin/fir/resolve/ToSymbolUtils.kt", "line": 157, "expected": true}
+    ],
+    "edges": [
+      {
+        "id": "extension-in-same-file",
+        "source": ["libraries/stdlib/src/kotlin/text/Indent.kt", "trimIndent"],
+        "source_line": 70,
+        "target": ["libraries/stdlib/src/kotlin/text/Indent.kt", "replaceIndent"],
+        "target_line": 75,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "companion-function",
+        "source": ["compiler/fir/semantics.api/src/org/jetbrains/kotlin/fir/types/TypeUtils.kt", "withArguments"],
+        "source_line": 163,
+        "target": ["compiler/fir/cones/src/org/jetbrains/kotlin/fir/types/ConeTypes.kt", "create"],
+        "target_line": 278,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "companion-function-not-extension-of-other-companion",
+        "source": ["compiler/fir/semantics.api/src/org/jetbrains/kotlin/fir/types/TypeUtils.kt", "withArguments"],
+        "source_line": 163,
+        "target": ["compiler/fir/semantics.api/src/org/jetbrains/kotlin/fir/types/TypeUtils.kt", "create"],
+        "target_line": 100,
+        "kind": "calls",
+        "expected": false
+      },
+      {
+        "id": "extension-overload-by-named-argument",
+        "source": ["compiler/fir/semantics.api/src/org/jetbrains/kotlin/fir/resolve/ToSymbolUtils.kt", "toSymbol"],
+        "source_line": 157,
+        "target": ["compiler/fir/semantics.api/src/org/jetbrains/kotlin/fir/resolve/ToSymbolUtils.kt", "toSymbol"],
+        "target_line": 152,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "extension-overload-is-not-recursion",
+        "source": ["compiler/fir/semantics.api/src/org/jetbrains/kotlin/fir/resolve/ToSymbolUtils.kt", "toSymbol"],
+        "source_line": 157,
+        "target": ["compiler/fir/semantics.api/src/org/jetbrains/kotlin/fir/resolve/ToSymbolUtils.kt", "toSymbol"],
+        "target_line": 157,
+        "kind": "calls",
+        "expected": false
+      },
+      {
+        "id": "extension-by-type-of-property",
+        "source": ["compiler/fir/semantics.api/src/org/jetbrains/kotlin/fir/resolve/ToSymbolUtils.kt", "toSymbol"],
+        "source_line": 143,
+        "target": ["compiler/fir/semantics.api/src/org/jetbrains/kotlin/fir/resolve/ToSymbolUtils.kt", "toSymbol"],
+        "target_line": 83,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "extension-by-type-of-property-not-other",
+        "source": ["compiler/fir/semantics.api/src/org/jetbrains/kotlin/fir/resolve/ToSymbolUtils.kt", "toSymbol"],
+        "source_line": 143,
+        "target": ["compiler/fir/semantics.api/src/org/jetbrains/kotlin/fir/resolve/ToSymbolUtils.kt", "toSymbol"],
+        "target_line": 152,
+        "kind": "calls",
+        "expected": false
+      },
+      {
+        "id": "method-on-new-object",
+        "source": ["compiler/fir/tree/src/org/jetbrains/kotlin/fir/Utils.kt", "renderWithType"],
+        "source_line": 109,
+        "target": ["compiler/fir/tree/src/org/jetbrains/kotlin/fir/renderer/FirRenderer.kt", "renderElementWithTypeAsString"],
+        "target_line": 130,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "import-alias",
+        "source": ["compiler/fir/semantics.api/src/org/jetbrains/kotlin/fir/types/ConeTypeContext.kt", "withNewTypeSince"],
+        "source_line": 408,
+        "target": ["compiler/fir/semantics.api/src/org/jetbrains/kotlin/fir/expressions/TypeWillChangeAttribute.kt", "withNewTypeSince"],
+        "target_line": 43,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "call-outside-corpus-is-not-recursion",
+        "source": ["compiler/fir/semantics.api/src/org/jetbrains/kotlin/fir/types/TypeUtils.kt", "isSubtypeOf"],
+        "source_line": 925,
+        "target": ["compiler/fir/semantics.api/src/org/jetbrains/kotlin/fir/types/TypeUtils.kt", "isSubtypeOf"],
+        "target_line": 925,
+        "kind": "calls",
+        "expected": false
+      },
+      {
+        "id": "sealed-superclass-of-data-class",
+        "source": ["compiler/fir/cones/src/org/jetbrains/kotlin/fir/types/ConeTypes.kt", "ConeCapturedType"],
+        "source_line": 226,
+        "target": ["compiler/fir/cones/src/org/jetbrains/kotlin/fir/types/ConeTypes.kt", "ConeSimpleKotlinType"],
+        "target_line": 78,
+        "kind": "extends",
+        "expected": true
+      },
+      {
+        "id": "superclass-of-object",
+        "source": ["compiler/fir/cones/src/org/jetbrains/kotlin/fir/types/ConeTypeProjection.kt", "ConeStarProjection"],
+        "source_line": 35,
+        "target": ["compiler/fir/cones/src/org/jetbrains/kotlin/fir/types/ConeTypeProjection.kt", "ConeTypeProjection"],
+        "target_line": 15,
+        "kind": "extends",
+        "expected": true
+      }
+    ]
+  }
+}
