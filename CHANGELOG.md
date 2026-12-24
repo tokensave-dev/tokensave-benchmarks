@@ -124,6 +124,10 @@ No benchmark release has been tagged yet. The changes below are on `main`.
 
 ### Added
 
+- **MCP load benchmark.** `tokensave-bench mcp-load` checks answers and times with 1 to 16 clients,
+  during syncs, with a client that reads late and with bursts of changes for the watcher. With
+  8.0.0-rc.8 every answer is correct. One server does not get faster with more clients, while
+  separate servers do. CI checks the answers (Refs #4).
 - **Workspace benchmark.** `tokensave-bench workspace` indexes the projects of `tokensave-workspace`
   in one shared index and in separate ones. It checks discovery, separation, links between
   projects, sync and search. With 8.0.0-rc.8 the projects stay separate, but 12% of the links between
