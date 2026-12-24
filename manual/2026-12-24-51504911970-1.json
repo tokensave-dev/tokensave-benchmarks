@@ -1,0 +1,799 @@
+{
+  "schema": "tokensave-weekly-benchmarks/1",
+  "date": "2026-12-24T04:14:11Z",
+  "status": "compared",
+  "note": null,
+  "current": {
+    "core_revision": "65d265821f774c036c24fc2c43a56881bf54fbb9",
+    "core_version": "0.1.11",
+    "core_repository": "https://github.com/tokensave-dev/tokensave-core.git",
+    "mcp_revision": "4b94e4b72d1fedfcea7eaabeb40fb2c011647961",
+    "mcp_version": "0.2.11",
+    "mcp_repository": "https://github.com/tokensave-dev/tokensave-mcp.git"
+  },
+  "previous": {
+    "core_revision": "c06311af1888d8ede4be52b642c0f3694e2bcd48",
+    "core_version": "0.1.9",
+    "core_repository": "https://github.com/tokensave-dev/tokensave-core.git",
+    "mcp_revision": "789b449b0fdcb4e01b1880c82e03f3b976c6739a",
+    "mcp_version": "0.2.6",
+    "mcp_repository": "https://github.com/tokensave-dev/tokensave-mcp.git"
+  },
+  "project_revision": "669cb4c755db20b26c3af3d923c042ae224c7496",
+  "rounds": 3,
+  "manifest": {
+    "schema": "tokensave-benchmarks/1",
+    "suite": "index",
+    "timestamp_unix": 1798085662,
+    "timestamp_utc": "2026-12-24T04:14:22Z",
+    "bench_repo_commit": "9b825b1f7f70681d7b0f5610aafd13153eed28d7",
+    "bench_repo_dirty": false,
+    "build": {
+      "bench_version": "0.1.0",
+      "core_version": "0.1.11",
+      "mcp_version": "0.2.11",
+      "host_version": "8.0.0",
+      "rustc_version": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+      "cargo_lock_sha256": "c96ee683fba6a0a3e31b6c5b69123fe2572af347ac5e70f0a33642a46ccf00d7",
+      "feature_tier": "full",
+      "build_profile": "release",
+      "opt_level": "3",
+      "target": "x86_64-unknown-linux-gnu",
+      "db_backend": "libsql-0.10.0-patched-vendored",
+      "db_backend_kind": "patched",
+      "libsql_version": "0.10.0",
+      "extraction_mode": "in-process",
+      "core_source": "path",
+      "core_revision": "65d265821f774c036c24fc2c43a56881bf54fbb9",
+      "mcp_source": "path",
+      "mcp_revision": "4b94e4b72d1fedfcea7eaabeb40fb2c011647961",
+      "core_repository": "https://github.com/tokensave-dev/tokensave-core.git",
+      "mcp_repository": "https://github.com/tokensave-dev/tokensave-mcp.git"
+    },
+    "sqlite_version": "3.47.0",
+    "db_schema_version": 21,
+    "hardware": {
+      "os": "Linux 26.04 Ubuntu",
+      "kernel": "7.0.0-1024-azure",
+      "arch": "x86_64",
+      "cpu_brand": "AMD EPYC 7763 64-Core Processor",
+      "logical_cpus": 4,
+      "total_memory_bytes": 16759398400
+    },
+    "execution": {
+      "mode": "native",
+      "external_binary": null,
+      "external_version": null,
+      "external_sha256": null
+    },
+    "cpu_usage_profile": "balanced",
+    "memory_usage_profile": "balanced",
+    "cache_state": "warm-os-cold-index",
+    "random_seed": null,
+    "warmup_count": 0,
+    "repetition_count": 5,
+    "datasets": [
+      {
+        "name": "weekly-project",
+        "source": "/home/runner/work/_temp/project",
+        "git_ref": "HEAD",
+        "commit": "669cb4c755db20b26c3af3d923c042ae224c7496",
+        "tracked_files": 230
+      }
+    ],
+    "methodology_disclosures": [
+      "Cold full index clears .tokensave before each run inside an isolated project copy; OS page cache is not dropped between runs.",
+      "Incremental sync writes a dedicated synthetic scratch file inside the isolated copy and never touches the source checkout.",
+      "Native tokensave-bench runs extraction in-process (Rayon) because tokensave-core gates subprocess workers on executable stem == 'tokensave'."
+    ]
+  },
+  "metrics": [
+    {
+      "suite": "index",
+      "name": "cold_index_p50_us",
+      "current": [
+        1159459.421,
+        1143224.09,
+        1150448.355
+      ],
+      "previous": [
+        1183353.6339999998,
+        1156719.8539999998,
+        1160575.628
+      ],
+      "change_pct": [
+        -2.019194627326404,
+        -1.1667270993344414,
+        -0.872607760810229
+      ],
+      "threshold_pct": 10.0,
+      "regression": false
+    },
+    {
+      "suite": "index",
+      "name": "edges",
+      "current": [
+        18593.0,
+        18593.0,
+        18593.0
+      ],
+      "previous": [
+        18591.0,
+        18591.0,
+        18591.0
+      ],
+      "change_pct": [
+        0.01075789360442947,
+        0.01075789360442947,
+        0.01075789360442947
+      ],
+      "threshold_pct": -5.0,
+      "regression": false
+    },
+    {
+      "suite": "index",
+      "name": "edit_sync_p50_us",
+      "current": [
+        165260.33200000002,
+        161302.304,
+        161830.45700000002
+      ],
+      "previous": [
+        168942.55599999998,
+        169742.698,
+        168892.056
+      ],
+      "change_pct": [
+        -2.1795716172306245,
+        -4.972463675580318,
+        -4.181131526991411
+      ],
+      "threshold_pct": 10.0,
+      "regression": false
+    },
+    {
+      "suite": "index",
+      "name": "files",
+      "current": [
+        143.0,
+        143.0,
+        143.0
+      ],
+      "previous": [
+        143.0,
+        143.0,
+        143.0
+      ],
+      "change_pct": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "threshold_pct": -5.0,
+      "regression": false
+    },
+    {
+      "suite": "index",
+      "name": "index_size_bytes",
+      "current": [
+        24657920.0,
+        24657920.0,
+        24657920.0
+      ],
+      "previous": [
+        24600576.0,
+        24600576.0,
+        24600576.0
+      ],
+      "change_pct": [
+        0.2331002331002363,
+        0.2331002331002363,
+        0.2331002331002363
+      ],
+      "threshold_pct": 15.0,
+      "regression": false
+    },
+    {
+      "suite": "index",
+      "name": "nodes",
+      "current": [
+        7017.0,
+        7017.0,
+        7017.0
+      ],
+      "previous": [
+        7017.0,
+        7017.0,
+        7017.0
+      ],
+      "change_pct": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "threshold_pct": -5.0,
+      "regression": false
+    },
+    {
+      "suite": "index",
+      "name": "noop_sync_p50_us",
+      "current": [
+        90524.373,
+        89140.66,
+        89408.337
+      ],
+      "previous": [
+        93539.25,
+        91171.426,
+        93342.928
+      ],
+      "change_pct": [
+        -3.223114361083712,
+        -2.2274149797766762,
+        -4.215199891736843
+      ],
+      "threshold_pct": 10.0,
+      "regression": false
+    },
+    {
+      "suite": "index",
+      "name": "post_index_rss_bytes",
+      "current": [
+        91013120.0,
+        90808320.0,
+        90046464.0
+      ],
+      "previous": [
+        87134208.0,
+        86405120.0,
+        84860928.0
+      ],
+      "change_pct": [
+        4.451652329243649,
+        5.095994311448204,
+        6.110628439038512
+      ],
+      "threshold_pct": 10.0,
+      "regression": false
+    },
+    {
+      "suite": "mcp",
+      "name": "direct_handler/tokensave_callers_p50_us",
+      "current": [
+        445.332,
+        426.758,
+        430.755
+      ],
+      "previous": [
+        409.866,
+        406.48,
+        405.9980000000001
+      ],
+      "change_pct": [
+        8.653071979622617,
+        4.988683330053134,
+        6.0978132897206105
+      ],
+      "threshold_pct": 15.0,
+      "regression": false
+    },
+    {
+      "suite": "mcp",
+      "name": "direct_handler/tokensave_context_p50_us",
+      "current": [
+        2099.3,
+        2064.469,
+        2071.979
+      ],
+      "previous": [
+        2079.184,
+        2062.9770000000003,
+        2081.096
+      ],
+      "change_pct": [
+        0.9674949403227329,
+        0.07232266767878137,
+        -0.43808646982167465
+      ],
+      "threshold_pct": 15.0,
+      "regression": false
+    },
+    {
+      "suite": "mcp",
+      "name": "direct_handler/tokensave_files_p50_us",
+      "current": [
+        160.97099999999998,
+        160.941,
+        159.578
+      ],
+      "previous": [
+        158.135,
+        160.72,
+        159.077
+      ],
+      "change_pct": [
+        1.793404369684115,
+        0.13750622200099372,
+        0.31494182062774545
+      ],
+      "threshold_pct": 15.0,
+      "regression": false
+    },
+    {
+      "suite": "mcp",
+      "name": "direct_handler/tokensave_node_p50_us",
+      "current": [
+        38.501999999999995,
+        37.701,
+        37.419999999999995
+      ],
+      "previous": [
+        37.339000000000006,
+        37.409,
+        37.48
+      ],
+      "change_pct": [
+        3.114705803583351,
+        0.7805608276083342,
+        -0.16008537886873508
+      ],
+      "threshold_pct": 15.0,
+      "regression": false
+    },
+    {
+      "suite": "mcp",
+      "name": "direct_handler/tokensave_search_p50_us",
+      "current": [
+        648.941,
+        708.573,
+        670.522
+      ],
+      "previous": [
+        665.1819999999999,
+        647.38,
+        673.798
+      ],
+      "change_pct": [
+        -2.441587415173574,
+        9.45240816830919,
+        -0.4861991279285438
+      ],
+      "threshold_pct": 15.0,
+      "regression": false
+    },
+    {
+      "suite": "mcp",
+      "name": "mcp_inprocess_roundtrip/tokensave_callers_p50_us",
+      "current": [
+        2222.662,
+        2200.124,
+        2252.606
+      ],
+      "previous": [
+        2535.065,
+        2505.826,
+        2519.815
+      ],
+      "change_pct": [
+        -12.32327376221124,
+        -12.199649935789648,
+        -10.604310237061043
+      ],
+      "threshold_pct": 15.0,
+      "regression": false
+    },
+    {
+      "suite": "mcp",
+      "name": "mcp_inprocess_roundtrip/tokensave_context_p50_us",
+      "current": [
+        3813.185,
+        3906.954,
+        3853.846
+      ],
+      "previous": [
+        4216.245000000001,
+        4153.937,
+        4203.147
+      ],
+      "change_pct": [
+        -9.559691146980331,
+        -5.945757001129282,
+        -8.310463564562454
+      ],
+      "threshold_pct": 15.0,
+      "regression": false
+    },
+    {
+      "suite": "mcp",
+      "name": "mcp_inprocess_roundtrip/tokensave_files_p50_us",
+      "current": [
+        1720.456,
+        1729.443,
+        1758.704
+      ],
+      "previous": [
+        2069.906,
+        2077.855,
+        2094.5400000000004
+      ],
+      "change_pct": [
+        -16.882409152879408,
+        -16.767868787764307,
+        -16.033878560447658
+      ],
+      "threshold_pct": 15.0,
+      "regression": false
+    },
+    {
+      "suite": "mcp",
+      "name": "mcp_inprocess_roundtrip/tokensave_node_p50_us",
+      "current": [
+        1622.904,
+        1613.847,
+        1660.961
+      ],
+      "previous": [
+        1960.722,
+        1959.514,
+        1970.3289999999995
+      ],
+      "change_pct": [
+        -17.229265546059057,
+        -17.640445539046922,
+        -15.701337187850328
+      ],
+      "threshold_pct": 15.0,
+      "regression": false
+    },
+    {
+      "suite": "mcp",
+      "name": "mcp_inprocess_roundtrip/tokensave_search_p50_us",
+      "current": [
+        2403.538,
+        2433.63,
+        2481.574
+      ],
+      "previous": [
+        2734.106,
+        2738.65,
+        2788.8740000000003
+      ],
+      "change_pct": [
+        -12.090533432134675,
+        -11.1376042940865,
+        -11.018783924981912
+      ],
+      "threshold_pct": 15.0,
+      "regression": false
+    },
+    {
+      "suite": "mcp",
+      "name": "mcp_stdio_roundtrip/tokensave_callers_p50_us",
+      "current": [
+        2251.455,
+        2251.399,
+        2334.018
+      ],
+      "previous": [
+        2638.2129999999997,
+        2636.354,
+        2722.324
+      ],
+      "change_pct": [
+        -14.659847404284632,
+        -14.60179475138771,
+        -14.263768750523454
+      ],
+      "threshold_pct": 15.0,
+      "regression": false
+    },
+    {
+      "suite": "mcp",
+      "name": "mcp_stdio_roundtrip/tokensave_context_p50_us",
+      "current": [
+        3876.259,
+        3871.822,
+        4197.067
+      ],
+      "previous": [
+        4276.252,
+        4250.759,
+        4498.721
+      ],
+      "change_pct": [
+        -9.353821991781597,
+        -8.914572668081156,
+        -6.705328025454338
+      ],
+      "threshold_pct": 15.0,
+      "regression": false
+    },
+    {
+      "suite": "mcp",
+      "name": "mcp_stdio_roundtrip/tokensave_files_p50_us",
+      "current": [
+        1810.474,
+        1800.409,
+        1831.62
+      ],
+      "previous": [
+        2183.869,
+        2175.859,
+        2220.937
+      ],
+      "change_pct": [
+        -17.097866218166025,
+        -17.255254131816432,
+        -17.529403130300413
+      ],
+      "threshold_pct": 15.0,
+      "regression": false
+    },
+    {
+      "suite": "mcp",
+      "name": "mcp_stdio_roundtrip/tokensave_node_p50_us",
+      "current": [
+        1692.273,
+        1683.8580000000002,
+        1749.027
+      ],
+      "previous": [
+        2093.076,
+        2056.094,
+        2103.958
+      ],
+      "change_pct": [
+        -19.14899411201505,
+        -18.10403609951684,
+        -16.869680858648316
+      ],
+      "threshold_pct": 15.0,
+      "regression": false
+    },
+    {
+      "suite": "mcp",
+      "name": "mcp_stdio_roundtrip/tokensave_search_p50_us",
+      "current": [
+        2484.49,
+        2443.4779999999996,
+        2601.792
+      ],
+      "previous": [
+        2860.7580000000003,
+        2900.728,
+        2993.7470000000003
+      ],
+      "change_pct": [
+        -13.152737840810037,
+        -15.763284251401732,
+        -13.092455708515127
+      ],
+      "threshold_pct": 15.0,
+      "regression": false
+    },
+    {
+      "suite": "retrieval",
+      "name": "empty: How are async tasks or background work spawned?",
+      "current": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "previous": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "change_pct": [
+        null,
+        null,
+        null
+      ],
+      "threshold_pct": null,
+      "regression": false
+    },
+    {
+      "suite": "retrieval",
+      "name": "empty: How are errors defined, wrapped, and propagated?",
+      "current": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "previous": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "change_pct": [
+        null,
+        null,
+        null
+      ],
+      "threshold_pct": null,
+      "regression": false
+    },
+    {
+      "suite": "retrieval",
+      "name": "empty: How are public API surfaces exposed (HTTP endpoints, library exports, or CLI commands)?",
+      "current": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "previous": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "change_pct": [
+        null,
+        null,
+        null
+      ],
+      "threshold_pct": null,
+      "regression": false
+    },
+    {
+      "suite": "retrieval",
+      "name": "empty: How are tests organized and what test harness is used?",
+      "current": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "previous": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "change_pct": [
+        null,
+        null,
+        null
+      ],
+      "threshold_pct": null,
+      "regression": false
+    },
+    {
+      "suite": "retrieval",
+      "name": "empty: How does the build wire up dependencies and initialize state?",
+      "current": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "previous": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "change_pct": [
+        null,
+        null,
+        null
+      ],
+      "threshold_pct": null,
+      "regression": false
+    },
+    {
+      "suite": "retrieval",
+      "name": "empty: How is configuration loaded at startup?",
+      "current": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "previous": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "change_pct": [
+        null,
+        null,
+        null
+      ],
+      "threshold_pct": null,
+      "regression": false
+    },
+    {
+      "suite": "retrieval",
+      "name": "empty: How is data persisted to disk or to a database?",
+      "current": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "previous": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "change_pct": [
+        null,
+        null,
+        null
+      ],
+      "threshold_pct": null,
+      "regression": false
+    },
+    {
+      "suite": "retrieval",
+      "name": "empty: How is the main entry point organized?",
+      "current": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "previous": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "change_pct": [
+        null,
+        null,
+        null
+      ],
+      "threshold_pct": null,
+      "regression": false
+    },
+    {
+      "suite": "retrieval",
+      "name": "empty: Where are command-line arguments parsed and dispatched?",
+      "current": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "previous": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "change_pct": [
+        null,
+        null,
+        null
+      ],
+      "threshold_pct": null,
+      "regression": false
+    },
+    {
+      "suite": "retrieval",
+      "name": "empty: Where is logging or diagnostic output emitted?",
+      "current": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "previous": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "change_pct": [
+        null,
+        null,
+        null
+      ],
+      "threshold_pct": null,
+      "regression": false
+    }
+  ],
+  "regressions": [],
+  "warnings": [
+    "edges in the graph: 18591 before, 18593 now"
+  ],
+  "failures": [],
+  "skips": {
+    "agent": "Agent trials need a model provider and a budget",
+    "corpus": "Language corpora run in CI with the published release",
+    "cpu": "CPU profiles are started by hand",
+    "database": "Run by the scheduled comprehensive workflow",
+    "mcp-startup": "Startup is measured by hand on Linux",
+    "resolution": "Resolver precision is measured by hand"
+  },
+  "passed": true
+}
