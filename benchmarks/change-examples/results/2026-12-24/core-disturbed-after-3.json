@@ -1,0 +1,175 @@
+{
+  "schema": 3,
+  "language": "rust",
+  "binary": "tokensave-bench 0.1.0",
+  "binary_sha256": "0b04b9b56a59781cc8d97accd952a3297b2c19ef1b065c0cab04ee95932a951d",
+  "lock_sha256": "5acbd041a5e610cad766954c43c758f70e413af8260e9792af85dd343187cdfc",
+  "build_features": "full",
+  "db_backend": "patched",
+  "extraction_mode": "in-process",
+  "rustc": "1.100.1",
+  "hardware": {
+    "os": "Linux 26.04 Ubuntu",
+    "cpu": "Intel(R) Core(TM) i5-8350U CPU @ 1.70GHz",
+    "logical_cpus": 8
+  },
+  "corpus_sha256": "da8c7bf5aec347f0e8ac989ef4e1f93effb504b7d0b3d4fbf495f4418967432e",
+  "cpu_usage": "balanced",
+  "index_repetitions": 1,
+  "query_warmup": 2,
+  "query_repetitions": 20,
+  "repos": {
+    "helix": {
+      "commit": "a05c151bb6e8e9c65ec390b0ae2afe7a5efd619b",
+      "paths": [],
+      "index": {
+        "seconds": 4.013220852,
+        "peak_process_rss_kib": 158488,
+        "database_bytes": 62627840,
+        "rust_tracked_files": 232,
+        "rust_indexed_files": 232,
+        "rust_missing_files": [],
+        "rust_files_without_nodes": [],
+        "rust_nodes": 12159,
+        "reported_warnings_and_errors": []
+      },
+      "index_trials": [
+        {
+          "seconds": 4.013220852,
+          "peak_process_rss_kib": 158488,
+          "database_bytes": 62627840,
+          "rust_tracked_files": 232,
+          "rust_indexed_files": 232,
+          "rust_missing_files": [],
+          "rust_files_without_nodes": [],
+          "rust_nodes": 12159,
+          "reported_warnings_and_errors": []
+        }
+      ],
+      "edge_sample": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "edge_checks": {
+        "call-reaches-the-function": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            42
+          ]
+        },
+        "call-does-not-reach-the-test": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            42
+          ]
+        },
+        "path-in-the-test-reaches-the-function": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            42
+          ]
+        }
+      },
+      "symbol_checks": {
+        "function": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "function",
+              "qualified_name": "helix-stdx/src/path.rs::expand_tilde",
+              "file": "helix-stdx/src/path.rs",
+              "line": 42
+            }
+          ]
+        },
+        "test-of-the-same-name": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "function",
+              "qualified_name": "helix-stdx/src/path.rs::tests::expand_tilde",
+              "file": "helix-stdx/src/path.rs",
+              "line": 316
+            }
+          ]
+        }
+      },
+      "queries": [
+        {
+          "id": "all-callers-of-a-function-with-a-test-of-the-same-name",
+          "grep_correct": true,
+          "mcp_correct": true,
+          "grep_samples_ms": [
+            3.854975,
+            4.20334,
+            4.022601,
+            4.1211340000000005,
+            4.2665489999999995,
+            4.173514,
+            4.0643270000000005,
+            4.076759999999999,
+            4.120699999999999,
+            4.348211999999999,
+            4.005893,
+            4.13251,
+            4.028493999999999,
+            4.167148,
+            4.0689139999999995,
+            4.034855,
+            4.344601,
+            4.395123,
+            4.138539,
+            4.1155669999999995
+          ],
+          "grep_median_ms": 4.120917,
+          "mcp_samples_ms": [
+            12.337487,
+            10.006813999999999,
+            10.124815,
+            9.802800000000001,
+            10.12062,
+            10.007525,
+            10.166563,
+            10.21432,
+            10.139835999999999,
+            10.01911,
+            10.161819000000001,
+            9.696767,
+            10.165034,
+            9.897988999999999,
+            10.359286,
+            9.985114999999999,
+            10.664725,
+            9.962722,
+            10.07195,
+            9.814009
+          ],
+          "mcp_median_ms": 10.096285,
+          "grep_bytes": 275.0,
+          "mcp_bytes": 14066.0,
+          "grep_tokens_est": 68.75,
+          "mcp_tokens_est": 3516.5,
+          "mcp_vs_grep_savings_pct": -5014.909090909091,
+          "failures": []
+        }
+      ]
+    }
+  }
+}
