@@ -30,10 +30,13 @@ path = "src/main.rs"
 [dependencies]
 tokensave-core = { version = "=0.1.9", default-features = false, features = ["clap"] }
 tokensave-mcp = { version = "=0.2.6", features = ["test-transport"] }
+# Core returns the grammars, so this must be the version that Core uses.
+tree-sitter = "0.26"
 libsql = { version = "0.10.0", default-features = false, features = ["core"] }
 clap = { version = "4.6", features = ["derive"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["preserve_order"] }
+regex = "1"
 toml = "1"
 tokio = { version = "1", features = ["full"] }
 tempfile = "3"
@@ -41,9 +44,11 @@ sha2 = "0.11"
 hex = "0.4"
 sysinfo = { version = "0.32", default-features = false, features = ["system"] }
 
+[target.'cfg(unix)'.dependencies]
+nix = { version = "0.30", default-features = false, features = ["resource", "signal"] }
+
 [dev-dependencies]
 criterion = { version = "0.5", features = ["async_tokio", "html_reports"] }
-regex = "1"
 
 [[bench]]
 name = "language_detection"

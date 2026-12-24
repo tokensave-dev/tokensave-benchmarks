@@ -1,0 +1,664 @@
+{
+  "schema": 3,
+  "language": "cpp",
+  "binary": "tokensave 8.0.0-rc.8",
+  "binary_sha256": "332de0b0c3114fd54bdcadef960e2486693f9b3e1fab6c5e1995f594f5e75cc8",
+  "lock_sha256": "b23b5aad5cd31519fd43dae2fac7a88f4c2c691f3dc5a3d349033c0f6ea0dcdb",
+  "build_features": "full",
+  "db_backend": "patched",
+  "extraction_mode": "subprocess",
+  "rustc": "1.100.1",
+  "hardware": {
+    "os": "Linux 26.04 Ubuntu",
+    "cpu": "Intel(R) Core(TM) i5-8350U CPU @ 1.70GHz",
+    "logical_cpus": 8
+  },
+  "corpus_sha256": "9f3433eba0943de6ba9c9e6c47455fe9faa7807df129fc77a5f85d81ccc4634f",
+  "cpu_usage": "balanced",
+  "index_repetitions": 3,
+  "query_warmup": 1,
+  "query_repetitions": 5,
+  "repos": {
+    "opencv": {
+      "commit": "6d24c76749657d234964e39dd9a0bee852177e31",
+      "paths": [
+        "modules/core"
+      ],
+      "index": {
+        "seconds": 5.11760596,
+        "peak_process_rss_kib": 189404,
+        "database_bytes": 77701120,
+        "cpp_tracked_files": 477,
+        "cpp_indexed_files": 477,
+        "cpp_missing_files": [],
+        "cpp_files_without_nodes": [],
+        "cpp_nodes": 27027,
+        "reported_warnings_and_errors": []
+      },
+      "index_trials": [
+        {
+          "seconds": 5.11760596,
+          "peak_process_rss_kib": 189404,
+          "database_bytes": 77701120,
+          "cpp_tracked_files": 477,
+          "cpp_indexed_files": 477,
+          "cpp_missing_files": [],
+          "cpp_files_without_nodes": [],
+          "cpp_nodes": 27027,
+          "reported_warnings_and_errors": []
+        },
+        {
+          "seconds": 4.768260264,
+          "peak_process_rss_kib": 189036,
+          "database_bytes": 77701120,
+          "cpp_tracked_files": 477,
+          "cpp_indexed_files": 477,
+          "cpp_missing_files": [],
+          "cpp_files_without_nodes": [],
+          "cpp_nodes": 27027,
+          "reported_warnings_and_errors": []
+        },
+        {
+          "seconds": 4.655622814,
+          "peak_process_rss_kib": 188912,
+          "database_bytes": 77701120,
+          "cpp_tracked_files": 477,
+          "cpp_indexed_files": 477,
+          "cpp_missing_files": [],
+          "cpp_files_without_nodes": [],
+          "cpp_nodes": 27027,
+          "reported_warnings_and_errors": []
+        }
+      ],
+      "edge_sample": {
+        "tp": 1,
+        "fp": 3,
+        "fn": 9,
+        "precision": 0.25,
+        "recall": 0.1
+      },
+      "edge_checks": {
+        "qualified-static-member": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "qualified-static-member-not-other-class": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "qualified-static-member-other-class": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "overload-by-argument-type": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "overload-by-argument-type-not-other": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "overload-by-argument-count": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            1710
+          ]
+        },
+        "overload-by-argument-count-not-other": {
+          "expected": false,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            1710
+          ]
+        },
+        "explicit-base-method": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [
+            "modules/core/include/opencv2/core/mat.hpp"
+          ],
+          "same_file_target_lines": []
+        },
+        "explicit-base-method-not-other-overload": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [
+            "modules/core/include/opencv2/core/mat.hpp"
+          ],
+          "same_file_target_lines": []
+        },
+        "function-overload-in-same-file": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            271
+          ]
+        },
+        "function-overload-is-not-recursion": {
+          "expected": false,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            271
+          ]
+        },
+        "static-overload": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            104
+          ]
+        },
+        "overload-with-competitor-in-other-file": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            711
+          ]
+        },
+        "overload-not-in-other-file": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [
+            "modules/core/src/matrix_sparse.cpp"
+          ],
+          "same_file_target_lines": []
+        },
+        "static-overload-is-not-recursion": {
+          "expected": false,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            104
+          ]
+        },
+        "header-declaration-to-definition": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [
+            "modules/core/include/opencv2/core.hpp"
+          ],
+          "same_file_target_lines": []
+        },
+        "namespace-qualified-call": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [
+            "modules/core/include/opencv2/core.hpp"
+          ],
+          "same_file_target_lines": []
+        },
+        "namespace-qualified-call-not-other-overload": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [
+            "modules/core/include/opencv2/core.hpp"
+          ],
+          "same_file_target_lines": []
+        }
+      },
+      "symbol_checks": {
+        "declaration-in-header": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "class",
+              "qualified_name": "modules/core/include/opencv2/core/mat.hpp::cv::MatOp",
+              "file": "modules/core/include/opencv2/core/mat.hpp",
+              "line": 4038
+            }
+          ]
+        },
+        "qualified-method-definition": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "function",
+              "qualified_name": "modules/core/src/matrix_expressions.cpp::cv::makeExpr",
+              "file": "modules/core/src/matrix_expressions.cpp",
+              "line": 1553
+            }
+          ]
+        },
+        "function-overload": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "function",
+              "qualified_name": "modules/core/src/merge.dispatch.cpp::cv::merge",
+              "file": "modules/core/src/merge.dispatch.cpp",
+              "line": 271
+            }
+          ]
+        }
+      },
+      "queries": [
+        {
+          "id": "overload-definition",
+          "grep_correct": true,
+          "mcp_correct": true,
+          "grep_samples_ms": [
+            4.090174,
+            4.134307000000001,
+            3.942414,
+            13.621103000000002,
+            13.712558
+          ],
+          "grep_median_ms": 4.134307000000001,
+          "mcp_samples_ms": [
+            5.8648299999999995,
+            8.206527999999999,
+            6.514876999999999,
+            16.660753,
+            15.933108
+          ],
+          "mcp_median_ms": 8.206527999999999,
+          "grep_bytes": 94.0,
+          "mcp_bytes": 1342.0,
+          "grep_tokens_est": 23.5,
+          "mcp_tokens_est": 335.5,
+          "mcp_vs_grep_savings_pct": -1327.659574468085,
+          "failures": []
+        },
+        {
+          "id": "overload-callers",
+          "grep_correct": true,
+          "mcp_correct": true,
+          "grep_samples_ms": [
+            23.294916999999998,
+            22.4282,
+            22.929506,
+            22.446059,
+            22.190036
+          ],
+          "grep_median_ms": 22.446059,
+          "mcp_samples_ms": [
+            12.835372,
+            12.935559,
+            12.862897,
+            12.627006,
+            12.646462000000001
+          ],
+          "mcp_median_ms": 12.835372,
+          "grep_bytes": 80.0,
+          "mcp_bytes": 2701.0,
+          "grep_tokens_est": 20.0,
+          "mcp_tokens_est": 675.25,
+          "mcp_vs_grep_savings_pct": -3276.2500000000005,
+          "failures": []
+        }
+      ]
+    },
+    "llvm": {
+      "commit": "f08b8b0ace1f902eb6e5dc6f967ea221910ea027",
+      "paths": [
+        "llvm/lib/Support",
+        "llvm/include/llvm/Support",
+        "llvm/include/llvm/ADT"
+      ],
+      "index": {
+        "seconds": 3.623771574,
+        "peak_process_rss_kib": 107564,
+        "database_bytes": 40042496,
+        "cpp_tracked_files": 544,
+        "cpp_indexed_files": 543,
+        "cpp_missing_files": [
+          "llvm/lib/Support/UnicodeNameToCodepointGenerated.cpp"
+        ],
+        "cpp_files_without_nodes": [],
+        "cpp_nodes": 21486,
+        "reported_warnings_and_errors": []
+      },
+      "index_trials": [
+        {
+          "seconds": 3.623771574,
+          "peak_process_rss_kib": 107564,
+          "database_bytes": 40042496,
+          "cpp_tracked_files": 544,
+          "cpp_indexed_files": 543,
+          "cpp_missing_files": [
+            "llvm/lib/Support/UnicodeNameToCodepointGenerated.cpp"
+          ],
+          "cpp_files_without_nodes": [],
+          "cpp_nodes": 21486,
+          "reported_warnings_and_errors": []
+        },
+        {
+          "seconds": 3.861078669,
+          "peak_process_rss_kib": 106928,
+          "database_bytes": 40042496,
+          "cpp_tracked_files": 544,
+          "cpp_indexed_files": 543,
+          "cpp_missing_files": [
+            "llvm/lib/Support/UnicodeNameToCodepointGenerated.cpp"
+          ],
+          "cpp_files_without_nodes": [],
+          "cpp_nodes": 21486,
+          "reported_warnings_and_errors": []
+        },
+        {
+          "seconds": 4.09155143,
+          "peak_process_rss_kib": 107268,
+          "database_bytes": 40042496,
+          "cpp_tracked_files": 544,
+          "cpp_indexed_files": 543,
+          "cpp_missing_files": [
+            "llvm/lib/Support/UnicodeNameToCodepointGenerated.cpp"
+          ],
+          "cpp_files_without_nodes": [],
+          "cpp_nodes": 21486,
+          "reported_warnings_and_errors": []
+        }
+      ],
+      "edge_sample": {
+        "tp": 3,
+        "fp": 0,
+        "fn": 3,
+        "precision": 1.0,
+        "recall": 0.5
+      },
+      "edge_checks": {
+        "static-in-same-file": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            87
+          ]
+        },
+        "static-not-in-other-file": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [
+            "llvm/lib/Support/PrefixMapper.cpp"
+          ],
+          "same_file_target_lines": []
+        },
+        "function-template": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "function-template-callback": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 0,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "template-calls-template": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "method-of-local-variable": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            41
+          ]
+        },
+        "base-class": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            463
+          ]
+        },
+        "indirect-base-class": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        }
+      },
+      "symbol_checks": {
+        "class-with-export-macro": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "class",
+              "qualified_name": "llvm/include/llvm/Support/raw_ostream.h::llvm::raw_fd_ostream",
+              "file": "llvm/include/llvm/Support/raw_ostream.h",
+              "line": 463
+            }
+          ]
+        },
+        "function-template": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "template",
+              "qualified_name": "llvm/include/llvm/ADT/edit_distance.h::llvm::ComputeEditDistance",
+              "file": "llvm/include/llvm/ADT/edit_distance.h",
+              "line": 105
+            }
+          ]
+        },
+        "variant-msvc": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "function",
+              "qualified_name": "llvm/lib/Support/CrashRecoveryContext.cpp::uninstallExceptionOrSignalHandlers",
+              "file": "llvm/lib/Support/CrashRecoveryContext.cpp",
+              "line": 202
+            }
+          ]
+        },
+        "variant-windows-not-msvc": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "function",
+              "qualified_name": "llvm/lib/Support/CrashRecoveryContext.cpp::uninstallExceptionOrSignalHandlers",
+              "file": "llvm/lib/Support/CrashRecoveryContext.cpp",
+              "line": 327
+            }
+          ]
+        },
+        "variant-unix": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "function",
+              "qualified_name": "llvm/lib/Support/CrashRecoveryContext.cpp::uninstallExceptionOrSignalHandlers",
+              "file": "llvm/lib/Support/CrashRecoveryContext.cpp",
+              "line": 423
+            }
+          ]
+        }
+      },
+      "queries": [
+        {
+          "id": "static-function-definition",
+          "grep_correct": true,
+          "mcp_correct": true,
+          "grep_samples_ms": [
+            31.820488,
+            45.679071,
+            38.847219,
+            45.966631,
+            37.794881000000004
+          ],
+          "grep_median_ms": 38.847219,
+          "mcp_samples_ms": [
+            114.51634700000001,
+            120.230429,
+            110.228306,
+            110.589483,
+            90.37843600000001
+          ],
+          "mcp_median_ms": 110.589483,
+          "grep_bytes": 94.0,
+          "mcp_bytes": 163.0,
+          "grep_tokens_est": 23.5,
+          "mcp_tokens_est": 40.75,
+          "mcp_vs_grep_savings_pct": -73.40425531914893,
+          "failures": []
+        },
+        {
+          "id": "template-callers",
+          "grep_correct": true,
+          "mcp_correct": false,
+          "grep_samples_ms": [
+            37.62284,
+            67.122628,
+            36.559595,
+            69.749131,
+            36.129819
+          ],
+          "grep_median_ms": 37.62284,
+          "mcp_samples_ms": [],
+          "mcp_median_ms": null,
+          "grep_bytes": 76.0,
+          "mcp_bytes": null,
+          "grep_tokens_est": 19.0,
+          "mcp_tokens_est": null,
+          "mcp_vs_grep_savings_pct": null,
+          "failures": [
+            {
+              "trial": -1,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "llvm/lib/Support/StringRef.cpp",
+                  "name": "edit_distance_insensitive"
+                }
+              ]
+            },
+            {
+              "trial": 0,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "llvm/lib/Support/StringRef.cpp",
+                  "name": "edit_distance_insensitive"
+                }
+              ]
+            },
+            {
+              "trial": 1,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "llvm/lib/Support/StringRef.cpp",
+                  "name": "edit_distance_insensitive"
+                }
+              ]
+            },
+            {
+              "trial": 2,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "llvm/lib/Support/StringRef.cpp",
+                  "name": "edit_distance_insensitive"
+                }
+              ]
+            },
+            {
+              "trial": 3,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "llvm/lib/Support/StringRef.cpp",
+                  "name": "edit_distance_insensitive"
+                }
+              ]
+            },
+            {
+              "trial": 4,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "llvm/lib/Support/StringRef.cpp",
+                  "name": "edit_distance_insensitive"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

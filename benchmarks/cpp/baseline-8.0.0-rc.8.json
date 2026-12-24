@@ -1,0 +1,39 @@
+{
+  "binary": "tokensave 8.0.0-rc.8",
+  "binary_sha256": "332de0b0c3114fd54bdcadef960e2486693f9b3e1fab6c5e1995f594f5e75cc8",
+  "corpus_sha256": "9f3433eba0943de6ba9c9e6c47455fe9faa7807df129fc77a5f85d81ccc4634f",
+  "known_misses": {
+    "opencv": {
+      "edges": [
+        "qualified-static-member",
+        "qualified-static-member-other-class",
+        "overload-by-argument-type",
+        "overload-by-argument-count",
+        "overload-by-argument-count-not-other",
+        "explicit-base-method",
+        "function-overload-in-same-file",
+        "function-overload-is-not-recursion",
+        "static-overload",
+        "static-overload-is-not-recursion",
+        "header-declaration-to-definition",
+        "namespace-qualified-call"
+      ]
+    },
+    "llvm": {
+      "missing_files": [
+        "llvm/lib/Support/UnicodeNameToCodepointGenerated.cpp"
+      ],
+      "edges": [
+        "function-template",
+        "function-template-callback",
+        "template-calls-template"
+      ],
+      "source_endpoints": [
+        "function-template-callback"
+      ],
+      "queries": [
+        "template-callers"
+      ]
+    }
+  }
+}

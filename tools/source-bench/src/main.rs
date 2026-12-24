@@ -136,8 +136,8 @@ fn prepare(options: Options) -> Result<()> {
         ))?;
         let provenance = json!({
             "benchmarks": {"commit": bench_sha, "dirty": bench_dirty},
-            "core": {"repository": CORE_URL, "ref": options.core_ref, "commit": core_sha, "version": core_package["version"]},
-            "mcp": {"repository": MCP_URL, "ref": options.mcp_ref, "commit": mcp_sha, "version": mcp_package["version"]},
+            "core": {"repository": CORE_URL, "fetched_from": fetched_from(&options.core_source, CORE_URL), "ref": options.core_ref, "commit": core_sha, "version": core_package["version"]},
+            "mcp": {"repository": MCP_URL, "fetched_from": fetched_from(&options.mcp_source, MCP_URL), "ref": options.mcp_ref, "commit": mcp_sha, "version": mcp_package["version"]},
             "feature_tier": options.tier.name(),
             "db_backend": if options.patched { "patched" } else { "registry" },
         });
@@ -151,6 +151,16 @@ fn prepare(options: Options) -> Result<()> {
     configure().map_err(|error| format!("Core {core_sha}, MCP {mcp_sha}: {error}"))?;
     eprintln!("Prepared Core {core_sha} and MCP {mcp_sha}");
     Ok(())
+}
+
+/// Whether a commit was fetched from the recorded repository or from a local
+/// mirror, whose commits may not exist upstream. Mirror paths are not recorded.
+fn fetched_from(source: &str, upstream: &str) -> &'static str {
+    if source == upstream {
+        "repository"
+    } else {
+        "mirror"
+    }
 }
 
 fn resolution(result: Result<String>) -> String {
@@ -375,6 +385,12 @@ tokensave-core = { version = "=0.1.9", default-features = false, features = ["cl
         assert_eq!(dependency["features"][0].as_str(), Some("clap"));
         assert!(dependency.get("version").is_none());
         Ok(())
+    }
+
+    #[test]
+    fn records_whether_a_mirror_was_used() {
+        assert_eq!(fetched_from(CORE_URL, CORE_URL), "repository");
+        assert_eq!(fetched_from("../tokensave-core", CORE_URL), "mirror");
     }
 
     #[test]

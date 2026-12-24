@@ -1,0 +1,12 @@
+# anthropics/rattle at 3237c1496bb7566637d2bacf51c67d8c984d4e56, with
+# rattle/examples as the project root. See "Rattle" in the README for the build it needs.
+
+repository = "https://github.com/anthropics/rattle.git"
+revision = "3237c1496bb7566637d2bacf51c67d8c984d4e56"
+subdir = "rattle/examples"
+requires = "Rattle support from tokensave-core#111, which is not in a published release yet; see the README for a source build"
+
+# `compile` calls `evaluate` directly at exprc/src/lib.rt:36.
+[[edge]]
+caller = "exprc/src/lib.rt::compile"
+callee = "exprc/src/evaluate.rt::evaluate"

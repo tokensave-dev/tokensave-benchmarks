@@ -1,5 +1,10 @@
 # Benchmark resource investigation (2026-10-24)
 
+> The Python comparison harness, its storage tests and the measurement scripts
+> described here have been removed. Check out commit `ba0748e` to run them.
+> `tokensave-bench token-savior` replaces the harness and uses disposable clones,
+> so it has no clone cache.
+
 ## Incident attribution
 
 The reported October 22 WSL2 session placed two approximately 1.6 GB release
@@ -25,12 +30,12 @@ checkout was preserved; it is not treated as released behavior.
 | `src/hardware.rs`: `measure`, `probe_resources`, `run_benchmark` | Fixed integer kernel; at most 16 scoped CPU threads, joined before return; no workload files or repository copies | Uses available parallelism and sysinfo memory/cgroup limits. No large `/tmp` allocation. |
 | Merged #753: `src/commands.rs::run_config_benchmark`, `src/global_benchmark.rs::{ensure,ensure_in,write}`, `src/user_config.rs::write_atomic` | Small machine cache `~/.tokensave/benchmark.toml`, advisory lock, same-directory temporary file and rename | Reuses valid results; cache invalidation checks versions, CPUs and total memory. Available-memory changes do not invalidate it. `[benchmark] enabled/auto_run` configure this hardware policy, not repository comparison storage. No reason to add a workload directory here. |
 | `src/bench.rs::{run_bench,run_bench_with_toml}` | Queries an existing project graph and estimates retrieval token savings; query results scale with supplied query count | Does not build baseline/candidate binaries or copy repositories. |
-| `benchmarks/run_benchmarks.py` | Shared shallow clones cached across runs; before this change always `/tmp/tokensave-bench`; `.tokensave` rebuilt for a cold comparison; reports beside the script | Confirmed directory-selection limitation. MCP initialization also lacked cleanup on failed entry. Cached clones are intentional retained data, not disposable scratch. |
+| `tokensave-bench token-savior` | One fetched checkout per repository and a clone per trial in owned scratch directories; reports beneath explicit `--output` | Scratch data is removed on ordinary exit and errors. `TMPDIR` selects the filesystem. |
 | `benches/{large_repos,repos,queries}.rs` | Explicit `TOKENSAVE_BENCH_REPOS_DIR`; shallow pinned clones, marker reuse, full reindex; retains prepared graphs for selected repos | Already supports choosing disk-backed storage. Write queries use scratch files. Original cleanup uses repository-wide stash/drop and only runs after normal completion; this is unsafe for unrelated user changes and merits a separate fix. |
 | `benches/language_detection.rs` | 500 or 10,000 generated source files and graph in Rust `tempfile::tempdir`; graph dropped before explicit directory close | Standard temp selection can choose tmpfs. RAII covers ordinary error unwinding; process termination can leave artifacts. No two-build allocation. |
-| `benchmarks/cpu_profiles.py` | One generated/copied source workload in `TemporaryDirectory` beside `--output`; excludes `.git`, `.tokensave`, `target`, vendor and other large directories when copying | Existing output placement selects workload filesystem; binaries supplied by caller, not built/copied by harness. Context manager removes workload on ordinary exit/errors/KeyboardInterrupt. Temporary stderr logs use standard temp storage. |
-| `benchmarks/mcp_startup.py` | Generated fixtures, homes, graph data, one reusable outdated-index copy and results beneath explicit `--output` | Deliberately retained for diagnosis; not an implicit temp cache. Runs paired measurements sequentially, then eight servers for an explicit idle-concurrency experiment. Includes server/thread cleanup paths. |
-| `scripts/mcp_probe/{probe,isolated}.py` | Opens configured repos, writes diagnostics; subprocess timeout paths | Not a two-build performance comparator. `McpClient.close` kills on exceptional shutdown without an explicit post-kill wait; not validated/fixed by the storage change. |
+| `tokensave-bench cpu-profiles` | One generated workload, or a pinned clone, in an owned scratch directory beside `--output`; excludes `.git`, `.tokensave`, `target`, vendor and other large directories | Output placement selects the workload filesystem; binaries supplied by caller, not built/copied by the runner. The scratch directory is removed on ordinary exit and errors. |
+| `tokensave-bench mcp-startup` | Generated fixtures, homes, graph data and outdated-index copies in owned scratch directories; `measurements.jsonl` beneath explicit `--output` | Scratch data is removed on ordinary exit and errors. Runs paired measurements sequentially, then eight servers for an explicit idle-concurrency experiment. |
+| `tokensave-bench mcp-probe` | Disposable clones and indexes of configured repositories; log, manifest and server stderr beneath explicit `--output` | Not a two-build performance comparator. Kills and reaps a server after a timed-out call. |
 | `benchmarks/tsbench/bench_tokensave.patch` | Adapter for an externally cloned agent benchmark; result/session files in that checkout | Distinct from core TokenSave; README's `/tmp/tsbench` is an example chosen by the caller. |
 | Cargo | Target directories controlled by caller (`--target-dir` or `CARGO_TARGET_DIR`), normally `target` in the workspace; separate targets duplicate compilation outputs | No TokenSave runtime change can reclaim external baseline/candidate builds. Choose disk-backed build directories, and limit build jobs explicitly on constrained machines. |
 

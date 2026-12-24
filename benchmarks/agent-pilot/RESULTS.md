@@ -1,0 +1,228 @@
+# Agent pilot results
+
+Every trial record file under [`results/`](results), summarized on its own. The first table of
+each section has one row per file and comparison, the second one row per file and arm. This
+page is generated from the records. Do not edit it. After adding a run, list its files in
+[`runs.json`](runs.json) and run:
+
+```sh
+tokensave-bench agent summary --runs benchmarks/agent-pilot/runs.json > benchmarks/agent-pilot/RESULTS.md
+tokensave-bench agent summary --runs benchmarks/agent-pilot/runs.json --format json > benchmarks/agent-pilot/results.json
+```
+
+- **Runs are not pooled.** Tasks, prompts, TokenSave builds and isolation differ between runs.
+  Each run's own report explains its setup and limits.
+- **Isolation:** in the runs of 2026-12-20, Claude Code used the operator's real `HOME`. Later
+  runs use an isolated one.
+- **Arms:** Baseline has native tools only. TokenSave adds the TokenSave tools. Guided also
+  adds the rules text that `tokensave install` writes. With skill adds a TokenSave skill to the
+  tools, without the rules ([`SKILLS.md`](SKILLS.md)).
+
+## Main runs
+
+Ratios are the first arm divided by the second: geometric means of the paired ratios, with a
+95% t interval on their logarithms. Below 1.00, the first arm used less.
+
+- **Cost and input tokens** cover all pairs, including failures.
+- **Agent time** covers only pairs in which both arms passed. The last column also counts the
+  index that is built before each trial. The reports of 2026-12-20 used all trials, so their time
+  ratios differ.
+- **Pairs** counts the repetitions that every figure in the row uses. Repetitions left out for a
+  harness error, a setup mismatch, a missing trial or different models are shown next to it.
+- **Cost result** reads only the interval. Compare it with the passes.
+- **Fisher** compares the pass counts, and **McNemar** uses the pairs. Both are exact and
+  two-sided. No p-value is corrected for the number of runs.
+
+| Task | Model | Run | Arms | Pairs | Passed | Fisher p | McNemar p | Cost ratio | Cost result | Input token ratio | Agent time ratio | With index preparation |
+|---|---|---|---|---:|---:|---:|---:|---:|---|---:|---:|---:|
+| `helix-home-path-callers` | Haiku 4.5 | [2026-12-20-helix-home-path-callers-20](results/2026-12-20-helix-home-path-callers-20) | Guided vs Baseline | 20 | 17 vs 20 | 0.231 | 0.250 | 0.53 (0.43 to 0.65) | lower | 0.37 (0.27 to 0.49) | 0.66 (0.54 to 0.81) | 0.75 (0.62 to 0.90) |
+| `source-reader-callers` | Haiku 4.5 | [2026-12-20-source-reader-callers-20](results/2026-12-20-source-reader-callers-20) | Guided vs Baseline | 20 | 20 vs 12 | 0.003 | 0.008 | 0.28 (0.24 to 0.33) | lower | 0.20 (0.16 to 0.26) | 0.37 (0.31 to 0.44) | 0.42 (0.36 to 0.49) |
+| `undecided-calls` | Haiku 4.5 | [2026-12-20-undecided-calls-16](results/2026-12-20-undecided-calls-16) | Guided vs Baseline | 16 | 8 vs 8 | 1.000 | 1.000 | 0.88 (0.69 to 1.13) | no difference shown | 0.89 (0.69 to 1.15) | n/a | n/a |
+| `helix-home-path-callers` | Haiku 4.5 | [2026-12-21-helix-home-path-callers-isolated-20](results/2026-12-21-helix-home-path-callers-isolated-20) | Guided vs Baseline | 20 | 19 vs 20 | 1.000 | 1.000 | 0.58 (0.50 to 0.67) | lower | 0.43 (0.33 to 0.58) | 0.67 (0.58 to 0.78) | 0.81 (0.70 to 0.94) |
+| `helix-field-impact` | Haiku 4.5 | [2026-12-22-helix-field-impact-20](results/2026-12-22-helix-field-impact-20) | Guided vs Baseline | 20 | 8 vs 3 | 0.155 | 0.125 | 1.00 (0.85 to 1.18) | no difference shown | 1.07 (0.78 to 1.47) | n/a | n/a |
+| `helix-home-path-callers` | Sonnet 5.6 | [2026-12-22-helix-home-path-callers-sonnet-20](results/2026-12-22-helix-home-path-callers-sonnet-20) | Guided vs Baseline | 20 | 20 vs 20 | 1.000 | 1.000 | 0.67 (0.59 to 0.76) | lower | 0.93 (0.84 to 1.04) | 0.75 (0.71 to 0.79) | 1.10 (1.02 to 1.20) |
+| `helix-short-hex` | Haiku 4.5 | [2026-12-22-helix-short-hex-20](results/2026-12-22-helix-short-hex-20) | Guided vs Baseline | 20 | 6 vs 4 | 0.716 | 0.688 | 1.01 (0.88 to 1.17) | no difference shown | 1.17 (0.98 to 1.41) | n/a | n/a |
+| `helix-short-hex` | Sonnet 5.6 | [2026-12-22-helix-short-hex-sonnet-20](results/2026-12-22-helix-short-hex-sonnet-20) | Guided vs Baseline | 20 | 20 vs 20 | 1.000 | 1.000 | 1.10 (1.03 to 1.19) | higher | 1.56 (1.40 to 1.74) | 1.05 (0.97 to 1.14) | 1.25 (1.15 to 1.36) |
+| `ripgrep-loop-error-impact` | Haiku 4.5 | [2026-12-22-ripgrep-loop-error-impact-20](results/2026-12-22-ripgrep-loop-error-impact-20) | Guided vs Baseline | 20 | 16 vs 18 | 0.661 | 0.688 | 1.06 (0.89 to 1.26) | no difference shown | 1.16 (0.89 to 1.52) | 1.08 (0.90 to 1.30) | 1.11 (0.92 to 1.33) |
+| `helix-home-path-callers` | Haiku 4.5 | [2026-12-23-helix-home-path-callers-skill-20](results/2026-12-23-helix-home-path-callers-skill-20) | TokenSave vs Baseline | 20 | 19 vs 20 | 1.000 | 1.000 | 0.50 (0.42 to 0.61) | lower | 0.28 (0.21 to 0.38) | 0.46 (0.37 to 0.57) | 0.56 (0.46 to 0.68) |
+| `helix-home-path-callers` | Haiku 4.5 | [2026-12-23-helix-home-path-callers-skill-20](results/2026-12-23-helix-home-path-callers-skill-20) | With skill vs Baseline | 20 | 18 vs 20 | 0.487 | 0.500 | 0.49 (0.40 to 0.60) | lower | 0.29 (0.21 to 0.40) | 0.50 (0.41 to 0.61) | 0.60 (0.50 to 0.72) |
+| `helix-home-path-callers` | Haiku 4.5 | [2026-12-23-helix-home-path-callers-skill-20](results/2026-12-23-helix-home-path-callers-skill-20) | With skill vs TokenSave | 20 | 18 vs 19 | 1.000 | 1.000 | 0.98 (0.76 to 1.25) | no difference shown | 1.02 (0.67 to 1.55) | 1.18 (0.85 to 1.64) | 1.15 (0.87 to 1.52) |
+| `helix-home-path-callers` | Haiku 4.5 | [2026-12-23-helix-home-path-callers-release-20](results/2026-12-23-helix-home-path-callers-release-20) | Guided vs Baseline | 20 | 15 vs 20 | 0.047 | 0.062 | 0.60 (0.49 to 0.72) | lower | 0.36 (0.27 to 0.46) | 0.75 (0.62 to 0.92) | 0.94 (0.78 to 1.13) |
+| `helix-home-path-callers` | Haiku 4.5 | [2026-12-23-helix-home-path-callers-release-20](results/2026-12-23-helix-home-path-callers-release-20) | Previous release vs Baseline | 20 | 14 vs 20 | 0.020 | 0.031 | 0.51 (0.45 to 0.59) | lower | 0.30 (0.25 to 0.37) | 0.66 (0.52 to 0.84) | 0.84 (0.68 to 1.03) |
+| `helix-home-path-callers` | Haiku 4.5 | [2026-12-23-helix-home-path-callers-release-20](results/2026-12-23-helix-home-path-callers-release-20) | Guided vs Previous release | 20 | 15 vs 14 | 1.000 | 1.000 | 1.16 (0.98 to 1.38) | no difference shown | 1.19 (0.90 to 1.57) | 1.19 (0.74 to 1.91) | 1.11 (0.77 to 1.61) |
+
+### Main runs: outcomes and metrics per arm
+
+| Task | Model | Run | Arm | Passed | Outcomes | Used TokenSave | Estimated cost | Cost per pass | Median input tokens | Median turns | Median native retrieval calls | Median agent seconds, passed |
+|---|---|---|---|---:|---|---:|---:|---:|---:|---:|---:|---:|
+| `helix-home-path-callers` | Haiku 4.5 | [2026-12-20-helix-home-path-callers-20](results/2026-12-20-helix-home-path-callers-20) | Baseline | 20 of 20 | 20 `pass` | n/a | $2.017 | $0.101 | 270,785 | 15.5 | 14.5 | 41.0 |
+| `helix-home-path-callers` | Haiku 4.5 | [2026-12-20-helix-home-path-callers-20](results/2026-12-20-helix-home-path-callers-20) | Guided | 17 of 20 | 17 `pass`, 3 `wrong_answer` | 20 of 20 | $1.060 | $0.062 | 100,870 | 7.0 | 0.0 | 28.3 |
+| `source-reader-callers` | Haiku 4.5 | [2026-12-20-source-reader-callers-20](results/2026-12-20-source-reader-callers-20) | Baseline | 12 of 20 | 4 `agent_failed`, 3 `malformed_answer`, 12 `pass`, 1 `wrong_answer` | n/a | $3.497 | $0.291 | 614,451 | 29.5 | 28.5 | 67.9 |
+| `source-reader-callers` | Haiku 4.5 | [2026-12-20-source-reader-callers-20](results/2026-12-20-source-reader-callers-20) | Guided | 20 of 20 | 20 `pass` | 20 of 20 | $1.014 | $0.051 | 107,862 | 12.5 | 0.0 | 24.7 |
+| `undecided-calls` | Haiku 4.5 | [2026-12-20-undecided-calls-16](results/2026-12-20-undecided-calls-16) | Baseline | 8 of 16 | 3 `agent_failed`, 5 `check_failed`, 8 `pass` | n/a | $4.974 | $0.622 | 1,354,360 | 31.0 | 28.0 | 81.3 |
+| `undecided-calls` | Haiku 4.5 | [2026-12-20-undecided-calls-16](results/2026-12-20-undecided-calls-16) | Guided | 8 of 16 | 2 `agent_failed`, 5 `check_failed`, 1 `grader_compile_failed`, 8 `pass` | 11 of 16 | $4.274 | $0.534 | 1,113,202 | 33.0 | 15.0 | 98.8 |
+| `helix-home-path-callers` | Haiku 4.5 | [2026-12-21-helix-home-path-callers-isolated-20](results/2026-12-21-helix-home-path-callers-isolated-20) | Baseline | 20 of 20 | 20 `pass` | n/a | $1.691 | $0.085 | 240,230 | 14.0 | 13.0 | 33.5 |
+| `helix-home-path-callers` | Haiku 4.5 | [2026-12-21-helix-home-path-callers-isolated-20](results/2026-12-21-helix-home-path-callers-isolated-20) | Guided | 19 of 20 | 19 `pass`, 1 `wrong_answer` | 20 of 20 | $0.975 | $0.051 | 114,427 | 8.0 | 0.0 | 23.4 |
+| `helix-field-impact` | Haiku 4.5 | [2026-12-22-helix-field-impact-20](results/2026-12-22-helix-field-impact-20) | Baseline | 3 of 20 | 3 `pass`, 17 `wrong_answer` | n/a | $3.610 | $1.203 | 525,076 | 22.5 | 21.5 | 76.8 |
+| `helix-field-impact` | Haiku 4.5 | [2026-12-22-helix-field-impact-20](results/2026-12-22-helix-field-impact-20) | Guided | 8 of 20 | 1 `agent_failed`, 8 `pass`, 11 `wrong_answer` | 20 of 20 | $3.576 | $0.447 | 601,482 | 33.0 | 4.5 | 89.9 |
+| `helix-home-path-callers` | Sonnet 5.6 | [2026-12-22-helix-home-path-callers-sonnet-20](results/2026-12-22-helix-home-path-callers-sonnet-20) | Baseline | 20 of 20 | 20 `pass` | n/a | $1.313 | $0.066 | 40,902 | 7.0 | 6.0 | 12.8 |
+| `helix-home-path-callers` | Sonnet 5.6 | [2026-12-22-helix-home-path-callers-sonnet-20](results/2026-12-22-helix-home-path-callers-sonnet-20) | Guided | 20 of 20 | 20 `pass` | 20 of 20 | $0.884 | $0.044 | 34,845 | 4.0 | 0.0 | 9.6 |
+| `helix-short-hex` | Haiku 4.5 | [2026-12-22-helix-short-hex-20](results/2026-12-22-helix-short-hex-20) | Baseline | 4 of 20 | 16 `check_failed`, 4 `pass` | n/a | $3.317 | $0.829 | 454,451 | 16.0 | 11.0 | 104.8 |
+| `helix-short-hex` | Haiku 4.5 | [2026-12-22-helix-short-hex-20](results/2026-12-22-helix-short-hex-20) | Guided | 6 of 20 | 14 `check_failed`, 6 `pass` | 12 of 20 | $3.313 | $0.552 | 491,354 | 17.5 | 11.0 | 97.1 |
+| `helix-short-hex` | Sonnet 5.6 | [2026-12-22-helix-short-hex-sonnet-20](results/2026-12-22-helix-short-hex-sonnet-20) | Baseline | 20 of 20 | 20 `pass` | n/a | $2.247 | $0.112 | 53,174 | 13.0 | 7.0 | 32.3 |
+| `helix-short-hex` | Sonnet 5.6 | [2026-12-22-helix-short-hex-sonnet-20](results/2026-12-22-helix-short-hex-sonnet-20) | Guided | 20 of 20 | 20 `pass` | 20 of 20 | $2.483 | $0.124 | 90,803 | 15.0 | 6.0 | 32.9 |
+| `ripgrep-loop-error-impact` | Haiku 4.5 | [2026-12-22-ripgrep-loop-error-impact-20](results/2026-12-22-ripgrep-loop-error-impact-20) | Baseline | 18 of 20 | 18 `pass`, 2 `wrong_answer` | n/a | $2.585 | $0.144 | 357,952 | 18.5 | 17.5 | 63.6 |
+| `ripgrep-loop-error-impact` | Haiku 4.5 | [2026-12-22-ripgrep-loop-error-impact-20](results/2026-12-22-ripgrep-loop-error-impact-20) | Guided | 16 of 20 | 16 `pass`, 4 `wrong_answer` | 12 of 20 | $2.798 | $0.175 | 422,549 | 21.5 | 12.0 | 78.0 |
+| `helix-home-path-callers` | Haiku 4.5 | [2026-12-23-helix-home-path-callers-skill-20](results/2026-12-23-helix-home-path-callers-skill-20) | Baseline | 20 of 20 | 20 `pass` | n/a | $1.916 | $0.096 | 274,614 | 15.0 | 14.0 | 39.2 |
+| `helix-home-path-callers` | Haiku 4.5 | [2026-12-23-helix-home-path-callers-skill-20](results/2026-12-23-helix-home-path-callers-skill-20) | TokenSave | 19 of 20 | 19 `pass`, 1 `wrong_answer` | 19 of 20 | $0.974 | $0.051 | 68,330 | 5.0 | 1.0 | 17.6 |
+| `helix-home-path-callers` | Haiku 4.5 | [2026-12-23-helix-home-path-callers-skill-20](results/2026-12-23-helix-home-path-callers-skill-20) | With skill | 18 of 20 | 18 `pass`, 2 `wrong_answer` | 20 of 20 | $0.967 | $0.054 | 75,190 | 5.5 | 2.0 | 19.3 |
+| `helix-home-path-callers` | Haiku 4.5 | [2026-12-23-helix-home-path-callers-release-20](results/2026-12-23-helix-home-path-callers-release-20) | Baseline | 20 of 20 | 20 `pass` | n/a | $1.764 | $0.088 | 270,302 | 15.0 | 14.0 | 41.9 |
+| `helix-home-path-callers` | Haiku 4.5 | [2026-12-23-helix-home-path-callers-release-20](results/2026-12-23-helix-home-path-callers-release-20) | Guided | 15 of 20 | 15 `pass`, 5 `wrong_answer` | 20 of 20 | $1.122 | $0.075 | 95,758 | 7.5 | 0.0 | 28.0 |
+| `helix-home-path-callers` | Haiku 4.5 | [2026-12-23-helix-home-path-callers-release-20](results/2026-12-23-helix-home-path-callers-release-20) | Previous release | 14 of 20 | 14 `pass`, 6 `wrong_answer` | 20 of 20 | $0.931 | $0.067 | 85,964 | 6.0 | 0.0 | 25.5 |
+
+## Pilots
+
+Too few trials for most questions. The columns are the same.
+
+| Task | Model | Run | Arms | Pairs | Passed | Fisher p | McNemar p | Cost ratio | Cost result | Input token ratio | Agent time ratio | With index preparation |
+|---|---|---|---|---:|---:|---:|---:|---:|---|---:|---:|---:|
+| `worktree-config` | Haiku 4.5 | [2026-12-20-bug-tasks](results/2026-12-20-bug-tasks), `worktree-config-1` | TokenSave vs Baseline | 3 | 3 vs 3 | 1.000 | 1.000 | n/a | n/a | n/a | n/a | n/a |
+| `worktree-config` | Haiku 4.5 | [2026-12-20-bug-tasks](results/2026-12-20-bug-tasks), `worktree-config-1` | Guided vs Baseline | 3 | 3 vs 3 | 1.000 | 1.000 | n/a | n/a | n/a | n/a | n/a |
+| `worktree-config` | Haiku 4.5 | [2026-12-20-bug-tasks](results/2026-12-20-bug-tasks), `worktree-config-2` | TokenSave vs Baseline | 2 | 2 vs 2 | 1.000 | 1.000 | n/a | n/a | n/a | n/a | n/a |
+| `worktree-config` | Haiku 4.5 | [2026-12-20-bug-tasks](results/2026-12-20-bug-tasks), `worktree-config-2` | Guided vs Baseline | 2 | 2 vs 2 | 1.000 | 1.000 | n/a | n/a | n/a | n/a | n/a |
+| `source-reader-callers` | Haiku 4.5 | [2026-12-20-guided-rules](results/2026-12-20-guided-rules) | TokenSave vs Baseline | 5 | 3 vs 4 | 1.000 | 1.000 | 0.79 (0.33 to 1.92) | no difference shown | 0.67 (0.18 to 2.41) | n/a | n/a |
+| `source-reader-callers` | Haiku 4.5 | [2026-12-20-guided-rules](results/2026-12-20-guided-rules) | Guided vs Baseline | 5 | 5 vs 4 | 1.000 | 1.000 | 0.37 (0.19 to 0.72) | lower | 0.27 (0.08 to 0.87) | n/a | n/a |
+| `undecided-calls` | Haiku 4.5 | [2026-12-20-rules-comparison](results/2026-12-20-rules-comparison) | Candidate rules vs Guided | 5 | 3 vs 1 | 0.524 | 0.500 | 0.93 (0.44 to 1.97) | no difference shown | 1.07 (0.43 to 2.65) | n/a | n/a |
+| `source-reader-callers` | Haiku 4.5 | [2026-12-20-source-reader-callers](results/2026-12-20-source-reader-callers), `five-pairs` | TokenSave vs Baseline | 5 | 3 vs 3 | 1.000 | 1.000 | 0.98 (0.60 to 1.59) | no difference shown | 0.97 (0.40 to 2.35) | n/a | n/a |
+| `undecided-calls` | Haiku 4.5 | [2026-12-20-undecided-calls](results/2026-12-20-undecided-calls) | TokenSave vs Baseline | 5 | 2 vs 2 | 1.000 | 1.000 | 1.33 (0.63 to 2.83) | no difference shown | 1.51 (0.61 to 3.76) | n/a | n/a |
+| `undecided-calls` | Haiku 4.5 | [2026-12-20-undecided-calls](results/2026-12-20-undecided-calls) | Guided vs Baseline | 5 | 4 vs 2 | 0.524 | 0.625 | 1.06 (0.59 to 1.88) | no difference shown | 1.13 (0.53 to 2.43) | n/a | n/a |
+| `build-lock-package-fields` | Haiku 4.5 | [2026-12-20](results/2026-12-20) | TokenSave vs Baseline | 3 | 2 vs 0 | 0.400 | 0.500 | n/a | n/a | n/a | n/a | n/a |
+| `instructions-guide-page` | Haiku 4.5 | [2026-12-24-instructions](results/2026-12-24-instructions), `guide-page` | Split instructions vs One instruction file | 5 | 5 vs 5 | 1.000 | 1.000 | 0.88 (0.72 to 1.08) | no difference shown | 0.92 (0.66 to 1.29) | 1.06 (0.81 to 1.39) | 1.06 (0.81 to 1.39) |
+| `instructions-issue-triage` | Haiku 4.5 | [2026-12-24-instructions](results/2026-12-24-instructions), `issue-triage` | Split instructions vs One instruction file | 5 | 5 vs 5 | 1.000 | 1.000 | 0.59 (0.44 to 0.81) | lower | 0.67 (0.36 to 1.25) | 1.16 (0.91 to 1.48) | 1.16 (0.91 to 1.48) |
+| `instructions-module` | Haiku 4.5 | [2026-12-24-instructions](results/2026-12-24-instructions), `module` | Split instructions vs One instruction file | 5 | 5 vs 5 | 1.000 | 1.000 | 0.48 (0.41 to 0.55) | lower | 0.63 (0.39 to 1.03) | 1.13 (0.69 to 1.84) | 1.13 (0.69 to 1.84) |
+| `instructions-release-page` | Haiku 4.5 | [2026-12-24-instructions](results/2026-12-24-instructions), `release-page` | Split instructions vs One instruction file | 4 (1 left out) | 4 vs 4 | 1.000 | 1.000 | n/a | n/a | n/a | n/a | n/a |
+
+### Pilots: outcomes and metrics per arm
+
+| Task | Model | Run | Arm | Passed | Outcomes | Used TokenSave | Estimated cost | Cost per pass | Median input tokens | Median turns | Median native retrieval calls | Median agent seconds, passed |
+|---|---|---|---|---:|---|---:|---:|---:|---:|---:|---:|---:|
+| `worktree-config` | Haiku 4.5 | [2026-12-20-bug-tasks](results/2026-12-20-bug-tasks), `worktree-config-1` | Baseline | 3 of 3 | 3 `pass` | n/a | $0.666 | $0.222 | 647,050 | 15.0 | 13.0 | 47.0 |
+| `worktree-config` | Haiku 4.5 | [2026-12-20-bug-tasks](results/2026-12-20-bug-tasks), `worktree-config-1` | TokenSave | 3 of 3 | 3 `pass` | 1 of 3 | $0.546 | $0.182 | 567,266 | 18.0 | 14.0 | 71.6 |
+| `worktree-config` | Haiku 4.5 | [2026-12-20-bug-tasks](results/2026-12-20-bug-tasks), `worktree-config-1` | Guided | 3 of 3 | 3 `pass` | 2 of 3 | $0.578 | $0.193 | 934,773 | 23.0 | 19.0 | 56.0 |
+| `worktree-config` | Haiku 4.5 | [2026-12-20-bug-tasks](results/2026-12-20-bug-tasks), `worktree-config-2` | Baseline | 2 of 2 | 2 `pass` | n/a | $0.386 | $0.193 | 587,133 | 13.0 | 10.5 | 42.6 |
+| `worktree-config` | Haiku 4.5 | [2026-12-20-bug-tasks](results/2026-12-20-bug-tasks), `worktree-config-2` | TokenSave | 2 of 2 | 2 `pass` | 0 of 2 | $0.404 | $0.202 | 798,326 | 18.0 | 16.0 | 57.8 |
+| `worktree-config` | Haiku 4.5 | [2026-12-20-bug-tasks](results/2026-12-20-bug-tasks), `worktree-config-2` | Guided | 2 of 2 | 2 `pass` | 2 of 2 | $0.275 | $0.138 | 507,780 | 19.5 | 4.5 | 52.1 |
+| `source-reader-callers` | Haiku 4.5 | [2026-12-20-guided-rules](results/2026-12-20-guided-rules) | Baseline | 4 of 5 | 1 `agent_failed`, 4 `pass` | n/a | $0.863 | $0.216 | 685,564 | 29.0 | 28.0 | 57.2 |
+| `source-reader-callers` | Haiku 4.5 | [2026-12-20-guided-rules](results/2026-12-20-guided-rules) | TokenSave | 3 of 5 | 1 `agent_failed`, 1 `malformed_answer`, 3 `pass` | 1 of 5 | $0.770 | $0.257 | 514,905 | 29.0 | 28.0 | 57.4 |
+| `source-reader-callers` | Haiku 4.5 | [2026-12-20-guided-rules](results/2026-12-20-guided-rules) | Guided | 5 of 5 | 5 `pass` | 5 of 5 | $0.340 | $0.068 | 114,770 | 14.0 | 0.0 | 27.9 |
+| `undecided-calls` | Haiku 4.5 | [2026-12-20-rules-comparison](results/2026-12-20-rules-comparison) | Guided | 1 of 5 | 4 `check_failed`, 1 `pass` | 4 of 5 | $0.998 | $0.998 | 640,011 | 16.0 | 8.0 | 69.6 |
+| `undecided-calls` | Haiku 4.5 | [2026-12-20-rules-comparison](results/2026-12-20-rules-comparison) | Candidate rules | 3 of 5 | 2 `check_failed`, 3 `pass` | 5 of 5 | $0.932 | $0.311 | 581,204 | 24.0 | 8.0 | 87.3 |
+| `source-reader-callers` | Haiku 4.5 | [2026-12-20-source-reader-callers](results/2026-12-20-source-reader-callers), `five-pairs` | Baseline | 3 of 5 | 3 `pass`, 2 `wrong_answer` | n/a | $0.798 | $0.266 | 591,790 | 29.0 | 28.0 | 60.9 |
+| `source-reader-callers` | Haiku 4.5 | [2026-12-20-source-reader-callers](results/2026-12-20-source-reader-callers), `five-pairs` | TokenSave | 3 of 5 | 1 `agent_failed`, 3 `pass`, 1 `wrong_answer` | 1 of 5 | $0.815 | $0.272 | 487,977 | 33.0 | 32.0 | 54.9 |
+| `undecided-calls` | Haiku 4.5 | [2026-12-20-undecided-calls](results/2026-12-20-undecided-calls) | Baseline | 2 of 5 | 3 `check_failed`, 2 `pass` | n/a | $1.362 | $0.681 | 1,127,157 | 25.0 | 22.0 | 119.3 |
+| `undecided-calls` | Haiku 4.5 | [2026-12-20-undecided-calls](results/2026-12-20-undecided-calls) | TokenSave | 2 of 5 | 2 `agent_failed`, 1 `check_failed`, 2 `pass` | 0 of 5 | $1.707 | $0.853 | 1,810,489 | 35.0 | 32.0 | 96.4 |
+| `undecided-calls` | Haiku 4.5 | [2026-12-20-undecided-calls](results/2026-12-20-undecided-calls) | Guided | 4 of 5 | 1 `check_failed`, 4 `pass` | 1 of 5 | $1.293 | $0.323 | 985,601 | 30.0 | 26.0 | 78.1 |
+| `build-lock-package-fields` | Haiku 4.5 | [2026-12-20](results/2026-12-20) | Baseline | 0 of 3 | 2 `check_failed`, 1 `grader_compile_failed` | n/a | $0.179 | n/a | 35,233 | 3.0 | 1.0 | n/a |
+| `build-lock-package-fields` | Haiku 4.5 | [2026-12-20](results/2026-12-20) | TokenSave | 2 of 3 | 1 `check_failed`, 2 `pass` | 0 of 3 | $0.154 | $0.077 | 41,138 | 3.0 | 1.0 | 31.3 |
+| `instructions-guide-page` | Haiku 4.5 | [2026-12-24-instructions](results/2026-12-24-instructions), `guide-page` | One instruction file | 5 of 5 | 5 `pass` | n/a | $0.653 | $0.131 | 326,337 | 10.0 | 7.0 | 42.3 |
+| `instructions-guide-page` | Haiku 4.5 | [2026-12-24-instructions](results/2026-12-24-instructions), `guide-page` | Split instructions | 5 of 5 | 5 `pass` | n/a | $0.576 | $0.115 | 293,099 | 12.0 | 9.0 | 44.9 |
+| `instructions-issue-triage` | Haiku 4.5 | [2026-12-24-instructions](results/2026-12-24-instructions), `issue-triage` | One instruction file | 5 of 5 | 5 `pass` | n/a | $0.276 | $0.055 | 51,768 | 2.0 | 0.0 | 19.8 |
+| `instructions-issue-triage` | Haiku 4.5 | [2026-12-24-instructions](results/2026-12-24-instructions), `issue-triage` | Split instructions | 5 of 5 | 5 `pass` | n/a | $0.168 | $0.034 | 25,901 | 2.0 | 0.0 | 24.9 |
+| `instructions-module` | Haiku 4.5 | [2026-12-24-instructions](results/2026-12-24-instructions), `module` | One instruction file | 5 of 5 | 5 `pass` | n/a | $0.248 | $0.050 | 50,825 | 2.0 | 0.0 | 9.0 |
+| `instructions-module` | Haiku 4.5 | [2026-12-24-instructions](results/2026-12-24-instructions), `module` | Split instructions | 5 of 5 | 5 `pass` | n/a | $0.119 | $0.024 | 24,764 | 2.0 | 0.0 | 11.4 |
+| `instructions-release-page` | Haiku 4.5 | [2026-12-24-instructions](results/2026-12-24-instructions), `release-page` | One instruction file | 5 of 5 | 5 `pass` | n/a | $0.484 | $0.097 | 235,138 | 8.0 | 6.0 | 23.1 |
+| `instructions-release-page` | Haiku 4.5 | [2026-12-24-instructions](results/2026-12-24-instructions), `release-page` | Split instructions | 4 of 5 | 1 `mcp_treatment_mismatch`, 4 `pass` | n/a | $0.209 | $0.052 | 75,551 | 6.0 | 4.0 | 19.2 |
+
+## Calibrations
+
+These check a task and its limits. They do not compare the arms.
+
+| Task | Model | Run | Arm | Passed | Outcomes | Used TokenSave | Estimated cost | Cost per pass | Median input tokens | Median turns | Median native retrieval calls | Median agent seconds, passed |
+|---|---|---|---|---:|---|---:|---:|---:|---:|---:|---:|---:|
+| `java-enum-members` | Haiku 4.5 | [2026-12-20-bug-tasks](results/2026-12-20-bug-tasks), `java-enum-members-calibration` | Baseline | 0 of 1 | 1 `check_failed` | n/a | $0.209 | n/a | 458,593 | 11.0 | 8.0 | n/a |
+| `java-enum-members` | Haiku 4.5 | [2026-12-20-bug-tasks](results/2026-12-20-bug-tasks), `java-enum-members-calibration` | TokenSave | 0 of 1 | 1 `agent_failed` | 0 of 1 | $0.309 | n/a | 632,199 | 13.0 | 10.0 | n/a |
+| `java-enum-members` | Haiku 4.5 | [2026-12-20-bug-tasks](results/2026-12-20-bug-tasks), `java-enum-members-calibration` | Guided | 1 of 1 | 1 `pass` | 0 of 1 | $0.273 | $0.273 | 872,995 | 25.0 | 22.0 | 122.7 |
+| `worktree-config` | Haiku 4.5 | [2026-12-20-bug-tasks](results/2026-12-20-bug-tasks), `worktree-config-calibration` | Baseline | 1 of 1 | 1 `pass` | n/a | $0.199 | $0.199 | 620,824 | 17.0 | 15.0 | 56.5 |
+| `worktree-config` | Haiku 4.5 | [2026-12-20-bug-tasks](results/2026-12-20-bug-tasks), `worktree-config-calibration` | TokenSave | 1 of 1 | 1 `pass` | 0 of 1 | $0.237 | $0.237 | 960,562 | 22.0 | 20.0 | 57.8 |
+| `worktree-config` | Haiku 4.5 | [2026-12-20-bug-tasks](results/2026-12-20-bug-tasks), `worktree-config-calibration` | Guided | 1 of 1 | 1 `pass` | 1 of 1 | $0.095 | $0.095 | 306,583 | 14.0 | 7.0 | 42.7 |
+| `helix-home-path-callers` | Haiku 4.5 | [2026-12-20-helix-home-path-callers-20](results/2026-12-20-helix-home-path-callers-20), `calibration` | Baseline | 1 of 1 | 1 `pass` | n/a | $0.073 | $0.073 | 224,743 | 13.0 | 12.0 | 30.9 |
+| `helix-home-path-callers` | Haiku 4.5 | [2026-12-20-helix-home-path-callers-20](results/2026-12-20-helix-home-path-callers-20), `calibration` | Guided | 1 of 1 | 1 `pass` | 1 of 1 | $0.060 | $0.060 | 156,227 | 12.0 | 0.0 | 29.4 |
+| `source-reader-callers` | Haiku 4.5 | [2026-12-20-source-reader-callers](results/2026-12-20-source-reader-callers), `attempt-12-turns` | Baseline | 0 of 1 | 1 `agent_failed` | n/a | $0.101 | n/a | 257,468 | 13.0 | 25.0 | n/a |
+| `source-reader-callers` | Haiku 4.5 | [2026-12-20-source-reader-callers](results/2026-12-20-source-reader-callers), `attempt-12-turns` | TokenSave | 0 of 1 | 1 `agent_failed` | 0 of 1 | $0.100 | n/a | 266,272 | 13.0 | 12.0 | n/a |
+| `source-reader-callers` | Haiku 4.5 | [2026-12-20-source-reader-callers](results/2026-12-20-source-reader-callers), `calibration-30-turns` | Baseline | 1 of 1 | 1 `pass` | n/a | $0.143 | $0.143 | 573,572 | 27.0 | 26.0 | 61.7 |
+| `source-reader-callers` | Haiku 4.5 | [2026-12-20-source-reader-callers](results/2026-12-20-source-reader-callers), `calibration-30-turns` | TokenSave | 1 of 1 | 1 `pass` | 1 of 1 | $0.075 | $0.075 | 178,299 | 21.0 | 16.0 | 39.0 |
+| `undecided-calls` | Haiku 4.5 | [2026-12-20-undecided-calls](results/2026-12-20-undecided-calls), `calibration` | Baseline | 1 of 2 | 1 `check_failed`, 1 `pass` | n/a | $0.561 | $0.561 | 1,118,606 | 23.5 | 20.5 | 66.2 |
+| `undecided-calls` | Haiku 4.5 | [2026-12-20-undecided-calls](results/2026-12-20-undecided-calls), `calibration` | TokenSave | 1 of 2 | 1 `check_failed`, 1 `pass` | 0 of 2 | $0.509 | $0.509 | 1,025,264 | 27.0 | 24.0 | 64.3 |
+| `undecided-calls` | Haiku 4.5 | [2026-12-20-undecided-calls](results/2026-12-20-undecided-calls), `calibration` | Guided | 1 of 2 | 1 `check_failed`, 1 `pass` | 2 of 2 | $0.442 | $0.442 | 785,806 | 23.5 | 9.5 | 85.7 |
+| `helix-field-impact` | Haiku 4.5 | [2026-12-22-helix-field-impact-20](results/2026-12-22-helix-field-impact-20), `calibration-2` | Baseline | 2 of 2 | 2 `pass` | n/a | $0.380 | $0.190 | 558,766 | 25.0 | 24.0 | 84.1 |
+| `helix-field-impact` | Haiku 4.5 | [2026-12-22-helix-field-impact-20](results/2026-12-22-helix-field-impact-20), `calibration-2` | Guided | 1 of 2 | 1 `pass`, 1 `wrong_answer` | 2 of 2 | $0.386 | $0.386 | 705,909 | 29.0 | 0.0 | 103.8 |
+| `helix-field-impact` | Haiku 4.5 | [2026-12-22-helix-field-impact-20](results/2026-12-22-helix-field-impact-20), `calibration` | Baseline | 1 of 2 | 1 `pass`, 1 `wrong_answer` | n/a | $0.374 | $0.374 | 684,330 | 26.5 | 25.5 | 84.9 |
+| `helix-field-impact` | Haiku 4.5 | [2026-12-22-helix-field-impact-20](results/2026-12-22-helix-field-impact-20), `calibration` | Guided | 0 of 2 | 1 `agent_failed`, 1 `wrong_answer` | 2 of 2 | $0.387 | n/a | 762,174 | 25.5 | 8.5 | n/a |
+| `helix-home-path-callers` | Sonnet 5.6 | [2026-12-22-helix-home-path-callers-sonnet-20](results/2026-12-22-helix-home-path-callers-sonnet-20), `calibration` | Baseline | 2 of 2 | 2 `pass` | n/a | $0.157 | $0.079 | 43,768 | 7.0 | 6.0 | 12.4 |
+| `helix-home-path-callers` | Sonnet 5.6 | [2026-12-22-helix-home-path-callers-sonnet-20](results/2026-12-22-helix-home-path-callers-sonnet-20), `calibration` | Guided | 2 of 2 | 2 `pass` | 2 of 2 | $0.114 | $0.057 | 40,908 | 4.0 | 0.0 | 10.5 |
+| `helix-short-hex` | Haiku 4.5 | [2026-12-22-helix-new-tasks-calibration-2](results/2026-12-22-helix-new-tasks-calibration-2), `helix-short-hex` | Baseline | 0 of 2 | 2 `check_failed` | n/a | $0.311 | n/a | 492,636 | 17.0 | 12.5 | n/a |
+| `helix-short-hex` | Haiku 4.5 | [2026-12-22-helix-new-tasks-calibration-2](results/2026-12-22-helix-new-tasks-calibration-2), `helix-short-hex` | Guided | 0 of 2 | 2 `check_failed` | 1 of 2 | $0.276 | n/a | 362,354 | 15.0 | 10.0 | n/a |
+| `helix-undo-branch-test` | Haiku 4.5 | [2026-12-22-helix-new-tasks-calibration-2](results/2026-12-22-helix-new-tasks-calibration-2), `helix-undo-branch-test` | Baseline | 0 of 2 | 1 `fails_on_fixed`, 1 `grader_compile_failed` | n/a | $0.513 | n/a | 836,692 | 26.0 | 23.0 | n/a |
+| `helix-undo-branch-test` | Haiku 4.5 | [2026-12-22-helix-new-tasks-calibration-2](results/2026-12-22-helix-new-tasks-calibration-2), `helix-undo-branch-test` | Guided | 0 of 2 | 2 `fails_on_fixed` | 0 of 2 | $0.428 | n/a | 558,014 | 19.5 | 16.0 | n/a |
+| `helix-short-hex` | Haiku 4.5 | [2026-12-22-helix-new-tasks-calibration-3](results/2026-12-22-helix-new-tasks-calibration-3), `helix-short-hex` | Baseline | 0 of 2 | 2 `check_failed` | n/a | $0.430 | n/a | 534,990 | 16.5 | 12.0 | n/a |
+| `helix-short-hex` | Haiku 4.5 | [2026-12-22-helix-new-tasks-calibration-3](results/2026-12-22-helix-new-tasks-calibration-3), `helix-short-hex` | Guided | 1 of 2 | 1 `check_failed`, 1 `pass` | 0 of 2 | $0.359 | $0.359 | 625,190 | 21.5 | 17.0 | 105.5 |
+| `helix-undo-branch-test` | Haiku 4.5 | [2026-12-22-helix-new-tasks-calibration-3](results/2026-12-22-helix-new-tasks-calibration-3), `helix-undo-branch-test` | Baseline | 0 of 2 | 2 `fails_on_fixed` | n/a | $0.562 | n/a | 847,274 | 25.0 | 19.5 | n/a |
+| `helix-undo-branch-test` | Haiku 4.5 | [2026-12-22-helix-new-tasks-calibration-3](results/2026-12-22-helix-new-tasks-calibration-3), `helix-undo-branch-test` | Guided | 0 of 2 | 2 `fails_on_fixed` | 0 of 2 | $0.426 | n/a | 408,909 | 13.5 | 9.5 | n/a |
+| `helix-short-hex` | Haiku 4.5 | [2026-12-22-helix-new-tasks-calibration](results/2026-12-22-helix-new-tasks-calibration), `helix-short-hex` | Baseline | 0 of 2 | 2 `check_failed` | n/a | $0.339 | n/a | 402,546 | 14.5 | 10.5 | n/a |
+| `helix-short-hex` | Haiku 4.5 | [2026-12-22-helix-new-tasks-calibration](results/2026-12-22-helix-new-tasks-calibration), `helix-short-hex` | Guided | 0 of 2 | 2 `check_failed` | 1 of 2 | $0.295 | n/a | 437,354 | 15.0 | 9.5 | n/a |
+| `helix-undo-branch-test` | Haiku 4.5 | [2026-12-22-helix-new-tasks-calibration](results/2026-12-22-helix-new-tasks-calibration), `helix-undo-branch-test` | Baseline | 0 of 2 | 2 `fails_on_fixed` | n/a | $0.531 | n/a | 840,151 | 26.0 | 19.0 | n/a |
+| `helix-undo-branch-test` | Haiku 4.5 | [2026-12-22-helix-new-tasks-calibration](results/2026-12-22-helix-new-tasks-calibration), `helix-undo-branch-test` | Guided | 1 of 2 | 1 `fails_on_fixed`, 1 `pass` | 0 of 2 | $0.468 | $0.468 | 593,596 | 18.0 | 14.0 | 167.9 |
+| `helix-short-hex` | Sonnet 5.6 | [2026-12-22-helix-short-hex-sonnet-20](results/2026-12-22-helix-short-hex-sonnet-20), `calibration` | Baseline | 2 of 2 | 2 `pass` | n/a | $0.265 | $0.133 | 79,134 | 13.5 | 6.5 | 34.8 |
+| `helix-short-hex` | Sonnet 5.6 | [2026-12-22-helix-short-hex-sonnet-20](results/2026-12-22-helix-short-hex-sonnet-20), `calibration` | Guided | 2 of 2 | 2 `pass` | 2 of 2 | $0.295 | $0.147 | 92,903 | 15.5 | 5.5 | 32.8 |
+| `ripgrep-loop-error-impact` | Haiku 4.5 | [2026-12-22-ripgrep-calibrations](results/2026-12-22-ripgrep-calibrations), `ripgrep-loop-error-impact` | Baseline | 2 of 2 | 2 `pass` | n/a | $0.270 | $0.135 | 356,808 | 17.5 | 16.5 | 76.2 |
+| `ripgrep-loop-error-impact` | Haiku 4.5 | [2026-12-22-ripgrep-calibrations](results/2026-12-22-ripgrep-calibrations), `ripgrep-loop-error-impact` | Guided | 1 of 2 | 1 `pass`, 1 `wrong_answer` | 1 of 2 | $0.327 | $0.327 | 539,598 | 22.5 | 18.5 | 62.9 |
+| `ripgrep-posix-classes` | Haiku 4.5 | [2026-12-22-ripgrep-calibrations](results/2026-12-22-ripgrep-calibrations), `ripgrep-posix-classes` | Baseline | 0 of 2 | 1 `check_failed`, 1 `grader_compile_failed` | n/a | $0.650 | n/a | 574,932 | 12.0 | 7.5 | n/a |
+| `ripgrep-posix-classes` | Haiku 4.5 | [2026-12-22-ripgrep-calibrations](results/2026-12-22-ripgrep-calibrations), `ripgrep-posix-classes` | Guided | 1 of 2 | 1 `check_failed`, 1 `pass` | 0 of 2 | $1.013 | $1.013 | 2,048,598 | 36.0 | 26.0 | 217.0 |
+| `helix-home-path-callers` | Haiku 4.5 | [2026-12-23-helix-home-path-callers-skill-20](results/2026-12-23-helix-home-path-callers-skill-20), `calibration` | Baseline | 2 of 2 | 2 `pass` | n/a | $0.228 | $0.114 | 397,192 | 19.0 | 18.0 | 49.6 |
+| `helix-home-path-callers` | Haiku 4.5 | [2026-12-23-helix-home-path-callers-skill-20](results/2026-12-23-helix-home-path-callers-skill-20), `calibration` | TokenSave | 2 of 2 | 2 `pass` | 2 of 2 | $0.100 | $0.050 | 77,614 | 6.0 | 2.0 | 21.2 |
+| `helix-home-path-callers` | Haiku 4.5 | [2026-12-23-helix-home-path-callers-skill-20](results/2026-12-23-helix-home-path-callers-skill-20), `calibration` | With skill | 1 of 2 | 1 `pass`, 1 `wrong_answer` | 2 of 2 | $0.095 | $0.095 | 89,708 | 6.0 | 2.0 | 11.9 |
+| `ripgrep-sibling-root-test` | Haiku 4.5 | [2026-12-23-ripgrep-sibling-root-test-calibration](results/2026-12-23-ripgrep-sibling-root-test-calibration), `ripgrep-sibling-root-test` | Baseline | 0 of 2 | 2 `patch_out_of_scope` | n/a | $0.666 | n/a | 977,958 | 26.0 | 19.5 | n/a |
+| `ripgrep-sibling-root-test` | Haiku 4.5 | [2026-12-23-ripgrep-sibling-root-test-calibration](results/2026-12-23-ripgrep-sibling-root-test-calibration), `ripgrep-sibling-root-test` | Guided | 0 of 2 | 1 `agent_failed`, 1 `fails_on_fixed` | 0 of 2 | $0.724 | n/a | 1,430,368 | 37.5 | 28.0 | n/a |
+| `helix-home-path-callers` | Haiku 4.5 | [2026-12-23-helix-home-path-callers-release-20](results/2026-12-23-helix-home-path-callers-release-20), `calibration` | Baseline | 2 of 2 | 2 `pass` | n/a | $0.192 | $0.096 | 296,694 | 15.5 | 14.5 | 43.1 |
+| `helix-home-path-callers` | Haiku 4.5 | [2026-12-23-helix-home-path-callers-release-20](results/2026-12-23-helix-home-path-callers-release-20), `calibration` | Guided | 1 of 2 | 1 `pass`, 1 `wrong_answer` | 2 of 2 | $0.178 | $0.178 | 176,248 | 11.5 | 1.5 | 21.3 |
+| `helix-home-path-callers` | Haiku 4.5 | [2026-12-23-helix-home-path-callers-release-20](results/2026-12-23-helix-home-path-callers-release-20), `calibration` | Previous release | 1 of 2 | 1 `pass`, 1 `wrong_answer` | 2 of 2 | $0.115 | $0.115 | 75,696 | 5.0 | 1.0 | 15.5 |
+| `instructions-guide-page` | Haiku 4.5 | [2026-12-24-instructions](results/2026-12-24-instructions), `guide-page-calibration` | One instruction file | 2 of 2 | 2 `pass` | n/a | $0.265 | $0.132 | 374,552 | 11.0 | 8.0 | 43.2 |
+| `instructions-guide-page` | Haiku 4.5 | [2026-12-24-instructions](results/2026-12-24-instructions), `guide-page-calibration` | Split instructions | 2 of 2 | 2 `pass` | n/a | $0.213 | $0.106 | 254,524 | 11.0 | 8.0 | 46.7 |
+| `instructions-issue-triage` | Haiku 4.5 | [2026-12-24-instructions](results/2026-12-24-instructions), `issue-triage-calibration` | One instruction file | 2 of 2 | 2 `pass` | n/a | $0.110 | $0.055 | 51,855 | 2.0 | 0.0 | 21.3 |
+| `instructions-issue-triage` | Haiku 4.5 | [2026-12-24-instructions](results/2026-12-24-instructions), `issue-triage-calibration` | Split instructions | 2 of 2 | 2 `pass` | n/a | $0.068 | $0.034 | 33,282 | 2.5 | 0.5 | 27.1 |
+| `instructions-module` | Haiku 4.5 | [2026-12-24-instructions](results/2026-12-24-instructions), `module-calibration` | One instruction file | 2 of 2 | 2 `pass` | n/a | $0.103 | $0.052 | 51,125 | 2.0 | 0.0 | 12.5 |
+| `instructions-module` | Haiku 4.5 | [2026-12-24-instructions](results/2026-12-24-instructions), `module-calibration` | Split instructions | 2 of 2 | 2 `pass` | n/a | $0.046 | $0.023 | 37,004 | 3.0 | 1.0 | 11.0 |
+| `instructions-release-page` | Haiku 4.5 | [2026-12-24-instructions](results/2026-12-24-instructions), `release-page-calibration` | One instruction file | 2 of 2 | 2 `pass` | n/a | $0.218 | $0.109 | 236,311 | 7.0 | 5.0 | 23.0 |
+| `instructions-release-page` | Haiku 4.5 | [2026-12-24-instructions](results/2026-12-24-instructions), `release-page-calibration` | Split instructions | 2 of 2 | 2 `pass` | n/a | $0.082 | $0.041 | 78,586 | 6.5 | 4.5 | 18.0 |
+
+## Notes on single runs
+
+- [2026-12-20-bug-tasks](results/2026-12-20-bug-tasks), `worktree-config-1`: repetition 4 is left out. The disk filled up during it, so the compile failures of its two recorded trials cannot be attributed to the patches.
+- [2026-12-20-bug-tasks](results/2026-12-20-bug-tasks), `worktree-config-2`: Completes the five repetitions of `worktree-config-1`, which a disk error stopped. The run's own report counts the two files together.
+- [2026-12-20-helix-home-path-callers-20](results/2026-12-20-helix-home-path-callers-20): TokenSave without the caller fix (tokensave-core#113). Repeated with the fix and an isolated home in `2026-12-21-helix-home-path-callers-isolated-20`.
+- [2026-12-20-source-reader-callers](results/2026-12-20-source-reader-callers), `attempt-12-turns`: Planned for three pairs and stopped by hand. Both recorded trials failed under a limit of 12 turns, which was then raised to 30.
+- [2026-12-20-source-reader-callers](results/2026-12-20-source-reader-callers), `five-pairs`: Predates two grading and permission fixes in #34. One baseline failure may be a grading error.
+- [2026-12-20-undecided-calls](results/2026-12-20-undecided-calls), `calibration`: Graded with the first version of the held-out tests, which are less strict than in later runs of this task. Do not compare the pass rates.
+- [2026-12-20-undecided-calls](results/2026-12-20-undecided-calls): Graded with the first version of the held-out tests, which are less strict than in later runs of this task. Do not compare the pass rates.
+- [2026-12-22-helix-new-tasks-calibration-2](results/2026-12-22-helix-new-tasks-calibration-2), `helix-short-hex`: Uses the prompt from before #63.
+- [2026-12-22-helix-new-tasks-calibration-2](results/2026-12-22-helix-new-tasks-calibration-2), `helix-undo-branch-test`: Uses the prompt from before #63.
+- [2026-12-22-helix-new-tasks-calibration](results/2026-12-22-helix-new-tasks-calibration), `helix-short-hex`: Uses the prompt from before #63.
+- [2026-12-22-helix-new-tasks-calibration](results/2026-12-22-helix-new-tasks-calibration), `helix-undo-branch-test`: Uses the prompt from before #63.
+- [2026-12-23-helix-home-path-callers-skill-20](results/2026-12-23-helix-home-path-callers-skill-20), `calibration`: Every arm had the Skill tool, so do not compare the arms with other runs.
+- [2026-12-23-helix-home-path-callers-skill-20](results/2026-12-23-helix-home-path-callers-skill-20): Every arm had the Skill tool, so do not compare the arms with other runs.
+- [2026-12-23-helix-home-path-callers-release-20](results/2026-12-23-helix-home-path-callers-release-20), `calibration`: Uses published release builds. The other runs since 2026-12-21 use rc.6 with a backport of tokensave-core#113, which changes the callers this task asks for.
+- [2026-12-23-helix-home-path-callers-release-20](results/2026-12-23-helix-home-path-callers-release-20): Uses published release builds. The other runs since 2026-12-21 use rc.6 with a backport of tokensave-core#113, which changes the callers this task asks for.
+- [2026-12-24-instructions](results/2026-12-24-instructions), `release-page`: One trial with split files counts as failed because the agent called a TokenSave tool that it did not have. The cause is not known. Its page has the right content and the same relative link as the others.
+
+## What the records do not hold
+
+- **Billed cost:** Claude Code reports an estimate, not the billed amount. Every cost here is
+  that estimate.
+- **Prompts, answers, patches and tool arguments:** left out on purpose, so failures can be
+  counted but not always explained.
+- **Two calibrations:** the first two of `ripgrep-posix-classes` were published only as comments
+  on #3 ([1](https://github.com/tokensave-dev/tokensave-benchmarks/issues/3#issuecomment-7949303252),
+  [2](https://github.com/tokensave-dev/tokensave-benchmarks/issues/3#issuecomment-7949859002)).
+- **Failure reasons before #75:** older `agent_failed` trials do not say whether a limit or an
+  API error stopped them.
+- **Indexing cost:** index time is recorded, but not its memory or processor use.

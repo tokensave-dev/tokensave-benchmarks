@@ -1,0 +1,37 @@
+{
+  "binary": "tokensave 8.0.0-rc.8",
+  "binary_sha256": "332de0b0c3114fd54bdcadef960e2486693f9b3e1fab6c5e1995f594f5e75cc8",
+  "corpus_sha256": "4ae79fd3cb3f9fd969662092d9290472893692a97785999e2b82e76628dce0c3",
+  "known_misses": {
+    "django": {
+      "missing_files": [
+        "tests/admin_scripts/custom_templates/project_template/.hidden/render.py",
+        "tests/migrations/test_migrations_private/.util.py"
+      ],
+      "edges": [
+        "aliased-function-import",
+        "aliased-import-behind-same-name",
+        "aliased-short-name",
+        "aliased-base-class",
+        "super-call-to-aliased-base",
+        "list-append-is-not-local-method",
+        "standard-library-call-is-not-local-method",
+        "process-pool-method-is-not-local-method"
+      ],
+      "queries": [
+        "aliased-import-callers",
+        "same-name-wrapper-callees"
+      ]
+    },
+    "numpy": {
+      "missing_files": [
+        ".spin/cmds.py"
+      ],
+      "edges": [
+        "module-alias-call",
+        "module-alias-call-with-callbacks",
+        "package-level-re-export"
+      ]
+    }
+  }
+}

@@ -1,72 +1,55 @@
 # MCP probe matrix
 
-Drive a fresh `tokensave serve` MCP server over stdio and exercise every
-read-only tool against a set of real repos. Produces a per-tool / per-repo
-status matrix that flags tools needing investigation (errors, timeouts,
-empty results, performance regressions).
-
-Used as both:
-- **Bug probe.** New language support, new tool, or refactor — re-run the
-  matrix and any regression shows up as a flagged cell.
-- **Benchmark.** Timings per call are logged; the same repos serve as a
-  fixed corpus for cross-version perf comparison.
+`tokensave-bench mcp-probe` indexes pinned repositories in disposable clones,
+starts `tokensave serve` over stdio, and calls the read-only tools with five
+queries each. The log and the rendered matrix show errors, timeouts, empty
+results and slow calls per tool and repository.
 
 ## Layout
 
-```
-scripts/mcp_probe/
-├── README.md              ← this file
-├── repos.toml             ← repo paths + which probe sets apply
-├── probe.py               ← main driver (spawn MCP, run tools, log)
-├── isolated.py            ← per-tool fresh-server retry (escapes cascades)
-├── build_matrix.py        ← read logs → markdown table
-└── tools/
-    └── rust.py            ← Rust-flavored probe inputs (5 queries per tool)
-```
-
-`tools/` is the place to add language-specific probe inputs (Python, Go, …).
-Each module exposes a `probes_for(discovered)` function that returns
-`{tool_name: [args_dict, …]}`.
+| File | Purpose |
+| --- | --- |
+| `repos.toml` | Local clones, pinned commits and the probe sets that apply |
+| `probes.json` | Probe inputs per language, compiled into the runner |
+| `build_matrix.py` | Renders recorded logs as a Markdown table |
 
 ## Quick run
 
+Fetch the tag named in `repos.toml` for the repository you want to probe. The
+runner clones from the local repository, so the commit must be reachable from a
+branch or tag there. Fetching the bare SHA is not enough.
+
 ```sh
-# 1. Build the release binary (driver shells out to ../../target/release/tokensave)
-cargo build --release --bin tokensave
+git init target/probe-repos/scipy
+git -C target/probe-repos/scipy fetch --depth 1 https://github.com/scipy/scipy.git \
+  tag v1.16.0
 
-# 2. Run the matrix
-python3 scripts/mcp_probe/probe.py
-python3 scripts/mcp_probe/build_matrix.py > /tmp/matrix.md
+cargo run --locked --bin tokensave-bench -- mcp-probe \
+  --external-bin /path/to/tokensave --config scripts/mcp_probe/repos.toml \
+  --repos scipy --output target/mcp-probe \
+  --features full --db-backend patched --extraction-mode subprocess \
+  --lockfile /path/to/the/binary/Cargo.lock --rustc-version 1.100.1
+
+python3 scripts/mcp_probe/build_matrix.py --log target/mcp-probe/probes.tsv
 ```
 
-The driver writes per-call status to `/tmp/tokensave_matrix.log` in TSV:
-`repo  tool  query_json  status  detail`, where status ∈
-`OK | EMPTY | ERROR | TIMEOUT | BAD | SLOW`.
+The build options describe the external binary and are recorded in
+`manifest.json`. The output directory also receives one `<repo>.stderr` per
+repository and `probes.tsv`, with the columns `repo`, `tool`, `query_json`,
+`status` and `detail`. The status is `OK`, `EMPTY`, `ERROR`, `TIMEOUT`, `BAD` or
+`SLOW`. Tool errors are results and leave the exit code at 0. A repository that
+cannot be cloned, indexed or started exits 1.
 
-## Cascade caveat
+## Timeouts
 
-The MCP server is single-threaded over stdio. If one tool times out, its
-response arrives late and poisons every subsequent call's id-match (clients
-that don't strictly match by id will read the late response as the new one
-and appear to time out). `probe.py` matches by id when possible; for tools
-that already showed a real timeout, re-run them via `isolated.py` which
-spawns a fresh server per tool.
+A timed-out call closes its server, and the next call starts a new one. Pass
+`--fresh-per-tool` to give every tool its own server and skip a tool's
+remaining queries after a timeout. Merge that log over the first one with
+`build_matrix.py --isolated`. `--tools` limits a run to the named tools.
 
-## Adding a new repo
+## Adding a repository or language
 
-Append to `repos.toml`:
-
-```toml
-[[repos]]
-name = "polkadot"
-path = "/Volumes/home_ext1/Src/0parity/polkadot-sdk"
-languages = ["rust"]
-```
-
-`languages` selects which probe modules (`tools/<lang>.py`) contribute their
-query set for that repo.
-
-## Adding a new language
-
-Drop `tools/<lang>.py` exposing `probes_for(discovered)`. Then list
-`<lang>` in any repo's `languages` array.
+Append a `[[repos]]` entry with an exact `rev`. For a new language, add an
+object to `probes.json` that maps each tool to five argument objects, then list
+its key in `languages`. Placeholders such as `__discovered_ids_0__` are replaced
+with node IDs, qualified names, names and files found in the index.

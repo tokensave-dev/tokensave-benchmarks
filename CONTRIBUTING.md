@@ -39,6 +39,9 @@ cargo check --all-targets --config .cargo/patched-libsql.toml
 # 3. Run Rust and Python infrastructure tests
 cargo test --tests
 python3 -m unittest discover -s benchmarks/tests -v
-python3 -m unittest discover -s scripts/resolver-precision -v
-python3 -m unittest discover -s scripts -p 'test_*.py' -v
+python3 -m unittest discover -s scripts/agent-bench -v
 ```
+
+## Rust coding style
+
+For Rust changes, follow the [Rust style guide in AGENTS.md](AGENTS.md#rust-style-guide). It covers which sources are in scope, which rules take precedence, and what authors and reviewers check.

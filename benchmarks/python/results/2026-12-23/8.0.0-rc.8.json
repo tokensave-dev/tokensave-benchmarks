@@ -1,0 +1,721 @@
+{
+  "schema": 3,
+  "language": "python",
+  "binary": "tokensave 8.0.0-rc.8",
+  "binary_sha256": "332de0b0c3114fd54bdcadef960e2486693f9b3e1fab6c5e1995f594f5e75cc8",
+  "lock_sha256": "b23b5aad5cd31519fd43dae2fac7a88f4c2c691f3dc5a3d349033c0f6ea0dcdb",
+  "build_features": "full",
+  "db_backend": "patched",
+  "extraction_mode": "subprocess",
+  "rustc": "1.100.1",
+  "hardware": {
+    "os": "Linux 26.04 Ubuntu",
+    "cpu": "Intel(R) Core(TM) i5-8350U CPU @ 1.70GHz",
+    "logical_cpus": 8
+  },
+  "corpus_sha256": "4ae79fd3cb3f9fd969662092d9290472893692a97785999e2b82e76628dce0c3",
+  "cpu_usage": "balanced",
+  "index_repetitions": 3,
+  "query_warmup": 1,
+  "query_repetitions": 5,
+  "repos": {
+    "django": {
+      "commit": "56b3b1bf02099ec86c6a4ef7ed17dd674689cedd",
+      "paths": [],
+      "index": {
+        "seconds": 15.938349136,
+        "peak_process_rss_kib": 443556,
+        "database_bytes": 245489664,
+        "python_tracked_files": 2943,
+        "python_indexed_files": 2941,
+        "python_missing_files": [
+          "tests/admin_scripts/custom_templates/project_template/.hidden/render.py",
+          "tests/migrations/test_migrations_private/.util.py"
+        ],
+        "python_files_without_nodes": [],
+        "python_nodes": 75119,
+        "reported_warnings_and_errors": [
+          "warning:\u001b[0m skipped 5 tracked files in hidden directories (.github: 4, tests/admin_scripts/custom_templates/project_template/.hidden: 1) — add \".github\" and \".github/**\" to include[] in .tokensave/config.json, then run `tokensave sync -f` to index them (or add \".github/**\" to exclude[] to silence this warning)"
+        ]
+      },
+      "index_trials": [
+        {
+          "seconds": 15.938349136,
+          "peak_process_rss_kib": 443556,
+          "database_bytes": 245489664,
+          "python_tracked_files": 2943,
+          "python_indexed_files": 2941,
+          "python_missing_files": [
+            "tests/admin_scripts/custom_templates/project_template/.hidden/render.py",
+            "tests/migrations/test_migrations_private/.util.py"
+          ],
+          "python_files_without_nodes": [],
+          "python_nodes": 75119,
+          "reported_warnings_and_errors": [
+            "warning:\u001b[0m skipped 5 tracked files in hidden directories (.github: 4, tests/admin_scripts/custom_templates/project_template/.hidden: 1) — add \".github\" and \".github/**\" to include[] in .tokensave/config.json, then run `tokensave sync -f` to index them (or add \".github/**\" to exclude[] to silence this warning)"
+          ]
+        },
+        {
+          "seconds": 15.989700351,
+          "peak_process_rss_kib": 443656,
+          "database_bytes": 245489664,
+          "python_tracked_files": 2943,
+          "python_indexed_files": 2941,
+          "python_missing_files": [
+            "tests/admin_scripts/custom_templates/project_template/.hidden/render.py",
+            "tests/migrations/test_migrations_private/.util.py"
+          ],
+          "python_files_without_nodes": [],
+          "python_nodes": 75119,
+          "reported_warnings_and_errors": [
+            "warning:\u001b[0m skipped 5 tracked files in hidden directories (.github: 4, tests/admin_scripts/custom_templates/project_template/.hidden: 1) — add \".github\" and \".github/**\" to include[] in .tokensave/config.json, then run `tokensave sync -f` to index them (or add \".github/**\" to exclude[] to silence this warning)"
+          ]
+        },
+        {
+          "seconds": 16.3369774,
+          "peak_process_rss_kib": 443264,
+          "database_bytes": 245489664,
+          "python_tracked_files": 2943,
+          "python_indexed_files": 2941,
+          "python_missing_files": [
+            "tests/admin_scripts/custom_templates/project_template/.hidden/render.py",
+            "tests/migrations/test_migrations_private/.util.py"
+          ],
+          "python_files_without_nodes": [],
+          "python_nodes": 75119,
+          "reported_warnings_and_errors": [
+            "warning:\u001b[0m skipped 5 tracked files in hidden directories (.github: 4, tests/admin_scripts/custom_templates/project_template/.hidden: 1) — add \".github\" and \".github/**\" to include[] in .tokensave/config.json, then run `tokensave sync -f` to index them (or add \".github/**\" to exclude[] to silence this warning)"
+          ]
+        }
+      ],
+      "edge_sample": {
+        "tp": 2,
+        "fp": 3,
+        "fn": 5,
+        "precision": 0.4,
+        "recall": 0.2857142857142857
+      },
+      "edge_checks": {
+        "aliased-function-import": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "aliased-import-behind-same-name": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "aliased-import-is-not-recursion": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "aliased-short-name": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "module-attribute-call": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            200
+          ]
+        },
+        "self-method": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            61
+          ]
+        },
+        "aliased-base-class": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "indirect-base-class": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "super-call-to-aliased-base": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "list-append-is-not-local-method": {
+          "expected": false,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            161
+          ]
+        },
+        "standard-library-call-is-not-local-method": {
+          "expected": false,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            28
+          ]
+        },
+        "process-pool-method-is-not-local-method": {
+          "expected": false,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            1785
+          ]
+        }
+      },
+      "symbol_checks": {
+        "decorated-nested-function": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "function",
+              "qualified_name": "django/views/decorators/csp.py::_make_csp_decorator::decorator::_wrapped_sync_view",
+              "file": "django/views/decorators/csp.py",
+              "line": 23
+            }
+          ]
+        },
+        "decorated-nested-async-function": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "function",
+              "qualified_name": "django/views/decorators/csp.py::_make_csp_decorator::decorator::_wrapped_async_view",
+              "file": "django/views/decorators/csp.py",
+              "line": 15
+            }
+          ]
+        },
+        "nested-decorator": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "function",
+              "qualified_name": "django/views/decorators/csp.py::_make_csp_decorator::decorator",
+              "file": "django/views/decorators/csp.py",
+              "line": 11
+            }
+          ]
+        },
+        "function-later-attached-to-class": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "function",
+              "qualified_name": "django/db/models/fields/__init__.py::Field::__init_subclass__::get_placeholder_sql",
+              "file": "django/db/models/fields/__init__.py",
+              "line": 210
+            }
+          ]
+        },
+        "class": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "class",
+              "qualified_name": "django/core/serializers/python.py::Deserializer",
+              "file": "django/core/serializers/python.py",
+              "line": 117
+            }
+          ]
+        }
+      },
+      "queries": [
+        {
+          "id": "nested-decorated-function-definition",
+          "grep_correct": true,
+          "mcp_correct": true,
+          "grep_samples_ms": [
+            5.043789,
+            8.928533,
+            5.779076,
+            14.184652000000002,
+            14.219232
+          ],
+          "grep_median_ms": 8.928533,
+          "mcp_samples_ms": [
+            80.457698,
+            87.627191,
+            71.055244,
+            91.322408,
+            96.648101
+          ],
+          "mcp_median_ms": 87.627191,
+          "grep_bytes": 92.0,
+          "mcp_bytes": 131.0,
+          "grep_tokens_est": 23.0,
+          "mcp_tokens_est": 32.75,
+          "mcp_vs_grep_savings_pct": -42.3913043478261,
+          "failures": []
+        },
+        {
+          "id": "aliased-import-callers",
+          "grep_correct": true,
+          "mcp_correct": false,
+          "grep_samples_ms": [
+            14.311862,
+            13.785432,
+            14.313488,
+            14.213744,
+            13.82865
+          ],
+          "grep_median_ms": 14.213744,
+          "mcp_samples_ms": [],
+          "mcp_median_ms": null,
+          "grep_bytes": 132.0,
+          "mcp_bytes": null,
+          "grep_tokens_est": 33.0,
+          "mcp_tokens_est": null,
+          "mcp_vs_grep_savings_pct": null,
+          "failures": [
+            {
+              "trial": -1,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "django/core/management/commands/shell.py",
+                  "name": "get_namespace"
+                }
+              ]
+            },
+            {
+              "trial": 0,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "django/core/management/commands/shell.py",
+                  "name": "get_namespace"
+                }
+              ]
+            },
+            {
+              "trial": 1,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "django/core/management/commands/shell.py",
+                  "name": "get_namespace"
+                }
+              ]
+            },
+            {
+              "trial": 2,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "django/core/management/commands/shell.py",
+                  "name": "get_namespace"
+                }
+              ]
+            },
+            {
+              "trial": 3,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "django/core/management/commands/shell.py",
+                  "name": "get_namespace"
+                }
+              ]
+            },
+            {
+              "trial": 4,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "django/core/management/commands/shell.py",
+                  "name": "get_namespace"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "same-name-wrapper-callees",
+          "grep_correct": true,
+          "mcp_correct": false,
+          "grep_samples_ms": [
+            14.723638000000001,
+            15.659686999999998,
+            13.94876,
+            15.649249000000001,
+            14.031066
+          ],
+          "grep_median_ms": 14.723638000000001,
+          "mcp_samples_ms": [],
+          "mcp_median_ms": null,
+          "grep_bytes": 60.0,
+          "mcp_bytes": null,
+          "grep_tokens_est": 15.0,
+          "mcp_tokens_est": null,
+          "mcp_vs_grep_savings_pct": null,
+          "failures": [
+            {
+              "trial": -1,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "django/test/utils.py",
+                  "name": "setup_databases"
+                }
+              ]
+            },
+            {
+              "trial": 0,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "django/test/utils.py",
+                  "name": "setup_databases"
+                }
+              ]
+            },
+            {
+              "trial": 1,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "django/test/utils.py",
+                  "name": "setup_databases"
+                }
+              ]
+            },
+            {
+              "trial": 2,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "django/test/utils.py",
+                  "name": "setup_databases"
+                }
+              ]
+            },
+            {
+              "trial": 3,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "django/test/utils.py",
+                  "name": "setup_databases"
+                }
+              ]
+            },
+            {
+              "trial": 4,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "django/test/utils.py",
+                  "name": "setup_databases"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "numpy": {
+      "commit": "6f2fae69dd88e47ca3488dbf5ef19d8379820b73",
+      "paths": [],
+      "index": {
+        "seconds": 8.472706075,
+        "peak_process_rss_kib": 246420,
+        "database_bytes": 146055168,
+        "python_tracked_files": 498,
+        "python_indexed_files": 497,
+        "python_missing_files": [
+          ".spin/cmds.py"
+        ],
+        "python_files_without_nodes": [],
+        "python_nodes": 23633,
+        "reported_warnings_and_errors": [
+          "warning:\u001b[0m skipped 4 tracked files in hidden directories (.github: 2, .devcontainer: 1, .spin: 1) — add \".github\" and \".github/**\" to include[] in .tokensave/config.json, then run `tokensave sync -f` to index them (or add \".github/**\" to exclude[] to silence this warning)"
+        ]
+      },
+      "index_trials": [
+        {
+          "seconds": 8.472706075,
+          "peak_process_rss_kib": 246420,
+          "database_bytes": 146055168,
+          "python_tracked_files": 498,
+          "python_indexed_files": 497,
+          "python_missing_files": [
+            ".spin/cmds.py"
+          ],
+          "python_files_without_nodes": [],
+          "python_nodes": 23633,
+          "reported_warnings_and_errors": [
+            "warning:\u001b[0m skipped 4 tracked files in hidden directories (.github: 2, .devcontainer: 1, .spin: 1) — add \".github\" and \".github/**\" to include[] in .tokensave/config.json, then run `tokensave sync -f` to index them (or add \".github/**\" to exclude[] to silence this warning)"
+          ]
+        },
+        {
+          "seconds": 9.456654535,
+          "peak_process_rss_kib": 246880,
+          "database_bytes": 146055168,
+          "python_tracked_files": 498,
+          "python_indexed_files": 497,
+          "python_missing_files": [
+            ".spin/cmds.py"
+          ],
+          "python_files_without_nodes": [],
+          "python_nodes": 23633,
+          "reported_warnings_and_errors": [
+            "warning:\u001b[0m skipped 4 tracked files in hidden directories (.github: 2, .devcontainer: 1, .spin: 1) — add \".github\" and \".github/**\" to include[] in .tokensave/config.json, then run `tokensave sync -f` to index them (or add \".github/**\" to exclude[] to silence this warning)"
+          ]
+        },
+        {
+          "seconds": 9.477333565,
+          "peak_process_rss_kib": 247604,
+          "database_bytes": 146055168,
+          "python_tracked_files": 498,
+          "python_indexed_files": 497,
+          "python_missing_files": [
+            ".spin/cmds.py"
+          ],
+          "python_files_without_nodes": [],
+          "python_nodes": 23633,
+          "reported_warnings_and_errors": [
+            "warning:\u001b[0m skipped 4 tracked files in hidden directories (.github: 2, .devcontainer: 1, .spin: 1) — add \".github\" and \".github/**\" to include[] in .tokensave/config.json, then run `tokensave sync -f` to index them (or add \".github/**\" to exclude[] to silence this warning)"
+          ]
+        }
+      ],
+      "edge_sample": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 3,
+        "precision": 1.0,
+        "recall": 0.4
+      },
+      "edge_checks": {
+        "module-alias-call": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "module-alias-call-with-callbacks": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "function-from-private-module-alias": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            3859
+          ]
+        },
+        "function-passed-as-argument": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            785
+          ]
+        },
+        "function-passed-is-not-other-module": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [
+            "numpy/ma/extras.py"
+          ],
+          "same_file_target_lines": []
+        },
+        "package-level-re-export": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "re-export-is-not-recursion": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        }
+      },
+      "symbol_checks": {
+        "decorated-function": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "function",
+              "qualified_name": "numpy/lib/_function_base_impl.py::median",
+              "file": "numpy/lib/_function_base_impl.py",
+              "line": 3947
+            }
+          ]
+        },
+        "same-name-in-other-module": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "function",
+              "qualified_name": "numpy/ma/extras.py::median",
+              "file": "numpy/ma/extras.py",
+              "line": 706
+            }
+          ]
+        },
+        "private-function": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "function",
+              "qualified_name": "numpy/lib/_function_base_impl.py::_ureduce",
+              "file": "numpy/lib/_function_base_impl.py",
+              "line": 3859
+            }
+          ]
+        }
+      },
+      "queries": [
+        {
+          "id": "decorated-function-definition",
+          "grep_correct": true,
+          "mcp_correct": true,
+          "grep_samples_ms": [
+            3.877247,
+            12.428889,
+            11.873420000000001,
+            12.151828,
+            11.830347
+          ],
+          "grep_median_ms": 11.873420000000001,
+          "mcp_samples_ms": [
+            85.125356,
+            105.881357,
+            117.885349,
+            104.480769,
+            103.974555
+          ],
+          "mcp_median_ms": 104.480769,
+          "grep_bytes": 113.0,
+          "mcp_bytes": 387.0,
+          "grep_tokens_est": 28.25,
+          "mcp_tokens_est": 96.75,
+          "mcp_vs_grep_savings_pct": -242.4778761061947,
+          "failures": []
+        },
+        {
+          "id": "module-alias-callers",
+          "grep_correct": true,
+          "mcp_correct": true,
+          "grep_samples_ms": [
+            10.874131,
+            11.521513,
+            11.507785,
+            11.324053000000001,
+            10.999791
+          ],
+          "grep_median_ms": 11.324053000000001,
+          "mcp_samples_ms": [
+            101.695105,
+            82.61888300000001,
+            82.249966,
+            75.461246,
+            81.857638
+          ],
+          "mcp_median_ms": 82.249966,
+          "grep_bytes": 83.0,
+          "mcp_bytes": 12533.0,
+          "grep_tokens_est": 20.75,
+          "mcp_tokens_est": 3133.25,
+          "mcp_vs_grep_savings_pct": -15000.0,
+          "failures": []
+        },
+        {
+          "id": "private-module-alias-callees",
+          "grep_correct": true,
+          "mcp_correct": true,
+          "grep_samples_ms": [
+            3.827598,
+            11.700268999999999,
+            11.092642,
+            11.36231,
+            10.993172000000001
+          ],
+          "grep_median_ms": 11.092642,
+          "mcp_samples_ms": [
+            62.990933999999996,
+            73.64013399999999,
+            88.914378,
+            71.052889,
+            84.388237
+          ],
+          "mcp_median_ms": 73.64013399999999,
+          "grep_bytes": 100.0,
+          "mcp_bytes": 1190.0,
+          "grep_tokens_est": 25.0,
+          "mcp_tokens_est": 297.5,
+          "mcp_vs_grep_savings_pct": -1090.0,
+          "failures": []
+        }
+      ]
+    }
+  }
+}
