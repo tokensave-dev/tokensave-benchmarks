@@ -1,0 +1,457 @@
+{
+  "schema": 1,
+  "binary": "tokensave 8.0.0-rc.8",
+  "binary_sha256": "332de0b0c3114fd54bdcadef960e2486693f9b3e1fab6c5e1995f594f5e75cc8",
+  "lock_sha256": "b23b5aad5cd31519fd43dae2fac7a88f4c2c691f3dc5a3d349033c0f6ea0dcdb",
+  "build_features": "full",
+  "db_backend": "patched",
+  "extraction_mode": "subprocess",
+  "rustc": "1.100.1",
+  "hardware": {
+    "os": "Linux 26.04 Ubuntu",
+    "cpu": "Intel(R) Core(TM) i5-8350U CPU @ 1.70GHz",
+    "logical_cpus": 8,
+    "memory_bytes": 32444477440
+  },
+  "suite_sha256": "162ce62bc78360e4d2d0d321fffbdcf6353e7466f3cc2ed61a8f86c0e1b011ab",
+  "starts": 30,
+  "calls": 200,
+  "seed": 4,
+  "startup": {
+    "large": {
+      "initialized": {
+        "samples": 30,
+        "p50_ms": 14.6,
+        "p95_ms": 17.82,
+        "p99_ms": null,
+        "max_ms": 44.22
+      },
+      "list_tools": {
+        "samples": 30,
+        "p50_ms": 1.39,
+        "p95_ms": 1.58,
+        "p99_ms": null,
+        "max_ms": 2.81
+      },
+      "until_first_answer": {
+        "samples": 30,
+        "p50_ms": 26.94,
+        "p95_ms": 30.67,
+        "p99_ms": null,
+        "max_ms": 63.11
+      },
+      "first_call": {
+        "round_trip": {
+          "samples": 30,
+          "p50_ms": 10.83,
+          "p95_ms": 13.0,
+          "p99_ms": null,
+          "max_ms": 16.09
+        },
+        "handler": {
+          "samples": 30,
+          "p50_ms": 4.53,
+          "p95_ms": 6.21,
+          "p99_ms": null,
+          "max_ms": 8.12
+        },
+        "outside_handler": {
+          "samples": 30,
+          "p50_ms": 6.31,
+          "p95_ms": 6.99,
+          "p99_ms": null,
+          "max_ms": 7.97
+        },
+        "bytes_per_answer": 1370,
+        "answers_with_warning": 0,
+        "problems": {
+          "count": 0,
+          "examples": []
+        }
+      },
+      "second_call": {
+        "round_trip": {
+          "samples": 30,
+          "p50_ms": 8.78,
+          "p95_ms": 11.1,
+          "p99_ms": null,
+          "max_ms": 11.52
+        },
+        "handler": {
+          "samples": 30,
+          "p50_ms": 2.49,
+          "p95_ms": 4.35,
+          "p99_ms": null,
+          "max_ms": 4.59
+        },
+        "outside_handler": {
+          "samples": 30,
+          "p50_ms": 6.29,
+          "p95_ms": 7.0,
+          "p99_ms": null,
+          "max_ms": 7.19
+        },
+        "bytes_per_answer": 1370,
+        "answers_with_warning": 0,
+        "problems": {
+          "count": 0,
+          "examples": []
+        }
+      }
+    },
+    "small": {
+      "initialized": {
+        "samples": 30,
+        "p50_ms": 11.24,
+        "p95_ms": 11.76,
+        "p99_ms": null,
+        "max_ms": 12.07
+      },
+      "list_tools": {
+        "samples": 30,
+        "p50_ms": 1.34,
+        "p95_ms": 1.93,
+        "p99_ms": null,
+        "max_ms": 2.62
+      },
+      "until_first_answer": {
+        "samples": 30,
+        "p50_ms": 18.82,
+        "p95_ms": 19.86,
+        "p99_ms": null,
+        "max_ms": 20.16
+      },
+      "first_call": {
+        "round_trip": {
+          "samples": 30,
+          "p50_ms": 6.29,
+          "p95_ms": 6.78,
+          "p99_ms": null,
+          "max_ms": 7.05
+        },
+        "handler": {
+          "samples": 30,
+          "p50_ms": 0.6,
+          "p95_ms": 0.62,
+          "p99_ms": null,
+          "max_ms": 0.88
+        },
+        "outside_handler": {
+          "samples": 30,
+          "p50_ms": 5.69,
+          "p95_ms": 6.17,
+          "p99_ms": null,
+          "max_ms": 6.17
+        },
+        "bytes_per_answer": 177,
+        "answers_with_warning": 0,
+        "problems": {
+          "count": 0,
+          "examples": []
+        }
+      },
+      "second_call": {
+        "round_trip": {
+          "samples": 30,
+          "p50_ms": 5.91,
+          "p95_ms": 6.57,
+          "p99_ms": null,
+          "max_ms": 6.58
+        },
+        "handler": {
+          "samples": 30,
+          "p50_ms": 0.43,
+          "p95_ms": 0.48,
+          "p99_ms": null,
+          "max_ms": 0.48
+        },
+        "outside_handler": {
+          "samples": 30,
+          "p50_ms": 5.49,
+          "p95_ms": 6.09,
+          "p99_ms": null,
+          "max_ms": 6.13
+        },
+        "bytes_per_answer": 177,
+        "answers_with_warning": 0,
+        "problems": {
+          "count": 0,
+          "examples": []
+        }
+      }
+    }
+  },
+  "warm": {
+    "analysis: hotspots": {
+      "round_trip": {
+        "samples": 200,
+        "p50_ms": 134.01,
+        "p95_ms": 145.11,
+        "p99_ms": 159.77,
+        "max_ms": 402.48
+      },
+      "handler": {
+        "samples": 200,
+        "p50_ms": 127.71,
+        "p95_ms": 137.29,
+        "p99_ms": 151.33,
+        "max_ms": 165.13
+      },
+      "outside_handler": {
+        "samples": 200,
+        "p50_ms": 6.27,
+        "p95_ms": 6.71,
+        "p99_ms": 7.42,
+        "max_ms": 274.46
+      },
+      "bytes_per_answer": 2984,
+      "answers_with_warning": 0,
+      "problems": {
+        "count": 0,
+        "examples": []
+      }
+    },
+    "callers": {
+      "round_trip": {
+        "samples": 200,
+        "p50_ms": 10.46,
+        "p95_ms": 11.52,
+        "p99_ms": 13.34,
+        "max_ms": 13.97
+      },
+      "handler": {
+        "samples": 200,
+        "p50_ms": 3.31,
+        "p95_ms": 3.75,
+        "p99_ms": 5.33,
+        "max_ms": 5.81
+      },
+      "outside_handler": {
+        "samples": 200,
+        "p50_ms": 7.16,
+        "p95_ms": 7.78,
+        "p99_ms": 8.22,
+        "max_ms": 8.71
+      },
+      "bytes_per_answer": 16913,
+      "answers_with_warning": 0,
+      "problems": {
+        "count": 0,
+        "examples": []
+      }
+    },
+    "context": {
+      "round_trip": {
+        "samples": 200,
+        "p50_ms": 16.26,
+        "p95_ms": 18.51,
+        "p99_ms": 20.49,
+        "max_ms": 22.62
+      },
+      "handler": {
+        "samples": 200,
+        "p50_ms": 10.01,
+        "p95_ms": 11.99,
+        "p99_ms": 13.22,
+        "max_ms": 16.33
+      },
+      "outside_handler": {
+        "samples": 200,
+        "p50_ms": 6.22,
+        "p95_ms": 6.71,
+        "p99_ms": 6.99,
+        "max_ms": 8.15
+      },
+      "bytes_per_answer": 1254,
+      "answers_with_warning": 0,
+      "problems": {
+        "count": 0,
+        "examples": []
+      }
+    },
+    "read": {
+      "round_trip": {
+        "samples": 200,
+        "p50_ms": 5.98,
+        "p95_ms": 6.72,
+        "p99_ms": 6.92,
+        "max_ms": 7.78
+      },
+      "handler": {
+        "samples": 200,
+        "p50_ms": 0.27,
+        "p95_ms": 0.3,
+        "p99_ms": 0.37,
+        "max_ms": 0.39
+      },
+      "outside_handler": {
+        "samples": 200,
+        "p50_ms": 5.71,
+        "p95_ms": 6.45,
+        "p99_ms": 6.64,
+        "max_ms": 7.5
+      },
+      "bytes_per_answer": 3191,
+      "answers_with_warning": 0,
+      "problems": {
+        "count": 0,
+        "examples": []
+      }
+    },
+    "search": {
+      "round_trip": {
+        "samples": 200,
+        "p50_ms": 8.84,
+        "p95_ms": 9.76,
+        "p99_ms": 11.14,
+        "max_ms": 12.37
+      },
+      "handler": {
+        "samples": 200,
+        "p50_ms": 2.59,
+        "p95_ms": 3.18,
+        "p99_ms": 4.23,
+        "max_ms": 4.82
+      },
+      "outside_handler": {
+        "samples": 200,
+        "p50_ms": 6.19,
+        "p95_ms": 6.67,
+        "p99_ms": 7.32,
+        "max_ms": 7.54
+      },
+      "bytes_per_answer": 1372,
+      "answers_with_warning": 0,
+      "problems": {
+        "count": 0,
+        "examples": []
+      }
+    },
+    "search word, one other project": {
+      "round_trip": {
+        "samples": 200,
+        "p50_ms": 13.85,
+        "p95_ms": 14.98,
+        "p99_ms": 17.47,
+        "max_ms": 18.18
+      },
+      "handler": {
+        "samples": 200,
+        "p50_ms": 2.85,
+        "p95_ms": 3.2,
+        "p99_ms": 3.52,
+        "max_ms": 4.52
+      },
+      "outside_handler": {
+        "samples": 200,
+        "p50_ms": 10.99,
+        "p95_ms": 11.84,
+        "p99_ms": 14.35,
+        "max_ms": 15.03
+      },
+      "bytes_per_answer": 1414,
+      "answers_with_warning": 0,
+      "problems": {
+        "count": 0,
+        "examples": []
+      }
+    },
+    "search word, own and two other projects": {
+      "round_trip": {
+        "samples": 200,
+        "p50_ms": 30.22,
+        "p95_ms": 32.08,
+        "p99_ms": 34.27,
+        "max_ms": 37.24
+      },
+      "handler": null,
+      "outside_handler": null,
+      "bytes_per_answer": 3762,
+      "answers_with_warning": 0,
+      "problems": {
+        "count": 0,
+        "examples": []
+      }
+    },
+    "search word, own project": {
+      "round_trip": {
+        "samples": 200,
+        "p50_ms": 7.6,
+        "p95_ms": 8.51,
+        "p99_ms": 9.34,
+        "max_ms": 11.06
+      },
+      "handler": {
+        "samples": 200,
+        "p50_ms": 1.61,
+        "p95_ms": 2.06,
+        "p99_ms": 2.56,
+        "max_ms": 2.66
+      },
+      "outside_handler": {
+        "samples": 200,
+        "p50_ms": 5.99,
+        "p95_ms": 6.52,
+        "p99_ms": 7.1,
+        "max_ms": 9.42
+      },
+      "bytes_per_answer": 1269,
+      "answers_with_warning": 0,
+      "problems": {
+        "count": 0,
+        "examples": []
+      }
+    },
+    "search word, two other projects": {
+      "round_trip": {
+        "samples": 200,
+        "p50_ms": 21.7,
+        "p95_ms": 24.01,
+        "p99_ms": 26.62,
+        "max_ms": 32.01
+      },
+      "handler": null,
+      "outside_handler": null,
+      "bytes_per_answer": 2511,
+      "answers_with_warning": 0,
+      "problems": {
+        "count": 0,
+        "examples": []
+      }
+    },
+    "status": {
+      "round_trip": {
+        "samples": 200,
+        "p50_ms": 26.63,
+        "p95_ms": 29.22,
+        "p99_ms": 33.95,
+        "max_ms": 45.14
+      },
+      "handler": {
+        "samples": 200,
+        "p50_ms": 22.36,
+        "p95_ms": 24.8,
+        "p99_ms": 29.49,
+        "max_ms": 40.53
+      },
+      "outside_handler": {
+        "samples": 200,
+        "p50_ms": 4.31,
+        "p95_ms": 4.63,
+        "p99_ms": 4.8,
+        "max_ms": 5.28
+      },
+      "bytes_per_answer": 2075,
+      "answers_with_warning": 0,
+      "problems": {
+        "count": 0,
+        "examples": []
+      }
+    }
+  },
+  "tool_descriptions": {
+    "tools": 12,
+    "bytes": 18859
+  },
+  "problems": []
+}

@@ -14,6 +14,7 @@ pub mod isolation;
 mod lsp;
 pub mod manifest;
 pub mod mcp_bench;
+pub mod mcp_calls;
 pub mod mcp_footprint;
 pub mod mcp_load;
 pub mod mcp_probe;
