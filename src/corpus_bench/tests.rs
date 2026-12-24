@@ -52,7 +52,9 @@ async fn indexed_files_cover_every_extension_once() {
     db.execute("CREATE TABLE files (path TEXT, node_count INTEGER)", ())
         .await
         .unwrap();
-    let paths = ["a.ts", "b.tsx", "c.mts", "d.cts", "e.d.ts", "f.js", "g.rs"];
+    let paths = [
+        "a.ts", "b.tsx", "c.mts", "d.cts", "e.d.ts", "f.js", "g.rs", "h.sh", "i.bash",
+    ];
     for path in paths {
         db.execute("INSERT INTO files VALUES (?, 1)", [path])
             .await
@@ -67,6 +69,8 @@ async fn indexed_files_cover_every_extension_once() {
         .eq(["a.ts", "b.tsx", "c.mts", "d.cts", "e.d.ts"]));
     let rust = graph::indexed_files(&db, Language::Rust).await.unwrap();
     assert!(rust.keys().eq(["g.rs"]));
+    let bash = graph::indexed_files(&db, Language::Bash).await.unwrap();
+    assert!(bash.keys().eq(["h.sh", "i.bash"]));
 }
 
 #[test]

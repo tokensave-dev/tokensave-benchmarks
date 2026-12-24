@@ -164,6 +164,10 @@ No benchmark release has been tagged yet. The changes below are on `main`.
   and the rules followed separately, without TokenSave.
   [`INSTRUCTIONS.md`](benchmarks/agent-pilot/INSTRUCTIONS.md) describes the method. There are no
   results yet (Refs #26).
+- **Bash corpus.** `tokensave-bench corpus` accepts `--language bash` and checks sourced files,
+  functions that hide commands, and names in strings and heredocs on Kubernetes and Homebrew. The
+  first run, with 8.0.0-rc.8, finds all links correct but does not index a function inside another
+  function. CI checks Kubernetes on every pull request (Refs #8).
 - **C++, JavaScript and C# corpora.** `tokensave-bench corpus` accepts `--language cpp`,
   `javascript` and `csharp`. They check overloads, headers, templates, CommonJS and ES modules,
   partial types and extension methods on OpenCV, LLVM, webpack, Node.js, ASP.NET Core and Roslyn.
