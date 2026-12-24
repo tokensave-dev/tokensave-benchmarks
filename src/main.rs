@@ -38,6 +38,47 @@ enum Commands {
         command: tokensave_benchmarks::agent_bench::AgentCommand,
     },
 
+    /// Run and compare the weekly source benchmarks without a model provider.
+    Weekly(tokensave_benchmarks::weekly::WeeklyArgs),
+    /// Check graph and stdio retrieval correctness on a pinned language corpus.
+    Corpus(tokensave_benchmarks::corpus_bench::CorpusArgs),
+
+    /// Compare CPU or memory profiles of external binaries under contention.
+    CpuProfiles(tokensave_benchmarks::cpu_profiles::CpuProfileArgs),
+
+    /// Measure external MCP startup, schema footprint, and query latency.
+    McpFootprint(tokensave_benchmarks::mcp_footprint::FootprintArgs),
+
+    /// Run the external MCP tool matrix on pinned repositories.
+    McpProbe(tokensave_benchmarks::mcp_probe::ProbeArgs),
+
+    /// Compare external MCP startup, idle resources, and version reindex.
+    McpStartup(tokensave_benchmarks::mcp_startup::StartupArgs),
+
+    /// Measure the hooks of the Claude Code plugin: time, decisions and added text.
+    PluginHooks(tokensave_benchmarks::plugin_hooks::PluginHooksArgs),
+
+    /// Measure MCP servers under load: parallel clients, syncs, a slow reader and the watcher (Linux).
+    McpLoad(tokensave_benchmarks::mcp_load::LoadArgs),
+
+    /// Measure several projects in one folder: discovery, separation, sync and search.
+    Workspace(tokensave_benchmarks::workspace_bench::WorkspaceArgs),
+
+    /// Compare profiling modes in fresh database workload processes.
+    ProfileOverhead(tokensave_benchmarks::profile_overhead::ProfileArgs),
+
+    /// Compare TokenSave with an external Token-Savior MCP server.
+    TokenSavior(tokensave_benchmarks::token_savior::TokenSaviorArgs),
+
+    /// Check TokenSave's Graphify export against a pinned Graphify checkout.
+    GraphifyCompat(tokensave_benchmarks::graphify_bench::GraphifyCompatArgs),
+
+    /// Run TokenSave and Graphify side by side on one repository.
+    GraphifyCoexistence(tokensave_benchmarks::graphify_bench::GraphifyCoexistenceArgs),
+
+    /// Compare rename sites with references from pinned language servers.
+    ResolverPrecision(tokensave_benchmarks::resolver_precision::ResolverPrecisionArgs),
+
     /// Print build, dependency, database backend, and hardware manifest as JSON.
     Info,
 
@@ -100,6 +141,9 @@ enum Commands {
         /// Optional external binary for stdio subprocess MCP round-trip comparison.
         #[arg(long)]
         external_bin: Option<PathBuf>,
+        /// Symbol for the queries. Without it, the first node of the graph is used.
+        #[arg(long)]
+        probe_symbol: Option<String>,
         #[arg(long)]
         out_json: Option<PathBuf>,
         #[arg(long)]
@@ -319,7 +363,7 @@ fn main() {
         .build()
         .expect("create tokio runtime");
 
-    let exit_code = match rt.block_on(dispatch(cli)) {
+    let exit_code = match rt.block_on(until_interrupted(dispatch(cli))) {
         Ok(true) => 0,
         Ok(false) => 1,
         Err(e) => {
@@ -330,12 +374,66 @@ fn main() {
     std::process::exit(exit_code);
 }
 
+/// Drops the command when the runner is asked to stop, so that its guards kill
+/// child process groups and remove scratch directories.
+async fn until_interrupted<T>(
+    command: impl std::future::Future<Output = Result<T, String>>,
+) -> Result<T, String> {
+    #[cfg(unix)]
+    let terminated = async {
+        use tokio::signal::unix::{signal, SignalKind};
+        match signal(SignalKind::terminate()) {
+            Ok(mut signal) => signal.recv().await,
+            Err(_) => std::future::pending().await,
+        }
+    };
+    #[cfg(not(unix))]
+    let terminated = std::future::pending::<Option<()>>();
+    tokio::select! {
+        result = command => result,
+        Ok(()) = tokio::signal::ctrl_c() => Err("interrupted".into()),
+        _ = terminated => Err("terminated".into()),
+    }
+}
+
 async fn dispatch(cli: Cli) -> Result<bool, String> {
     match cli.command {
+        Commands::Corpus(args) => tokensave_benchmarks::corpus_bench::run(args).await,
+        Commands::CpuProfiles(args) => {
+            tokensave_benchmarks::cpu_profiles::run(args).await?;
+            Ok(true)
+        }
+        Commands::McpFootprint(args) => {
+            tokensave_benchmarks::mcp_footprint::run(args).await?;
+            Ok(true)
+        }
+        Commands::McpProbe(args) => tokensave_benchmarks::mcp_probe::run(args).await,
+        Commands::PluginHooks(args) => tokensave_benchmarks::plugin_hooks::run(args).await,
+        Commands::McpLoad(args) => tokensave_benchmarks::mcp_load::run(args).await,
+        Commands::Workspace(args) => tokensave_benchmarks::workspace_bench::run(args).await,
+        Commands::GraphifyCompat(args) => {
+            tokensave_benchmarks::graphify_bench::run_compat(args).await?;
+            Ok(true)
+        }
+        Commands::GraphifyCoexistence(args) => {
+            tokensave_benchmarks::graphify_bench::run_coexistence(args).await?;
+            Ok(true)
+        }
+        Commands::ResolverPrecision(args) => {
+            tokensave_benchmarks::resolver_precision::run(args).await?;
+            Ok(true)
+        }
+        Commands::TokenSavior(args) => tokensave_benchmarks::token_savior::run(args).await,
+        Commands::McpStartup(args) => tokensave_benchmarks::mcp_startup::run(args).await,
+        Commands::ProfileOverhead(args) => {
+            tokensave_benchmarks::profile_overhead::run(args).await?;
+            Ok(true)
+        }
         Commands::Agent { command } => {
             tokensave_benchmarks::agent_bench::dispatch(command).await?;
             Ok(true)
         }
+        Commands::Weekly(args) => tokensave_benchmarks::weekly::run(args).await,
         Commands::Info => {
             let doc = serde_json::json!({
                 "build": BuildInfo::current(),
@@ -407,6 +505,7 @@ async fn dispatch(cli: Cli) -> Result<bool, String> {
             iterations,
             cpu_usage,
             external_bin,
+            probe_symbol,
             out_json,
             out_md,
         } => {
@@ -424,6 +523,7 @@ async fn dispatch(cli: Cli) -> Result<bool, String> {
                 iterations,
                 &cpu_usage,
                 external_bin.as_deref(),
+                probe_symbol.as_deref(),
             )
             .await?;
             let json_str = serde_json::to_string_pretty(&res).map_err(|e| e.to_string())?;

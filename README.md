@@ -103,6 +103,62 @@ For a published Core and MCP comparison, explicitly build from the repository
 root with `cargo build --locked --release --bin tokensave-bench`. The output
 records `registry` for the Core and MCP source fields.
 
+## Weekly source benchmarks
+
+The **Weekly Source Benchmarks** workflow runs on Sundays at 09:00 UTC and can be started by hand.
+It needs no model provider.
+
+1. It takes the latest `main` commits of Core and MCP, or the refs that you enter.
+2. It builds the runner twice with the same benchmark code: with these sources, and with those of the
+   last scheduled run that passed, or of a later run that you accepted.
+3. Both runners measure indexing, sync, retrieval and MCP latency on ripgrep 16.0.0.
+   They take turns for three rounds on the same machine, so other hardware than last week does not
+   matter.
+4. A slowdown counts as a regression only if it is above the threshold in every round, and at least
+   0.1 ms. A query that no longer finds anything, and a suite that fails in every round but did not
+   before, are always regressions. If the sources did not change, the run is a repeat.
+5. A changed number of files, nodes or edges is a warning, because it can be intended. Losing more
+   than 5% of them is a regression.
+
+A run with a regression does not become the reference, so the regression is reported each week until
+it is fixed. If the change is intended, start the workflow by hand with `accept` and the commits from
+the issue. Without the commits, everything merged since then is accepted too. Several small slowdowns
+below the threshold are not reported, but the trend shows them. If the previous sources no longer
+compile with the benchmark code, that run has no comparison. It opens an issue, and the reference
+stays the same.
+
+The thresholds are 10% for indexing, sync and memory after indexing, and 15% for MCP latency and index
+size. The repository variables `WEEKLY_INDEX_THRESHOLD_PCT`, `WEEKLY_MEMORY_THRESHOLD_PCT`,
+`WEEKLY_MCP_THRESHOLD_PCT` and `WEEKLY_SIZE_THRESHOLD_PCT` change them.
+
+**Results.** The Actions artifact has the reports, logs, `sources.json` and `Cargo.lock` for 90 days.
+Runs on the default branch also go to the `benchmark-history` branch, which keeps them:
+
+| Path | Content |
+| --- | --- |
+| `weekly/` | reports of the scheduled runs |
+| `manual/` | reports of runs started by hand |
+| `failed/` | runs that ended without a report |
+| `latest.json` | the current reference |
+| `website.json` | the trend of the scheduled runs |
+
+A scheduled run with a regression opens an issue in this repository, one for each suite, or adds a
+comment if it is still open. So does a scheduled run that fails or cannot compare.
+
+**Not included.** Agent trials, language corpora, database workloads, CPU profiles, MCP startup and
+resolver precision are listed as skipped, with the reason. To add a suite, add an
+entry to `SUITES` in [`src/weekly.rs`](src/weekly.rs).
+
+To run it locally, build a runner with the Quick Start's source pair, and a second one with the
+previous commits:
+
+```bash
+./target/release/tokensave-bench weekly --project /path/to/ripgrep \
+  --project-revision "$(git -C /path/to/ripgrep rev-parse HEAD)" \
+  --previous-runner /path/to/previous/tokensave-bench \
+  --output target/weekly-run
+```
+
 ## Rust agent pilot
 
 The `tokensave-bench agent` commands run the paired evaluation for
@@ -141,17 +197,19 @@ Select a pinned task with `--task` on `plan` and `run`:
 | `source-reader-callers` | `tokensave-core` | Find a function from its behavior, then every production caller | Exact set of `path::function` entries in the final answer |
 | `helix-home-path-callers` | [`helix`](https://github.com/helix-editor/helix), a text editor unrelated to TokenSave | Same kind of search, across a workspace of several crates | Exact set of `path::function` entries in the final answer |
 | `helix-field-impact` | `helix` | Find a struct from its behavior, then every function that a new required field would break | Exact set of `path::function` entries that the Rust compiler rejects |
+| `ripgrep-loop-error-impact` | `ripgrep` | Find an error variant from its behavior, then every function in either crate that a new required field would break | Exact set of `path::function` entries that the Rust compiler rejects |
 | `java-enum-members` | `tokensave-core` | Find and fix a real bug in a file that the symptom suggests | Held-out and existing Cargo tests |
 | `worktree-config` | `tokensave-core` | Find and fix a real bug in a file that the symptom does not suggest | Held-out and existing Cargo tests |
 | `undecided-calls` | `tokensave-core` | Fix stale call records after incremental updates and full rebuilds | Held-out and existing Cargo tests |
 | `helix-short-hex` | `helix` | Implement shorthand hexadecimal theme colors, a real upstream feature that spans two files | Held-out Cargo tests |
+| `ripgrep-posix-classes` | `ripgrep` | Add POSIX character classes such as `[[:digit:]]` to globset's bracket expressions, a real upstream feature local to one parser | Held-out Cargo tests |
 
 For the search, bug and feature tasks, the TokenSave arms get only the
 server's nine core read-only tools. The search tasks are read-only in every arm.
 The grader reads the last JSON array in a search answer. A partial or extra
-answer is `wrong_answer`. `helix-field-impact` counts as a search task. The places it
-asks for are uses of a struct, not calls, so a caller search does not answer it
-directly. An answer with invalid JSON, or an entry that does not
+answer is `wrong_answer`. `helix-field-impact` and `ripgrep-loop-error-impact`
+count as search tasks. The places they ask for are uses of a struct or an enum
+variant, not calls, so a caller search does not answer them directly. An answer with invalid JSON, or an entry that does not
 name a file in the checkout and a function, is `malformed_answer`, which does
 not count as a success. `answer_score` records the expected, correct,
 unexpected and malformed counts. `names_found` counts how many distinct expected
@@ -189,7 +247,7 @@ Records written before this field existed have no `test_score`.
 
 The runner also has a grader for test-writing tasks. No task uses it now:
 `helix-undo-branch-test` was removed after it passed 1 of 12 calibration trials
-(#60, #62, #64). A test-writing task starts from an upstream fix instead of its parent. The
+(#60, #62, #64), and `ripgrep-sibling-root-test` after 0 of 4 (#82). A test-writing task starts from an upstream fix instead of its parent. The
 agent adds new `.rs` files directly in the `tests/` directory of the crate and
 changes nothing else. The grader runs only those files, first at the pinned
 revision and then with the fix reverted by a stored patch. The trial is a `pass`
@@ -254,6 +312,25 @@ records the size and SHA-256 of both texts, not the file path. The report adds
 `rules_comparison` (candidate minus installed rules). This comparison has no
 baseline arm, so it cannot show whether TokenSave helps.
 
+Use `--skill FILE` to test a skill (a `SKILL.md` file). It adds the arm `tokensave_skill`, which
+has the TokenSave tools and the skill, and gives every arm the `Skill` tool. Combine it with
+`--arms` to run fewer arms. The report adds `skill_comparisons`. Against `tokensave`, the skill is
+the only difference. [`SKILLS.md`](benchmarks/agent-pilot/SKILLS.md) lists TokenSave's skills and
+explains the arms.
+
+Use `--previous-tokensave BINARY` to compare two TokenSave releases. `--tokensave` is the
+candidate. The run has three arms: native tools (`baseline`), the candidate (`tokensave_guided`)
+and the previous release (`tokensave_previous`), each release with the rules text that it
+installs. The manifest records the version, SHA-256, rules size and tool footprint of both. The
+report adds `release_comparison` (candidate minus previous). `agent releases --runs FILE` compares
+all published release runs with thresholds from the variation in earlier runs, without starting an
+agent. CI runs only that command and never a paid run. The result is in
+[`RELEASES.md`](benchmarks/agent-pilot/RELEASES.md).
+
+The four `instructions-*` tasks compare one large `AGENTS.md` with the same rules split into
+task-specific files, without TokenSave.
+[`INSTRUCTIONS.md`](benchmarks/agent-pilot/INSTRUCTIONS.md) describes them.
+
 Each trajectory includes `response_sizes`: the total, maximum, mean and
 nearest-rank p95 bytes of tool results, overall and per tool. Both arms use the
 same measurement.
@@ -296,6 +373,50 @@ version is installed. The runner resolves `claude` once and also checks the vers
 that each session reports. A trial from another version is recorded as a
 `harness_error`, which counts against no arm, and the run stops.
 
+The file tools work only inside the trial's checkout, so an agent cannot open the
+held-out tests. The manifest records the SHA-256 of the Claude Code and TokenSave
+programs, and the run stops if the TokenSave program changes. Each session's `init` event
+lists its built-in tools, skills and plugins, and each `assistant` event has the
+`cache_read_tokens` of that model call. The first call's value shows whether the
+provider's prompt cache was warm.
+[`CONTROLS.md`](benchmarks/agent-pilot/CONTROLS.md) lists every control, how it is
+checked and what is not controlled.
+
+[`benchmarks/agent-pilot/RESULTS.md`](benchmarks/agent-pilot/RESULTS.md) lists every
+trial record file under `results/` with its outcomes, cost, tokens, turns, time and TokenSave use per arm, and the
+paired comparisons. `results.json` next to it holds the same figures for programs. `agent
+summary` generates both from the trial records:
+
+```bash
+./target/release/tokensave-bench agent summary --runs benchmarks/agent-pilot/runs.json
+```
+
+`runs.json` gives each record file a kind (`main`, `pilot` or `calibration`), an optional note,
+and any repetition that the run's report left out, with the reason. The command fails if a
+record file under `results/` is not listed, is listed twice or has no trials, and a test fails if the generated files are stale.
+Runs are never pooled, and calibrations are not compared.
+
+`agent trajectories` takes the same options and compares how the agents used their tools: first
+search, repeated and native searches, failed calls, and pairs of trials selected by fixed rules.
+It generates [`TRAJECTORIES.md`](benchmarks/agent-pilot/TRAJECTORIES.md) and `trajectories.json`.
+[`TRAJECTORY-FINDINGS.md`](benchmarks/agent-pilot/TRAJECTORY-FINDINGS.md) explains the results.
+
+When a session fails, the runner prints Claude Code's own message: the result text, the
+result's `errors` list, or stderr, whichever comes first. The record's `failure` holds only the fixed codes: `subtype`,
+`terminal_reason`, `api_error_status`, `api_error_type` and `api_error`, which is Claude
+Code's code for a request that got no HTTP response. The message can name the
+account, so it is never stored. A failed preflight stores the same codes. Each API
+retry in a trial appears as an `api_retry` event. The preflight record lists its own under
+`api_retries`.
+
+`service_error` is true for login, billing, permission, usage limit and server errors
+(401, 402, 403, 429 and 5xx), for a missing or invalid credential, and when the connection
+fails or is lost and retries run out. These
+say nothing about the arm, so the trial is a `harness_error` and the run stops. Other API
+errors, such as a 400 for an oversized request, stay `agent_failed`, as do turn, cost and
+time limits. Records from before this field have no `failure`, and their API errors count
+as `agent_failed`.
+
 Each pair's `fewer_retrieval_calls_more_input` is true when the TokenSave arm
 made fewer native and TokenSave calls in total but used more input tokens.
 `fewer_retrieval_calls_not_cheaper` marks the same case for estimated cost.
@@ -314,17 +435,37 @@ made fewer native and TokenSave calls in total but used more input tokens.
 | Language detection benchmark | `benches/language_detection.rs` | Native (`tokensave-core`) |
 | Single-file C/C++ extractor micro-bench | `examples/bench_extract.rs` | Native (`tokensave-core`) |
 | Database compatibility & Turso FTS probes | `benchmarks/db-compat/` | Standalone Rust crate |
-| CPU & RAM profile contention harness | `benchmarks/cpu_profiles.py` | External / `tokensave-bench` |
-| MCP startup, idle & footprint probes | `benchmarks/mcp_startup.py`, `benchmarks/mcp_footprint.py` | External / `tokensave-bench` |
-| Resolver precision (LSP oracle) | `scripts/resolver-precision/` | External / `tokensave-bench` |
-| ABAP indexing, graph quality and retrieval | [`benchmarks/abap/`](benchmarks/abap/) | External TokenSave CLI |
-| Resource management micro-harnesses | `benchmarks/resource-management/` | Python / Rust |
-| Graphify coexistence & export probes | `scripts/graphify/`, `scripts/graphify_probe.py` | External / `tokensave-bench` |
-| Token-Savior comparison | `benchmarks/run_benchmarks.py` | External / `tokensave-bench` |
+| CPU & RAM profile contention harness | `tokensave-bench cpu-profiles` | External TokenSave CLI |
+| MCP startup, idle & footprint probes | `tokensave-bench mcp-startup`, `tokensave-bench mcp-footprint` | External TokenSave CLI |
+| MCP tool matrix on pinned repositories | `tokensave-bench mcp-probe` ([`scripts/mcp_probe/`](scripts/mcp_probe/)) | External TokenSave CLI |
+| Resolver precision (LSP oracle) | `tokensave-bench resolver-precision` ([`scripts/resolver-precision/`](scripts/resolver-precision/)) | External TokenSave CLI + language servers |
+| ABAP, C, C++, C#, Go, Java, JavaScript, Python, Rust and TypeScript indexing, graph quality and retrieval | [`benchmarks/abap/`](benchmarks/abap/), [`benchmarks/c/`](benchmarks/c/), [`benchmarks/cpp/`](benchmarks/cpp/), [`benchmarks/csharp/`](benchmarks/csharp/), [`benchmarks/go/`](benchmarks/go/), [`benchmarks/java/`](benchmarks/java/), [`benchmarks/javascript/`](benchmarks/javascript/), [`benchmarks/python/`](benchmarks/python/), [`benchmarks/rust/`](benchmarks/rust/), [`benchmarks/typescript/`](benchmarks/typescript/) | `tokensave-bench corpus` + external TokenSave CLI |
+| Hooks of the Claude Code plugin: answers and time | [`benchmarks/plugin-hooks/`](benchmarks/plugin-hooks/) | `tokensave-bench plugin-hooks` + external TokenSave CLI |
+| Several projects in one folder: separation, links, sync and search | [`benchmarks/workspace/`](benchmarks/workspace/) | `tokensave-bench workspace` + external TokenSave CLI |
+| MCP servers under load: parallel clients, syncs, a late reader and the watcher | [`benchmarks/mcp-load/`](benchmarks/mcp-load/) | `tokensave-bench mcp-load` + external TokenSave CLI |
+| MCP client lifecycle tests | `src/stdio_mcp.rs` ([`MCP-LIFECYCLE.md`](benchmarks/MCP-LIFECYCLE.md)) | Real child processes |
+| Graphify coexistence & export probes | `tokensave-bench graphify-compat`, `tokensave-bench graphify-coexistence` ([`scripts/graphify/`](scripts/graphify/)) | External TokenSave CLI + Graphify |
+| Token-Savior comparison | `tokensave-bench token-savior` ([`benchmarks/token-savior/`](benchmarks/token-savior/)) | External TokenSave CLI + Token-Savior |
 | `tsbench` 96-task agent integration | `benchmarks/tsbench/` | External / `tokensave-bench` |
-| Profiler overhead harness | `scripts/profile-overhead.py` | `db_workloads` binary |
+| Profiler overhead harness | `tokensave-bench profile-overhead` | `db_workloads` binary |
 | End-to-end agent workflow harness | `scripts/agent-bench/` | Claude Code + `TOKENSAVE_BIN` |
 | Immutable historical archive & 7.19.1 baseline | `historical/` (`historical/INDEX.md`) | Read-only reference |
+
+### Profiler overhead
+
+Build the database workload executable with `cargo bench --locked --bench db_workloads --no-run`.
+Pass the executable path printed by Cargo to the runner.
+
+```bash
+cargo run --locked --bin tokensave-bench -- profile-overhead \
+  --binary /path/to/db_workloads \
+  --project benchmarks/profile-fixture \
+  --out target/profile-overhead
+```
+
+The runner records the seeded order and each fresh-process trial alongside
+`summary.json`. The current runner uses SplitMix64 for its shuffle, so use the
+recorded schedule when comparing run order with results from the Python runner.
 
 ### Call-edge probes
 
@@ -343,7 +484,8 @@ An edge passes only if both directions list the other endpoint, with the same
 file and name, as a one-hop `calls` row. Rows marked `reference_only` (an
 unresolved or ambiguous source reference) do not count, and neither do rows
 reached through trait dispatch. Any missing edge, tool error or unexpected
-response fails the run with exit code 1.
+response fails the run with exit code 1. If the build does not index a file that
+an edge names, the probe stops with exit code 2 and names the spec's `requires`.
 
 Without `--source`, the pinned commit is fetched into the scratch directory.
 `--source <clone>` exports from an existing clone after the same SHA check.
@@ -352,8 +494,9 @@ Without `--source`, the pinned commit is fetched into the scratch directory.
 
 The Rattle spec, `benchmarks/edges/rattle-examples.toml`, needs Rattle support
 from tokensave-core#111. Published Core releases do not include it yet. A plain
-build from this repository uses the published `tokensave-core = "=0.1.9"`, and
-the probe fails there, because neither endpoint is indexed.
+build from this repository uses the published `tokensave-core = "=0.1.9"`. The
+probe stops there with exit code 2 and says that the build does not index the
+sample. The full-tier CI job builds Core and MCP from `main` and runs the probe.
 
 Build the runner from a prepared source workspace instead. The preparer links
 Core and MCP as path dependencies, so their version pins do not apply. This
@@ -384,8 +527,7 @@ cargo test --tests
 
 # Python infrastructure tests
 python3 -m unittest discover -s benchmarks/tests -v
-python3 -m unittest discover -s scripts/resolver-precision -v
-python3 -m unittest discover -s scripts -p 'test_*.py' -v
+python3 -m unittest discover -s scripts/agent-bench -v
 ```
 
 ## Documentation

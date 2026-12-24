@@ -1,0 +1,48 @@
+# Release comparison
+
+Compares a candidate TokenSave release with the previous one on pinned tasks. This page is
+generated from the published records. Do not edit it. After adding a run, list its files in
+[`runs.json`](runs.json) and run:
+
+```sh
+tokensave-bench agent releases --runs benchmarks/agent-pilot/runs.json > benchmarks/agent-pilot/RELEASES.md
+tokensave-bench agent releases --runs benchmarks/agent-pilot/runs.json --format json > benchmarks/agent-pilot/releases.json
+```
+
+`agent run --previous-tokensave BINARY` makes the records. It runs native tools and both
+releases, each with the rules text that it installs. It calls a paid model, so a person starts
+it after its budget is approved. CI only builds this page from committed records and has no
+login. The results are for information and never fail a check.
+
+## Results
+
+| Task | Model | Run | Previous | Candidate | Pairs | Passed, candidate vs previous | McNemar p | Pass result | Cost ratio | Threshold | Cost result |
+|---|---|---|---|---|---:|---:|---:|---|---:|---:|---|
+| `helix-home-path-callers` | Haiku 4.5 | [2026-12-23-helix-home-path-callers-release-20](results/2026-12-23-helix-home-path-callers-release-20) | tokensave 8.0.0-rc.5 | tokensave 8.0.0-rc.7 | 20 | 15 vs 14 | 1.000 | no regression shown | 1.16 (0.98 to 1.38) | 1.27 | inconclusive |
+
+- **Cost ratio:** the candidate divided by the previous release, over all pairs, with a 95%
+  interval. Below 1.00, the candidate cost less.
+- **Regression** in cost: the whole interval is above 1.00 and the ratio reaches the threshold.
+- **Inconclusive:** the interval includes 1.00 but also reaches the threshold, so the run cannot
+  rule out a regression of that size.
+- **Regression** in passes: the candidate passed less often, with an exact McNemar p below 0.05.
+  With 20 pairs this needs at least 6 pairs that only the previous release passed.
+- No result is corrected for the number of tasks.
+
+## Cost thresholds
+
+The threshold is the smallest increase that a run finds in four of five cases. It comes from how
+much the cost of the TokenSave arm with rules varied between trials of the same task and model in
+the main runs. A task and model without such a run have no threshold. Release runs do not set
+thresholds.
+
+| Task | Model | Trials | Spread of log cost | Threshold with 20 pairs |
+|---|---|---:|---:|---:|
+| `helix-field-impact` | Haiku 4.5 | 20 | 0.28 | 1.29 |
+| `helix-home-path-callers` | Haiku 4.5 | 40 | 0.26 | 1.27 |
+| `helix-home-path-callers` | Sonnet 5.6 | 20 | 0.16 | 1.16 |
+| `helix-short-hex` | Haiku 4.5 | 20 | 0.20 | 1.21 |
+| `helix-short-hex` | Sonnet 5.6 | 20 | 0.12 | 1.12 |
+| `ripgrep-loop-error-impact` | Haiku 4.5 | 20 | 0.28 | 1.30 |
+| `source-reader-callers` | Haiku 4.5 | 20 | 0.31 | 1.33 |
+| `undecided-calls` | Haiku 4.5 | 16 | 0.20 | 1.20 |

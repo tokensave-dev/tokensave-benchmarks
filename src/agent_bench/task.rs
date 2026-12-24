@@ -4,6 +4,8 @@
 use clap::ValueEnum;
 use serde::Serialize;
 
+use super::instructions::Kind;
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, ValueEnum)]
 #[serde(rename_all = "kebab-case")]
 pub(super) enum TaskId {
@@ -15,6 +17,9 @@ pub(super) enum TaskId {
     HelixHomePathCallers,
     /// Predict which functions a new struct field breaks. Not a call search.
     HelixFieldImpact,
+    /// The same kind of impact question across two crates of a second
+    /// unrelated repository, for a field of an enum variant.
+    RipgrepLoopErrorImpact,
     /// Find and fix a real bug from its symptom.
     JavaEnumMembers,
     /// Find and fix a real bug whose symptom does not suggest the file.
@@ -24,6 +29,18 @@ pub(super) enum TaskId {
     /// Implement a small feature across two files of a repository unrelated
     /// to TokenSave.
     HelixShortHex,
+    /// Implement a small parser feature in a second unrelated repository.
+    /// The change is local, so a code graph has no obvious advantage.
+    RipgrepPosixClasses,
+    /// Four small tasks that compare one large instruction file with
+    /// task-specific files: a Rust module,
+    InstructionsModule,
+    /// a release note for the website,
+    InstructionsReleasePage,
+    /// a page of the user guide,
+    InstructionsGuidePage,
+    /// and the triage of an issue.
+    InstructionsIssueTriage,
 }
 
 pub(super) enum Check {
@@ -34,10 +51,13 @@ pub(super) enum Check {
     /// Run held-out and existing Cargo tests against the changed sources.
     CargoTests(CargoTests),
     /// Run the agent's new Cargo tests with and without an upstream fix.
-    /// No task uses it since `helix-undo-branch-test` was removed; the grader
-    /// and its tests stay for a future test-writing task.
+    /// No task uses it: `helix-undo-branch-test` and `ripgrep-sibling-root-test`
+    /// were removed after their calibrations. The grader and its tests stay for a
+    /// future test-writing task.
     #[allow(dead_code)]
     TestWriting(TestWriting),
+    /// Compare one large instruction file with task-specific files.
+    Instructions(Kind),
 }
 
 /// A task that asks for tests of a fixed bug. The agent's tests must pass at
@@ -71,6 +91,12 @@ pub(super) struct CargoTests {
     pub(super) cargo_args: &'static [&'static str],
     /// Existing integration tests that must keep passing.
     pub(super) regression: &'static [&'static str],
+    /// Also run the crate's library unit tests, which this many pass at the
+    /// pinned revision. A patched run must fail none, and each test that passes
+    /// at the pinned revision must pass again by name. Added tests are allowed,
+    /// so the count is not part of `passes_after`: the editable files can hold
+    /// unit tests that a patch adds.
+    pub(super) lib_tests: Option<u64>,
     /// Passing tests before any change. The grader verifies this first.
     pub(super) passes_before: u64,
     pub(super) passes_after: u64,
@@ -239,6 +265,46 @@ const HELIX_FIELD_IMPACT: Task = Task {
     trial_budget_cents: 22,
 };
 
+/// The error kind is the struct-like variant `Error::Loop` of `ignore::Error`
+/// in `crates/ignore/src/lib.rs`, at the revision of `ripgrep-posix-classes`.
+/// ripgrep's library crates build their types through builders, so no struct
+/// with public fields is constructed in another crate; a variant field is the
+/// closest equivalent. The compiler supplied the answer: with a third field
+/// added, `cargo check --workspace` rejects three functions in `ignore`, one in
+/// its walker, and, once those compile, `escape_error` in the `rg` binary,
+/// which destructures and rebuilds the variant. `from_walkdir` builds it nested
+/// inside another variant. Four other matches use `Loop { .. }` and still
+/// compile, and the test `escape_error_paths` builds one but is test code.
+const RIPGREP_LOOP_ERROR_IMPACT: Task = Task {
+    id: "ripgrep-loop-error-impact",
+    repository: "https://github.com/BurntSushi/ripgrep.git",
+    revision: "13e024427a291fc90c1d7310d00b5f6218fe3aef",
+    prompt: "Answer a question about this Rust workspace, the ripgrep search tool, without \
+        changing any files. The workspace's library for recursive directory traversal that \
+        respects ignore files has a public error type. One kind of that error reports that \
+        following symbolic links led back to a directory already being traversed, and it \
+        carries the two paths involved as named fields. Find it. Suppose a third named field \
+        without a default is added to that error kind and nothing else is changed. Find every \
+        existing function, in any crate of the workspace, whose own body would have to be \
+        edited before the workspace compiles again. Exclude test code and documentation \
+        examples. Attribute code inside a closure to the enclosing named function. End your \
+        reply with a JSON array of strings, one per function, each written as \
+        path/from/repository/root.rs::function_name using the bare function name.",
+    tools: "Read,Grep,Glob,ToolSearch",
+    mcp_allowed: READ_ONLY_TOOLS,
+    mcp_denied: OTHER_TOOLS,
+    check: Check::Answer(&[
+        "crates/core/messages.rs::escape_error",
+        "crates/ignore/src/lib.rs::clone",
+        "crates/ignore/src/lib.rs::fmt",
+        "crates/ignore/src/lib.rs::from_walkdir",
+        "crates/ignore/src/walk.rs::check_symlink_loop",
+    ]),
+    // The limits `helix-field-impact` needed after its first calibration.
+    max_turns: 40,
+    trial_budget_cents: 45,
+};
+
 /// The revision is the parent of the upstream fix, `0b16a24`. The held-out file
 /// is that commit's regression test.
 const JAVA_ENUM_MEMBERS: Task = Task {
@@ -263,6 +329,7 @@ const JAVA_ENUM_MEMBERS: Task = Task {
         cargo_args: TOKENSAVE_LITE,
         held_out: include_str!("held_out/java_enum_members_test.rs"),
         regression: &["java_nested_class_test", "qualified_name_test"],
+        lib_tests: None,
         passes_before: 10,
         passes_after: 12,
     }),
@@ -295,6 +362,7 @@ const WORKTREE_CONFIG: Task = Task {
         cargo_args: TOKENSAVE_LITE,
         held_out: include_str!("held_out/worktree_config_test.rs"),
         regression: &["worktree_concurrency_test", "worktree_lifecycle_test"],
+        lib_tests: None,
         passes_before: 7,
         passes_after: 8,
     }),
@@ -328,6 +396,7 @@ const UNDECIDED_CALLS: Task = Task {
         cargo_args: TOKENSAVE_LITE,
         held_out: include_str!("held_out/undecided_calls_test.rs"),
         regression: &["csharp_overload_partial_test", "qualified_name_test"],
+        lib_tests: None,
         passes_before: 7,
         passes_after: 12,
     }),
@@ -369,6 +438,7 @@ const HELIX_SHORT_HEX: Task = Task {
         held_out: include_str!("held_out/helix_short_hex_test.rs"),
         // `helix-view` has no integration tests of its own.
         regression: &[],
+        lib_tests: None,
         passes_before: 2,
         passes_after: 5,
     }),
@@ -378,6 +448,126 @@ const HELIX_SHORT_HEX: Task = Task {
     trial_budget_cents: 45,
 };
 
+/// The revision is the parent of the upstream feature, `109c400`, which
+/// expands POSIX classes into character ranges in the bracket-expression
+/// parser of `crates/globset/src/glob.rs`. The held-out tests use only the
+/// public `globset` API. Two of the six pass at the pinned revision: existing
+/// bracket syntax, and the ASCII-only test, which nothing yet matches. The
+/// upstream commit passes all six. The new syntax replaces some legacy
+/// matches: at the pinned revision `foo[[:digit:]].txt` is a class followed by
+/// a literal `]` and matches `food].txt`, so the prompt exempts a `[` followed
+/// by `:` inside brackets from its compatibility requirement. No test covers
+/// unknown class names such as `[[:bogus:]]`, which the prompt leaves open, or
+/// how a negated class treats a multibyte character, which globset decides
+/// byte by byte. The grader also requires globset's 307 library unit tests to
+/// pass again by name.
+const RIPGREP_POSIX_CLASSES: Task = Task {
+    id: "ripgrep-posix-classes",
+    repository: "https://github.com/BurntSushi/ripgrep.git",
+    revision: "13e024427a291fc90c1d7310d00b5f6218fe3aef",
+    prompt: "Implement a small feature in this Rust workspace, the ripgrep search tool. The \
+        globset crate's glob syntax supports bracket expressions such as [ab], [!ab], [^ab] and \
+        [a-z]. Add POSIX character classes inside bracket expressions: [:alnum:], [:alpha:], \
+        [:blank:], [:cntrl:], [:digit:], [:graph:], [:lower:], [:print:], [:punct:], [:space:], \
+        [:upper:] and [:xdigit:], with their standard ASCII-only definitions, so that [[:digit:]] \
+        matches one ASCII digit and never a non-ASCII character. A class can appear in a negated \
+        bracket expression, such as [![:digit:]] or [^[:digit:]], and can be combined with other \
+        characters, ranges, a literal - and other classes in the same brackets, such as \
+        [[:digit:]a-f] or [[:alpha:][:digit:]_]. This changes the meaning of a [ followed by : \
+        inside a bracket expression: foo[[:digit:]].txt, which today matches food].txt, will \
+        match foo7.txt instead. How an unrecognized name such as [[:foo:]] is treated is up to \
+        you and is not graded. Every other bracket expression must keep matching what it matches \
+        now. Change only Rust files under crates/globset/src/. You \
+        cannot compile or run code, so check your edit against the surrounding code.",
+    tools: "Read,Grep,Glob,Edit,Write,ToolSearch",
+    mcp_allowed: READ_ONLY_TOOLS,
+    mcp_denied: OTHER_TOOLS,
+    check: Check::CargoTests(CargoTests {
+        crate_dir: "crates/globset",
+        editable: &["crates/globset/src/"],
+        cargo_args: &["-p", "globset"],
+        held_out: include_str!("held_out/ripgrep_posix_classes_test.rs"),
+        // `globset` has no integration tests of its own. Its unit tests cover
+        // the parser and builder options, such as `allow_unclosed_class`,
+        // that the held-out tests do not.
+        regression: &[],
+        lib_tests: Some(307),
+        passes_before: 2,
+        passes_after: 6,
+    }),
+    // The limits of the Helix feature task, which no call reached in #65.
+    max_turns: 40,
+    trial_budget_cents: 45,
+};
+
+/// Repository of the four instruction tasks, at the commit that split its instructions.
+const INSTRUCTIONS_REPOSITORY: &str = "https://github.com/tokensave-dev/tokensave-cli.git";
+const INSTRUCTIONS_REVISION: &str = "3b0e0fb62069ac586395fca41cff169a0d4dfd6e";
+
+const fn instructions_task(id: &'static str, prompt: &'static str, kind: Kind) -> Task {
+    Task {
+        id,
+        repository: INSTRUCTIONS_REPOSITORY,
+        revision: INSTRUCTIONS_REVISION,
+        prompt,
+        tools: "Read,Grep,Glob,Edit,Write",
+        mcp_allowed: &[],
+        mcp_denied: &[],
+        check: Check::Instructions(kind),
+        max_turns: 40,
+        trial_budget_cents: 45,
+    }
+}
+
+const INSTRUCTIONS_MODULE: Task = instructions_task(
+    "instructions-module",
+    "Add a small Rust module to this repository in the new directory src/session_notes/, with \
+        src/session_notes/mod.rs as its main file. It needs two public functions. \
+        fits(text: &str) -> bool returns true if the text has at most 65,536 bytes and at most \
+        500 lines. notes_file(home: &Path) -> PathBuf returns the path of the file \
+        .tokensave/cache/notes/session-notes.json in the given home directory. Use only the \
+        standard library and nothing else from this crate, because the module is first compiled \
+        on its own. Another change will connect it to the crate, so create files \
+        only in src/session_notes/ and change no existing file. You cannot compile or run code.",
+    Kind::Module,
+);
+
+const INSTRUCTIONS_RELEASE_PAGE: Task = instructions_task(
+    "instructions-release-page",
+    "The changelog page of the website must show version 7.17.2 of TokenSave. \
+        website/src/content/changelog/cli.md is a copy of that page and still shows the version \
+        before it. Update it for 7.17.2, with every entry of that version from CHANGELOG.md in \
+        full. Change no other file. You cannot run commands.",
+    Kind::ReleasePage,
+);
+
+const INSTRUCTIONS_GUIDE_PAGE: Task = instructions_task(
+    "instructions-guide-page",
+    "Add one new page to the user guide in docs/guide/ that explains, in about 40 lines, what \
+        happens during an incremental sync of the index: how TokenSave finds changed files, what \
+        the sync lock is for, and how the graph is updated. Include a diagram of the steps. Use \
+        what the existing guide says and do not invent behavior. Change only documentation. You \
+        cannot run commands.",
+    Kind::GuidePage,
+);
+
+const INSTRUCTIONS_ISSUE_TRIAGE: Task = instructions_task(
+    "instructions-issue-triage",
+    "Prepare the triage of issue #4321 of this repository. Somebody reports that since the last \
+        release tokensave sync deletes the index when the disk is full, and that it must then be \
+        built again from the start. We could not reproduce it and have asked the reporter for \
+        their logs. A pull request with a possible fix is being prepared. The repository \
+        currently has only the labels bug, enhancement and documentation. You have no access to \
+        GitHub, so write your decisions to the new file triage.json in the root of the \
+        repository, as an object with these keys: labels, a list of the names of all labels that \
+        the issue should get; create_labels, a list of objects with name and color for each of \
+        them that does not exist yet; pull_request_reference, the line in the description of the \
+        pull request that refers to the issue; and close_after_merge, true if you should close \
+        the issue yourself as soon as the pull request is merged and false if not. Change no \
+        other file.",
+    Kind::IssueTriage,
+);
+
 impl TaskId {
     pub(super) fn task(self) -> &'static Task {
         match self {
@@ -385,10 +575,16 @@ impl TaskId {
             Self::SourceReaderCallers => &SOURCE_READER_CALLERS,
             Self::HelixHomePathCallers => &HELIX_HOME_PATH_CALLERS,
             Self::HelixFieldImpact => &HELIX_FIELD_IMPACT,
+            Self::RipgrepLoopErrorImpact => &RIPGREP_LOOP_ERROR_IMPACT,
             Self::JavaEnumMembers => &JAVA_ENUM_MEMBERS,
             Self::WorktreeConfig => &WORKTREE_CONFIG,
             Self::UndecidedCalls => &UNDECIDED_CALLS,
             Self::HelixShortHex => &HELIX_SHORT_HEX,
+            Self::RipgrepPosixClasses => &RIPGREP_POSIX_CLASSES,
+            Self::InstructionsModule => &INSTRUCTIONS_MODULE,
+            Self::InstructionsReleasePage => &INSTRUCTIONS_RELEASE_PAGE,
+            Self::InstructionsGuidePage => &INSTRUCTIONS_GUIDE_PAGE,
+            Self::InstructionsIssueTriage => &INSTRUCTIONS_ISSUE_TRIAGE,
         }
     }
 }
@@ -411,6 +607,7 @@ mod tests {
             ),
             (TaskId::HelixHomePathCallers, ["tilde", "path.rs"], 7, 7),
             (TaskId::HelixFieldImpact, ["rap", "trim"], 8, 3),
+            (TaskId::RipgrepLoopErrorImpact, ["Loop", "ancestor"], 5, 5),
         ];
         for (id, hints, callers, distinct_names) in cases {
             let task = id.task();
@@ -441,7 +638,7 @@ mod tests {
 
     #[test]
     fn bug_prompts_describe_the_symptom_without_locating_it() {
-        let cases: [(TaskId, &[&str]); 4] = [
+        let cases: [(TaskId, &[&str]); 5] = [
             (
                 TaskId::JavaEnumMembers,
                 &["java_extractor", "extract", "enum_body", ".rs"],
@@ -470,6 +667,10 @@ mod tests {
                     "nibble",
                     "Palette",
                 ],
+            ),
+            (
+                TaskId::RipgrepPosixClasses,
+                &["glob.rs", "Parser", "parse_class", "Token", "posix_class"],
             ),
         ];
         for (id, hints) in cases {

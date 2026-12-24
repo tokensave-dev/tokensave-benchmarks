@@ -1,14 +1,16 @@
-use std::collections::{BTreeMap, HashMap, HashSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::hash::{DefaultHasher, Hash, Hasher};
 
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 
+use super::instructions;
+use super::skill::SKILL_PREFIX;
 use super::{Arm, Record};
 
 pub(super) const TOKENSAVE_TOOL_PREFIX: &str = "mcp__tokensave__";
 
-fn is_native_retrieval(name: &str) -> bool {
+pub(super) fn is_native_retrieval(name: &str) -> bool {
     matches!(name, "Read" | "Grep" | "Glob")
 }
 
@@ -43,6 +45,49 @@ fn context_tokens(usage: &Value) -> Option<u64> {
         .as_u64()?
         .checked_add(usage["cache_read_input_tokens"].as_u64()?)?
         .checked_add(usage["cache_creation_input_tokens"].as_u64()?)
+}
+
+/// Start of the message that holds the text of an activated skill.
+const LOADED_SKILL: &str = "Base directory for this skill: ";
+
+/// Trials in which the skill under test was offered, called by the agent and
+/// loaded into the context, and the bytes that each load added.
+pub(super) fn skill_use<'a>(trials: impl Iterator<Item = &'a Trace>) -> Value {
+    let (mut available, mut activated, mut loaded) = (0, 0, 0);
+    let mut loaded_bytes = Vec::new();
+    for trace in trials {
+        available += usize::from(trace.offers_tested_skill());
+        activated += usize::from(
+            trace
+                .events
+                .iter()
+                .any(|event| event["skill"] == TESTED_SKILL),
+        );
+        let bytes: Vec<u64> = trace
+            .events
+            .iter()
+            .filter(|event| event["event"] == "skill_loaded")
+            .filter_map(|event| event["text_bytes"].as_u64())
+            .collect();
+        loaded += usize::from(!bytes.is_empty());
+        loaded_bytes.extend(bytes);
+    }
+    json!({"available": available, "activated": activated, "loaded": loaded,
+        "loaded_text_bytes": loaded_bytes})
+}
+
+/// Marks a call to the skill under test. Calls to other skills are `other`.
+const TESTED_SKILL: &str = "tested";
+
+/// Names in a list of strings or of objects with a `name`. `None` if the
+/// session did not report the list, which differs from an empty one.
+fn names(list: &Value) -> Option<Vec<&str>> {
+    let names = list.as_array()?.iter();
+    Some(
+        names
+            .filter_map(|item| item.as_str().or_else(|| item["name"].as_str()))
+            .collect(),
+    )
 }
 
 #[derive(Default)]
@@ -93,6 +138,73 @@ impl Sizes {
     }
 }
 
+/// Longest failure code kept in a record. Real codes are far shorter.
+const MAX_CODE_BYTES: usize = 64;
+
+/// A fixed code such as `rate_limit_error`. Anything else could be free text
+/// with account details, which records must not hold.
+fn code(value: &Value) -> Option<String> {
+    value
+        .as_str()
+        .filter(|text| {
+            (1..=MAX_CODE_BYTES).contains(&text.len())
+                && text
+                    .bytes()
+                    .all(|byte| byte.is_ascii_lowercase() || byte.is_ascii_digit() || byte == b'_')
+        })
+        .map(str::to_owned)
+}
+
+/// Why a session's final event reported a failure. Holds codes only.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub(super) struct Failure {
+    subtype: Option<String>,
+    terminal_reason: Option<String>,
+    api_error_status: Option<u64>,
+    /// The API's own error type, for a response with an HTTP status.
+    api_error_type: Option<String>,
+    /// Claude Code's code for a request that got no HTTP response.
+    #[serde(default)]
+    api_error: Option<String>,
+    /// The API was unreachable or refused the account, so the failure says
+    /// nothing about the arm.
+    pub(super) service_error: bool,
+}
+
+impl Failure {
+    /// `retrying` is true when Claude Code was still retrying a request.
+    fn new(event: &Value, retrying: bool) -> Self {
+        let terminal_reason = code(&event["terminal_reason"]);
+        let api_error_status = event["api_error_status"].as_u64();
+        let api_error = code(&event["api_error"]);
+        let service_error = terminal_reason.as_deref() == Some("api_error")
+            && match api_error_status {
+                // Login, billing, permission, usage limit and server errors.
+                // Other 4xx errors can come from the arm's own context.
+                Some(status) => matches!(status, 401 | 402 | 403 | 429 | 500..=599),
+                // Without a status, no request reached the API. Claude Code
+                // names some causes, and retries other lost connections.
+                None => {
+                    retrying
+                        || matches!(
+                            api_error.as_deref(),
+                            Some(
+                                "no_credential" | "invalid_credential_header" | "connection_failed"
+                            )
+                        )
+                }
+            };
+        Self {
+            subtype: code(&event["subtype"]),
+            terminal_reason,
+            api_error_status,
+            api_error_type: code(&event["api_error_type"]),
+            api_error,
+            service_error,
+        }
+    }
+}
+
 #[derive(Default, Serialize, Deserialize)]
 pub(super) struct Trace {
     pub(super) wall_ms: u128,
@@ -105,6 +217,9 @@ pub(super) struct Trace {
     #[serde(default)]
     pub(super) claude_version: Option<String>,
     pub(super) success_result: bool,
+    /// Set when the session's final event reported a failure.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(super) failure: Option<Failure>,
     connected: Option<bool>,
     visible_tokensave_tools: usize,
     tool_search: bool,
@@ -112,13 +227,22 @@ pub(super) struct Trace {
     output_tokens: Option<u64>,
     cache_read_tokens: Option<u64>,
     cache_creation_tokens: Option<u64>,
-    reported_turns: Option<u64>,
-    native_calls: u64,
-    native_repeats: u64,
+    pub(super) reported_turns: Option<u64>,
+    pub(super) native_calls: u64,
+    pub(super) native_repeats: u64,
     tool_counts: BTreeMap<String, u64>,
-    events: Vec<Value>,
+    pub(super) events: Vec<Value>,
     #[serde(skip)]
     pub(super) answer: String,
+    /// Explanations in the `errors` list of a failed result. For the operator only.
+    #[serde(skip)]
+    error_text: String,
+    /// What Claude Code wrote to stderr. For the operator only.
+    #[serde(skip)]
+    pub(super) stderr: String,
+    /// Whether the last request was retried and has had no response yet.
+    #[serde(skip)]
+    retrying: bool,
     #[serde(skip)]
     repeats: HashMap<u64, u64>,
     #[serde(skip)]
@@ -135,12 +259,23 @@ impl Trace {
     pub(super) fn observe(&mut self, event: Value, t_ms: u128) {
         match event["type"].as_str() {
             Some("system") if event["subtype"] == "init" => self.init(&event, t_ms),
+            Some("system") if event["subtype"] == "api_retry" => {
+                self.retrying = true;
+                self.events.push(json!({"event": "api_retry", "t_ms": t_ms,
+                    "attempt": event["attempt"].as_u64(),
+                    "status": event["error_status"].as_u64(), "error": code(&event["error"])}));
+            }
             Some("assistant") => {
+                // Claude Code reports its own API errors as synthetic messages.
+                if event["message"]["model"] != "<synthetic>" {
+                    self.retrying = false;
+                }
                 if let Some(id) = event["message"]["id"].as_str() {
                     if self.messages.insert(id.to_owned()) {
                         let usage = &event["message"]["usage"];
                         self.events.push(json!({"event": "assistant", "t_ms": t_ms,
-                            "context_tokens": context_tokens(usage)}));
+                            "context_tokens": context_tokens(usage),
+                            "cache_read_tokens": usage["cache_read_input_tokens"].as_u64()}));
                     }
                 }
                 if let Some(blocks) = event["message"]["content"].as_array() {
@@ -161,10 +296,19 @@ impl Trace {
                     for block in results {
                         self.tool_result(block, structured_bytes, t_ms);
                     }
+                    // Claude Code adds a skill's text as a separate message.
+                    for text in blocks.iter().filter_map(|block| block["text"].as_str()) {
+                        if text.starts_with(LOADED_SKILL) {
+                            self.events
+                                .push(json!({"event": "skill_loaded", "t_ms": t_ms,
+                                "text_bytes": text.len()}));
+                        }
+                    }
                 }
             }
             Some("result") => {
                 self.success_result = event["subtype"] == "success" && event["is_error"] != true;
+                self.failure = (!self.success_result).then(|| Failure::new(&event, self.retrying));
                 self.cost_usd = event["total_cost_usd"]
                     .as_f64()
                     .filter(|cost| cost.is_finite() && *cost >= 0.0);
@@ -174,6 +318,13 @@ impl Trace {
                 self.cache_creation_tokens = event["usage"]["cache_creation_input_tokens"].as_u64();
                 self.reported_turns = event["num_turns"].as_u64();
                 self.answer = event["result"].as_str().unwrap_or("").to_owned();
+                self.error_text = event["errors"]
+                    .as_array()
+                    .into_iter()
+                    .flatten()
+                    .filter_map(Value::as_str)
+                    .collect::<Vec<_>>()
+                    .join("; ");
                 self.events
                     .push(json!({"event": "result", "t_ms": t_ms, "success": self.success_result}));
             }
@@ -193,7 +344,10 @@ impl Trace {
             .clone()
             .filter(|name| name.starts_with(TOKENSAVE_TOOL_PREFIX))
             .count();
-        self.tool_search = tools.into_iter().any(|name| name == "ToolSearch");
+        self.tool_search = tools.clone().any(|name| name == "ToolSearch");
+        let native_tools: Vec<&str> = tools
+            .filter(|name| !name.starts_with(TOKENSAVE_TOOL_PREFIX))
+            .collect();
         self.connected = Some(
             event["mcp_servers"]
                 .as_array()
@@ -202,7 +356,51 @@ impl Trace {
                 .any(|server| server["name"] == "tokensave" && server["status"] == "connected"),
         );
         self.events.push(json!({"event": "init", "t_ms": t_ms, "tokensave_connected": self.connected,
-            "visible_tokensave_tools": self.visible_tokensave_tools, "tool_search": self.tool_search}));
+            "visible_tokensave_tools": self.visible_tokensave_tools, "tool_search": self.tool_search,
+            "native_tools": native_tools, "skills": names(&event["skills"]),
+            "plugins": names(&event["plugins"])}));
+    }
+
+    /// Built-in tools that the session offered. `None` in older records.
+    #[cfg(test)]
+    pub(super) fn native_tools(&self) -> Option<&Vec<Value>> {
+        self.events.iter().find(|event| event["event"] == "init")?["native_tools"].as_array()
+    }
+
+    /// Whether the session offered the skill under test.
+    fn offers_tested_skill(&self) -> bool {
+        self.events
+            .iter()
+            .filter(|event| event["event"] == "init")
+            .filter_map(|event| event["skills"].as_array())
+            .flatten()
+            .filter_map(Value::as_str)
+            .any(|skill| skill.starts_with(SKILL_PREFIX))
+    }
+
+    /// The instruction files that the agent opened itself, without repeats.
+    pub(super) fn opened_instructions(&self) -> BTreeSet<&str> {
+        self.events
+            .iter()
+            .filter_map(|event| event["instruction_file"].as_str())
+            .collect()
+    }
+
+    /// Input tokens of the first model call: the system prompt, the tools, the
+    /// instructions and the task.
+    pub(super) fn first_context_tokens(&self) -> Option<u64> {
+        let first = self.events.iter().find(|e| e["event"] == "assistant")?;
+        first["context_tokens"].as_u64()
+    }
+
+    /// Whether the session reported any skill at its start.
+    pub(super) fn has_skills(&self) -> bool {
+        self.events.iter().any(|event| {
+            event["event"] == "init"
+                && event["skills"]
+                    .as_array()
+                    .is_some_and(|skills| !skills.is_empty())
+        })
     }
 
     fn tool(&mut self, block: &Value, t_ms: u128) {
@@ -233,10 +431,19 @@ impl Trace {
             self.changes += 1;
         }
         *self.tool_counts.entry(name.to_owned()).or_default() += 1;
-        self.events.push(
-            json!({"event": "tool_call", "t_ms": t_ms, "call": call, "tool": name,
-            "repeated": repeated}),
-        );
+        let mut event = json!({"event": "tool_call", "t_ms": t_ms, "call": call, "tool": name,
+            "repeated": repeated});
+        if name == "Skill" {
+            let tested = block["input"]["skill"]
+                .as_str()
+                .is_some_and(|skill| skill.starts_with(SKILL_PREFIX));
+            event["skill"] = json!(if tested { TESTED_SKILL } else { "other" });
+        }
+        let path = &block["input"][if name == "Read" { "file_path" } else { "path" }];
+        if let Some(file) = path.as_str().and_then(instructions::file_name) {
+            event["instruction_file"] = json!(file);
+        }
+        self.events.push(event);
     }
 
     fn tool_result(&mut self, block: &Value, structured_bytes: Option<u64>, t_ms: u128) {
@@ -359,13 +566,68 @@ impl Trace {
         self.exit_ok && !self.timed_out && self.success_result
     }
 
+    /// Whether the API failed for a reason unrelated to the arm.
+    pub(super) fn service_error(&self) -> bool {
+        self.failure
+            .as_ref()
+            .is_some_and(|failure| failure.service_error)
+    }
+
+    /// The API retries of the session. They hold codes and numbers only.
+    pub(super) fn api_retries(&self) -> Vec<&Value> {
+        self.events
+            .iter()
+            .filter(|event| event["event"] == "api_retry")
+            .collect()
+    }
+
+    /// Why the session did not finish, in Claude Code's own words where it gave
+    /// any. The text can name the account, so it must not go into a record.
+    pub(super) fn failure_message(&self) -> String {
+        if self.timed_out {
+            return "timed out".into();
+        }
+        let codes = self.failure.as_ref().map(|failure| {
+            let status = failure.api_error_status.map(|status| status.to_string());
+            [
+                failure.terminal_reason.as_deref(),
+                failure.subtype.as_deref().filter(|code| *code != "success"),
+                failure.api_error.as_deref(),
+                status.as_deref(),
+            ]
+            .into_iter()
+            .flatten()
+            .collect::<Vec<_>>()
+            .join(", ")
+        });
+        let text = [&self.answer, &self.error_text, &self.stderr]
+            .into_iter()
+            .map(|text| text.trim())
+            .find(|text| !text.is_empty());
+        match (codes.filter(|codes| !codes.is_empty()), text) {
+            (Some(codes), Some(text)) => format!("{text} ({codes})"),
+            (Some(codes), None) => codes,
+            (None, Some(text)) => text.to_owned(),
+            (None, None) => "Claude Code gave no reason".into(),
+        }
+    }
+
     pub(super) fn treatment_matches(&self, arm: Arm) -> Option<bool> {
-        if arm == Arm::Baseline && self.tokensave_calls > 0 {
+        if !arm.indexed() && self.tokensave_calls > 0 {
             return Some(false);
         }
+        if self.offers_tested_skill() != (arm == Arm::TokensaveSkill) {
+            return self.connected.map(|_| false);
+        }
         self.connected.map(|connected| match arm {
-            Arm::Baseline => !connected && self.visible_tokensave_tools == 0,
-            Arm::Tokensave | Arm::TokensaveGuided | Arm::TokensaveCandidate => {
+            Arm::Baseline | Arm::MonolithicInstructions | Arm::SplitInstructions => {
+                !connected && self.visible_tokensave_tools == 0
+            }
+            Arm::Tokensave
+            | Arm::TokensaveGuided
+            | Arm::TokensaveCandidate
+            | Arm::TokensaveSkill
+            | Arm::TokensavePrevious => {
                 connected && (self.visible_tokensave_tools > 0 || self.tool_search)
             }
         })
@@ -376,7 +638,7 @@ impl Trace {
             .map_or(cap, |cost| (cost * 100.0 - 1e-10).ceil() as u64)
     }
 
-    fn total_input_tokens(&self) -> Option<u64> {
+    pub(super) fn total_input_tokens(&self) -> Option<u64> {
         self.input_tokens?
             .checked_add(self.cache_read_tokens?)?
             .checked_add(self.cache_creation_tokens?)
@@ -638,6 +900,106 @@ mod tests {
         }
     }
 
+    fn failed_result(status: Option<u64>, reason: &str) -> Value {
+        json!({"type": "result", "subtype": "success", "is_error": true,
+            "terminal_reason": reason, "api_error_status": status,
+            "api_error_type": "Private detail", "result": "private limit text"})
+    }
+
+    #[test]
+    fn service_errors_are_separate_from_failures_of_the_arm() {
+        for (status, reason, expected) in [
+            (Some(401), "api_error", true),
+            (Some(429), "api_error", true),
+            (Some(529), "api_error", true),
+            // An oversized request is the arm's own failure.
+            (Some(400), "api_error", false),
+            (Some(413), "api_error", false),
+            (None, "api_error", false),
+            (None, "max_turns", false),
+        ] {
+            let mut trace = Trace::default();
+            trace.observe(failed_result(status, reason), 1);
+            assert_eq!(trace.service_error(), expected, "{status:?} {reason}");
+        }
+        let mut finished = Trace::default();
+        finished.observe(json!({"type": "result", "subtype": "success"}), 1);
+        assert_eq!(finished.failure, None);
+    }
+
+    #[test]
+    fn failures_without_a_status_are_classified_by_their_code() {
+        // Results as Claude Code 2.1.354 reports them, without a retry.
+        for (api_error, expected) in [
+            ("no_credential", true),
+            ("invalid_credential_header", true),
+            ("connection_failed", true),
+            ("something_else", false),
+        ] {
+            let mut trace = Trace::default();
+            let mut event = failed_result(None, "api_error");
+            event["api_error"] = json!(api_error);
+            trace.observe(event, 1);
+            assert_eq!(trace.service_error(), expected, "{api_error}");
+            let stored = serde_json::to_value(&trace).unwrap();
+            assert_eq!(stored["failure"]["api_error"], api_error);
+        }
+    }
+
+    #[test]
+    fn lost_connections_are_service_errors_only_while_retrying() {
+        let retry = json!({"type": "system", "subtype": "api_retry", "attempt": 1,
+            "error_status": null, "error": "unknown"});
+        let message = |model| json!({"type": "assistant", "message": {"model": model}});
+        for (model, expected) in [("<synthetic>", true), ("claude-haiku-4-5", false)] {
+            let mut trace = Trace::default();
+            trace.observe(retry.clone(), 1);
+            trace.observe(message(model), 2);
+            trace.observe(failed_result(None, "api_error"), 3);
+            assert_eq!(trace.service_error(), expected, "{model}");
+            assert_eq!(trace.events[0]["event"], "api_retry");
+            assert_eq!(trace.events[0]["error"], "unknown");
+        }
+    }
+
+    #[test]
+    fn failure_text_reaches_the_operator_but_not_the_record() {
+        let mut trace = Trace::default();
+        assert_eq!(trace.failure_message(), "Claude Code gave no reason");
+        trace.stderr = "private: unknown option\n".into();
+        assert_eq!(trace.failure_message(), "private: unknown option");
+        trace.observe(failed_result(Some(429), "api_error"), 1);
+        assert_eq!(
+            trace.failure_message(),
+            "private limit text (api_error, 429)"
+        );
+        let stored = serde_json::to_string(&trace).unwrap();
+        assert!(!stored.to_lowercase().contains("private"), "{stored}");
+        let stored: Trace = serde_json::from_str(&stored).unwrap();
+        assert_eq!(stored.failure, trace.failure);
+        trace.timed_out = true;
+        assert_eq!(trace.failure_message(), "timed out");
+    }
+
+    #[test]
+    fn failure_text_falls_back_to_the_errors_list() {
+        let mut trace = Trace {
+            stderr: "private stderr".into(),
+            ..Trace::default()
+        };
+        trace.observe(
+            json!({"type": "result", "subtype": "error_during_execution", "is_error": true,
+                "errors": ["private sign-in ended", 7, "private second"]}),
+            1,
+        );
+        assert_eq!(
+            trace.failure_message(),
+            "private sign-in ended; private second (error_during_execution)"
+        );
+        let stored = serde_json::to_string(&trace).unwrap();
+        assert!(!stored.contains("private"), "{stored}");
+    }
+
     fn call(trace: &mut Trace, id: &str, name: &str) {
         trace.observe(
             json!({"type": "assistant", "message": {"content": [
@@ -778,6 +1140,52 @@ mod tests {
     }
 
     #[test]
+    fn skill_use_separates_offered_called_and_loaded() {
+        let session = |skill: Option<&str>, called: bool, text: Option<&str>| {
+            let mut trace = Trace::default();
+            trace.observe(
+                json!({"type": "system", "subtype": "init", "tools": ["ToolSearch", "Skill"],
+                    "mcp_servers": [{"name": "tokensave", "status": "connected"}],
+                    "skills": skill.into_iter().chain(["doctor"]).collect::<Vec<_>>()}),
+                1,
+            );
+            if called {
+                trace.observe(
+                    json!({"type": "assistant", "message": {"id": "m", "content": [
+                        {"type": "tool_use", "id": "a", "name": "Skill",
+                            "input": {"skill": "tokensave:code-exploration"}}]}}),
+                    2,
+                );
+            }
+            if let Some(text) = text {
+                trace.observe(
+                    json!({"type": "user", "message": {"content": [{"type": "text", "text": text}]}}),
+                    3,
+                );
+            }
+            trace
+        };
+        let offered = Some("tokensave:code-exploration");
+        let text = "Base directory for this skill: /private\n\nprivate";
+        let trials = [
+            session(offered, false, None),
+            session(offered, true, None),
+            session(offered, true, Some(text)),
+        ];
+        assert_eq!(
+            skill_use(trials.iter()),
+            json!({"available": 3, "activated": 2, "loaded": 1, "loaded_text_bytes": [text.len()]})
+        );
+        let events = json!(trials[2].events).to_string();
+        assert!(!events.contains("private"), "{events}");
+        assert_eq!(trials[0].treatment_matches(Arm::TokensaveSkill), Some(true));
+        assert_eq!(trials[0].treatment_matches(Arm::Tokensave), Some(false));
+        let without = session(None, false, None);
+        assert_eq!(without.treatment_matches(Arm::Tokensave), Some(true));
+        assert_eq!(without.treatment_matches(Arm::TokensaveSkill), Some(false));
+    }
+
+    #[test]
     fn flags_fewer_retrieval_calls_with_more_input() {
         let record = |arm, calls: &[&str], tokens: u64| {
             let mut metrics = Trace::default();
@@ -801,6 +1209,7 @@ mod tests {
                 charged_cents: 0,
                 answer_score: None,
                 test_score: None,
+                rule_score: None,
                 metrics,
             }
         };

@@ -1,0 +1,731 @@
+{
+  "schema": 3,
+  "language": "javascript",
+  "binary": "tokensave 8.0.0-rc.8",
+  "binary_sha256": "332de0b0c3114fd54bdcadef960e2486693f9b3e1fab6c5e1995f594f5e75cc8",
+  "lock_sha256": "b23b5aad5cd31519fd43dae2fac7a88f4c2c691f3dc5a3d349033c0f6ea0dcdb",
+  "build_features": "full",
+  "db_backend": "patched",
+  "extraction_mode": "subprocess",
+  "rustc": "1.100.1",
+  "hardware": {
+    "os": "Linux 26.04 Ubuntu",
+    "cpu": "Intel(R) Core(TM) i5-8350U CPU @ 1.70GHz",
+    "logical_cpus": 8
+  },
+  "corpus_sha256": "eed797dc3507f683ececf27d1cea48ced952bd3746d50af5b2a7f9966eb9cfa8",
+  "cpu_usage": "balanced",
+  "index_repetitions": 3,
+  "query_warmup": 1,
+  "query_repetitions": 5,
+  "repos": {
+    "webpack": {
+      "commit": "9d255a25500af0f0744be3af100287a9ed051ef2",
+      "paths": [
+        "lib",
+        "examples"
+      ],
+      "index": {
+        "seconds": 6.098185105,
+        "peak_process_rss_kib": 152320,
+        "database_bytes": 68034560,
+        "javascript_tracked_files": 1432,
+        "javascript_indexed_files": 1382,
+        "javascript_missing_files": [
+          "examples/code-splitting-depend-on-advanced/node_modules/isomorphic-fetch.js",
+          "examples/code-splitting-depend-on-advanced/node_modules/lodash.js",
+          "examples/code-splitting-depend-on-advanced/node_modules/prop-types.js",
+          "examples/code-splitting-depend-on-advanced/node_modules/react-dom.js",
+          "examples/code-splitting-depend-on-advanced/node_modules/react.js",
+          "examples/code-splitting-depend-on-simple/node_modules/prop-types.js",
+          "examples/code-splitting-depend-on-simple/node_modules/react-dom.js",
+          "examples/code-splitting-depend-on-simple/node_modules/react.js",
+          "examples/code-splitting-harmony/node_modules/a.js",
+          "examples/code-splitting-harmony/node_modules/b.js",
+          "examples/code-splitting-harmony/node_modules/c/1.js",
+          "examples/code-splitting-harmony/node_modules/c/2.js",
+          "examples/code-splitting/node_modules/a.js",
+          "examples/code-splitting/node_modules/b.js",
+          "examples/code-splitting/node_modules/c.js",
+          "examples/code-splitting/node_modules/d.js",
+          "examples/common-chunk-and-vendor-chunk/node_modules/vendor1.js",
+          "examples/common-chunk-and-vendor-chunk/node_modules/vendor2.js",
+          "examples/dll-app-and-vendor/node_modules/example-vendor.js",
+          "examples/many-pages/node_modules/m1.js",
+          "examples/many-pages/node_modules/m2.js",
+          "examples/many-pages/node_modules/m3.js",
+          "examples/many-pages/node_modules/m4.js",
+          "examples/many-pages/node_modules/m5.js",
+          "examples/many-pages/node_modules/m6.js",
+          "examples/many-pages/node_modules/m7.js",
+          "examples/many-pages/node_modules/m8.js",
+          "examples/named-chunks/node_modules/a.js",
+          "examples/named-chunks/node_modules/b.js",
+          "examples/named-chunks/node_modules/c.js",
+          "examples/named-chunks/node_modules/d.js",
+          "examples/node_modules/module.js",
+          "examples/output-copy/vendor/analytics.min.js",
+          "examples/scope-hoisting/node_modules/a.js",
+          "examples/scope-hoisting/node_modules/b.js",
+          "examples/scope-hoisting/node_modules/c.js",
+          "examples/scope-hoisting/node_modules/cjs.js",
+          "examples/scope-hoisting/node_modules/d.js",
+          "examples/scope-hoisting/node_modules/shared.js",
+          "examples/scope-hoisting/node_modules/shared2.js",
+          "examples/side-effects/node_modules/big-module-with-flag/a.js",
+          "examples/side-effects/node_modules/big-module-with-flag/b.js",
+          "examples/side-effects/node_modules/big-module-with-flag/c.js",
+          "examples/side-effects/node_modules/big-module-with-flag/index.js",
+          "examples/side-effects/node_modules/big-module/a.js",
+          "examples/side-effects/node_modules/big-module/b.js",
+          "examples/side-effects/node_modules/big-module/c.js",
+          "examples/side-effects/node_modules/big-module/index.js",
+          "examples/source-mapping-url/node_modules/library/lib/index.js",
+          "lib/javascript/syntax-printer.js"
+        ],
+        "javascript_files_without_nodes": [],
+        "javascript_nodes": 17431,
+        "reported_warnings_and_errors": []
+      },
+      "index_trials": [
+        {
+          "seconds": 6.098185105,
+          "peak_process_rss_kib": 152320,
+          "database_bytes": 68034560,
+          "javascript_tracked_files": 1432,
+          "javascript_indexed_files": 1382,
+          "javascript_missing_files": [
+            "examples/code-splitting-depend-on-advanced/node_modules/isomorphic-fetch.js",
+            "examples/code-splitting-depend-on-advanced/node_modules/lodash.js",
+            "examples/code-splitting-depend-on-advanced/node_modules/prop-types.js",
+            "examples/code-splitting-depend-on-advanced/node_modules/react-dom.js",
+            "examples/code-splitting-depend-on-advanced/node_modules/react.js",
+            "examples/code-splitting-depend-on-simple/node_modules/prop-types.js",
+            "examples/code-splitting-depend-on-simple/node_modules/react-dom.js",
+            "examples/code-splitting-depend-on-simple/node_modules/react.js",
+            "examples/code-splitting-harmony/node_modules/a.js",
+            "examples/code-splitting-harmony/node_modules/b.js",
+            "examples/code-splitting-harmony/node_modules/c/1.js",
+            "examples/code-splitting-harmony/node_modules/c/2.js",
+            "examples/code-splitting/node_modules/a.js",
+            "examples/code-splitting/node_modules/b.js",
+            "examples/code-splitting/node_modules/c.js",
+            "examples/code-splitting/node_modules/d.js",
+            "examples/common-chunk-and-vendor-chunk/node_modules/vendor1.js",
+            "examples/common-chunk-and-vendor-chunk/node_modules/vendor2.js",
+            "examples/dll-app-and-vendor/node_modules/example-vendor.js",
+            "examples/many-pages/node_modules/m1.js",
+            "examples/many-pages/node_modules/m2.js",
+            "examples/many-pages/node_modules/m3.js",
+            "examples/many-pages/node_modules/m4.js",
+            "examples/many-pages/node_modules/m5.js",
+            "examples/many-pages/node_modules/m6.js",
+            "examples/many-pages/node_modules/m7.js",
+            "examples/many-pages/node_modules/m8.js",
+            "examples/named-chunks/node_modules/a.js",
+            "examples/named-chunks/node_modules/b.js",
+            "examples/named-chunks/node_modules/c.js",
+            "examples/named-chunks/node_modules/d.js",
+            "examples/node_modules/module.js",
+            "examples/output-copy/vendor/analytics.min.js",
+            "examples/scope-hoisting/node_modules/a.js",
+            "examples/scope-hoisting/node_modules/b.js",
+            "examples/scope-hoisting/node_modules/c.js",
+            "examples/scope-hoisting/node_modules/cjs.js",
+            "examples/scope-hoisting/node_modules/d.js",
+            "examples/scope-hoisting/node_modules/shared.js",
+            "examples/scope-hoisting/node_modules/shared2.js",
+            "examples/side-effects/node_modules/big-module-with-flag/a.js",
+            "examples/side-effects/node_modules/big-module-with-flag/b.js",
+            "examples/side-effects/node_modules/big-module-with-flag/c.js",
+            "examples/side-effects/node_modules/big-module-with-flag/index.js",
+            "examples/side-effects/node_modules/big-module/a.js",
+            "examples/side-effects/node_modules/big-module/b.js",
+            "examples/side-effects/node_modules/big-module/c.js",
+            "examples/side-effects/node_modules/big-module/index.js",
+            "examples/source-mapping-url/node_modules/library/lib/index.js",
+            "lib/javascript/syntax-printer.js"
+          ],
+          "javascript_files_without_nodes": [],
+          "javascript_nodes": 17431,
+          "reported_warnings_and_errors": []
+        },
+        {
+          "seconds": 5.640979439,
+          "peak_process_rss_kib": 152308,
+          "database_bytes": 68034560,
+          "javascript_tracked_files": 1432,
+          "javascript_indexed_files": 1382,
+          "javascript_missing_files": [
+            "examples/code-splitting-depend-on-advanced/node_modules/isomorphic-fetch.js",
+            "examples/code-splitting-depend-on-advanced/node_modules/lodash.js",
+            "examples/code-splitting-depend-on-advanced/node_modules/prop-types.js",
+            "examples/code-splitting-depend-on-advanced/node_modules/react-dom.js",
+            "examples/code-splitting-depend-on-advanced/node_modules/react.js",
+            "examples/code-splitting-depend-on-simple/node_modules/prop-types.js",
+            "examples/code-splitting-depend-on-simple/node_modules/react-dom.js",
+            "examples/code-splitting-depend-on-simple/node_modules/react.js",
+            "examples/code-splitting-harmony/node_modules/a.js",
+            "examples/code-splitting-harmony/node_modules/b.js",
+            "examples/code-splitting-harmony/node_modules/c/1.js",
+            "examples/code-splitting-harmony/node_modules/c/2.js",
+            "examples/code-splitting/node_modules/a.js",
+            "examples/code-splitting/node_modules/b.js",
+            "examples/code-splitting/node_modules/c.js",
+            "examples/code-splitting/node_modules/d.js",
+            "examples/common-chunk-and-vendor-chunk/node_modules/vendor1.js",
+            "examples/common-chunk-and-vendor-chunk/node_modules/vendor2.js",
+            "examples/dll-app-and-vendor/node_modules/example-vendor.js",
+            "examples/many-pages/node_modules/m1.js",
+            "examples/many-pages/node_modules/m2.js",
+            "examples/many-pages/node_modules/m3.js",
+            "examples/many-pages/node_modules/m4.js",
+            "examples/many-pages/node_modules/m5.js",
+            "examples/many-pages/node_modules/m6.js",
+            "examples/many-pages/node_modules/m7.js",
+            "examples/many-pages/node_modules/m8.js",
+            "examples/named-chunks/node_modules/a.js",
+            "examples/named-chunks/node_modules/b.js",
+            "examples/named-chunks/node_modules/c.js",
+            "examples/named-chunks/node_modules/d.js",
+            "examples/node_modules/module.js",
+            "examples/output-copy/vendor/analytics.min.js",
+            "examples/scope-hoisting/node_modules/a.js",
+            "examples/scope-hoisting/node_modules/b.js",
+            "examples/scope-hoisting/node_modules/c.js",
+            "examples/scope-hoisting/node_modules/cjs.js",
+            "examples/scope-hoisting/node_modules/d.js",
+            "examples/scope-hoisting/node_modules/shared.js",
+            "examples/scope-hoisting/node_modules/shared2.js",
+            "examples/side-effects/node_modules/big-module-with-flag/a.js",
+            "examples/side-effects/node_modules/big-module-with-flag/b.js",
+            "examples/side-effects/node_modules/big-module-with-flag/c.js",
+            "examples/side-effects/node_modules/big-module-with-flag/index.js",
+            "examples/side-effects/node_modules/big-module/a.js",
+            "examples/side-effects/node_modules/big-module/b.js",
+            "examples/side-effects/node_modules/big-module/c.js",
+            "examples/side-effects/node_modules/big-module/index.js",
+            "examples/source-mapping-url/node_modules/library/lib/index.js",
+            "lib/javascript/syntax-printer.js"
+          ],
+          "javascript_files_without_nodes": [],
+          "javascript_nodes": 17431,
+          "reported_warnings_and_errors": []
+        },
+        {
+          "seconds": 5.534962236,
+          "peak_process_rss_kib": 152096,
+          "database_bytes": 68034560,
+          "javascript_tracked_files": 1432,
+          "javascript_indexed_files": 1382,
+          "javascript_missing_files": [
+            "examples/code-splitting-depend-on-advanced/node_modules/isomorphic-fetch.js",
+            "examples/code-splitting-depend-on-advanced/node_modules/lodash.js",
+            "examples/code-splitting-depend-on-advanced/node_modules/prop-types.js",
+            "examples/code-splitting-depend-on-advanced/node_modules/react-dom.js",
+            "examples/code-splitting-depend-on-advanced/node_modules/react.js",
+            "examples/code-splitting-depend-on-simple/node_modules/prop-types.js",
+            "examples/code-splitting-depend-on-simple/node_modules/react-dom.js",
+            "examples/code-splitting-depend-on-simple/node_modules/react.js",
+            "examples/code-splitting-harmony/node_modules/a.js",
+            "examples/code-splitting-harmony/node_modules/b.js",
+            "examples/code-splitting-harmony/node_modules/c/1.js",
+            "examples/code-splitting-harmony/node_modules/c/2.js",
+            "examples/code-splitting/node_modules/a.js",
+            "examples/code-splitting/node_modules/b.js",
+            "examples/code-splitting/node_modules/c.js",
+            "examples/code-splitting/node_modules/d.js",
+            "examples/common-chunk-and-vendor-chunk/node_modules/vendor1.js",
+            "examples/common-chunk-and-vendor-chunk/node_modules/vendor2.js",
+            "examples/dll-app-and-vendor/node_modules/example-vendor.js",
+            "examples/many-pages/node_modules/m1.js",
+            "examples/many-pages/node_modules/m2.js",
+            "examples/many-pages/node_modules/m3.js",
+            "examples/many-pages/node_modules/m4.js",
+            "examples/many-pages/node_modules/m5.js",
+            "examples/many-pages/node_modules/m6.js",
+            "examples/many-pages/node_modules/m7.js",
+            "examples/many-pages/node_modules/m8.js",
+            "examples/named-chunks/node_modules/a.js",
+            "examples/named-chunks/node_modules/b.js",
+            "examples/named-chunks/node_modules/c.js",
+            "examples/named-chunks/node_modules/d.js",
+            "examples/node_modules/module.js",
+            "examples/output-copy/vendor/analytics.min.js",
+            "examples/scope-hoisting/node_modules/a.js",
+            "examples/scope-hoisting/node_modules/b.js",
+            "examples/scope-hoisting/node_modules/c.js",
+            "examples/scope-hoisting/node_modules/cjs.js",
+            "examples/scope-hoisting/node_modules/d.js",
+            "examples/scope-hoisting/node_modules/shared.js",
+            "examples/scope-hoisting/node_modules/shared2.js",
+            "examples/side-effects/node_modules/big-module-with-flag/a.js",
+            "examples/side-effects/node_modules/big-module-with-flag/b.js",
+            "examples/side-effects/node_modules/big-module-with-flag/c.js",
+            "examples/side-effects/node_modules/big-module-with-flag/index.js",
+            "examples/side-effects/node_modules/big-module/a.js",
+            "examples/side-effects/node_modules/big-module/b.js",
+            "examples/side-effects/node_modules/big-module/c.js",
+            "examples/side-effects/node_modules/big-module/index.js",
+            "examples/source-mapping-url/node_modules/library/lib/index.js",
+            "lib/javascript/syntax-printer.js"
+          ],
+          "javascript_files_without_nodes": [],
+          "javascript_nodes": 17431,
+          "reported_warnings_and_errors": []
+        }
+      ],
+      "edge_sample": {
+        "tp": 5,
+        "fp": 0,
+        "fn": 3,
+        "precision": 1.0,
+        "recall": 0.625
+      },
+      "edge_checks": {
+        "destructured-require": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "destructured-require-in-method": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            241
+          ]
+        },
+        "destructured-require-in-arrow-function": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "local-function": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            461
+          ]
+        },
+        "local-function-not-other-module": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [
+            "lib/optimize/ConcatenatedModule.js"
+          ],
+          "same_file_target_lines": []
+        },
+        "local-function-named-like-built-in": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            355
+          ]
+        },
+        "local-function-named-like-built-in-not-other": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [
+            "lib/util/cleverMerge.js"
+          ],
+          "same_file_target_lines": []
+        },
+        "required-base-class": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "indirect-base-class": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "named-import": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            1
+          ]
+        },
+        "named-import-not-other-module": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [
+            "examples/harmony/math.js"
+          ],
+          "same_file_target_lines": []
+        },
+        "dynamic-import": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            8
+          ]
+        },
+        "dynamic-import-not-other-module": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [
+            "examples/module-code-splitting/counter.js"
+          ],
+          "same_file_target_lines": []
+        }
+      },
+      "symbol_checks": {
+        "component-default-export": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "arrow_function",
+              "qualified_name": "examples/reexport-components/components/Button.js::Button",
+              "file": "examples/reexport-components/components/Button.js",
+              "line": 1
+            }
+          ]
+        },
+        "component-with-children": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "arrow_function",
+              "qualified_name": "examples/reexport-components/components/Dialog.js::Dialog",
+              "file": "examples/reexport-components/components/Dialog.js",
+              "line": 1
+            }
+          ]
+        },
+        "component-using-components": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "arrow_function",
+              "qualified_name": "examples/reexport-components/pages/Login.js::Login",
+              "file": "examples/reexport-components/pages/Login.js",
+              "line": 3
+            }
+          ]
+        },
+        "class-expression": {
+          "expected": true,
+          "observed": false,
+          "matches": []
+        },
+        "function-with-computed-import": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "function",
+              "qualified_name": "examples/code-splitting-harmony/example.js::loadC",
+              "file": "examples/code-splitting-harmony/example.js",
+              "line": 7
+            }
+          ]
+        }
+      },
+      "queries": [
+        {
+          "id": "arrow-function-definition",
+          "grep_correct": true,
+          "mcp_correct": true,
+          "grep_samples_ms": [
+            34.069651,
+            29.260935,
+            33.342858,
+            32.978926,
+            35.001584
+          ],
+          "grep_median_ms": 33.342858,
+          "mcp_samples_ms": [
+            14.457719,
+            30.772191,
+            16.120822,
+            24.385154,
+            13.767764
+          ],
+          "mcp_median_ms": 16.120822,
+          "grep_bytes": 76.0,
+          "mcp_bytes": 349.0,
+          "grep_tokens_est": 19.0,
+          "mcp_tokens_est": 87.25,
+          "mcp_vs_grep_savings_pct": -359.2105263157895,
+          "failures": []
+        },
+        {
+          "id": "destructured-require-callers",
+          "grep_correct": true,
+          "mcp_correct": true,
+          "grep_samples_ms": [
+            35.074129,
+            61.224255,
+            36.258464999999994,
+            47.59886,
+            35.313373
+          ],
+          "grep_median_ms": 36.258464999999994,
+          "mcp_samples_ms": [
+            38.408581,
+            21.163788,
+            21.230025,
+            24.763562999999998,
+            18.819228
+          ],
+          "mcp_median_ms": 21.230025,
+          "grep_bytes": 75.0,
+          "mcp_bytes": 1993.0,
+          "grep_tokens_est": 18.75,
+          "mcp_tokens_est": 498.25,
+          "mcp_vs_grep_savings_pct": -2557.3333333333335,
+          "failures": []
+        }
+      ]
+    },
+    "node": {
+      "commit": "c98ddb89d1ea72c6b2d5bfdaf1af3183125dbe34",
+      "paths": [
+        "lib"
+      ],
+      "index": {
+        "seconds": 2.403070254,
+        "peak_process_rss_kib": 73460,
+        "database_bytes": 32546816,
+        "javascript_tracked_files": 443,
+        "javascript_indexed_files": 443,
+        "javascript_missing_files": [],
+        "javascript_files_without_nodes": [],
+        "javascript_nodes": 13377,
+        "reported_warnings_and_errors": []
+      },
+      "index_trials": [
+        {
+          "seconds": 2.403070254,
+          "peak_process_rss_kib": 73460,
+          "database_bytes": 32546816,
+          "javascript_tracked_files": 443,
+          "javascript_indexed_files": 443,
+          "javascript_missing_files": [],
+          "javascript_files_without_nodes": [],
+          "javascript_nodes": 13377,
+          "reported_warnings_and_errors": []
+        },
+        {
+          "seconds": 2.397590094,
+          "peak_process_rss_kib": 73492,
+          "database_bytes": 32546816,
+          "javascript_tracked_files": 443,
+          "javascript_indexed_files": 443,
+          "javascript_missing_files": [],
+          "javascript_files_without_nodes": [],
+          "javascript_nodes": 13377,
+          "reported_warnings_and_errors": []
+        },
+        {
+          "seconds": 2.515066382,
+          "peak_process_rss_kib": 76576,
+          "database_bytes": 32546816,
+          "javascript_tracked_files": 443,
+          "javascript_indexed_files": 443,
+          "javascript_missing_files": [],
+          "javascript_files_without_nodes": [],
+          "javascript_nodes": 13377,
+          "reported_warnings_and_errors": []
+        }
+      ],
+      "edge_sample": {
+        "tp": 3,
+        "fp": 0,
+        "fn": 2,
+        "precision": 1.0,
+        "recall": 0.6
+      },
+      "edge_checks": {
+        "module-object-call": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "destructured-require": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "local-function": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            140
+          ]
+        },
+        "local-function-same-name": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            100
+          ]
+        },
+        "local-function-not-public-api": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [
+            "lib/internal/fs/cp/cp-sync.js"
+          ],
+          "same_file_target_lines": []
+        },
+        "local-helper": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            1156
+          ]
+        },
+        "local-helper-not-other-module": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [
+            "lib/child_process.js"
+          ],
+          "same_file_target_lines": []
+        }
+      },
+      "symbol_checks": {
+        "async-function": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "function",
+              "qualified_name": "lib/internal/fs/cp/cp.js::_copyFile",
+              "file": "lib/internal/fs/cp/cp.js",
+              "line": 252
+            }
+          ]
+        },
+        "named-function-expression": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "const",
+              "qualified_name": "lib/async_hooks.js::createHook",
+              "file": "lib/async_hooks.js",
+              "line": 171
+            }
+          ]
+        }
+      },
+      "queries": [
+        {
+          "id": "function-definition",
+          "grep_correct": true,
+          "mcp_correct": true,
+          "grep_samples_ms": [
+            10.125405,
+            12.34436,
+            13.532854,
+            37.279965,
+            19.746548
+          ],
+          "grep_median_ms": 13.532854,
+          "mcp_samples_ms": [
+            31.440192999999997,
+            27.375041,
+            28.252382,
+            29.261508,
+            32.418811999999996
+          ],
+          "mcp_median_ms": 29.261508,
+          "grep_bytes": 65.0,
+          "mcp_bytes": 108.0,
+          "grep_tokens_est": 16.25,
+          "mcp_tokens_est": 27.0,
+          "mcp_vs_grep_savings_pct": -66.15384615384616,
+          "failures": []
+        },
+        {
+          "id": "module-object-callers",
+          "grep_correct": true,
+          "mcp_correct": true,
+          "grep_samples_ms": [
+            16.967593,
+            37.014762,
+            17.14161,
+            38.070828,
+            17.059555
+          ],
+          "grep_median_ms": 17.14161,
+          "mcp_samples_ms": [
+            24.866184,
+            27.382806,
+            26.692677,
+            27.960759000000003,
+            24.238526
+          ],
+          "mcp_median_ms": 26.692677,
+          "grep_bytes": 111.0,
+          "mcp_bytes": 5328.0,
+          "grep_tokens_est": 27.75,
+          "mcp_tokens_est": 1332.0,
+          "mcp_vs_grep_savings_pct": -4700.0,
+          "failures": []
+        }
+      ]
+    }
+  }
+}

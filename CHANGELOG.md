@@ -11,6 +11,88 @@ No benchmark release has been tagged yet. The changes below are on `main`.
 
 ### Changed
 
+- **Agent instruction file pilot.** Publish five trials per task of one `AGENTS.md` against split
+  files. Split files cost 41% to 52% less in two short tasks, and no difference is shown in a
+  longer one. Only 2 of 20 agents opened the file for their task, and those that did not open it in
+  the triage task broke its label rules. The comparison uses Claude Code only (Refs #26).
+- **Agent pilot release run.** Publish 20 repetitions of the caller search with 8.0.0-rc.7,
+  rc.5 and native tools. The cost comparison of the releases is inconclusive. Both releases cost
+  less than native tools but passed less often, mostly because of one wrong call link that
+  `tokensave-core` 0.1.11 fixes. Two reports of 2026-12-23 now say that their TokenSave build has
+  that fix (Refs #3).
+- **Agent pilot release comparison.** `agent run --previous-tokensave BINARY` runs a candidate
+  release, the previous one and native tools. `agent releases` compares published release runs
+  with cost thresholds from the variation in earlier runs, in `RELEASES.md`. CI shows the page
+  and checks that the generated pages match the records. It never starts a paid run (Refs #3).
+- **Agent pilot test-writing calibration.** `ripgrep-sibling-root-test` (#82) passed 0 of 4
+  calibration trials, so it is removed again. Its records are published (Refs #3).
+- **Agent pilot skill run.** Publish 20 repetitions of the caller search with TokenSave's Claude
+  Code skill. The agent never activated it, and no cost difference is shown against the tools
+  alone. The tools alone cost about half as much as native tools (Refs #3).
+- **Agent pilot skill arm.** `agent run --skill FILE` adds an arm with the TokenSave tools and
+  one skill, and records whether the skill was available, activated and loaded. `SKILLS.md`
+  lists TokenSave's skills and explains why none can be tested without the tools (Refs #3).
+- **Agent pilot controls.** Agents can no longer use the file tools outside their checkout,
+  where the grader keeps its held-out tests. Earlier runs allowed it. The manifest records
+  the SHA-256 of the Claude Code and TokenSave programs, sessions list their tools, skills
+  and plugins, and each model call has its `cache_read_tokens`. `CONTROLS.md` documents every
+  control and its limits (Refs #3).
+- **Agent pilot trajectory report.** `tokensave-bench agent trajectories` compares first
+  searches, repeated and native calls, errors and selected pairs of trials for every
+  published run that compares arms. The result is in `benchmarks/agent-pilot/TRAJECTORIES.md`,
+  with an analysis in `TRAJECTORY-FINDINGS.md` (Refs #3).
+- **Agent pilot results overview.** `tokensave-bench agent summary` builds one page of
+  outcomes, metrics and paired comparisons for every published record file, as Markdown and JSON.
+  The result is in `benchmarks/agent-pilot/RESULTS.md` (Refs #3).
+- **Agent pilot failure reasons.** A failed preflight or trial now prints Claude Code's
+  message, and the record keeps its error codes in `failure`. Login, usage limit, server
+  and connection errors are now `harness_error` and stop the run. They were counted as
+  `agent_failed` against the arm. API retries are recorded as events (Refs #3).
+- **Rust MCP probes.** Add `tokensave-bench mcp-startup`, `mcp-footprint`, and
+  `mcp-probe` for paired startup and idle measurements, payload and query
+  measurements, and the language tool matrix. They replace `mcp_startup.py`,
+  `mcp_footprint.py`, `probe.py` and `isolated.py`. The probe repositories now
+  have exact commits. `mcp-footprint` reports the `chars/4` estimate and saves the
+  raw payloads, so exact tokenizer counts can be taken from those files (Refs #23).
+- **Rust CPU and memory profile runner.** `tokensave-bench cpu-profiles` replaces
+  `cpu_profiles.py` and keeps its cases, graph checks and result fields. It
+  requires build metadata, and `--repo` now needs an exact `--rev`. The competing
+  hash load runs in Rust threads, so `peer_hashes_per_second` is not comparable
+  with earlier results (Refs #23).
+- **Rust Token-Savior comparison.** `tokensave-bench token-savior` replaces
+  `run_benchmarks.py`. Both tools now run as external MCP servers, symbols are
+  sampled from the source, and answers that are empty or about another symbol or
+  file are not timed. Direct dependents must refer to the function in the syntax
+  tree, and query times cover only answers that both tools got right. Results use
+  schema `tokensave-vs-tokensavior/4` and are not comparable with earlier ones (Refs #23).
+- **Rust resolver precision runner.** `tokensave-bench resolver-precision`
+  replaces `resolver_precision.py` with the same fixtures, scoring and result
+  fields. It also requires build metadata and records the binary, build and
+  hardware. Every language runs in its own isolated home directory (Refs #23).
+- **Rust Graphify runners.** `tokensave-bench graphify-compat` and
+  `graphify-coexistence` replace `graphify/run.py` and `graphify_probe.py` with
+  the same steps, checks and result fields. Both also require build metadata
+  (Refs #23).
+- **External CLI isolation.** `retrieval --external-bin` and the Graphify corpus
+  copy now pass the project path to `tokensave init`. Without it, the CLI reused
+  an index in a parent directory such as `/tmp`. Interrupting `tokensave-bench`
+  now also stops child processes and removes scratch directories. Corpus commands
+  no longer run through `timeout`, so `grep` samples exclude its startup.
+- **Rattle edge probe.** `edge-probe` now says when the build does not index the
+  sample instead of reporting missing edges. The full-tier CI job runs the Rattle
+  probe on Core and MCP `main`.
+- **MCP client lifecycle.** The shared Rust client caps responses at 16 MiB and
+  kills the server's process group when the session ends, on Linux and macOS. Its tests
+  replace the Python lifecycle and storage probes, whose recorded results stay
+  under `historical/` (Refs #23).
+- **Rust corpus runner.** `tokensave-bench corpus` runs the pinned ABAP and Java
+  corpora and drives the corpus correctness CI job. It retains schema 3,
+  isolated index trials, graph and retrieval checks, and baseline enforcement
+  (Refs #23).
+- **Rust profiler-overhead runner.** `tokensave-bench profile-overhead` runs
+  `db_workloads` in fresh isolated processes and retains the per-trial
+  reports, correctness checks and summary schema. The recorded schedule uses
+  the Rust runner's seeded shuffle (Refs #23).
 - **Core and MCP source benchmarks.** `cargo source-bench` and benchmark CI
   resolve the current main refs to full commits and verify a single linked
   Core checkout. The prepared workspace records both repositories, revisions,
@@ -40,8 +122,80 @@ No benchmark release has been tagged yet. The changes below are on `main`.
 - **No CI for results-only changes.** Pull requests and pushes that only
   change `benchmarks/*/results/**` or `historical/**` do not start CI.
 
+### Fixed
+
+- **Weekly benchmarks.** The pinned commit of `tokensave-cli` v7.19.1 moved when that repository's
+  history was rewritten, which stopped the runs of 2026-12-13 and 2026-12-20. The new commit has the
+  same files. The workflow can now also be started by hand (Refs #13).
+
 ### Added
 
+- **Weekly source benchmarks.** A workflow compares the latest Core and MCP `main` commits with those
+  of the last scheduled run that passed or was accepted. Both run in turn on the same machine, and a
+  slowdown counts only if all three rounds show it. Reports go to the `benchmark-history` branch with
+  a trend file for the website, and regressions and failed runs open or update an issue (Refs #13).
+- **MCP load benchmark.** `tokensave-bench mcp-load` checks answers and times with 1 to 16 clients,
+  during syncs, with a client that reads late and with bursts of changes for the watcher. With
+  8.0.0-rc.8 every answer is correct. One server does not get faster with more clients, while
+  separate servers do. CI checks the answers (Refs #4).
+- **Workspace benchmark.** `tokensave-bench workspace` indexes the projects of `tokensave-workspace`
+  in one shared index and in separate ones. It checks discovery, separation, links between
+  projects, sync and search. With 8.0.0-rc.8 the projects stay separate, but 12% of the links between
+  them contradict their dependencies. CI checks the answers (Refs #47).
+- **Plugin hook benchmark.** `tokensave-bench plugin-hooks` runs the hooks of the Claude Code plugin
+  and checks their answers, time and added text. With 8.0.0-rc.8 every answer is the expected one,
+  and a hook before a tool call takes about 4 to 6 ms. The first `Stop` hook takes several seconds
+  with a long session history. CI checks the answers (Refs #47).
+- **Comparison of agent instruction files.** Four `agent run` tasks, `instructions-module`,
+  `instructions-release-page`, `instructions-guide-page` and `instructions-issue-triage`, compare
+  one large `AGENTS.md` with the same rules split into task-specific files. They check the result
+  and the rules followed separately, without TokenSave.
+  [`INSTRUCTIONS.md`](benchmarks/agent-pilot/INSTRUCTIONS.md) describes the method. There are no
+  results yet (Refs #26).
+- **C++, JavaScript and C# corpora.** `tokensave-bench corpus` accepts `--language cpp`,
+  `javascript` and `csharp`. They check overloads, headers, templates, CommonJS and ES modules,
+  partial types and extension methods on OpenCV, LLVM, webpack, Node.js, ASP.NET Core and Roslyn.
+  The first run, with 8.0.0-rc.8, shows that C++ definitions outside a class lose the class name,
+  functions from `require(...)` are often not linked, and calls to C# extension methods on an object
+  are not linked. CI checks OpenCV, webpack and ASP.NET Core on every pull request (Refs #8).
+- **Python, Go and C corpora.** `tokensave-bench corpus` accepts `--language python`, `go` and `c`.
+  They check import and package aliases, methods with common names, interfaces, static functions,
+  headers and conditional variants on Django, NumPy, Kubernetes, Prometheus, Git and Linux. The
+  first run, with 8.0.0-rc.8, shows that calls through Python import aliases are often not linked,
+  Go interface methods are not indexed, and part of a Linux file is missing from the index. CI
+  checks NumPy, Prometheus and Git on every pull request. `paths` in a corpus can now also name
+  single files (Refs #8).
+- **TypeScript corpus.** `tokensave-bench corpus --language typescript` checks package exports,
+  re-exports, type-only imports, same-named declarations, classes and TSX on the TypeScript and
+  VS Code repositories. The first run, with 8.0.0-rc.8, shows that imports through `exports` in a
+  `package.json` are not linked. CI checks the TypeScript packages on every pull request. A corpus
+  language can now have several file extensions (Refs #8).
+- **Rust corpus.** `tokensave-bench corpus --language rust` checks imports, re-exports, methods,
+  trait implementations and macros on Tokio and the Rust standard library. The first run, with
+  8.0.0-rc.8, shows that items written inside macros are missing from the index. CI checks Tokio on
+  every pull request. A corpus can now limit a large repository with `paths` (Refs #8).
+- **Second impact analysis task.** `ripgrep-loop-error-impact` asks which
+  functions in ripgrep stop compiling when the file-system loop variant of
+  `ignore::Error` gains a field. The Rust compiler supplied the five expected
+  functions in two crates, the `ignore` library and the `rg` binary. Matches
+  that use `..` and a test that builds the variant are not in the answer
+  (Refs #52, #3).
+- **`ripgrep-posix-classes` agent task.** A feature task in a second
+  repository unrelated to TokenSave: add POSIX character classes to globset's
+  bracket expressions, pinned at the parent of ripgrep `109c400`. Six held-out
+  tests use only the public API; two pass before the change and the upstream
+  commit passes all six. The grader also runs globset's library unit tests:
+  none may fail, and each of the 307 that pass at the pinned revision must
+  pass again by name. The
+  prompt exempts the new `[:` syntax inside brackets, which replaces some legacy
+  matches, and leaves unknown class names ungraded. The change is local to one
+  parser, so a code graph has no obvious advantage (Refs #71, #52).
+- **Library unit tests in the Cargo grader.** A `CargoTests` task can set
+  `lib_tests` to run the crate's unit tests as well. The grader checks the exact
+  count at the pinned revision and records the passing names. A patch must
+  fail none and pass every recorded name again, so it cannot drop or ignore an
+  existing test and add another in its place. Added tests are allowed. The
+  grader requests libtest's named output even when Cargo runs in quiet mode.
 - **Model option for the agent pilot.** `--model sonnet-5-6` runs every call
   with `claude-sonnet-5-6`. The default is still `claude-haiku-4-5-20251001`.
   The plan records the model, and a session that reports a different model

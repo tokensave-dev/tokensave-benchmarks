@@ -2,6 +2,7 @@
 
 use std::path::Path;
 use std::process::Command;
+use std::time::Duration;
 
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
@@ -9,7 +10,7 @@ use tokensave_core::db::migrations::read_schema_version;
 use tokensave_core::host as core_host;
 use tokensave_core::tokensave::{current_timestamp, TokenSave};
 
-fn format_rfc3339(unix_secs: i64) -> String {
+pub(crate) fn format_rfc3339(unix_secs: i64) -> String {
     let days = unix_secs.div_euclid(86_400);
     let secs_of_day = unix_secs.rem_euclid(86_400);
     let hour = secs_of_day / 3600;
@@ -30,6 +31,7 @@ fn format_rfc3339(unix_secs: i64) -> String {
 }
 
 use crate::host;
+use crate::process;
 
 pub const RESULT_SCHEMA: &str = "tokensave-benchmarks/1";
 
@@ -202,10 +204,11 @@ pub async fn query_db_info(cg: &TokenSave) -> (Option<String>, Option<u32>) {
     (sqlite_version, schema_version)
 }
 
-pub fn detect_external_execution(binary: &Path) -> ExecutionInfo {
-    let version = Command::new(binary)
-        .arg("--version")
-        .output()
+pub async fn detect_external_execution(binary: &Path) -> ExecutionInfo {
+    let mut command = Command::new(binary);
+    command.arg("--version");
+    let version = process::output(command, Duration::from_secs(60))
+        .await
         .ok()
         .filter(|o| o.status.success())
         .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string());

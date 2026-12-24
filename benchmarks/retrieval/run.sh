@@ -22,8 +22,11 @@ OUT=$(realpath -m "$3")
 RUNS=${RUNS:-5}
 
 # name|clone URL|tag|expected commit SHA (pinned: change together with baseline)
+# The history of tokensave-cli was rewritten after the December 6 run, which had
+# commit 52f8a3c8f22a4c8df818b5244faecd5ecdb92dcd. Both commits have the same tree
+# (5c06eadd097d8f4f634e477e2c3c0782eaff8500), so results stay comparable.
 REPOS=(
-  "tokensave|https://github.com/tokensave-dev/tokensave-cli.git|v7.19.1|52f8a3c8f22a4c8df818b5244faecd5ecdb92dcd"
+  "tokensave|https://github.com/tokensave-dev/tokensave-cli.git|v7.19.1|8efb470c5322f76ad12100474070ed60260355c8"
   "fastapi|https://github.com/fastapi/fastapi.git|0.165.2|0124309edd2a59c8413716739e267c4f4e6e2d14"
   "ripgrep|https://github.com/BurntSushi/ripgrep.git|16.0.0|669cb4c755db20b26c3af3d923c042ae224c7496"
   "vue-core|https://github.com/vuejs/core.git|v3.5.47|4d464dc86a2861b6bc2aff36c3a5850ccb2d3f7c"

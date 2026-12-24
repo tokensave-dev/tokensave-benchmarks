@@ -45,10 +45,130 @@ jobs:
             db_backend: patched
             extraction_mode: subprocess
             rustc_version: 1.100.1
+          # The standard library is left out: see benchmarks/rust/README.md.
+          - language: rust
+            only: tokio
+            binary_label: rc8
+            release_tag: v8.0.0-rc.8
+            archive: tokensave-beta-v8.0.0-rc.8-x86_64-linux.tar.gz
+            archive_sha256: f0c8bfed1f611cce3847963c348f780365dcb2ae1317aeceb7b4552e29313964
+            lockfile_commit: 011f031a8965b99c333e9afe56b2c011987841f8
+            lockfile_sha256: b23b5aad5cd31519fd43dae2fac7a88f4c2c691f3dc5a3d349033c0f6ea0dcdb
+            baseline: benchmarks/rust/baseline-8.0.0-rc.8.json
+            features: full
+            db_backend: patched
+            extraction_mode: subprocess
+            rustc_version: 1.100.1
+          # VS Code is left out: see benchmarks/typescript/README.md.
+          - language: typescript
+            only: typescript
+            binary_label: rc8
+            release_tag: v8.0.0-rc.8
+            archive: tokensave-beta-v8.0.0-rc.8-x86_64-linux.tar.gz
+            archive_sha256: f0c8bfed1f611cce3847963c348f780365dcb2ae1317aeceb7b4552e29313964
+            lockfile_commit: 011f031a8965b99c333e9afe56b2c011987841f8
+            lockfile_sha256: b23b5aad5cd31519fd43dae2fac7a88f4c2c691f3dc5a3d349033c0f6ea0dcdb
+            baseline: benchmarks/typescript/baseline-8.0.0-rc.8.json
+            features: full
+            db_backend: patched
+            extraction_mode: subprocess
+            rustc_version: 1.100.1
+          # Django is left out: see benchmarks/python/README.md.
+          - language: python
+            only: numpy
+            binary_label: rc8
+            release_tag: v8.0.0-rc.8
+            archive: tokensave-beta-v8.0.0-rc.8-x86_64-linux.tar.gz
+            archive_sha256: f0c8bfed1f611cce3847963c348f780365dcb2ae1317aeceb7b4552e29313964
+            lockfile_commit: 011f031a8965b99c333e9afe56b2c011987841f8
+            lockfile_sha256: b23b5aad5cd31519fd43dae2fac7a88f4c2c691f3dc5a3d349033c0f6ea0dcdb
+            baseline: benchmarks/python/baseline-8.0.0-rc.8.json
+            features: full
+            db_backend: patched
+            extraction_mode: subprocess
+            rustc_version: 1.100.1
+          # Kubernetes is left out: see benchmarks/go/README.md.
+          - language: go
+            only: prometheus
+            binary_label: rc8
+            release_tag: v8.0.0-rc.8
+            archive: tokensave-beta-v8.0.0-rc.8-x86_64-linux.tar.gz
+            archive_sha256: f0c8bfed1f611cce3847963c348f780365dcb2ae1317aeceb7b4552e29313964
+            lockfile_commit: 011f031a8965b99c333e9afe56b2c011987841f8
+            lockfile_sha256: b23b5aad5cd31519fd43dae2fac7a88f4c2c691f3dc5a3d349033c0f6ea0dcdb
+            baseline: benchmarks/go/baseline-8.0.0-rc.8.json
+            features: full
+            db_backend: patched
+            extraction_mode: subprocess
+            rustc_version: 1.100.1
+          # Linux is left out: see benchmarks/c/README.md.
+          - language: c
+            only: git
+            binary_label: rc8
+            release_tag: v8.0.0-rc.8
+            archive: tokensave-beta-v8.0.0-rc.8-x86_64-linux.tar.gz
+            archive_sha256: f0c8bfed1f611cce3847963c348f780365dcb2ae1317aeceb7b4552e29313964
+            lockfile_commit: 011f031a8965b99c333e9afe56b2c011987841f8
+            lockfile_sha256: b23b5aad5cd31519fd43dae2fac7a88f4c2c691f3dc5a3d349033c0f6ea0dcdb
+            baseline: benchmarks/c/baseline-8.0.0-rc.8.json
+            features: full
+            db_backend: patched
+            extraction_mode: subprocess
+            rustc_version: 1.100.1
+          # LLVM is left out: see benchmarks/cpp/README.md.
+          - language: cpp
+            only: opencv
+            binary_label: rc8
+            release_tag: v8.0.0-rc.8
+            archive: tokensave-beta-v8.0.0-rc.8-x86_64-linux.tar.gz
+            archive_sha256: f0c8bfed1f611cce3847963c348f780365dcb2ae1317aeceb7b4552e29313964
+            lockfile_commit: 011f031a8965b99c333e9afe56b2c011987841f8
+            lockfile_sha256: b23b5aad5cd31519fd43dae2fac7a88f4c2c691f3dc5a3d349033c0f6ea0dcdb
+            baseline: benchmarks/cpp/baseline-8.0.0-rc.8.json
+            features: full
+            db_backend: patched
+            extraction_mode: subprocess
+            rustc_version: 1.100.1
+          # Node.js is left out: see benchmarks/javascript/README.md.
+          - language: javascript
+            only: webpack
+            binary_label: rc8
+            release_tag: v8.0.0-rc.8
+            archive: tokensave-beta-v8.0.0-rc.8-x86_64-linux.tar.gz
+            archive_sha256: f0c8bfed1f611cce3847963c348f780365dcb2ae1317aeceb7b4552e29313964
+            lockfile_commit: 011f031a8965b99c333e9afe56b2c011987841f8
+            lockfile_sha256: b23b5aad5cd31519fd43dae2fac7a88f4c2c691f3dc5a3d349033c0f6ea0dcdb
+            baseline: benchmarks/javascript/baseline-8.0.0-rc.8.json
+            features: full
+            db_backend: patched
+            extraction_mode: subprocess
+            rustc_version: 1.100.1
+          # Roslyn is left out: see benchmarks/csharp/README.md.
+          - language: csharp
+            only: aspnetcore
+            binary_label: rc8
+            release_tag: v8.0.0-rc.8
+            archive: tokensave-beta-v8.0.0-rc.8-x86_64-linux.tar.gz
+            archive_sha256: f0c8bfed1f611cce3847963c348f780365dcb2ae1317aeceb7b4552e29313964
+            lockfile_commit: 011f031a8965b99c333e9afe56b2c011987841f8
+            lockfile_sha256: b23b5aad5cd31519fd43dae2fac7a88f4c2c691f3dc5a3d349033c0f6ea0dcdb
+            baseline: benchmarks/csharp/baseline-8.0.0-rc.8.json
+            features: full
+            db_backend: patched
+            extraction_mode: subprocess
+            rustc_version: 1.100.1
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: corpus-lite
+
+      - name: Build the corpus runner
+        run: cargo build --locked --no-default-features --features lite --bin tokensave-bench
 
       - name: Fetch and verify the reference binary and lockfile
         working-directory: ${{ runner.temp }}
@@ -72,6 +192,7 @@ jobs:
       - name: Compare correctness to the recorded baseline
         env:
           LANGUAGE: ${{ matrix.language }}
+          ONLY: ${{ matrix.only }}
           BINARY_LABEL: ${{ matrix.binary_label }}
           BASELINE: ${{ matrix.baseline }}
           FEATURES: ${{ matrix.features }}
@@ -79,9 +200,9 @@ jobs:
           EXTRACTION_MODE: ${{ matrix.extraction_mode }}
           RUSTC_VERSION: ${{ matrix.rustc_version }}
         run: |
-          python3 -B benchmarks/corpus_benchmark.py \
-            --language "$LANGUAGE" \
-            --binary "$RUNNER_TEMP/tokensave" \
+          ./target/debug/tokensave-bench corpus \
+            --language "$LANGUAGE" ${ONLY:+--only "$ONLY"} \
+            --external-bin "$RUNNER_TEMP/tokensave" \
             --features "$FEATURES" --db-backend "$DB_BACKEND" \
             --extraction-mode "$EXTRACTION_MODE" \
             --lockfile "$RUNNER_TEMP/Cargo.lock" --rustc-version "$RUSTC_VERSION" \
@@ -94,6 +215,85 @@ jobs:
         with:
           name: corpus-${{ matrix.language }}-${{ matrix.binary_label }}
           path: artifacts/corpus/${{ matrix.language }}/
+          retention-days: 14
+
+  plugin-hooks:
+    # Checks answers. Times on a hosted runner are not compared.
+    name: Plugin hooks, workspace and MCP load (rc8)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: corpus-lite
+
+      - name: Build the runner
+        run: cargo build --locked --no-default-features --features lite --bin tokensave-bench
+
+      - name: Fetch and verify the reference binary and lockfile
+        working-directory: ${{ runner.temp }}
+        env:
+          RELEASE_TAG: v8.0.0-rc.8
+          ARCHIVE: tokensave-beta-v8.0.0-rc.8-x86_64-linux.tar.gz
+          ARCHIVE_SHA256: f0c8bfed1f611cce3847963c348f780365dcb2ae1317aeceb7b4552e29313964
+          LOCKFILE_COMMIT: 011f031a8965b99c333e9afe56b2c011987841f8
+          LOCKFILE_SHA256: b23b5aad5cd31519fd43dae2fac7a88f4c2c691f3dc5a3d349033c0f6ea0dcdb
+        run: |
+          curl --fail --location --retry 3 --output "$ARCHIVE" \
+            "https://github.com/tokensave-dev/tokensave-cli/releases/download/$RELEASE_TAG/$ARCHIVE"
+          curl --fail --location --retry 3 --output Cargo.lock \
+            "https://raw.githubusercontent.com/tokensave-dev/tokensave-cli/$LOCKFILE_COMMIT/Cargo.lock"
+          sha256sum --strict --check <<EOF
+          $ARCHIVE_SHA256  $ARCHIVE
+          $LOCKFILE_SHA256  Cargo.lock
+          EOF
+          tar -xzf "$ARCHIVE" tokensave
+
+      - name: Compare the hook answers to the recorded ones
+        run: |
+          ./target/debug/tokensave-bench plugin-hooks --only tokio \
+            --warmup 0 --repetitions 3 \
+            --external-bin "$RUNNER_TEMP/tokensave" \
+            --features full --db-backend patched --extraction-mode subprocess \
+            --lockfile "$RUNNER_TEMP/Cargo.lock" --rustc-version 1.100.1 \
+            --baseline benchmarks/plugin-hooks/results/2026-12-24/8.0.0-rc.8.json \
+            --output artifacts/plugin-hooks/rc8.json
+
+      - name: Compare the workspace answers to the recorded ones
+        if: ${{ !cancelled() }}
+        run: |
+          ./target/debug/tokensave-bench workspace \
+            --builds 1 --warmup 0 --repetitions 2 \
+            --external-bin "$RUNNER_TEMP/tokensave" \
+            --features full --db-backend patched --extraction-mode subprocess \
+            --lockfile "$RUNNER_TEMP/Cargo.lock" --rustc-version 1.100.1 \
+            --baseline benchmarks/workspace/results/2026-12-24/8.0.0-rc.8.json \
+            --output artifacts/workspace/rc8.json
+
+      - name: Check answers under load
+        if: ${{ !cancelled() }}
+        run: |
+          ./target/debug/tokensave-bench mcp-load \
+            --clients 1,4 --calls 40 --rounds 1 --change-rounds 1 --bursts 1 \
+            --external-bin "$RUNNER_TEMP/tokensave" \
+            --features full --db-backend patched --extraction-mode subprocess \
+            --lockfile "$RUNNER_TEMP/Cargo.lock" --rustc-version 1.100.1 \
+            --output artifacts/mcp-load/rc8.json
+
+      - name: Upload the reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: plugin-hooks-workspace-rc8
+          path: |
+            artifacts/plugin-hooks/
+            artifacts/workspace/
+            artifacts/mcp-load/
           retention-days: 14
 
   published-pins:
@@ -110,6 +310,34 @@ jobs:
         run: cargo build --locked --bin tokensave-bench
       - name: Run the library tests on the published pins
         run: cargo test --locked --lib
+      # Reads committed records only. Agent runs cost money, so a person starts
+      # them. No workflow here has a model login, and none may call `agent run`.
+      - name: Report agent results and release comparisons
+        run: |
+          pilot=benchmarks/agent-pilot
+          for page in summary:RESULTS trajectories:TRAJECTORIES releases:RELEASES; do
+            ./target/debug/tokensave-bench agent "${page%%:*}" --runs "$pilot/runs.json" \
+              > "$RUNNER_TEMP/page.md"
+            diff -u "$pilot/${page##*:}.md" "$RUNNER_TEMP/page.md"
+          done
+          cat "$pilot/RELEASES.md" >> "$GITHUB_STEP_SUMMARY"
+
+  process-cleanup-macos:
+    # Child processes are stopped through Unix process groups. The other jobs
+    # only check this on Linux.
+    name: Process cleanup (macOS)
+    # The hosted arm64 queue repeatedly timed out without assigning a runner.
+    runs-on: macos-15-intel
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Test process groups and the MCP client
+        run: |
+          cargo test --locked --no-default-features --features lite --lib -- \
+            process:: stdio_mcp::
 
   verify-and-test:
     name: Build, Test & Smoke (${{ matrix.backend }} / ${{ matrix.tier }})
@@ -175,8 +403,6 @@ jobs:
         if: matrix.tier == 'full'
         run: |
           python3 -m unittest discover -s benchmarks/tests -v
-          python3 -m unittest discover -s scripts/resolver-precision -v
-          python3 -m unittest discover -s scripts -p 'test_*.py' -v
           python3 -m unittest discover -s scripts/agent-bench -v
 
       - name: Run PR smoke benchmarks (retrieval, mcp, index)
@@ -205,6 +431,16 @@ jobs:
             --sync-iterations 5 \
             --out-json artifacts/smoke/index.json \
             --out-md artifacts/smoke/index.md
+
+      # Rattle needs a newer Core than the published pin, so only this source
+      # build can run the probe.
+      - name: Check the Rattle call edge
+        if: matrix.tier == 'full'
+        run: |
+          ./target/debug/tokensave-bench edge-probe \
+            --spec benchmarks/edges/rattle-examples.toml \
+            --out-json artifacts/smoke/rattle-edge.json \
+            --out-md artifacts/smoke/rattle-edge.md
 
       - name: Upload build provenance and smoke reports
         if: always()

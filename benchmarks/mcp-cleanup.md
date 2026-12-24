@@ -1,5 +1,9 @@
 # Comparison MCP lifecycle validation
 
+> This is a record of a fix to the Python client in `run_benchmarks.py`, which has
+> been removed. Check out commit `ba0748e` to run the commands below. The current
+> client is described in [`MCP-LIFECYCLE.md`](MCP-LIFECYCLE.md).
+
 `TokensaveMcp.__enter__` previously spawned a server before initialization, but
 an initialization error or `KeyboardInterrupt` bypassed `__exit__`. Normal
 cleanup also left stdout open. The fix runs the existing close/wait/kill path
