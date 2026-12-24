@@ -33,6 +33,33 @@
         ]
       },
       {
+        "id": "path-filter-excludes-other-callers",
+        "tool": "tokensave_callees",
+        "args": {
+          "symbol": "makeNext",
+          "path_include": [
+            "clients/consumer/ConsumerRecords.java"
+          ],
+          "max_depth": 1,
+          "limit": 40,
+          "max_matches": 20
+        },
+        "grep": "return allDone\\(\\);",
+        "grep_paths": [
+          "clients/src/main/java/org/apache/kafka/clients/consumer/ConsumerRecords.java"
+        ],
+        "grep_expected": [
+          "ConsumerRecords\\.java:176:"
+        ],
+        "mcp_subject": {
+          "file": "clients/src/main/java/org/apache/kafka/common/record/internal/RecordBatchIterator.java"
+        },
+        "mcp_records": [],
+        "mcp_forbidden": [
+          {}
+        ]
+      },
+      {
         "id": "callees-without-a-filter",
         "tool": "tokensave_callees",
         "args": {
