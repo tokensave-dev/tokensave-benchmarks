@@ -1,0 +1,305 @@
+{
+  "flutter": {
+    "url": "https://github.com/flutter/flutter.git",
+    "commit": "aa090e4d941d6ecd8a74682b62516b6df3e1366c",
+    "paths": [
+      "packages/flutter/lib"
+    ],
+    "queries": [
+      {
+        "id": "mixin-definition",
+        "tool": "tokensave_search",
+        "args": {"query": "AnimationLazyListenerMixin", "path_include": ["packages/flutter/lib/src/animation/listener_helpers.dart"], "limit": 10},
+        "grep": "^mixin AnimationLazyListenerMixin ",
+        "grep_paths": ["packages/flutter/lib/src/animation/listener_helpers.dart"],
+        "grep_expected": ["listener_helpers\\.dart:18:"],
+        "mcp_expected": [
+          "^packages/flutter/lib/src/animation/listener_helpers\\.dart:18(?:-\\d+)?: AnimationLazyListenerMixin \\(mixin\\)"
+        ]
+      },
+      {
+        "id": "part-file-function-callers",
+        "tool": "tokensave_callers",
+        "args": {"symbol": "_interpolate", "limit": 50, "max_matches": 20},
+        "grep": " _interpolate<",
+        "grep_paths": ["packages/flutter/lib/src/material/animated_icons/animated_icons.dart"],
+        "grep_expected": ["animated_icons\\.dart:230:"],
+        "mcp_subject": {"file": "packages/flutter/lib/src/material/animated_icons/animated_icons.dart"},
+        "mcp_records": [
+          {"file": "packages/flutter/lib/src/material/animated_icons/animated_icons.dart", "name": "apply"},
+          {"file": "packages/flutter/lib/src/material/animated_icons/animated_icons.dart", "name": "paint"}
+        ]
+      },
+      {
+        "id": "mixin-users",
+        "tool": "tokensave_type_hierarchy",
+        "args": {"symbol": "AnimationEagerListenerMixin", "max_depth": 1, "limit": 50},
+        "grep": "^        AnimationEagerListenerMixin,$",
+        "grep_paths": ["packages/flutter/lib/src/animation"],
+        "grep_expected": ["animation_controller\\.dart:232:", "animations\\.dart:501:"],
+        "mcp_expected": [
+          "AnimationController \\(class\\) -- packages/flutter/lib/src/animation/animation_controller\\.dart:230\\b",
+          "TrainHoppingAnimation \\(class\\) -- packages/flutter/lib/src/animation/animations\\.dart:499\\b"
+        ]
+      }
+    ],
+    "symbols": [
+      {"id": "mixin", "name": "AnimationLazyListenerMixin", "kind": "mixin", "file": "packages/flutter/lib/src/animation/listener_helpers.dart", "line": 18, "expected": true},
+      {"id": "named-constructor", "name": "EdgeInsets.fromLTRB", "kind": "constructor", "file": "packages/flutter/lib/src/painting/edge_insets.dart", "line": 392, "expected": true},
+      {"id": "redirecting-factory", "name": "EdgeInsetsGeometry.all", "kind": "constructor", "file": "packages/flutter/lib/src/painting/edge_insets.dart", "line": 37, "expected": true},
+      {"id": "extension-type", "name": "_AxisSize", "file": "packages/flutter/lib/src/rendering/flex.dart", "line": 20, "expected": true},
+      {"id": "function-in-part-file", "name": "_interpolate", "kind": "function", "file": "packages/flutter/lib/src/material/animated_icons/animated_icons.dart", "line": 291, "expected": true}
+    ],
+    "edges": [
+      {
+        "id": "mixin-application",
+        "source": ["packages/flutter/lib/src/animation/animations.dart", "ProxyAnimation"],
+        "source_line": 174,
+        "target": ["packages/flutter/lib/src/animation/listener_helpers.dart", "AnimationLazyListenerMixin"],
+        "target_line": 18,
+        "kind": "extends",
+        "expected": true
+      },
+      {
+        "id": "superclass",
+        "source": ["packages/flutter/lib/src/animation/animations.dart", "ProxyAnimation"],
+        "source_line": 174,
+        "target": ["packages/flutter/lib/src/animation/animation.dart", "Animation"],
+        "target_line": 145,
+        "kind": "extends",
+        "expected": true
+      },
+      {
+        "id": "method-in-mixin",
+        "source": ["packages/flutter/lib/src/animation/listener_helpers.dart", "didRegisterListener"],
+        "source_line": 30,
+        "target": ["packages/flutter/lib/src/animation/listener_helpers.dart", "didStartListening"],
+        "target_line": 55,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "mixin-delegation-is-not-recursion",
+        "source": ["packages/flutter/lib/src/animation/animations.dart", "addListener"],
+        "source_line": 146,
+        "target": ["packages/flutter/lib/src/animation/animations.dart", "addListener"],
+        "target_line": 146,
+        "kind": "calls",
+        "expected": false
+      },
+      {
+        "id": "named-constructor",
+        "source": ["packages/flutter/lib/src/painting/edge_insets.dart", "flipped"],
+        "source_line": 507,
+        "target": ["packages/flutter/lib/src/painting/edge_insets.dart", "EdgeInsets.fromLTRB"],
+        "target_line": 392,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "named-constructor-not-other-class",
+        "source": ["packages/flutter/lib/src/painting/edge_insets.dart", "flipped"],
+        "source_line": 507,
+        "target": ["packages/flutter/lib/src/painting/edge_insets.dart", "EdgeInsetsGeometry.fromLTRB"],
+        "target_line": 56,
+        "kind": "calls",
+        "expected": false
+      },
+      {
+        "id": "redirecting-constructor",
+        "source": ["packages/flutter/lib/src/painting/border_radius.dart", "BorderRadius.circular"],
+        "source_line": 361,
+        "target": ["packages/flutter/lib/src/painting/border_radius.dart", "BorderRadius.all"],
+        "target_line": 355,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "redirecting-constructor-not-other-class",
+        "source": ["packages/flutter/lib/src/painting/border_radius.dart", "BorderRadius.circular"],
+        "source_line": 361,
+        "target": ["packages/flutter/lib/src/painting/border_radius.dart", "BorderRadiusDirectional.all"],
+        "target_line": 605,
+        "kind": "calls",
+        "expected": false
+      },
+      {
+        "id": "function-in-part-file",
+        "source": ["packages/flutter/lib/src/material/animated_icons/animated_icons.dart", "paint"],
+        "source_line": 196,
+        "target": ["packages/flutter/lib/src/material/animated_icons/animated_icons.dart", "_interpolate"],
+        "target_line": 291,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "same-name-static-method",
+        "source": ["packages/flutter/lib/src/rendering/flex.dart", "toSize"],
+        "source_line": 38,
+        "target": ["packages/flutter/lib/src/rendering/flex.dart", "_convert"],
+        "target_line": 28,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "same-name-not-other-file",
+        "source": ["packages/flutter/lib/src/rendering/flex.dart", "toSize"],
+        "source_line": 38,
+        "target": ["packages/flutter/lib/src/rendering/wrap.dart", "_convert"],
+        "target_line": 31,
+        "kind": "calls",
+        "expected": false
+      }
+    ]
+  },
+  "dart-sdk": {
+    "url": "https://github.com/dart-lang/sdk.git",
+    "commit": "d7c53fc06ae53719b2fc9aad61f7ecf720297107",
+    "paths": [
+      "sdk/lib"
+    ],
+    "queries": [
+      {
+        "id": "named-factory-definition",
+        "tool": "tokensave_search",
+        "args": {"query": "_HttpParser.requestParser", "path_include": ["sdk/lib/_http/http_parser.dart"], "limit": 10},
+        "grep": "factory _HttpParser\\.requestParser\\(",
+        "grep_paths": ["sdk/lib/_http/http_parser.dart"],
+        "grep_expected": ["http_parser\\.dart:316:"],
+        "mcp_expected": ["^sdk/lib/_http/http_parser\\.dart:316(?:-\\d+)?: _HttpParser\\.requestParser \\(constructor\\)"]
+      },
+      {
+        "id": "other-part-file-callers",
+        "tool": "tokensave_callers",
+        "args": {"symbol": "_isTokenChar", "limit": 50, "max_matches": 20},
+        "grep": "_HttpParser\\._isTokenChar\\(",
+        "grep_paths": ["sdk/lib/_http/http_headers.dart"],
+        "grep_expected": ["http_headers\\.dart:755:"],
+        "mcp_subject": {"file": "sdk/lib/_http/http_parser.dart"},
+        "mcp_records": [
+          {"file": "sdk/lib/_http/http_headers.dart", "name": "_isValidFieldString"}
+        ]
+      },
+      {
+        "id": "other-part-file-callees",
+        "tool": "tokensave_callees",
+        "args": {"symbol": "_isValidValueString", "max_depth": 1, "limit": 50, "max_matches": 20},
+        "grep": "_HttpParser\\._isValueChar\\(",
+        "grep_paths": ["sdk/lib/_http/http_headers.dart"],
+        "grep_expected": ["http_headers\\.dart:765:"],
+        "mcp_subject": {"file": "sdk/lib/_http/http_headers.dart"},
+        "mcp_records": [
+          {"file": "sdk/lib/_http/http_parser.dart", "name": "_isValueChar"}
+        ]
+      }
+    ],
+    "symbols": [
+      {"id": "named-factory", "name": "_HttpParser.requestParser", "kind": "constructor", "file": "sdk/lib/_http/http_parser.dart", "line": 316, "expected": true},
+      {"id": "mixin", "name": "_UnmodifiableSetMixin", "kind": "mixin", "file": "sdk/lib/collection/set.dart", "line": 356, "expected": true},
+      {"id": "extension", "name": "EnumByName", "kind": "extension", "file": "sdk/lib/core/enum.dart", "line": 170, "expected": true},
+      {"id": "extension-method", "name": "byName", "kind": "method", "file": "sdk/lib/core/enum.dart", "line": 176, "expected": true},
+      {"id": "mixin-class", "name": "SetBase", "file": "sdk/lib/collection/set.dart", "line": 23, "expected": true}
+    ],
+    "edges": [
+      {
+        "id": "static-method-in-other-part-file",
+        "source": ["sdk/lib/_http/http_headers.dart", "_isValidFieldString"],
+        "source_line": 753,
+        "target": ["sdk/lib/_http/http_parser.dart", "_isTokenChar"],
+        "target_line": 1083,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "static-method-not-other-check",
+        "source": ["sdk/lib/_http/http_headers.dart", "_isValidFieldString"],
+        "source_line": 753,
+        "target": ["sdk/lib/_http/http_parser.dart", "_isValueChar"],
+        "target_line": 1087,
+        "kind": "calls",
+        "expected": false
+      },
+      {
+        "id": "function-in-other-part-file",
+        "source": ["sdk/lib/io/file_impl.dart", "exists"],
+        "source_line": 282,
+        "target": ["sdk/lib/io/common.dart", "_checkForErrorResponse"],
+        "target_line": 48,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "named-factory-in-initializer",
+        "source": ["sdk/lib/_http/http_impl.dart", "_HttpConnection"],
+        "source_line": 3611,
+        "target": ["sdk/lib/_http/http_parser.dart", "_HttpParser.requestParser"],
+        "target_line": 316,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "named-factory-not-other",
+        "source": ["sdk/lib/_http/http_impl.dart", "_HttpConnection"],
+        "source_line": 3611,
+        "target": ["sdk/lib/_http/http_parser.dart", "_HttpParser.responseParser"],
+        "target_line": 320,
+        "kind": "calls",
+        "expected": false
+      },
+      {
+        "id": "named-private-constructor",
+        "source": ["sdk/lib/_http/http_parser.dart", "_HttpParser.requestParser"],
+        "source_line": 316,
+        "target": ["sdk/lib/_http/http_parser.dart", "_HttpParser._"],
+        "target_line": 324,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "mixin-application",
+        "source": ["sdk/lib/collection/set.dart", "_UnmodifiableSet"],
+        "source_line": 387,
+        "target": ["sdk/lib/collection/set.dart", "_UnmodifiableSetMixin"],
+        "target_line": 356,
+        "kind": "extends",
+        "expected": true
+      },
+      {
+        "id": "superclass-with-type-argument",
+        "source": ["sdk/lib/collection/set.dart", "_UnmodifiableSet"],
+        "source_line": 387,
+        "target": ["sdk/lib/collection/set.dart", "_SetBase"],
+        "target_line": 324,
+        "kind": "extends",
+        "expected": true
+      },
+      {
+        "id": "interface",
+        "source": ["sdk/lib/collection/set.dart", "SetBase"],
+        "source_line": 23,
+        "target": ["sdk/lib/core/set.dart", "Set"],
+        "target_line": 41,
+        "kind": "implements",
+        "expected": true
+      },
+      {
+        "id": "static-method-of-own-mixin",
+        "source": ["sdk/lib/collection/set.dart", "add"],
+        "source_line": 362,
+        "target": ["sdk/lib/collection/set.dart", "_throwUnmodifiable"],
+        "target_line": 357,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "static-method-not-other-library",
+        "source": ["sdk/lib/collection/set.dart", "add"],
+        "source_line": 362,
+        "target": ["sdk/lib/_internal/js_runtime/lib/constant_map.dart", "_throwUnmodifiable"],
+        "target_line": 51,
+        "kind": "calls",
+        "expected": false
+      }
+    ]
+  }
+}

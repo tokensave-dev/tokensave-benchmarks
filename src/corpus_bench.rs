@@ -44,6 +44,7 @@ enum Language {
     Bash,
     Lua,
     Scala,
+    Dart,
 }
 
 impl Language {
@@ -62,6 +63,7 @@ impl Language {
             Self::Bash => "bash",
             Self::Lua => "lua",
             Self::Scala => "scala",
+            Self::Dart => "dart",
         }
     }
 
@@ -80,6 +82,7 @@ impl Language {
             Self::Bash => include_bytes!("../benchmarks/bash/corpus.json"),
             Self::Lua => include_bytes!("../benchmarks/lua/corpus.json"),
             Self::Scala => include_bytes!("../benchmarks/scala/corpus.json"),
+            Self::Dart => include_bytes!("../benchmarks/dart/corpus.json"),
         }
     }
 
@@ -98,6 +101,7 @@ impl Language {
             Self::Bash => &["*.sh", "*.bash"],
             Self::Lua => &["*.lua"],
             Self::Scala => &["*.scala", "*.sc"],
+            Self::Dart => &["*.dart"],
         }
     }
 
