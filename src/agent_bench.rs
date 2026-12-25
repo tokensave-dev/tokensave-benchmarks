@@ -18,7 +18,7 @@ mod trace;
 mod trajectories;
 mod tree;
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeMap;
 use std::ffi::{OsStr, OsString};
 use std::fs::{self, File};
 use std::io::{self, BufRead, Read, Write};
@@ -41,7 +41,7 @@ use crate::process;
 use sandbox::{Confinement, Sandbox};
 use skill::Skill;
 use task::{Check, Task, TaskId};
-use trace::Trace;
+use trace::{ToolCheck, Trace};
 
 const TREATMENT_MISMATCH: &str = "mcp_treatment_mismatch";
 /// The grader, the API or the session's setup failed for a reason unrelated to
@@ -615,15 +615,14 @@ impl Baseline {
     /// Compares the checkout with this repository. Git reads files that the
     /// session wrote, so it runs in a sandbox too.
     fn git(&self, env: &IsolatedEnv, cwd: &Path, args: &[&str]) -> PilotResult<Vec<u8>> {
-        let output = Sandbox::new(self.confinement, env, cwd)
-            .read(self.git.path())
-            .command("git", env, cwd)
+        let sandbox = Sandbox::new(self.confinement, env, cwd).read(self.git.path());
+        let mut command = sandbox.command("git", env, cwd);
+        command
             .args(args)
             .env("GIT_DIR", self.git.path())
             .env("GIT_WORK_TREE", cwd)
-            .env("GIT_OPTIONAL_LOCKS", "0")
-            .output()?;
-        git_output(output, args[0])
+            .env("GIT_OPTIONAL_LOCKS", "0");
+        git_output(sandbox.output_now(command)?, args[0])
     }
 }
 
@@ -1232,8 +1231,7 @@ async fn run(mut pilot: Pilot, login: &Login) -> PilotResult<()> {
         }
         check_session_version(expected_version, pilot.plan.model, &preflight)?;
     }
-    // Arms in which a tool has worked.
-    let mut working_arms = BTreeSet::new();
+    let mut tool_check = ToolCheck::default();
     for trial in schedule {
         if pilot.plan.total_budget().saturating_sub(charged) < pilot.plan.trial_budget() {
             return Err(
@@ -1299,14 +1297,9 @@ async fn run(mut pilot: Pilot, login: &Login) -> PilotResult<()> {
         let mut rule_score = None;
         let version_check = check_session_version(expected_version, pilot.plan.model, &metrics);
         let service_error = metrics.service_error();
-        let (worked, failed) = metrics.tool_results();
-        if worked > 0 {
-            working_arms.insert(trial.arm);
-        }
-        // The sandbox, or a change in Claude Code, may block what the tools need.
-        let no_tool_works = failed > 0 && !working_arms.contains(&trial.arm);
+        let broken_tools = tool_check.observe(trial.arm, &metrics);
         let failure = (!metrics.finished()).then(|| login.redact(&metrics.failure_message()));
-        let outcome = if version_check.is_err() || service_error || no_tool_works {
+        let outcome = if version_check.is_err() || service_error || broken_tools.is_some() {
             HARNESS_ERROR
         } else if !metrics.finished() {
             "agent_failed"
@@ -1378,10 +1371,10 @@ async fn run(mut pilot: Pilot, login: &Login) -> PilotResult<()> {
             .into());
         }
         version_check?;
-        if no_tool_works {
+        if let Some(source) = broken_tools {
             return Err(format!(
-                "stopped because every tool call failed in the first {:?} trial that used \
-                 tools. Completed records are in the output file",
+                "stopped because every {source} tool call failed in the {:?} trials so far. \
+                 Completed records are in the output file",
                 trial.arm
             )
             .into());

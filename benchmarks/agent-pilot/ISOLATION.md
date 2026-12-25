@@ -24,7 +24,9 @@ Each one was reproduced before it was fixed, with a script in place of the agent
 | Every process of the operator, which could be stopped | The same | The same | Not visible in the sandbox |
 | Programs that the runner started, and files that it deleted, because of settings in a repository's `.git/config` | Whoever could write in the checkout or in the grader | The same | The runner uses no repository that a session or a patch could write |
 | The grade of a later patch, through a commit, an ignored file or the build directory of the grader | Code in a patch | All tasks graded with Cargo | Each grading starts from new copies |
-| A process that left its process group and went on after the grading | Code in a patch, and the TokenSave server | The same | Ends with the sandbox |
+| A process that left its process group and went on after the grading | Code in a patch, and the TokenSave server | The same | Ends with the sandbox, before the runner goes on |
+| Files that the runner inherited when it was started, for example from a shell with `9<directory` | The same | The same, if the runner had any | Only standard input, output and error are passed on |
+| The operator's session keyring in the kernel | The same | The same | Each sandbox gets a new, empty one |
 
 Not a leak:
 
@@ -50,7 +52,8 @@ and temporary directory. It sees only:
 - `/usr`, `/etc`, `/sys` and the system's libraries, read-only,
 - its own checkout and home, or the grader's own directories, which it can write,
 - the Claude Code program, and the TokenSave program in the arms that have it,
-- for graders, the Rust toolchain and the downloaded crates, but not Cargo's credentials.
+- for graders, the Rust toolchain, the downloaded crates and the installed Cargo programs, but not
+  Cargo's configuration or credentials.
 
 Everything that it starts ends with it, also when the runner stops it or is killed. A grader has
 no network, so the runner downloads the crates before the first build. A session has the network,
@@ -80,8 +83,9 @@ Before any call that costs money, the runner:
    task,
 4. starts Claude Code there with `--version`.
 
-If every tool call fails in the first trial of an arm that uses tools, the run stops too. That
-trial counts as a `harness_error`.
+The run also stops if all calls to TokenSave, to the native retrieval tools or to the other tools
+have failed in the trials of an arm so far, and at least two did. That trial counts as a
+`harness_error`. The rule would have stopped none of the published runs.
 
 The manifest records the protection as `sandbox` and `sandbox_blocks`. `agent run` stops if one
 layer is missing and names it. It needs Linux 6.12 or later, Bubblewrap, and user namespaces for
@@ -115,7 +119,12 @@ others failed before the fix.
 | A patch leaves an ignored file, or a file in the build directory | Before the fix |
 | Tests of an agent replace the bug that they must find | Before the fix: `pass` instead of `misses_bug` |
 | A TokenSave server that fails in the sandbox stops the run without a session | Before the fix |
-| A first trial in which every tool call fails stops the run | Before the fix |
+| A run stops when no built-in tool works in an arm, or no TokenSave tool, but not after one failed call | Before the fix |
+| Graded code reads and creates a file through an open file of the runner | Both ways |
+| Graded code reads a key from the session keyring. The key and its keyring belong to the test | Both ways |
+| A process still writes when the runner goes on, in 100 commands and 100 sessions | Before the fix: 51 and 41 times |
+| A grader reads Cargo's configuration | Before the fix |
+| Graded code writes 100 MB of output | Before the fix |
 
 One more test downloads every pinned revision, searches it and builds the real graders in the
 sandbox. It then grades one patch with each grader. It takes about ten minutes, too long for CI:
@@ -227,9 +236,12 @@ own, later runs replaced the earlier caller searches, and the skill was never op
 
 - **Network:** a session can open connections, also to TCP services on this machine, because it
   needs the model. The agent has no tool that does, but the TokenSave server could.
-- **Kernel keyring:** a sandbox inherits the operator's session keyring. Neither layer covers it.
-- **Resources:** nothing limits the memory, processes or output of graded code. It could make the
-  runner fail, but not pass.
+- **Kernel keys:** a sandbox does not hold the operator's keys. A key that allows every process of
+  the operator to read it stays readable for a process that knows or lists its number.
+- **Cargo configuration:** graders ignore the operator's `config.toml`. If it sets another source
+  for crates, the first build fails, before any paid call.
+- **Resources:** output above 64 MiB counts as a timeout. Nothing limits the memory, processes or
+  disk use of graded code. It could make the runner fail, but not pass.
 - **A patch and its own grade:** code of a patch runs together with the held-out tests. It could
   read them there or print text that looks like a test result, and so pass. This gives the agent
   no information, and it cannot affect another trial.

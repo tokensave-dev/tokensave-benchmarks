@@ -12,18 +12,21 @@
 //! - **Landlock** refuses signals to processes and connections to abstract
 //!   Unix sockets outside. A session shares the latter with the system through
 //!   the network.
+//!
+//! Nothing that the runner inherited goes with them: no open file except
+//! standard input, output and error, and no key of the operator.
 
 use std::ffi::OsStr;
 use std::future::Future;
 use std::io;
 use std::path::{Path, PathBuf};
-use std::pin::pin;
 use std::process::{Command, Output, Stdio};
 use std::sync::mpsc;
 use std::thread;
 use std::time::Duration;
 
 use tempfile::TempDir;
+use tokio::io::{AsyncRead, AsyncReadExt};
 use tokio::process::Child;
 use tokio::runtime::Handle;
 use tokio::time;
@@ -35,10 +38,18 @@ use crate::process::{self, ProcessGroup};
 /// How long one self-check may take.
 const CHECK_LIMIT: Duration = Duration::from_secs(60);
 
+/// Most bytes that a command may write to standard output, and to standard error.
+const MAX_OUTPUT_BYTES: u64 = 64 << 20;
+
 /// How long the processes of a sandbox may take to end after they are killed.
 const STOP_LIMIT: Duration = Duration::from_secs(30);
 
 const BUBBLEWRAP: &str = "bwrap";
+
+/// The first process of a sandbox, which starts the program and waits for it.
+/// With a first process of its own, Bubblewrap can exit shortly before the
+/// sandbox is empty. It always waits for this one.
+const FIRST_PROCESS: [&str; 4] = ["/bin/sh", "-c", "\"$@\"; exit $?", "sh"];
 
 /// Directories that programs need and that hold no evaluation material.
 const SYSTEM: [&str; 8] = [
@@ -72,15 +83,12 @@ impl Confinement {
 
     /// Starts a program with both layers.
     fn check(self) -> PilotResult<()> {
-        thread::spawn(|| refuse_signals_and_sockets().map_err(|error| error.to_string()))
-            .join()
-            .map_err(|_| "the Landlock check panicked")?
-            .map_err(|error| format!("Landlock from Linux 6.12 or later is missing ({error})"))?;
+        on_restricted_thread(|| Ok(()))?;
         let env = IsolatedEnv::new("balanced")?;
         let cwd = TempDir::with_prefix("tokensave-agent-check-")?;
-        let output = Sandbox::new(self, &env, cwd.path())
-            .command("true", &env, cwd.path())
-            .output()
+        let sandbox = Sandbox::new(self, &env, cwd.path());
+        let output = sandbox
+            .output_now(sandbox.command("true", &env, cwd.path()))
             .map_err(|error| format!("Bubblewrap ({BUBBLEWRAP}) does not start: {error}"))?;
         if !output.status.success() {
             return Err(format!(
@@ -150,8 +158,7 @@ impl Sandbox {
         self
     }
 
-    /// Allows the installed Rust toolchains and the downloaded crates. The rest
-    /// of Cargo's directory can hold registry credentials.
+    /// Allows the installed Rust toolchains and the downloaded crates.
     pub(super) fn rust_toolchain(mut self) -> Self {
         let home = std::env::home_dir();
         let directory = |variable: &str, default: &str| {
@@ -160,16 +167,24 @@ impl Sandbox {
                 .or_else(|| home.as_ref().map(|home| home.join(default)))
         };
         self.readable.extend(directory("RUSTUP_HOME", ".rustup"));
-        if let Some(cargo) = directory("CARGO_HOME", ".cargo") {
-            let needed = ["bin", "registry", "git", "config.toml", "config"];
-            self.readable
-                .extend(needed.iter().map(|name| cargo.join(name)));
+        match directory("CARGO_HOME", ".cargo") {
+            Some(cargo) => self.cargo_home(&cargo),
+            None => self,
         }
+    }
+
+    /// Allows the parts of Cargo's directory that hold programs and crates. The
+    /// rest, also the configuration, can hold registry credentials.
+    pub(super) fn cargo_home(mut self, cargo: &Path) -> Self {
+        let needed = ["bin", "registry", "git"];
+        self.readable
+            .extend(needed.iter().map(|name| cargo.join(name)));
         self
     }
 
     /// A command that can use only the allowed paths and its own program.
-    /// Arguments and variables that are added to it go to the program.
+    /// Arguments and variables that are added to it go to the program. Its output
+    /// is discarded unless the caller asks for it.
     pub(super) fn command(
         &self,
         program: impl AsRef<OsStr>,
@@ -183,7 +198,11 @@ impl Sandbox {
         let mut command = isolated(BUBBLEWRAP, env, cwd);
         // Its own user, process, IPC, network and host name spaces. It ends with
         // the runner, and cannot type into the operator's terminal.
-        command.args(["--unshare-all", "--die-with-parent", "--new-session"]);
+        command
+            .args(["--unshare-all", "--die-with-parent", "--new-session"])
+            .arg("--as-pid-1")
+            .stdout(Stdio::null())
+            .stderr(Stdio::null());
         if self.network {
             command.arg("--share-net");
         }
@@ -203,7 +222,9 @@ impl Sandbox {
         command
             .arg("--chdir")
             .arg(cwd)
-            .args([OsStr::new("--"), program]);
+            .arg("--")
+            .args(FIRST_PROCESS)
+            .arg(program);
         command
     }
 
@@ -221,14 +242,13 @@ impl Sandbox {
         if command.get_program() != BUBBLEWRAP {
             return Err(io::Error::other("the command is not from this sandbox"));
         }
-        // Landlock restricts one thread and every process that it starts, so the
-        // runner itself keeps its rights. The thread lives as long as the
-        // command, because `--die-with-parent` refers to the thread.
+        // The thread lives as long as the command, because `--die-with-parent`
+        // refers to the thread.
         let runtime = Handle::current();
         let (started, result) = mpsc::channel();
         let (keep, end) = mpsc::channel::<()>();
         thread::spawn(move || {
-            let child = refuse_signals_and_sockets().and_then(|()| {
+            let child = restrict_thread().and_then(|()| {
                 let _guard = runtime.enter();
                 process::spawn(command).map_err(io::Error::other)
             });
@@ -248,20 +268,41 @@ impl Sandbox {
         Ok((child, running))
     }
 
-    /// Runs a command without input. `None` if it exceeds the limit. Nothing
-    /// that the command started in the sandbox is left when this returns.
+    /// Runs a command of the runner's own to its end and captures its output.
+    pub(super) fn output_now(&self, mut command: Command) -> io::Result<Output> {
+        command.stdout(Stdio::piped()).stderr(Stdio::piped());
+        match self.confinement {
+            Confinement::Off => command.output(),
+            Confinement::Bubblewrap => on_restricted_thread(|| command.output()),
+        }
+    }
+
+    /// Runs a command without input. `None` if it exceeds the time limit or
+    /// writes more than [`MAX_OUTPUT_BYTES`]. Nothing that the command started
+    /// in the sandbox is left when this returns.
     pub(super) async fn output(
         &self,
         mut command: Command,
         limit: Duration,
     ) -> io::Result<Option<Output>> {
         command.stdin(Stdio::null());
-        let (child, mut running) = self.spawn(command)?;
-        let mut output = pin!(child.wait_with_output());
-        match time::timeout(limit, &mut output).await {
-            Ok(output) => output.map(Some),
-            Err(_) => {
-                running.stop(output).await?;
+        let (mut child, mut running) = self.spawn(command)?;
+        let (stdout, stderr) = (child.stdout.take(), child.stderr.take());
+        let ended = time::timeout(limit, async {
+            let (stdout, stderr) = tokio::try_join!(read_limited(stdout), read_limited(stderr))?;
+            let status = child.wait().await?;
+            io::Result::Ok(Output {
+                status,
+                stdout,
+                stderr,
+            })
+        })
+        .await;
+        match ended {
+            Ok(Err(error)) if error.kind() != io::ErrorKind::FileTooLarge => Err(error),
+            Ok(Ok(output)) => Ok(Some(output)),
+            Ok(Err(_)) | Err(_) => {
+                running.stop(child.wait()).await?;
                 Ok(None)
             }
         }
@@ -334,6 +375,19 @@ impl Running {
     }
 }
 
+/// Reads everything, or fails with `FileTooLarge` above the limit.
+async fn read_limited(pipe: Option<impl AsyncRead + Unpin>) -> io::Result<Vec<u8>> {
+    let mut bytes = Vec::new();
+    if let Some(pipe) = pipe {
+        let mut pipe = pipe.take(MAX_OUTPUT_BYTES + 1);
+        pipe.read_to_end(&mut bytes).await?;
+    }
+    if bytes.len() as u64 > MAX_OUTPUT_BYTES {
+        return Err(io::ErrorKind::FileTooLarge.into());
+    }
+    Ok(bytes)
+}
+
 fn kill_all(processes: &str) {
     #[cfg(unix)]
     for process in processes.split_whitespace().flat_map(str::parse) {
@@ -345,7 +399,67 @@ fn kill_all(processes: &str) {
     let _ = processes;
 }
 
-/// Restricts this thread and every process that it starts.
+/// Runs `work` on a thread of its own, so that the runner keeps its rights.
+fn on_restricted_thread<T: Send>(work: impl FnOnce() -> io::Result<T> + Send) -> io::Result<T> {
+    thread::scope(|scope| {
+        let thread = scope.spawn(|| restrict_thread().and_then(|()| work()));
+        thread
+            .join()
+            .unwrap_or_else(|_| Err(io::Error::other("the sandbox thread panicked")))
+    })
+}
+
+/// Restricts this thread and every process that it starts. Each step must work.
+#[cfg(target_os = "linux")]
+fn restrict_thread() -> io::Result<()> {
+    let explain = |step: &str, error: io::Error| io::Error::other(format!("{step}: {error}"));
+    keep_no_open_file().map_err(|error| explain("cannot withhold open files", error))?;
+    leave_session_keyring().map_err(|error| explain("cannot leave the kernel keyring", error))?;
+    refuse_signals_and_sockets()
+        .map_err(|error| explain("Landlock from Linux 6.12 or later is missing", error))
+}
+
+#[cfg(not(target_os = "linux"))]
+fn restrict_thread() -> io::Result<()> {
+    Err(io::Error::other("the sandbox exists only on Linux"))
+}
+
+/// Keeps programs that start from now on from inheriting any open file except
+/// the standard ones. This holds for the whole runner, which passes on no other
+/// file on purpose. Its own files stay open.
+#[cfg(target_os = "linux")]
+fn keep_no_open_file() -> io::Result<()> {
+    let flags = libc::CLOSE_RANGE_CLOEXEC;
+    // SAFETY: the call takes only numbers and closes no file. It sets a flag that
+    // takes effect when a process starts another program.
+    let result = unsafe { libc::syscall(libc::SYS_close_range, 3, libc::c_uint::MAX, flags) };
+    if result == 0 {
+        Ok(())
+    } else {
+        Err(io::Error::last_os_error())
+    }
+}
+
+/// Gives this thread a new and empty session keyring in place of the operator's.
+#[cfg(target_os = "linux")]
+fn leave_session_keyring() -> io::Result<()> {
+    let unnamed = std::ptr::null::<libc::c_char>();
+    // SAFETY: without a name, the call reads no memory. It changes only the
+    // keyring of this thread and of the programs that it starts.
+    let keyring =
+        unsafe { libc::syscall(libc::SYS_keyctl, libc::KEYCTL_JOIN_SESSION_KEYRING, unnamed) };
+    if keyring >= 0 {
+        return Ok(());
+    }
+    let error = io::Error::last_os_error();
+    // A kernel without keyrings has nothing to protect.
+    if error.raw_os_error() == Some(libc::ENOSYS) {
+        Ok(())
+    } else {
+        Err(error)
+    }
+}
+
 #[cfg(target_os = "linux")]
 fn refuse_signals_and_sockets() -> io::Result<()> {
     use landlock::{
@@ -364,11 +478,6 @@ fn refuse_signals_and_sockets() -> io::Result<()> {
         RulesetStatus::FullyEnforced => Ok(()),
         status => Err(io::Error::other(format!("Landlock is {status:?}"))),
     }
-}
-
-#[cfg(not(target_os = "linux"))]
-fn refuse_signals_and_sockets() -> io::Result<()> {
-    Err(io::Error::other("Landlock exists only on Linux"))
 }
 
 #[cfg(all(test, target_os = "linux"))]
@@ -391,5 +500,25 @@ mod tests {
         assert!(sandbox.spawn(isolated("true", &env, cwd.path())).is_err());
         let command = sandbox.command("true", &env, cwd.path());
         assert!(sandbox.output(command, CHECK_LIMIT).await.is_ok());
+    }
+
+    #[tokio::test]
+    async fn the_program_keeps_its_arguments_input_and_exit_status() {
+        let env = IsolatedEnv::new("balanced").unwrap();
+        let cwd = TempDir::new().unwrap();
+        let sandbox = Sandbox::new(Confinement::Bubblewrap, &env, cwd.path());
+        let mut command = sandbox.command("printf", &env, cwd.path());
+        command.args(["%s,", "$HOME; x", ""]).stdout(Stdio::piped());
+        let output = sandbox.output(command, CHECK_LIMIT).await.unwrap().unwrap();
+        assert_eq!(output.stdout, b"$HOME; x,,");
+        for (script, code) in [("exit 3", 3), ("kill -9 $$", 128 + 9)] {
+            let mut command = sandbox.command("sh", &env, cwd.path());
+            command.args(["-c", script]);
+            let output = sandbox.output(command, CHECK_LIMIT).await.unwrap().unwrap();
+            assert_eq!(output.status.code(), Some(code), "{script}");
+        }
+        assert!(sandbox
+            .output_now(sandbox.command("no-such-program", &env, cwd.path()))
+            .is_ok_and(|output| !output.status.success()));
     }
 }

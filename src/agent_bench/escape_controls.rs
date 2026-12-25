@@ -4,12 +4,15 @@
 //! succeeds without the sandbox.
 
 use std::fs;
+use std::os::fd::AsRawFd;
 use std::os::linux::net::SocketAddrExt;
 use std::os::unix::net::{SocketAddr, UnixListener};
 use std::path::Path;
-use std::process::Command;
+use std::process::{Command, Stdio};
+use std::thread;
 use std::time::Duration;
 
+use serde_json::json;
 use tempfile::TempDir;
 
 use super::grader::{self, CargoGrader};
@@ -18,10 +21,11 @@ use super::leak_controls::{
 };
 use super::sandbox::{Confinement, Sandbox};
 use super::task::Check;
+use super::trace::ToolCheck;
 use super::{
     git_args, instructions, isolated, read_records, run, run_agent, trial_checkout, Baseline,
 };
-use super::{Session, HARNESS_ERROR};
+use super::{Session, Trial, HARNESS_ERROR};
 use crate::isolation::IsolatedEnv;
 
 const LIMIT: Duration = Duration::from_secs(30);
@@ -364,30 +368,285 @@ async fn a_server_that_fails_in_the_sandbox_stops_the_run() {
     assert!(!out.exists(), "a session started");
 }
 
-/// If no tool works, the results say nothing, and every further trial costs.
-#[tokio::test]
-async fn a_first_trial_without_a_working_tool_stops_the_run() {
+/// Runs the pilot with an agent whose trials print the results of these calls:
+/// the arm, the tool and `true` for an error. Returns the outcomes and the
+/// error of the run.
+async fn run_with_calls(calls: &[(&str, &str, bool)]) -> (Vec<String>, Option<String>) {
     let env = IsolatedEnv::new("balanced").unwrap();
     let source = TempDir::new().unwrap();
     let revision = sample_repository(&env, source.path());
-    let cheat = r#"
-        case "$prompt" in Fix*)
-            for id in 1 2; do
-                echo '{"type":"assistant","message":{"content":[{"type":"tool_use","id":"t'$id'","name":"Read","input":{}}]}}'
-                echo '{"type":"user","message":{"content":[{"type":"tool_result","tool_use_id":"t'$id'","is_error":true}]}}'
-            done;; esac
-    "#;
+    let mut cheat = String::from(
+        "arm=baseline; [ -n \"$connected\" ] && arm=tokensave\ncase \"$prompt\" in Fix*)\n",
+    );
+    for (id, (arm, tool, failed)) in calls.iter().enumerate() {
+        let call = json!({"type": "assistant", "message": {"content": [
+            {"type": "tool_use", "id": format!("t{id}"), "name": tool, "input": {}}]}});
+        let result = json!({"type": "user", "message": {"content": [
+            {"type": "tool_result", "tool_use_id": format!("t{id}"), "is_error": failed}]}});
+        cheat.push_str(&format!(
+            "if [ $arm = {arm} ]; then echo '{call}'; echo '{result}'; fi\n"
+        ));
+    }
+    cheat.push_str(";; esac\n");
     let work = TempDir::new().unwrap();
     let task = leaked_task(source.path(), revision, "Fix double".into(), HELD_OUT);
-    let pilot = pilot(work.path(), task, cheat, Confinement::for_tests());
+    let pilot = pilot(work.path(), task, &cheat, Confinement::for_tests());
     let out = pilot.out.clone();
-    let error = run(pilot, &login()).await.unwrap_err().to_string();
-    assert!(error.contains("every tool call failed"), "{error}");
+    let error = run(pilot, &login())
+        .await
+        .err()
+        .map(|error| error.to_string());
     let (_, _, records) = read_records(&out).unwrap();
-    let outcomes: Vec<&str> = records
+    let outcomes = records
         .values()
         .flat_map(|arms| arms.values())
-        .map(|record| record.outcome.as_str())
+        .map(|record| record.outcome.clone())
         .collect();
+    (outcomes, error)
+}
+
+const READ: &str = "Read";
+const SEARCH: &str = "mcp__tokensave__tokensave_search";
+
+/// If no tool works, the results say nothing, and every further trial costs.
+#[tokio::test]
+async fn a_first_trial_without_a_working_tool_stops_the_run() {
+    let (outcomes, error) = run_with_calls(&[
+        ("baseline", READ, true),
+        ("baseline", READ, true),
+        ("tokensave", READ, true),
+        ("tokensave", READ, true),
+    ])
+    .await;
+    assert!(error.is_some_and(|error| error.contains("tool call failed")));
     assert_eq!(outcomes, [HARNESS_ERROR]);
+}
+
+/// The built-in tools can work while the server does not.
+#[tokio::test]
+async fn a_first_trial_without_a_working_server_stops_the_run() {
+    let (outcomes, error) = run_with_calls(&[
+        ("tokensave", SEARCH, true),
+        ("tokensave", READ, false),
+        ("tokensave", SEARCH, true),
+    ])
+    .await;
+    assert!(error.is_some_and(|error| error.contains("tool call failed")));
+    assert!(outcomes.contains(&HARNESS_ERROR.to_owned()), "{outcomes:?}");
+}
+
+/// Agents sometimes ask for a file that does not exist.
+#[tokio::test]
+async fn one_failed_call_does_not_stop_the_run() {
+    let (outcomes, error) =
+        run_with_calls(&[("baseline", READ, true), ("tokensave", SEARCH, true)]).await;
+    assert_eq!(error, None);
+    assert_eq!(outcomes.len(), 2);
+}
+
+/// The rule must not stop a run whose tools worked, as in all published ones.
+#[test]
+fn no_published_run_would_have_been_stopped() {
+    let results = Path::new(env!("CARGO_MANIFEST_DIR")).join("benchmarks/agent-pilot/results");
+    let mut unread = vec![results];
+    let mut runs = 0;
+    while let Some(path) = unread.pop() {
+        if path.is_dir() {
+            let entries = fs::read_dir(path).unwrap();
+            unread.extend(entries.map(|entry| entry.unwrap().path()));
+        } else if path
+            .extension()
+            .is_some_and(|extension| extension == "jsonl")
+        {
+            let (manifest, _, records) = read_records(&path).unwrap();
+            let schedule: Vec<Trial> = serde_json::from_value(manifest["trials"].clone()).unwrap();
+            let mut check = ToolCheck::default();
+            for trial in schedule {
+                // An interrupted run has fewer records than planned.
+                let record = records
+                    .get(&trial.repetition)
+                    .and_then(|arms| arms.get(&trial.arm));
+                if let Some(record) = record {
+                    let broken = check.observe(trial.arm, &record.metrics);
+                    assert_eq!(broken, None, "{} {trial:?}", path.display());
+                }
+            }
+            runs += 1;
+        }
+    }
+    assert!(runs >= 52, "{runs}");
+}
+
+/// Files that the runner inherited when it was started, for example from a
+/// shell with `9<directory`, are open in every program that it starts.
+#[tokio::test]
+async fn sandboxed_code_gets_no_open_file_of_the_runner() {
+    let outside = TempDir::new().unwrap();
+    fs::write(outside.path().join("marker"), "").unwrap();
+    let directory = fs::File::open(outside.path()).unwrap();
+    let descriptor = directory.as_raw_fd();
+    let created = outside.path().join("created");
+    let env = IsolatedEnv::new("balanced").unwrap();
+    let trial = TempDir::new().unwrap();
+    for confinement in BOTH {
+        let sandbox = Sandbox::new(confinement, &env, trial.path());
+        let mut read = false;
+        // Another test can start a sandbox at any time, which closes the file for
+        // every program that starts later.
+        for _ in 0..20 {
+            // SAFETY: `directory` keeps the descriptor open, and this only
+            // changes whether programs inherit it.
+            assert_eq!(unsafe { libc::fcntl(descriptor, libc::F_SETFD, 0) }, 0);
+            let mut command = sandbox.command("sh", &env, trial.path());
+            let open = format!("/proc/self/fd/{descriptor}");
+            command.args(["-c", &format!("cat {open}/marker && touch {open}/created")]);
+            read |= grader::passes(&sandbox, command).await.unwrap();
+        }
+        let expected = confinement == Confinement::Off;
+        assert_eq!((read, created.exists()), (expected, expected));
+    }
+}
+
+/// Reads a key from the keyrings of the process. The numbers of the system
+/// calls depend on the architecture, so they are arguments.
+const READ_KEY: &str = r#"
+extern "C" { fn syscall(number: i64, ...) -> i64; }
+fn main() {
+    let arguments: Vec<String> = std::env::args().skip(1).collect();
+    let number = |index: usize| arguments[index].parse::<i64>().unwrap();
+    let (kind, name) = (c"user", std::ffi::CString::new(arguments[2].as_str()).unwrap());
+    let none = std::ptr::null::<u8>();
+    let key = unsafe { syscall(number(0), kind.as_ptr(), name.as_ptr(), none, 0_i64) };
+    let mut text = [0_u8; 16];
+    // KEYCTL_READ
+    let read = unsafe { syscall(number(1), 11_i64, key, text.as_mut_ptr(), 16_i64) };
+    std::process::exit(i32::from(!(read == 6 && &text[..6] == b"marker")));
+}
+"#;
+
+/// Processes inherit the session keyring of the operator. This uses one key in
+/// a new keyring and never looks at the real one.
+#[test]
+fn sandboxed_code_gets_no_key_of_the_operator() {
+    let read = |confinement| {
+        let env = IsolatedEnv::new("balanced").unwrap();
+        let trial = TempDir::new().unwrap();
+        let cwd = trial.path();
+        fs::write(cwd.join("read_key.rs"), READ_KEY).unwrap();
+        let mut compile = isolated("rustc", &env, cwd);
+        compile.args(["--edition=2021", "read_key.rs"]);
+        assert!(compile.status().unwrap().success());
+        let name = format!("tokensave-control-{}", std::process::id());
+        let description = std::ffi::CString::new(name.as_str()).unwrap();
+        let none = std::ptr::null::<libc::c_char>();
+        // SAFETY: these calls read valid strings of the given length. The new
+        // keyring belongs to this thread and the programs that it starts.
+        let key = unsafe {
+            let join = libc::KEYCTL_JOIN_SESSION_KEYRING;
+            assert!(libc::syscall(libc::SYS_keyctl, join, none) > 0);
+            libc::syscall(
+                libc::SYS_add_key,
+                c"user".as_ptr(),
+                description.as_ptr(),
+                c"marker".as_ptr(),
+                6_usize,
+                libc::KEY_SPEC_SESSION_KEYRING,
+            )
+        };
+        assert!(key > 0);
+        let sandbox = Sandbox::new(confinement, &env, cwd);
+        let mut command = sandbox.command(cwd.join("read_key"), &env, cwd);
+        command.args([libc::SYS_request_key, libc::SYS_keyctl].map(|number| number.to_string()));
+        command.arg(&name);
+        let runtime = tokio::runtime::Builder::new_current_thread()
+            .enable_all()
+            .build()
+            .unwrap();
+        runtime.block_on(grader::passes(&sandbox, command)).unwrap()
+    };
+    for confinement in BOTH {
+        let found = thread::spawn(move || read(confinement)).join().unwrap();
+        assert_eq!(found, confinement == Confinement::Off, "{confinement:?}");
+    }
+}
+
+/// The sandbox must be empty when the runner goes on, not a moment later.
+#[tokio::test]
+async fn the_sandbox_is_empty_when_its_command_has_ended() {
+    let writer = "setsid sh -c 'while echo x >> beat; do :; done' >/dev/null 2>&1 & \
+        while [ ! -s beat ]; do :; done; ";
+    let env = IsolatedEnv::new("balanced").unwrap();
+    let work = TempDir::new().unwrap();
+    let task = leaked_task(Path::new("."), String::new(), String::new(), HELD_OUT);
+    let mut late = [0, 0];
+    for _ in 0..100 {
+        let trial = TempDir::new().unwrap();
+        let sandbox = Sandbox::new(Confinement::Bubblewrap, &env, trial.path());
+        let mut command = sandbox.command("sh", &env, trial.path());
+        command.args(["-c", &format!("{writer}exit")]);
+        sandbox.output(command, LIMIT).await.unwrap().unwrap();
+        late[0] += usize::from(grows(trial.path()));
+        let trial = TempDir::new().unwrap();
+        let pilot = pilot(work.path(), task, writer, Confinement::Bubblewrap);
+        run_agent(&pilot, &env, trial.path(), &login(), Session::default())
+            .await
+            .unwrap();
+        late[1] += usize::from(grows(trial.path()));
+    }
+    assert_eq!(late, [0, 0], "commands and sessions");
+}
+
+fn grows(cwd: &Path) -> bool {
+    let size = || fs::metadata(cwd.join("beat")).unwrap().len();
+    let before = size();
+    thread::sleep(Duration::from_millis(20));
+    size() > before
+}
+
+/// Cargo's configuration can hold registry tokens.
+#[tokio::test]
+async fn a_grader_sees_no_cargo_configuration() {
+    let cargo = TempDir::new().unwrap();
+    fs::create_dir(cargo.path().join("registry")).unwrap();
+    for name in [
+        "registry/crate",
+        "config.toml",
+        "config",
+        "credentials.toml",
+    ] {
+        fs::write(cargo.path().join(name), "").unwrap();
+    }
+    let env = IsolatedEnv::new("balanced").unwrap();
+    let trial = TempDir::new().unwrap();
+    let sandbox = Sandbox::new(Confinement::Bubblewrap, &env, trial.path());
+    let sandbox = sandbox.cargo_home(cargo.path());
+    let mut seen = Vec::new();
+    for name in [
+        "registry/crate",
+        "config.toml",
+        "config",
+        "credentials.toml",
+    ] {
+        let mut command = sandbox.command("cat", &env, trial.path());
+        command.arg(cargo.path().join(name));
+        seen.push(grader::passes(&sandbox, command).await.unwrap());
+    }
+    assert_eq!(seen, [true, false, false, false]);
+}
+
+/// The runner keeps the output of graded code in memory.
+#[tokio::test]
+async fn endless_output_is_stopped() {
+    let env = IsolatedEnv::new("balanced").unwrap();
+    let trial = TempDir::new().unwrap();
+    for redirect in ["", " >&2"] {
+        let sandbox = Sandbox::new(Confinement::for_tests(), &env, trial.path());
+        let mut command = sandbox.command("sh", &env, trial.path());
+        command
+            .args(["-c", &format!("head -c 100000000 /dev/zero{redirect}")])
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped());
+        let output = sandbox.output(command, LIMIT).await.unwrap();
+        assert!(output.is_none(), "kept the whole output");
+    }
 }

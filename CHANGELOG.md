@@ -17,7 +17,8 @@ No benchmark release has been tagged yet. The changes below are on `main`.
   runner no longer uses a Git repository that a session or a patch could change, and each grading
   starts from new copies, so a patch cannot change a later grade. `agent run` now needs Linux 6.12
   or later and Bubblewrap, or `--allow-unsandboxed`. It checks the TokenSave server in the sandbox
-  before the first paid call, and stops if every tool call of a first trial fails. Negative
+  before the first paid call, and stops if the built-in or the TokenSave tools do not work at all.
+  Sandboxed code also gets no open file or session key of the runner. Negative
   controls try each leak and escape. `RESULTS.md` marks the 46 of 52 record files whose runs could
   have leaked, and `ISOLATION.md` lists the runs to repeat. No record shows a leak that was used,
   and no measurement changed (Refs #104).

@@ -50,6 +50,7 @@ nix = { version = "0.30", default-features = false, features = ["resource", "sig
 # Keeps agent sessions and graders away from everything outside their trial.
 [target.'cfg(target_os = "linux")'.dependencies]
 landlock = "0.4"
+libc = "0.2"
 
 [dev-dependencies]
 criterion = { version = "0.5", features = ["async_tokio", "html_reports"] }
