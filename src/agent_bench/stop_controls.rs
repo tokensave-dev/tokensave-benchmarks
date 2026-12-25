@@ -204,10 +204,8 @@ fn nothing_starts_without_its_runner() {
         let begun = Instant::now();
         let first = loop {
             assert!(begun.elapsed() < LIMIT, "no sandbox");
-            // The runner starts Bubblewrap, and that starts the sandbox.
-            let bubblewrap = children(runner.id());
-            if let Some(first) = bubblewrap.into_iter().flat_map(children).next() {
-                break Pid::from_raw(first.try_into().unwrap());
+            if let Some(first) = find_first_bwrap(runner.id()) {
+                break first;
             }
         };
         kill(first, Signal::SIGSTOP).unwrap();
@@ -216,13 +214,136 @@ fn nothing_starts_without_its_runner() {
         runner.kill().unwrap();
         runner.wait().unwrap();
         let idle = FirstProcess::open(first.as_raw()).unwrap();
-        kill(first, Signal::SIGCONT).unwrap();
+        let _ = kill(first, Signal::SIGCONT);
         thread::sleep(Duration::from_millis(100));
         started += usize::from(has_started(trial.path()) && !left(trial.path()).is_empty());
         // Ends the idle Bubblewrap process.
         drop(idle);
     }
     assert_eq!(started, 0);
+}
+
+/// Finds Bubblewrap's namespaced first process under `runner`, skipping the
+/// guardian process sitting between the runner and outer Bubblewrap.
+fn find_first_bwrap(runner: u32) -> Option<Pid> {
+    let mut frontier = children(runner);
+    while let Some(pid) = frontier.pop() {
+        let status = fs::read_to_string(format!("/proc/{pid}/status")).unwrap_or_default();
+        let is_bwrap = status
+            .lines()
+            .any(|line| line.strip_prefix("Name:\t") == Some("bwrap"));
+        let is_namespaced = status
+            .lines()
+            .find_map(|line| line.strip_prefix("NSpid:"))
+            .is_some_and(|numbers| numbers.split_whitespace().count() > 1);
+        if is_bwrap && is_namespaced {
+            return Some(Pid::from_raw(pid.try_into().ok()?));
+        }
+        frontier.extend(children(pid));
+    }
+    None
+}
+
+fn descendants(root: u32) -> Vec<u32> {
+    let mut all = Vec::new();
+    let mut frontier = children(root);
+    while let Some(pid) = frontier.pop() {
+        all.push(pid);
+        frontier.extend(children(pid));
+    }
+    all
+}
+
+/// Processes whose command line mentions `trial`, including outer and inner
+/// `bwrap` processes that have not entered a PID namespace or started their
+/// program yet.
+fn processes_for_trial(trial: &Path) -> Vec<String> {
+    let trial = trial.display().to_string();
+    let mut found = Vec::new();
+    for entry in fs::read_dir("/proc").unwrap() {
+        let process = entry.unwrap().path();
+        if let Ok(arguments) = fs::read(process.join("cmdline")) {
+            let arguments = String::from_utf8_lossy(&arguments).replace('\0', " ");
+            if arguments.contains(&trial) {
+                found.push(arguments.chars().take(80).collect());
+            }
+        }
+    }
+    found
+}
+
+/// Killing the runner during the first milliseconds of Bubblewrap startup must
+/// leave zero `bwrap` or sandboxed processes behind, and `bwrap` itself must
+/// not carry the session login token.
+#[test]
+fn no_bwrap_outlives_early_sigkill() {
+    let token = login().value.to_string_lossy().into_owned();
+    let mut survivors = Vec::new();
+    let mut bwrap_with_token = 0usize;
+    let mut bwrap_seen = 0usize;
+    for attempt in 0..200_u64 {
+        let kind = if attempt % 2 == 0 {
+            Work::Session
+        } else {
+            Work::Grader
+        };
+        let (trial, scratch) = (TempDir::new().unwrap(), TempDir::new().unwrap());
+        let mut runner = start_runner(kind, trial.path(), scratch.path());
+        let begun = Instant::now();
+        let tree_pids = loop {
+            let spawned = descendants(runner.id());
+            if spawned.iter().any(|pid| {
+                fs::read_to_string(format!("/proc/{pid}/status"))
+                    .is_ok_and(|status| status.lines().any(|line| line == "Name:\tbwrap"))
+            }) || begun.elapsed() > Duration::from_secs(5)
+            {
+                break spawned;
+            }
+            thread::yield_now();
+        };
+        if !tree_pids.is_empty() {
+            bwrap_seen += 1;
+        }
+        for pid in &tree_pids {
+            let is_bwrap = fs::read_to_string(format!("/proc/{pid}/status"))
+                .is_ok_and(|status| status.lines().any(|line| line == "Name:\tbwrap"));
+            if !is_bwrap {
+                continue;
+            }
+            if let Ok(environ) = fs::read(format!("/proc/{pid}/environ")) {
+                if environ
+                    .windows(token.len())
+                    .any(|window| window == token.as_bytes())
+                {
+                    bwrap_with_token += 1;
+                }
+            }
+        }
+        // Spread kills from 0 to ~5 ms across Bubblewrap's startup sequence.
+        let delay = Duration::from_micros((attempt % 50) * 100);
+        if !delay.is_zero() {
+            thread::sleep(delay);
+        }
+        kill(
+            Pid::from_raw(runner.id().try_into().unwrap()),
+            Signal::SIGKILL,
+        )
+        .unwrap();
+        runner.wait().unwrap();
+        let killed = Instant::now();
+        while !processes_for_trial(trial.path()).is_empty()
+            && killed.elapsed() < Duration::from_secs(5)
+        {
+            thread::sleep(Duration::from_millis(5));
+        }
+        let remaining = processes_for_trial(trial.path());
+        if !remaining.is_empty() {
+            survivors.push((attempt, kind, delay, remaining));
+        }
+    }
+    assert!(bwrap_seen > 0, "never observed Bubblewrap starting");
+    assert_eq!(bwrap_with_token, 0, "bwrap environment held login token");
+    assert!(survivors.is_empty(), "{survivors:#?}");
 }
 
 /// Another branch of a `select!` can end the work at any time.

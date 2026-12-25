@@ -1546,12 +1546,17 @@ async fn run_agent(
         pilot.plan.trial_budget() % 100
     );
     let turns = if preflight { 1 } else { pilot.max_turns }.to_string();
+    let login_value = login.value.to_str().ok_or_else(|| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("{} must be valid UTF-8", login.variable),
+        )
+    })?;
     let sandbox = pilot.agent_sandbox(env, cwd, tokensave);
     let mut command = sandbox.command(&pilot.claude, env, cwd);
     command
         // Names a directory of the operator that a session does not need.
         .env_remove("RUSTUP_HOME")
-        .env(login.variable, &login.value)
         .env("CLAUDE_CODE_DISABLE_AUTO_MEMORY", "1")
         .env("DISABLE_AUTOUPDATER", "1")
         .env("CLAUDE_CONFIG_DIR", env.root().join("claude"))
@@ -1612,7 +1617,11 @@ async fn run_agent(
     }
     command.stdout(Stdio::piped()).stderr(Stdio::piped());
     let started = Instant::now();
-    let (mut child, mut running) = sandbox.spawn(command)?;
+    let (mut child, mut running) = sandbox.spawn_with_secrets(
+        command,
+        &[(login.variable, login_value)],
+        first_process::StdioConfig::CAPTURED,
+    )?;
     let stderr = StderrReader::spawn(child.stderr.take().ok_or("missing agent stderr")?);
     let mut lines =
         tokio::io::BufReader::new(child.stdout.take().ok_or("missing agent stdout")?).lines();

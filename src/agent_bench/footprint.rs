@@ -5,9 +5,9 @@ use std::time::Duration;
 
 use serde_json::{json, Value};
 use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader, Lines};
-use tokio::process::{ChildStdin, ChildStdout};
 
-use super::sandbox::Sandbox;
+use super::first_process::StdioConfig;
+use super::sandbox::{Sandbox, SandboxStdin, SandboxStdout};
 use super::trace::TOKENSAVE_TOOL_PREFIX;
 use super::PilotResult;
 
@@ -25,7 +25,14 @@ pub(super) async fn measure(
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::null());
-    let (mut child, mut running) = sandbox.spawn(server)?;
+    let (mut child, mut running) = sandbox.spawn(
+        server,
+        StdioConfig {
+            stdin: true,
+            stdout: true,
+            stderr: false,
+        },
+    )?;
     let mut stdin = child.stdin.take().ok_or("missing server stdin")?;
     let mut lines = BufReader::new(child.stdout.take().ok_or("missing server stdout")?).lines();
     let listed = tokio::time::timeout(limit, async {
@@ -67,15 +74,15 @@ pub(super) async fn measure(
     ))
 }
 
-async fn send(stdin: &mut ChildStdin, message: &Value) -> PilotResult<()> {
+async fn send(stdin: &mut SandboxStdin, message: &Value) -> PilotResult<()> {
     stdin.write_all(format!("{message}\n").as_bytes()).await?;
     stdin.flush().await?;
     Ok(())
 }
 
 async fn request(
-    stdin: &mut ChildStdin,
-    lines: &mut Lines<BufReader<ChildStdout>>,
+    stdin: &mut SandboxStdin,
+    lines: &mut Lines<BufReader<SandboxStdout>>,
     id: u64,
     method: &str,
     params: Value,

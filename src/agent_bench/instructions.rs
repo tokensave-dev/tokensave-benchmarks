@@ -538,8 +538,8 @@ async fn module_works(
     test.args(["held_out::", "--test-threads=1"])
         .stdout(Stdio::piped())
         .stderr(Stdio::null());
-    let result = sandbox.output(test, grader::TEST_LIMIT).await;
-    Ok(matches!(result, Ok(Some(output)) if output.status.success()
+    let result = sandbox.output(test, grader::TEST_LIMIT).await?;
+    Ok(matches!(result, Some(output) if output.status.success()
         && String::from_utf8_lossy(&output.stdout).contains("3 passed; 0 failed")))
 }
 
