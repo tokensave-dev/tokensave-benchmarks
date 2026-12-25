@@ -19,6 +19,7 @@ use tokensave_benchmarks::report::{
     render_resolution_markdown, render_retrieval_suite_markdown, to_website_retrieval_export,
 };
 use tokensave_benchmarks::retrieval::run_retrieval_suite;
+use tokensave_benchmarks::shutdown;
 
 #[derive(Parser)]
 #[command(
@@ -409,7 +410,7 @@ fn main() {
         .build()
         .expect("create tokio runtime");
 
-    let exit_code = match rt.block_on(until_interrupted(dispatch(cli))) {
+    let exit_code = match rt.block_on(shutdown::until_interrupted(dispatch(cli))) {
         Ok(true) => 0,
         Ok(false) => 1,
         Err(e) => {
@@ -418,28 +419,6 @@ fn main() {
         }
     };
     std::process::exit(exit_code);
-}
-
-/// Drops the command when the runner is asked to stop, so that its guards kill
-/// child process groups and remove scratch directories.
-async fn until_interrupted<T>(
-    command: impl std::future::Future<Output = Result<T, String>>,
-) -> Result<T, String> {
-    #[cfg(unix)]
-    let terminated = async {
-        use tokio::signal::unix::{signal, SignalKind};
-        match signal(SignalKind::terminate()) {
-            Ok(mut signal) => signal.recv().await,
-            Err(_) => std::future::pending().await,
-        }
-    };
-    #[cfg(not(unix))]
-    let terminated = std::future::pending::<Option<()>>();
-    tokio::select! {
-        result = command => result,
-        Ok(()) = tokio::signal::ctrl_c() => Err("interrupted".into()),
-        _ = terminated => Err("terminated".into()),
-    }
 }
 
 async fn dispatch(cli: Cli) -> Result<bool, String> {

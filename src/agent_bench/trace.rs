@@ -27,7 +27,8 @@ fn source(tool: &str) -> &'static str {
 
 /// Finds tools that do not work at all, for example because the sandbox or a
 /// change in Claude Code blocks what they need. Counts each arm and each source
-/// of tools on its own: one can work while the other does not.
+/// of tools on its own: one can work while the other does not. Does not notice
+/// a single broken tool in a source whose other tools work.
 #[derive(Default)]
 pub(super) struct ToolCheck {
     /// Failed calls so far, or `None` once a call has worked.
@@ -48,6 +49,10 @@ impl ToolCheck {
                 sources.insert(call, source(event["tool"].as_str().unwrap_or("unknown")));
             } else if event["event"] == "tool_result" {
                 let source = sources.get(&call).copied().unwrap_or("other");
+                // An agent without the server can only have invented the tool.
+                if source == "tokensave" && !arm.indexed() {
+                    continue;
+                }
                 let failures = self.failures.entry((arm, source)).or_insert(Some(0));
                 *failures = failures
                     .filter(|_| event["error"] == true)

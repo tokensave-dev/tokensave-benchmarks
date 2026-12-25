@@ -25,7 +25,7 @@ pub(super) async fn measure(
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::null());
-    let (mut child, _running) = sandbox.spawn(server)?;
+    let (mut child, mut running) = sandbox.spawn(server)?;
     let mut stdin = child.stdin.take().ok_or("missing server stdin")?;
     let mut lines = BufReader::new(child.stdout.take().ok_or("missing server stdout")?).lines();
     let listed = tokio::time::timeout(limit, async {
@@ -55,6 +55,7 @@ pub(super) async fn measure(
         PilotResult::Ok((initialized, listed))
     })
     .await;
+    running.stop()?;
     let (initialized, listed) =
         listed.map_err(|_| "timed out measuring the server footprint")??;
     let tools = listed["tools"].as_array().ok_or("missing tool list")?;

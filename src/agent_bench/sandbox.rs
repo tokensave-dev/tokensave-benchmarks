@@ -17,7 +17,6 @@
 //! standard input, output and error, and no key of the operator.
 
 use std::ffi::OsStr;
-use std::future::Future;
 use std::io;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output, Stdio};
@@ -31,6 +30,8 @@ use tokio::process::Child;
 use tokio::runtime::Handle;
 use tokio::time;
 
+#[cfg(target_os = "linux")]
+use super::first_process;
 use super::{isolated, pinned, PilotResult};
 use crate::isolation::IsolatedEnv;
 use crate::process::{self, ProcessGroup};
@@ -41,15 +42,7 @@ const CHECK_LIMIT: Duration = Duration::from_secs(60);
 /// Most bytes that a command may write to standard output, and to standard error.
 const MAX_OUTPUT_BYTES: u64 = 64 << 20;
 
-/// How long the processes of a sandbox may take to end after they are killed.
-const STOP_LIMIT: Duration = Duration::from_secs(30);
-
 const BUBBLEWRAP: &str = "bwrap";
-
-/// The first process of a sandbox, which starts the program and waits for it.
-/// With a first process of its own, Bubblewrap can exit shortly before the
-/// sandbox is empty. It always waits for this one.
-const FIRST_PROCESS: [&str; 4] = ["/bin/sh", "-c", "\"$@\"; exit $?", "sh"];
 
 /// Directories that programs need and that hold no evaluation material.
 const SYSTEM: [&str; 8] = [
@@ -200,7 +193,7 @@ impl Sandbox {
         // the runner, and cannot type into the operator's terminal.
         command
             .args(["--unshare-all", "--die-with-parent", "--new-session"])
-            .arg("--as-pid-1")
+            .args(first_process::options())
             .stdout(Stdio::null())
             .stderr(Stdio::null());
         if self.network {
@@ -219,12 +212,7 @@ impl Sandbox {
         for path in &self.writable {
             bind("--bind", path);
         }
-        command
-            .arg("--chdir")
-            .arg(cwd)
-            .arg("--")
-            .args(FIRST_PROCESS)
-            .arg(program);
+        command.arg("--chdir").arg(cwd).arg("--").arg(program);
         command
     }
 
@@ -233,8 +221,8 @@ impl Sandbox {
         if self.confinement == Confinement::Off {
             let (child, group) = process::spawn(command).map_err(io::Error::other)?;
             let running = Running {
+                first: None,
                 group,
-                leader: None,
                 _thread: None,
             };
             return Ok((child, running));
@@ -250,30 +238,43 @@ impl Sandbox {
         thread::spawn(move || {
             let child = restrict_thread().and_then(|()| {
                 let _guard = runtime.enter();
-                process::spawn(command).map_err(io::Error::other)
+                first_process::start(command, |command| {
+                    process::spawn(command).map_err(io::Error::other)
+                })
             });
             if started.send(child).is_ok() {
                 // Fails as soon as the command is no longer needed.
                 let _ = end.recv();
             }
         });
-        let (child, group) = result
+        let ((child, group), first) = result
             .recv()
             .map_err(|_| io::Error::other("the sandbox thread stopped"))??;
         let running = Running {
-            leader: child.id(),
+            first,
             group,
             _thread: Some(keep),
         };
         Ok((child, running))
     }
 
-    /// Runs a command of the runner's own to its end and captures its output.
+    /// Runs a command of the runner's own without input to its end and captures
+    /// its output. Nothing that it started in the sandbox is left then.
     pub(super) fn output_now(&self, mut command: Command) -> io::Result<Output> {
-        command.stdout(Stdio::piped()).stderr(Stdio::piped());
+        command
+            .stdin(Stdio::null())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped());
         match self.confinement {
             Confinement::Off => command.output(),
-            Confinement::Bubblewrap => on_restricted_thread(|| command.output()),
+            Confinement::Bubblewrap => on_restricted_thread(|| {
+                let (child, first) = first_process::start(command, |mut command| command.spawn())?;
+                let output = child.wait_with_output()?;
+                if let Some(first) = first {
+                    first.end()?;
+                }
+                Ok(output)
+            }),
         }
     }
 
@@ -298,13 +299,11 @@ impl Sandbox {
             })
         })
         .await;
+        running.stop()?;
         match ended {
             Ok(Err(error)) if error.kind() != io::ErrorKind::FileTooLarge => Err(error),
             Ok(Ok(output)) => Ok(Some(output)),
-            Ok(Err(_)) | Err(_) => {
-                running.stop(child.wait()).await?;
-                Ok(None)
-            }
+            Ok(Err(_)) | Err(_) => Ok(None),
         }
     }
 
@@ -344,34 +343,24 @@ impl Sandbox {
     }
 }
 
-/// A started command. Dropping it kills everything that the command started,
-/// or without a sandbox, everything in its process group.
+/// A started command. Dropping it kills everything that the command started and
+/// waits for it, or without a sandbox, kills everything in its process group.
 pub(super) struct Running {
+    /// `None` without a sandbox, or if Bubblewrap failed before the program ran.
+    first: Option<first_process::FirstProcess>,
+    /// Of Bubblewrap itself, with a sandbox. When that ends, its sandbox does.
     group: ProcessGroup,
-    /// Bubblewrap itself. `None` without a sandbox.
-    leader: Option<u32>,
+    /// Ends the thread that started Bubblewrap, and thereby Bubblewrap.
     _thread: Option<mpsc::Sender<()>>,
 }
 
 impl Running {
-    /// Kills the command. In a sandbox, also waits until nothing of it is left,
-    /// which is when `ended` completes.
-    pub(super) async fn stop<T>(
-        &mut self,
-        ended: impl Future<Output = io::Result<T>>,
-    ) -> io::Result<()> {
-        let Some(leader) = self.leader else {
-            self.group.kill();
-            return Ok(());
-        };
-        // The first process of the sandbox. The kernel ends all others with it,
-        // and only then does Bubblewrap see its end and exit.
-        let children = std::fs::read_to_string(format!("/proc/{leader}/task/{leader}/children"))?;
-        kill_all(&children);
-        time::timeout(STOP_LIMIT, ended)
-            .await
-            .map_err(|_| io::Error::other("processes of a sandbox did not end"))??;
-        Ok(())
+    /// Kills what is left of the command. Fails if the sandbox is not empty
+    /// afterwards. The caller must not go on then.
+    pub(super) fn stop(&mut self) -> io::Result<()> {
+        let ended = self.first.as_ref().map_or(Ok(()), |first| first.end());
+        self.group.kill();
+        ended
     }
 }
 
@@ -386,17 +375,6 @@ async fn read_limited(pipe: Option<impl AsyncRead + Unpin>) -> io::Result<Vec<u8
         return Err(io::ErrorKind::FileTooLarge.into());
     }
     Ok(bytes)
-}
-
-fn kill_all(processes: &str) {
-    #[cfg(unix)]
-    for process in processes.split_whitespace().flat_map(str::parse) {
-        use nix::sys::signal::{kill, Signal};
-        // It may have ended by itself.
-        let _ = kill(nix::unistd::Pid::from_raw(process), Signal::SIGKILL);
-    }
-    #[cfg(not(unix))]
-    let _ = processes;
 }
 
 /// Runs `work` on a thread of its own, so that the runner keeps its rights.
@@ -422,6 +400,33 @@ fn restrict_thread() -> io::Result<()> {
 #[cfg(not(target_os = "linux"))]
 fn restrict_thread() -> io::Result<()> {
     Err(io::Error::other("the sandbox exists only on Linux"))
+}
+
+/// Stands in for the real module where [`restrict_thread`] refuses every sandbox.
+#[cfg(not(target_os = "linux"))]
+mod first_process {
+    use std::io;
+    use std::process::Command;
+
+    pub(super) enum FirstProcess {}
+
+    impl FirstProcess {
+        pub(super) fn end(&self) -> io::Result<()> {
+            match *self {}
+        }
+    }
+
+    pub(super) fn options() -> [String; 0] {
+        []
+    }
+
+    pub(super) fn start<T>(
+        _command: Command,
+        _spawn: impl FnOnce(Command) -> io::Result<T>,
+    ) -> io::Result<(T, Option<FirstProcess>)> {
+        super::restrict_thread()?;
+        Err(io::Error::other("no sandbox"))
+    }
 }
 
 /// Keeps programs that start from now on from inheriting any open file except

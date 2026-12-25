@@ -477,6 +477,16 @@ fn no_published_run_would_have_been_stopped() {
     assert!(runs >= 52, "{runs}");
 }
 
+/// Agents sometimes invent a tool. An arm without the server cannot have a
+/// server that does not work.
+#[tokio::test]
+async fn invented_tokensave_calls_of_a_baseline_do_not_stop_the_run() {
+    let (outcomes, error) =
+        run_with_calls(&[("baseline", SEARCH, true), ("baseline", SEARCH, true)]).await;
+    assert_eq!(error, None);
+    assert_eq!(outcomes.len(), 2);
+}
+
 /// Files that the runner inherited when it was started, for example from a
 /// shell with `9<directory`, are open in every program that it starts.
 #[tokio::test]
@@ -568,39 +578,6 @@ fn sandboxed_code_gets_no_key_of_the_operator() {
         let found = thread::spawn(move || read(confinement)).join().unwrap();
         assert_eq!(found, confinement == Confinement::Off, "{confinement:?}");
     }
-}
-
-/// The sandbox must be empty when the runner goes on, not a moment later.
-#[tokio::test]
-async fn the_sandbox_is_empty_when_its_command_has_ended() {
-    let writer = "setsid sh -c 'while echo x >> beat; do :; done' >/dev/null 2>&1 & \
-        while [ ! -s beat ]; do :; done; ";
-    let env = IsolatedEnv::new("balanced").unwrap();
-    let work = TempDir::new().unwrap();
-    let task = leaked_task(Path::new("."), String::new(), String::new(), HELD_OUT);
-    let mut late = [0, 0];
-    for _ in 0..100 {
-        let trial = TempDir::new().unwrap();
-        let sandbox = Sandbox::new(Confinement::Bubblewrap, &env, trial.path());
-        let mut command = sandbox.command("sh", &env, trial.path());
-        command.args(["-c", &format!("{writer}exit")]);
-        sandbox.output(command, LIMIT).await.unwrap().unwrap();
-        late[0] += usize::from(grows(trial.path()));
-        let trial = TempDir::new().unwrap();
-        let pilot = pilot(work.path(), task, writer, Confinement::Bubblewrap);
-        run_agent(&pilot, &env, trial.path(), &login(), Session::default())
-            .await
-            .unwrap();
-        late[1] += usize::from(grows(trial.path()));
-    }
-    assert_eq!(late, [0, 0], "commands and sessions");
-}
-
-fn grows(cwd: &Path) -> bool {
-    let size = || fs::metadata(cwd.join("beat")).unwrap().len();
-    let before = size();
-    thread::sleep(Duration::from_millis(20));
-    size() > before
 }
 
 /// Cargo's configuration can hold registry tokens.

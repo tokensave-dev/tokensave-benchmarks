@@ -55,9 +55,17 @@ and temporary directory. It sees only:
 - for graders, the Rust toolchain, the downloaded crates and the installed Cargo programs, but not
   Cargo's configuration or credentials.
 
-Everything that it starts ends with it, also when the runner stops it or is killed. A grader has
-no network, so the runner downloads the crates before the first build. A session has the network,
-because it needs the model.
+Everything that it starts ends with it. The runner kills what is left and goes on only when the
+sandbox is empty: after a normal end, at the time limit and when the operator stops the run. If the
+runner itself is killed, the kernel ends the sandbox.
+
+One gap is left, when the runner is killed with `SIGKILL` in the milliseconds in which a sandbox
+starts. An idle Bubblewrap process can stay then, which never starts the program. In less than the
+last millisecond, the program itself can stay: twice in 700 tries that were spread over the first
+30 milliseconds of a runner.
+
+A grader has no network, so the runner downloads the crates before the first build. A session has
+the network, because it needs the model.
 
 **[Landlock](https://docs.kernel.org/userspace-api/landlock.html)** refuses signals and
 connections to abstract Unix sockets outside. A session needs this, because such sockets belong to
@@ -85,7 +93,9 @@ Before any call that costs money, the runner:
 
 The run also stops if all calls to TokenSave, to the native retrieval tools or to the other tools
 have failed in the trials of an arm so far, and at least two did. That trial counts as a
-`harness_error`. The rule would have stopped none of the published runs.
+`harness_error`. The rule would have stopped none of the published runs. It ignores calls to
+TokenSave tools in arms without the server, because the agent can only have invented those. It does
+not notice one broken tool in a group whose other tools work.
 
 The manifest records the protection as `sandbox` and `sandbox_blocks`. `agent run` stops if one
 layer is missing and names it. It needs Linux 6.12 or later, Bubblewrap, and user namespaces for
@@ -96,6 +106,7 @@ it. Ubuntu 24.04 refuses these to Bubblewrap until an administrator allows them.
 
 `src/agent_bench/leak_controls.rs` replaces Claude Code with a script that looks for the solution.
 `escape_controls.rs` tries to leave the sandbox and to change a later grade, with marker files.
+`stop_controls.rs` looks for processes that stay, and writes, after a session or a grader.
 The controls marked "both ways" run with and without the sandbox in the same test. The attempt must
 fail with it and succeed without it, so a control that no longer notices a leak fails too. All
 others failed before the fix.
@@ -122,7 +133,11 @@ others failed before the fix.
 | A run stops when no built-in tool works in an arm, or no TokenSave tool, but not after one failed call | Before the fix |
 | Graded code reads and creates a file through an open file of the runner | Both ways |
 | Graded code reads a key from the session keyring. The key and its keyring belong to the test | Both ways |
-| A process still writes when the runner goes on, in 100 commands and 100 sessions | Before the fix: 51 and 41 times |
+| A process still runs or writes when the runner goes on, in 100 graders, 100 sessions and 100 commands of the runner | Before the fix: 51 graders and 41 sessions |
+| A session or a grader goes on after the runner was killed, or stopped with Ctrl-C or `SIGTERM` | Before the fix |
+| A session or a grader goes on after the runner dropped it, 20 times each | Before the fix |
+| A grader starts although the runner was killed while its sandbox started | With the program started right away: 7 of 10 times |
+| Invented TokenSave calls in an arm without the server stop the run | Before the fix |
 | A grader reads Cargo's configuration | Before the fix |
 | Graded code writes 100 MB of output | Before the fix |
 

@@ -4,6 +4,8 @@
 #[cfg(all(test, target_os = "linux"))]
 mod escape_controls;
 mod exposure;
+#[cfg(target_os = "linux")]
+mod first_process;
 mod footprint;
 mod grader;
 mod instructions;
@@ -12,6 +14,8 @@ mod leak_controls;
 mod releases;
 mod sandbox;
 mod skill;
+#[cfg(all(test, target_os = "linux"))]
+mod stop_controls;
 mod summary;
 mod task;
 mod trace;
@@ -1624,14 +1628,11 @@ async fn run_agent(
     .await;
     match result {
         Ok(status) => trace.exit_ok = status?.success(),
-        Err(_) => {
-            running.stop(child.wait()).await?;
-            trace.timed_out = true;
-        }
+        Err(_) => trace.timed_out = true,
     }
     trace.wall_ms = started.elapsed().as_millis();
     // Nothing of this session may run during the grading or the next trial.
-    drop(running);
+    running.stop()?;
     trace.stderr = stderr.finish(login).await;
     trace.mark_native_follow_up();
     Ok(trace)
