@@ -9,6 +9,18 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 No benchmark release has been tagged yet. The changes below are on `main`.
 
+### Fixed
+
+- **Agent sandbox startup and cleanup.** Supervise Bubblewrap with a guardian process (removing
+  `--die-with-parent`), report `child-pid` over an anonymous `memfd`, and gate execution behind a
+  POSIX shell script on descriptor 9 that receives session login credentials only after the sandbox
+  is ready. Killing the runner with `SIGKILL` during startup leaves 0 `bwrap` processes behind
+  across 200 staggered early kills and keeps login tokens out of Bubblewrap's environment. Sandbox
+  startup failures now return explicit `io::Error` harness errors with Bubblewrap's stderr
+  preview instead of passing through `bwrap`'s exit code (including in single-file graders and
+  instruction checks), and waiting for Bubblewrap's startup report and guardian handshake is
+  bounded with timeouts that clean up the child (Refs #113).
+
 ### Changed
 
 - **Agent pilot isolation.** Bubblewrap and Landlock now confine agent sessions, their TokenSave

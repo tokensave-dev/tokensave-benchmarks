@@ -283,9 +283,9 @@ pub(super) async fn grade(
     let mut test = sandbox.command(&exe, &grader_env, scratch.path());
     test.args([OsStr::new("held_out::"), OsStr::new("--test-threads=1")]);
     test.stdout(Stdio::piped()).stderr(Stdio::null());
-    let result = sandbox.output(test, TEST_LIMIT).await;
+    let result = sandbox.output(test, TEST_LIMIT).await?;
     Ok(
-        if matches!(result, Ok(Some(output)) if output.status.success()
+        if matches!(result, Some(output) if output.status.success()
         && String::from_utf8_lossy(&output.stdout).contains("4 passed; 0 failed"))
         {
             "pass"

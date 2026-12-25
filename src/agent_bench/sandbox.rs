@@ -20,7 +20,6 @@ use std::ffi::OsStr;
 use std::io;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output, Stdio};
-use std::sync::mpsc;
 use std::thread;
 use std::time::Duration;
 
@@ -191,8 +190,11 @@ impl Sandbox {
         let mut command = isolated(BUBBLEWRAP, env, cwd);
         // Its own user, process, IPC, network and host name spaces. It ends with
         // the runner, and cannot type into the operator's terminal.
+        // Bubblewrap is intentionally NOT given `--die-with-parent`; the
+        // guardian process in `first_process::start_guarded` handles runner
+        // death without triggering Bubblewrap's early `eventfd` hang.
         command
-            .args(["--unshare-all", "--die-with-parent", "--new-session"])
+            .args(["--unshare-all", "--new-session"])
             .args(first_process::options())
             .stdout(Stdio::null())
             .stderr(Stdio::null());
@@ -212,50 +214,94 @@ impl Sandbox {
         for path in &self.writable {
             bind("--bind", path);
         }
-        command.arg("--chdir").arg(cwd).arg("--").arg(program);
+        command
+            .arg("--chdir")
+            .arg(cwd)
+            .arg("--")
+            .args(first_process::gate_command())
+            .arg(program);
         command
     }
 
     /// Starts a command from [`Self::command`].
-    pub(super) fn spawn(&self, command: Command) -> io::Result<(Child, Running)> {
+    pub(super) fn spawn(
+        &self,
+        command: Command,
+        stdio: first_process::StdioConfig,
+    ) -> io::Result<(SandboxChild, Running)> {
+        self.spawn_with_secrets(command, &[], stdio)
+    }
+
+    /// Starts a command from [`Self::command`] and injects `secrets` only into
+    /// the sandboxed program after Bubblewrap has started, so Bubblewrap never
+    /// holds them in its own environment.
+    pub(super) fn spawn_with_secrets(
+        &self,
+        mut command: Command,
+        secrets: &[(&str, &str)],
+        stdio: first_process::StdioConfig,
+    ) -> io::Result<(SandboxChild, Running)> {
+        first_process::validate_secrets(secrets)?;
         if self.confinement == Confinement::Off {
-            let (child, group) = process::spawn(command).map_err(io::Error::other)?;
+            for &(name, value) in secrets {
+                command.env(name, value);
+            }
+            command
+                .stdin(if stdio.stdin {
+                    Stdio::piped()
+                } else {
+                    Stdio::null()
+                })
+                .stdout(if stdio.stdout {
+                    Stdio::piped()
+                } else {
+                    Stdio::null()
+                })
+                .stderr(if stdio.stderr {
+                    Stdio::piped()
+                } else {
+                    Stdio::null()
+                });
+            let (mut child, group) = process::spawn(command).map_err(io::Error::other)?;
             let running = Running {
                 first: None,
-                group,
-                _thread: None,
+                group: Some(group),
             };
-            return Ok((child, running));
+            let handle = SandboxChild {
+                stdin: child.stdin.take().map(SandboxStdin::Direct),
+                stdout: child.stdout.take().map(SandboxStdout::Direct),
+                stderr: child.stderr.take().map(SandboxStderr::Direct),
+                inner: SandboxChildInner::Direct(child),
+            };
+            return Ok((handle, running));
         }
         if command.get_program() != BUBBLEWRAP {
             return Err(io::Error::other("the command is not from this sandbox"));
         }
-        // The thread lives as long as the command, because `--die-with-parent`
-        // refers to the thread.
-        let runtime = Handle::current();
-        let (started, result) = mpsc::channel();
-        let (keep, end) = mpsc::channel::<()>();
-        thread::spawn(move || {
-            let child = restrict_thread().and_then(|()| {
-                let _guard = runtime.enter();
-                first_process::start(command, |command| {
-                    process::spawn(command).map_err(io::Error::other)
-                })
-            });
-            if started.send(child).is_ok() {
-                // Fails as soon as the command is no longer needed.
-                let _ = end.recv();
-            }
-        });
-        let ((child, group), first) = result
-            .recv()
-            .map_err(|_| io::Error::other("the sandbox thread stopped"))??;
+        let secrets: Vec<(String, String)> = secrets
+            .iter()
+            .map(|&(name, value)| (name.to_owned(), value.to_owned()))
+            .collect();
+        let _ = Handle::current();
+        let (child, first) = on_restricted_thread(|| {
+            let borrowed: Vec<(&str, &str)> = secrets
+                .iter()
+                .map(|(name, value)| (name.as_str(), value.as_str()))
+                .collect();
+            first_process::start_guarded(command, &borrowed, stdio)
+        })?;
+        let mut child = child.into_async()?;
         let running = Running {
-            first,
-            group,
-            _thread: Some(keep),
+            first: Some(first),
+            group: None,
         };
-        Ok((child, running))
+        let handle = SandboxChild {
+            stdin: child.stdin.take().map(SandboxStdin::Guarded),
+            stdout: child.stdout.take().map(SandboxStdout::Guarded),
+            stderr: child.stderr.take().map(SandboxStderr::Guarded),
+            inner: SandboxChildInner::Guarded(child),
+        };
+        Ok((handle, running))
     }
 
     /// Runs a command of the runner's own without input to its end and captures
@@ -268,11 +314,13 @@ impl Sandbox {
         match self.confinement {
             Confinement::Off => command.output(),
             Confinement::Bubblewrap => on_restricted_thread(|| {
-                let (child, first) = first_process::start(command, |mut command| command.spawn())?;
+                let (child, first) = first_process::start_guarded(
+                    command,
+                    &[],
+                    first_process::StdioConfig::CAPTURED,
+                )?;
                 let output = child.wait_with_output()?;
-                if let Some(first) = first {
-                    first.end()?;
-                }
+                first.end()?;
                 Ok(output)
             }),
         }
@@ -287,7 +335,7 @@ impl Sandbox {
         limit: Duration,
     ) -> io::Result<Option<Output>> {
         command.stdin(Stdio::null());
-        let (mut child, mut running) = self.spawn(command)?;
+        let (mut child, mut running) = self.spawn(command, first_process::StdioConfig::CAPTURED)?;
         let (stdout, stderr) = (child.stdout.take(), child.stderr.take());
         let ended = time::timeout(limit, async {
             let (stdout, stderr) = tokio::try_join!(read_limited(stdout), read_limited(stderr))?;
@@ -343,23 +391,148 @@ impl Sandbox {
     }
 }
 
+/// Standard input handle for a direct or guarded sandboxed child.
+pub(super) enum SandboxStdin {
+    Direct(tokio::process::ChildStdin),
+    Guarded(first_process::AsyncPipe),
+}
+
+impl tokio::io::AsyncWrite for SandboxStdin {
+    fn poll_write(
+        self: std::pin::Pin<&mut Self>,
+        cx: &mut std::task::Context<'_>,
+        buf: &[u8],
+    ) -> std::task::Poll<io::Result<usize>> {
+        match self.get_mut() {
+            Self::Direct(inner) => std::pin::Pin::new(inner).poll_write(cx, buf),
+            Self::Guarded(inner) => std::pin::Pin::new(inner).poll_write(cx, buf),
+        }
+    }
+
+    fn poll_flush(
+        self: std::pin::Pin<&mut Self>,
+        cx: &mut std::task::Context<'_>,
+    ) -> std::task::Poll<io::Result<()>> {
+        match self.get_mut() {
+            Self::Direct(inner) => std::pin::Pin::new(inner).poll_flush(cx),
+            Self::Guarded(inner) => std::pin::Pin::new(inner).poll_flush(cx),
+        }
+    }
+
+    fn poll_shutdown(
+        self: std::pin::Pin<&mut Self>,
+        cx: &mut std::task::Context<'_>,
+    ) -> std::task::Poll<io::Result<()>> {
+        match self.get_mut() {
+            Self::Direct(inner) => std::pin::Pin::new(inner).poll_shutdown(cx),
+            Self::Guarded(inner) => std::pin::Pin::new(inner).poll_shutdown(cx),
+        }
+    }
+}
+
+/// Standard output handle for a direct or guarded sandboxed child.
+pub(super) enum SandboxStdout {
+    Direct(tokio::process::ChildStdout),
+    Guarded(first_process::AsyncPipe),
+}
+
+impl AsyncRead for SandboxStdout {
+    fn poll_read(
+        self: std::pin::Pin<&mut Self>,
+        cx: &mut std::task::Context<'_>,
+        buf: &mut tokio::io::ReadBuf<'_>,
+    ) -> std::task::Poll<io::Result<()>> {
+        match self.get_mut() {
+            Self::Direct(inner) => std::pin::Pin::new(inner).poll_read(cx, buf),
+            Self::Guarded(inner) => std::pin::Pin::new(inner).poll_read(cx, buf),
+        }
+    }
+}
+
+/// Standard error handle for a direct or guarded sandboxed child.
+pub(super) enum SandboxStderr {
+    Direct(tokio::process::ChildStderr),
+    Guarded(first_process::AsyncPipe),
+}
+
+impl AsyncRead for SandboxStderr {
+    fn poll_read(
+        self: std::pin::Pin<&mut Self>,
+        cx: &mut std::task::Context<'_>,
+        buf: &mut tokio::io::ReadBuf<'_>,
+    ) -> std::task::Poll<io::Result<()>> {
+        match self.get_mut() {
+            Self::Direct(inner) => std::pin::Pin::new(inner).poll_read(cx, buf),
+            Self::Guarded(inner) => std::pin::Pin::new(inner).poll_read(cx, buf),
+        }
+    }
+}
+
+enum SandboxChildInner {
+    Direct(Child),
+    Guarded(first_process::AsyncGuardedChild),
+}
+
+/// Handle to a spawned direct or guarded sandboxed command.
+pub(super) struct SandboxChild {
+    pub(super) stdin: Option<SandboxStdin>,
+    pub(super) stdout: Option<SandboxStdout>,
+    pub(super) stderr: Option<SandboxStderr>,
+    inner: SandboxChildInner,
+}
+
+impl SandboxChild {
+    pub(super) async fn wait(&mut self) -> io::Result<std::process::ExitStatus> {
+        match &mut self.inner {
+            SandboxChildInner::Direct(child) => child.wait().await,
+            SandboxChildInner::Guarded(child) => child.wait().await,
+        }
+    }
+
+    #[cfg(all(test, target_os = "linux"))]
+    pub(super) async fn wait_with_output(self) -> io::Result<Output> {
+        match self.inner {
+            SandboxChildInner::Direct(child) => child.wait_with_output().await,
+            SandboxChildInner::Guarded(mut child) => {
+                child.stdin = self.stdin.map(|stdin| match stdin {
+                    SandboxStdin::Guarded(pipe) => pipe,
+                    SandboxStdin::Direct(_) => unreachable!(),
+                });
+                child.stdout = self.stdout.map(|stdout| match stdout {
+                    SandboxStdout::Guarded(pipe) => pipe,
+                    SandboxStdout::Direct(_) => unreachable!(),
+                });
+                child.stderr = self.stderr.map(|stderr| match stderr {
+                    SandboxStderr::Guarded(pipe) => pipe,
+                    SandboxStderr::Direct(_) => unreachable!(),
+                });
+                child.wait_with_output().await
+            }
+        }
+    }
+}
+
 /// A started command. Dropping it kills everything that the command started and
 /// waits for it, or without a sandbox, kills everything in its process group.
 pub(super) struct Running {
-    /// `None` without a sandbox, or if Bubblewrap failed before the program ran.
+    /// `None` without a sandbox.
     first: Option<first_process::FirstProcess>,
-    /// Of Bubblewrap itself, with a sandbox. When that ends, its sandbox does.
-    group: ProcessGroup,
-    /// Ends the thread that started Bubblewrap, and thereby Bubblewrap.
-    _thread: Option<mpsc::Sender<()>>,
+    /// Without a sandbox, kills the direct process group.
+    group: Option<ProcessGroup>,
 }
 
 impl Running {
     /// Kills what is left of the command. Fails if the sandbox is not empty
     /// afterwards. The caller must not go on then.
     pub(super) fn stop(&mut self) -> io::Result<()> {
-        let ended = self.first.as_ref().map_or(Ok(()), |first| first.end());
-        self.group.kill();
+        let ended = if let Some(first) = self.first.take() {
+            first.end()
+        } else {
+            Ok(())
+        };
+        if let Some(mut group) = self.group.take() {
+            group.kill();
+        }
         ended
     }
 }
@@ -404,15 +577,89 @@ fn restrict_thread() -> io::Result<()> {
 
 /// Stands in for the real module where [`restrict_thread`] refuses every sandbox.
 #[cfg(not(target_os = "linux"))]
-mod first_process {
+pub(super) mod first_process {
     use std::io;
-    use std::process::Command;
+    use std::pin::Pin;
+    use std::process::{Command, ExitStatus, Output};
+    use std::task::{Context, Poll};
+
+    #[derive(Debug, Clone, Copy)]
+    pub(in crate::agent_bench) struct StdioConfig {
+        pub(in crate::agent_bench) stdin: bool,
+        pub(in crate::agent_bench) stdout: bool,
+        pub(in crate::agent_bench) stderr: bool,
+    }
+
+    impl StdioConfig {
+        pub(in crate::agent_bench) const CAPTURED: Self = Self {
+            stdin: false,
+            stdout: true,
+            stderr: true,
+        };
+    }
+
+    pub(in crate::agent_bench) enum AsyncPipe {}
+
+    impl tokio::io::AsyncRead for AsyncPipe {
+        fn poll_read(
+            self: Pin<&mut Self>,
+            _cx: &mut Context<'_>,
+            _buf: &mut tokio::io::ReadBuf<'_>,
+        ) -> Poll<io::Result<()>> {
+            match *self {}
+        }
+    }
+
+    impl tokio::io::AsyncWrite for AsyncPipe {
+        fn poll_write(
+            self: Pin<&mut Self>,
+            _cx: &mut Context<'_>,
+            _buf: &[u8],
+        ) -> Poll<io::Result<usize>> {
+            match *self {}
+        }
+
+        fn poll_flush(self: Pin<&mut Self>, _cx: &mut Context<'_>) -> Poll<io::Result<()>> {
+            match *self {}
+        }
+
+        fn poll_shutdown(self: Pin<&mut Self>, _cx: &mut Context<'_>) -> Poll<io::Result<()>> {
+            match *self {}
+        }
+    }
+
+    pub(super) enum GuardedChild {}
+
+    impl GuardedChild {
+        pub(super) fn wait_with_output(self) -> io::Result<Output> {
+            match self {}
+        }
+
+        pub(super) fn into_async(self) -> io::Result<AsyncGuardedChild> {
+            match self {}
+        }
+    }
+
+    enum Never {}
+
+    pub(super) struct AsyncGuardedChild {
+        pub(super) stdin: Option<AsyncPipe>,
+        pub(super) stdout: Option<AsyncPipe>,
+        pub(super) stderr: Option<AsyncPipe>,
+        inner: Never,
+    }
+
+    impl AsyncGuardedChild {
+        pub(super) async fn wait(&mut self) -> io::Result<ExitStatus> {
+            match self.inner {}
+        }
+    }
 
     pub(super) enum FirstProcess {}
 
     impl FirstProcess {
-        pub(super) fn end(&self) -> io::Result<()> {
-            match *self {}
+        pub(super) fn end(self) -> io::Result<()> {
+            match self {}
         }
     }
 
@@ -420,10 +667,19 @@ mod first_process {
         []
     }
 
-    pub(super) fn start<T>(
+    pub(super) fn gate_command() -> [&'static str; 0] {
+        []
+    }
+
+    pub(super) fn validate_secrets(_secrets: &[(&str, &str)]) -> io::Result<()> {
+        Ok(())
+    }
+
+    pub(super) fn start_guarded(
         _command: Command,
-        _spawn: impl FnOnce(Command) -> io::Result<T>,
-    ) -> io::Result<(T, Option<FirstProcess>)> {
+        _secrets: &[(&str, &str)],
+        _stdio: StdioConfig,
+    ) -> io::Result<(GuardedChild, FirstProcess)> {
         super::restrict_thread()?;
         Err(io::Error::other("no sandbox"))
     }
@@ -502,7 +758,12 @@ mod tests {
         let env = IsolatedEnv::new("balanced").unwrap();
         let cwd = TempDir::new().unwrap();
         let sandbox = Sandbox::new(Confinement::Bubblewrap, &env, cwd.path());
-        assert!(sandbox.spawn(isolated("true", &env, cwd.path())).is_err());
+        assert!(sandbox
+            .spawn(
+                isolated("true", &env, cwd.path()),
+                first_process::StdioConfig::CAPTURED
+            )
+            .is_err());
         let command = sandbox.command("true", &env, cwd.path());
         assert!(sandbox.output(command, CHECK_LIMIT).await.is_ok());
     }
@@ -525,5 +786,110 @@ mod tests {
         assert!(sandbox
             .output_now(sandbox.command("no-such-program", &env, cwd.path()))
             .is_ok_and(|output| !output.status.success()));
+    }
+
+    #[tokio::test]
+    async fn bwrap_start_failure_returns_err_with_stderr() {
+        let env = IsolatedEnv::new("balanced").unwrap();
+        let cwd = TempDir::new().unwrap();
+        let sandbox = Sandbox::new(Confinement::Bubblewrap, &env, cwd.path());
+        let missing = cwd.path().join("does-not-exist");
+
+        let mut invalid = isolated(BUBBLEWRAP, &env, cwd.path());
+        invalid
+            .args(["--unshare-all", "--new-session", "--no-such-bwrap-option"])
+            .args(first_process::options())
+            .stderr(Stdio::piped());
+        let error = sandbox
+            .output(invalid, CHECK_LIMIT)
+            .await
+            .expect_err("invalid bwrap option must return Err");
+        let message = error.to_string();
+        assert!(
+            message.contains("failed before starting the sandbox"),
+            "unexpected error: {message}"
+        );
+        assert!(
+            message.contains("Unknown option"),
+            "bwrap stderr missing from error: {message}"
+        );
+
+        let mut missing_bind = isolated(BUBBLEWRAP, &env, cwd.path());
+        missing_bind
+            .args(["--unshare-all", "--new-session"])
+            .args(first_process::options())
+            .args(["--ro-bind", "/usr", "/usr"])
+            .arg("--ro-bind")
+            .arg(&missing)
+            .arg(&missing)
+            .arg("--")
+            .args(first_process::gate_command())
+            .arg("true");
+        let error = sandbox
+            .output_now(missing_bind)
+            .expect_err("missing bind source must return Err");
+        let message = error.to_string();
+        assert!(
+            message.contains("Can't find source path") || message.contains("does-not-exist"),
+            "missing bind stderr absent: {message}"
+        );
+    }
+
+    #[tokio::test]
+    async fn secrets_reach_program_only_and_gate_fd_is_closed() {
+        let env = IsolatedEnv::new("balanced").unwrap();
+        let cwd = TempDir::new().unwrap();
+        let sandbox = Sandbox::new(Confinement::Bubblewrap, &env, cwd.path());
+        let secret_val = " sk-test \"$HOME\" 'q' \\slash=1 ";
+        let mut command = sandbox.command("sh", &env, cwd.path());
+        command
+            .args([
+                "-c",
+                "printf '<%s>|<%s>|<%s>|<%s>|' \"$TEST_SECRET\" \"$EMPTY_SECRET\" \"$_ts_k\" \"$_ts_v\"; if [ -e /proc/self/fd/9 ]; then echo FD9_OPEN; else echo FD9_CLOSED; fi; if grep -qa TEST_SECRET /proc/$PPID/environ 2>/dev/null; then echo BWRAP_HAS_SECRET; else echo BWRAP_CLEAN; fi",
+            ])
+            .env("_ts_k", "go")
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped());
+        let (child, mut running) = sandbox
+            .spawn_with_secrets(
+                command,
+                &[("TEST_SECRET", secret_val), ("EMPTY_SECRET", "")],
+                first_process::StdioConfig::CAPTURED,
+            )
+            .unwrap();
+        let output = child.wait_with_output().await.unwrap();
+        running.stop().unwrap();
+        assert!(
+            output.status.success(),
+            "stderr: {}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+        let stdout = String::from_utf8_lossy(&output.stdout);
+        assert_eq!(
+            stdout,
+            format!("<{secret_val}>|<>|<>|<>|FD9_CLOSED\nBWRAP_CLEAN\n")
+        );
+
+        let mut fd_check = sandbox.command("sh", &env, cwd.path());
+        fd_check
+            .args(["-c", "ls /proc/self/fd"])
+            .stdout(Stdio::piped());
+        let output = sandbox
+            .output(fd_check, CHECK_LIMIT)
+            .await
+            .unwrap()
+            .unwrap();
+        assert!(output.status.success());
+        let fds: Vec<&str> = std::str::from_utf8(&output.stdout)
+            .unwrap()
+            .split_whitespace()
+            .collect();
+        for fd in &fds {
+            let number: u32 = fd.parse().unwrap();
+            assert!(
+                number <= 3,
+                "unexpected inherited fd inside sandbox: {fds:?}"
+            );
+        }
     }
 }

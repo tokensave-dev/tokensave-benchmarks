@@ -59,10 +59,15 @@ Everything that it starts ends with it. The runner kills what is left and goes o
 sandbox is empty: after a normal end, at the time limit and when the operator stops the run. If the
 runner itself is killed, the kernel ends the sandbox.
 
-One gap is left, when the runner is killed with `SIGKILL` in the milliseconds in which a sandbox
-starts. An idle Bubblewrap process can stay then, which never starts the program. In less than the
-last millisecond, the program itself can stay: twice in 700 tries that were spread over the first
-30 milliseconds of a runner.
+During startup, Bubblewrap runs under a small guardian process without `--die-with-parent`,
+reports its first process over an anonymous `memfd`, and starts a POSIX shell gate on descriptor 9
+that waits for `go` and closes descriptor 9 before executing the program. Login credentials are
+sent over the gate only after the sandbox is ready, so Bubblewrap never holds them in its
+environment. If the runner dies with `SIGKILL` during startup, the gate closes with EOF so the
+program never runs, and the guardian waits for Bubblewrap to finish waking its inner process
+(avoiding Bubblewrap's `eventfd` hang), kills the sandbox through a `pidfd`, and reaps Bubblewrap.
+Startup failures return a harness error with Bubblewrap's stderr instead of a target exit status,
+and startup waits are bounded (Refs #113).
 
 A grader has no network, so the runner downloads the crates before the first build. A session has
 the network, because it needs the model.
@@ -137,6 +142,7 @@ others failed before the fix.
 | A session or a grader goes on after the runner was killed, or stopped with Ctrl-C or `SIGTERM` | Before the fix |
 | A session or a grader goes on after the runner dropped it, 20 times each | Before the fix |
 | A grader starts although the runner was killed while its sandbox started | With the program started right away: 7 of 10 times |
+| Bubblewrap processes stay or hold the login token after 200 early `SIGKILL`s | Before #113: 45 of 200 stayed with the token |
 | Invented TokenSave calls in an arm without the server stop the run | Before the fix |
 | A grader reads Cargo's configuration | Before the fix |
 | Graded code writes 100 MB of output | Before the fix |
