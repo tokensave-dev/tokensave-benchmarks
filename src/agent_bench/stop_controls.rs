@@ -63,15 +63,28 @@ async fn work(kind: Work, trial: &Path, end: &str, limit: Duration) {
     }
 }
 
-/// The processes with the trial in their arguments, which the sandbox has too.
+/// Whether a process has a process namespace of its own, and thus one number
+/// there and one here. Bubblewrap's outer process does not. It holds nothing of
+/// the sandbox and may exit a moment later.
+fn is_sandboxed(process: &Path) -> bool {
+    let status = fs::read_to_string(process.join("status")).unwrap_or_default();
+    status
+        .lines()
+        .find_map(|line| line.strip_prefix("NSpid:"))
+        .is_some_and(|numbers| numbers.split_whitespace().count() > 1)
+}
+
+/// The processes in a sandbox with the trial in their arguments. Those that the
+/// sandbox starts with have it too.
 fn processes(trial: &Path) -> Vec<String> {
     let trial = trial.display().to_string();
     let mut found = Vec::new();
     for entry in fs::read_dir("/proc").unwrap() {
+        let process = entry.unwrap().path();
         // It may have ended since. Other entries are not processes.
-        if let Ok(arguments) = fs::read(entry.unwrap().path().join("cmdline")) {
+        if let Ok(arguments) = fs::read(process.join("cmdline")) {
             let arguments = String::from_utf8_lossy(&arguments).replace('\0', " ");
-            if arguments.contains(&trial) {
+            if arguments.contains(&trial) && is_sandboxed(&process) {
                 found.push(arguments.chars().take(40).collect());
             }
         }
