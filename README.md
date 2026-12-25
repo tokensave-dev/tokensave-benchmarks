@@ -119,6 +119,18 @@ effective lockfile and runs it with these arguments in the current directory:
 **Without them,** it only prepares the workspace in `--output`, which must be a
 new directory. Pass matching tier and backend flags when you build it.
 
+**For `cargo bench` on `main`,** prepare a workspace and start the benchmark there with the same
+tier. `large_repos` needs a folder for its clones. Without the filter, it clones four large repositories:
+
+```bash
+cargo source-bench --output target/main-lite --tier lite
+cd target/main-lite/benchmarks
+TOKENSAVE_BENCH_REPOS_DIR="$HOME/tokensave-bench-cache" TOKENSAVE_BENCH_REPOS=scipy \
+  cargo bench --locked --no-default-features --features lite --bench large_repos
+```
+
+If you prepare it with `--patched`, also pass `--config .cargo/patched-libsql.toml` to `cargo bench`.
+
 To reproduce a run, pass the recorded full SHAs as `--core-ref` and
 `--mcp-ref`. Branches and tags are also supported. Use `--core-source` and
 `--mcp-source` to fetch from local mirrors. The default ref is then the `main`
@@ -502,6 +514,14 @@ made fewer native and TokenSave calls in total but used more input tokens.
 | Profiler overhead harness | `tokensave-bench profile-overhead` | `db_workloads` binary |
 | End-to-end agent tasks | `tokensave-bench agent` ([`benchmarks/agent-pilot/`](benchmarks/agent-pilot/)) | Claude Code + external TokenSave CLI |
 | Immutable historical archive & 7.19.1 baseline | `historical/` (`historical/INDEX.md`) | Read-only reference |
+
+`large_repos` and `language_detection` run with `cargo bench`. After a run, they write the Core and
+MCP commits, build, hardware and tested repository to `large-repos-<repository>.manifest.json` and
+`language-detection-<case>.manifest.json` in `target/criterion`, where Criterion keeps its results.
+Set `CRITERION_HOME` for another folder. `CARGO_TARGET_DIR` does not change it. A baseline has no
+manifest of its own, so use a new folder for each version that you compare. Published crates have
+only a version. To test and record the commits of `main`, use a
+[workspace built from source](#build-from-source).
 
 ### Profiler overhead
 

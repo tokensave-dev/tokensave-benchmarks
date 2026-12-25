@@ -1,6 +1,8 @@
 //! Reproducibility manifest recorded with every benchmark run.
 
-use std::path::Path;
+use std::ffi::OsStr;
+use std::io;
+use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::time::Duration;
 
@@ -202,6 +204,8 @@ pub enum Tested {
     Runner,
     /// A program given on the command line.
     External,
+    /// The Core and MCP that a `cargo bench` target was built with.
+    CargoBench,
 }
 
 /// A line for stderr when this runner does not have both Core and MCP from
@@ -212,6 +216,10 @@ pub fn published_notice(tested: Tested) -> Option<String> {
         Tested::Runner => format!(
             "tokensave-bench: this tests {origins}, not the latest main. \
              For main, use `cargo source-bench -- <command>`."
+        ),
+        Tested::CargoBench => format!(
+            "This tests {origins}, not the latest main. For main, run it in a \
+             workspace from `cargo source-bench --output DIRECTORY`."
         ),
         Tested::External => format!(
             "tokensave-bench: this tests the program that you pass. \
@@ -350,9 +358,142 @@ pub fn build_manifest(
     }
 }
 
+/// Where Criterion keeps its results, matching Criterion 0.5's precedence:
+/// `CRITERION_HOME`, then `CARGO_TARGET_DIR/criterion`, then
+/// `target/criterion`. Cargo sets `CRITERION_HOME` from `.cargo/config.toml`,
+/// unless the caller did.
+pub fn criterion_directory() -> PathBuf {
+    criterion_directory_from(
+        std::env::var_os("CRITERION_HOME").as_deref(),
+        std::env::var_os("CARGO_TARGET_DIR").as_deref(),
+    )
+}
+
+fn criterion_directory_from(
+    criterion_home: Option<&OsStr>,
+    cargo_target_dir: Option<&OsStr>,
+) -> PathBuf {
+    if let Some(home) = criterion_home.filter(|value| !value.is_empty()) {
+        PathBuf::from(home)
+    } else if let Some(target_dir) = cargo_target_dir.filter(|value| !value.is_empty()) {
+        PathBuf::from(target_dir).join("criterion")
+    } else {
+        PathBuf::from("target/criterion")
+    }
+}
+
+/// Whether Criterion measures and stores results with these arguments. It only
+/// tests every benchmark once if Cargo does not pass `--bench`, and skips
+/// saving under `--load-baseline` or `--discard-baseline`.
+pub fn criterion_stores_results(arguments: &[String]) -> bool {
+    let has = |option: &str| {
+        arguments
+            .iter()
+            .any(|argument| argument.split('=').next() == Some(option))
+    };
+    has("--bench")
+        && ![
+            "--test",
+            "--list",
+            "--profile-time",
+            "--load-baseline",
+            "--discard-baseline",
+        ]
+        .into_iter()
+        .any(has)
+}
+
+impl RunManifest {
+    /// Writes the manifest of a `cargo bench` target, which has no report of its
+    /// own, to `<name>.manifest.json` in `directory`.
+    pub fn write(&self, directory: &Path, name: &str) -> io::Result<PathBuf> {
+        std::fs::create_dir_all(directory)?;
+        let path = directory.join(format!("{name}.manifest.json"));
+        std::fs::write(&path, serde_json::to_string_pretty(self)? + "\n")?;
+        Ok(path)
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_cargo_bench_manifest_names_the_commits_and_datasets() {
+        let directory = tempfile::tempdir().expect("temporary directory");
+        let dataset = DatasetRevision {
+            name: "example".to_string(),
+            source: "https://example.com/example".to_string(),
+            git_ref: Some("v1".to_string()),
+            commit: Some("0123456789abcdef0123456789abcdef01234567".to_string()),
+            tracked_files: None,
+        };
+        let manifest = build_manifest(
+            "large-repos",
+            native_execution(),
+            None,
+            None,
+            "balanced",
+            "warm",
+            None,
+            0,
+            10,
+            vec![dataset],
+            Vec::new(),
+        );
+        let path = manifest
+            .write(&directory.path().join("criterion"), "large-repos")
+            .expect("written manifest");
+        assert!(path.ends_with("criterion/large-repos.manifest.json"));
+        let text = std::fs::read_to_string(path).expect("readable manifest");
+        let read: RunManifest = serde_json::from_str(&text).expect("valid manifest");
+        assert_eq!(read.build.core_revision, manifest.build.core_revision);
+        assert_eq!(read.build.mcp_revision, manifest.build.mcp_revision);
+        assert_eq!(read.datasets[0].commit, manifest.datasets[0].commit);
+    }
+
+    #[test]
+    fn only_runs_that_store_results_need_a_manifest() {
+        let stores = |arguments: &[&str]| {
+            let arguments: Vec<String> = arguments.iter().map(ToString::to_string).collect();
+            criterion_stores_results(&arguments)
+        };
+        assert!(stores(&["scipy/", "--bench"]));
+        assert!(stores(&["--save-baseline", "before", "--bench"]));
+        assert!(!stores(&[]));
+        assert!(!stores(&["--test", "--bench"]));
+        assert!(!stores(&["--list", "--bench"]));
+        assert!(!stores(&["--profile-time=5", "--bench"]));
+        assert!(!stores(&["--load-baseline", "before", "--bench"]));
+        assert!(!stores(&["--discard-baseline", "--bench"]));
+    }
+
+    #[test]
+    fn criterion_directory_follows_criterion_precedence() {
+        let home = Some(OsStr::new("/tmp/custom-criterion"));
+        let target = Some(OsStr::new("/tmp/custom-target"));
+        let empty = Some(OsStr::new(""));
+        assert_eq!(
+            criterion_directory_from(home, target),
+            PathBuf::from("/tmp/custom-criterion")
+        );
+        assert_eq!(
+            criterion_directory_from(None, target),
+            PathBuf::from("/tmp/custom-target/criterion")
+        );
+        assert_eq!(
+            criterion_directory_from(empty, target),
+            PathBuf::from("/tmp/custom-target/criterion")
+        );
+        assert_eq!(
+            criterion_directory_from(empty, empty),
+            PathBuf::from("target/criterion")
+        );
+        assert_eq!(
+            criterion_directory_from(None, None),
+            PathBuf::from("target/criterion")
+        );
+    }
 
     #[test]
     fn labels_where_core_and_mcp_come_from() {
@@ -367,7 +508,7 @@ mod tests {
     #[test]
     fn the_notice_and_the_version_name_what_was_built() {
         let build = BuildInfo::current();
-        for tested in [Tested::Runner, Tested::External] {
+        for tested in [Tested::Runner, Tested::External, Tested::CargoBench] {
             let silent = published_notice(tested).is_none();
             assert_eq!(silent, build.dependencies == "source");
         }
