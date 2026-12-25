@@ -13,20 +13,32 @@ use tokensave_core::config::{load_config, save_config};
 use tokensave_core::language_detection::{statistics, Statistics};
 use tokensave_core::tokensave::TokenSave;
 
+const CASES: [&str; 4] = [
+    "recognized-off",
+    "recognized-on",
+    "unknown-off",
+    "unknown-on",
+];
+
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let case = std::env::args()
+        .nth(1)
+        .filter(|a| !a.starts_with('-'))
+        .unwrap_or_else(|| "unknown-on".into());
+    if !CASES.contains(&case.as_str()) {
+        // `cargo bench -- <filter>` passes the filter for Criterion here, too.
+        eprintln!("language_detection: skipped, `{case}` is none of {CASES:?}");
+        return Ok(());
+    }
     let results = manifest::criterion_directory();
-    if let Some(notice) = manifest::published_notice(Tested::Runner) {
+    if let Some(notice) = manifest::published_notice(Tested::CargoBench) {
         eprintln!("{notice}");
     }
     init_bench_host();
     let iso = IsolatedEnv::new("balanced")?;
     iso.apply_to_current_process();
 
-    let case = std::env::args()
-        .nth(1)
-        .filter(|a| !a.starts_with('-'))
-        .unwrap_or_else(|| "unknown-on".into());
     let enabled = case.ends_with("-on");
     let recognized = case.starts_with("recognized-");
     let count = if recognized { 10_000 } else { 500 };
@@ -45,7 +57,6 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     config.language_detection.enabled = enabled;
     save_config(dir.path(), &config)?;
     let graph = TokenSave::open(dir.path()).await?;
-    write_manifest(&graph, &results, &case, count).await?;
     let before = statistics();
     let start = Instant::now();
     graph.index_all().await?;
@@ -88,6 +99,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         files.len(),
         env!("TOKENSAVE_BENCH_LIBSQL_BACKEND"),
     );
+    write_manifest(&graph, &results, &case, count).await?;
     drop(graph);
     dir.close()?;
     Ok(())
@@ -107,7 +119,7 @@ async fn write_manifest(
         sqlite_version,
         schema_version,
         "balanced",
-        "cold index, then warm",
+        "warm-os-cold-index",
         None,
         0,
         1,

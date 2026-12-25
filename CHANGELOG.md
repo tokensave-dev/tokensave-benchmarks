@@ -146,11 +146,14 @@ No benchmark release has been tagged yet. The changes below are on `main`.
   commit is now read when the runner is built. The export of `retrieval --website-out` has the
   commits and the lockfile hash of native runs. For an external program, its fields about Core, MCP
   and the database are now empty, because they described the runner (Refs #15).
-- **Commits of the `cargo bench` benchmarks.** `large_repos` and `language_detection` write a
-  manifest with the Core and MCP commits, build, hardware and tested repositories to the
-  `criterion` folder of the build directory (Refs #15).
-- **`tokensave_rank` in `large_repos`.** Its five queries are measured again. They were left out,
-  because the tool requires `edge_kind` (Refs #15).
+- **Commits of the `cargo bench` benchmarks.** After a run, `large_repos` and `language_detection`
+  write a manifest with the Core and MCP commits, build, hardware and tested repository to
+  `target/criterion`. Criterion's results are now always there, or in `CRITERION_HOME`, also with
+  `CARGO_TARGET_DIR` (Refs #15).
+- **Queries of `large_repos`.** The five `tokensave_rank` queries are measured again: they were left
+  out, because the tool requires `edge_kind`. Those of `tokensave_largest` and `tokensave_god_class`
+  had an argument that the tools ignore, so all five were the same call. Their times cannot be
+  compared with earlier ones (Refs #15).
 - **Release comparison rc.8 against rc.7.** On `helix-home-path-callers`, rc.8 gave the full answer in 20
   of 20 trials and rc.7 in 12. Six of the eight failed rc.7 answers miss only the caller that
   tokensave-core#113 fixed. On `source-reader-callers` it was 18 and 19 of 20. No difference in cost

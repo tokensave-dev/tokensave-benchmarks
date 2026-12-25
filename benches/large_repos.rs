@@ -13,6 +13,7 @@
 mod queries;
 mod repos;
 
+use std::cell::Cell;
 use std::path::Path;
 use std::time::Duration;
 
@@ -104,11 +105,9 @@ fn reset_scratch(project_root: &std::path::Path, scratch_path: &str, init_conten
 }
 
 /// Records what was measured, because Criterion's own files do not name it.
-fn write_manifest(rt: &Runtime, directory: &Path, prepared: &[RepoBench]) {
-    let Some(first) = prepared.first() else {
-        return;
-    };
-    let (sqlite_version, schema_version) = rt.block_on(manifest::query_db_info(&first.cg));
+fn write_manifest(rt: &Runtime, directory: &Path, repo: &RepoBench, arguments: &[String]) {
+    let (sqlite_version, schema_version) = rt.block_on(manifest::query_db_info(&repo.cg));
+    let name = format!("large-repos-{}", repo.name);
     let path = manifest::build_manifest(
         "large-repos",
         manifest::native_execution(),
@@ -119,21 +118,31 @@ fn write_manifest(rt: &Runtime, directory: &Path, prepared: &[RepoBench]) {
         None,
         0,
         SAMPLES,
-        prepared.iter().map(|repo| repo.dataset.clone()).collect(),
+        vec![repo.dataset.clone()],
         vec![
-            "Direct handler calls without JSON-RPC. The repetition count is the default \
-             number of Criterion samples; each sample can have several calls."
+            "Direct handler calls without JSON-RPC.".to_string(),
+            "Each query runs once untimed, and Criterion then warms it up for a time and not \
+             for a number of calls (3 seconds by default), so the warm-up count is 0."
                 .to_string(),
+            "The repetition count is the default number of Criterion samples. Each sample can \
+             have several calls."
+                .to_string(),
+            format!(
+                "Command-line arguments, which can choose queries, samples and the baseline: {}",
+                arguments.join(" ")
+            ),
         ],
     )
-    .write(directory, "large-repos")
+    .write(directory, &name)
     .expect("write the manifest of the run");
     eprintln!("[bench] {}: {}", manifest::VERSION, path.display());
 }
 
 fn bench_all(c: &mut Criterion) {
     let directory = manifest::criterion_directory();
-    if let Some(notice) = manifest::published_notice(Tested::Runner) {
+    let arguments: Vec<String> = std::env::args().skip(1).collect();
+    let stores_results = manifest::criterion_stores_results(&arguments);
+    if let Some(notice) = manifest::published_notice(Tested::CargoBench) {
         eprintln!("{notice}");
     }
     init_bench_host();
@@ -172,9 +181,9 @@ fn bench_all(c: &mut Criterion) {
         }
     }
 
-    write_manifest(&rt, &directory, &prepared);
-
     for rb in &prepared {
+        // A filter can leave out all queries of a repository.
+        let measured = Cell::new(false);
         for group in &rb.groups {
             let mut g = c.benchmark_group(format!("{}/{}", rb.name, group.tool));
             g.throughput(Throughput::Elements(1));
@@ -207,6 +216,7 @@ fn bench_all(c: &mut Criterion) {
                 match &q.kind {
                     QueryKind::Read => {
                         g.bench_with_input(id, q, |b, q| {
+                            measured.set(true);
                             b.iter(|| run_query_checked(&rt, &rb.cg, q));
                         });
                     }
@@ -218,6 +228,7 @@ fn bench_all(c: &mut Criterion) {
                         let scratch = scratch_path.clone();
                         let init = init_content.clone();
                         g.bench_with_input(id, q, |b, q| {
+                            measured.set(true);
                             b.iter_batched(
                                 || reset_scratch(&root, &scratch, &init),
                                 |()| run_query_checked(&rt, &rb.cg, q),
@@ -228,6 +239,9 @@ fn bench_all(c: &mut Criterion) {
                 }
             }
             g.finish();
+        }
+        if stores_results && measured.get() {
+            write_manifest(&rt, &directory, rb, &arguments);
         }
     }
 }

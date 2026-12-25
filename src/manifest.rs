@@ -203,6 +203,8 @@ pub enum Tested {
     Runner,
     /// A program given on the command line.
     External,
+    /// The Core and MCP that a `cargo bench` target was built with.
+    CargoBench,
 }
 
 /// A line for stderr when this runner does not have both Core and MCP from
@@ -213,6 +215,10 @@ pub fn published_notice(tested: Tested) -> Option<String> {
         Tested::Runner => format!(
             "tokensave-bench: this tests {origins}, not the latest main. \
              For main, use `cargo source-bench -- <command>`."
+        ),
+        Tested::CargoBench => format!(
+            "This tests {origins}, not the latest main. For main, run it in a \
+             workspace from `cargo source-bench --output DIRECTORY`."
         ),
         Tested::External => format!(
             "tokensave-bench: this tests the program that you pass. \
@@ -351,21 +357,26 @@ pub fn build_manifest(
     }
 }
 
-/// Where Criterion keeps its results when Cargo starts a benchmark in the
-/// package directory.
+/// Where Criterion keeps its results. Cargo sets the variable from
+/// `.cargo/config.toml`, unless the caller did.
 pub fn criterion_directory() -> PathBuf {
-    directory_for_criterion(
-        std::env::var_os("CRITERION_HOME").map(PathBuf::from),
-        std::env::var_os("CARGO_TARGET_DIR").map(PathBuf::from),
-    )
+    std::env::var_os("CRITERION_HOME")
+        .map(PathBuf::from)
+        .unwrap_or_else(|| PathBuf::from("target/criterion"))
 }
 
-fn directory_for_criterion(home: Option<PathBuf>, target: Option<PathBuf>) -> PathBuf {
-    home.unwrap_or_else(|| {
-        target
-            .unwrap_or_else(|| PathBuf::from("target"))
-            .join("criterion")
-    })
+/// Whether Criterion measures and stores results with these arguments. It only
+/// tests every benchmark once if Cargo does not pass `--bench`.
+pub fn criterion_stores_results(arguments: &[String]) -> bool {
+    let has = |option: &str| {
+        arguments
+            .iter()
+            .any(|argument| argument.split('=').next() == Some(option))
+    };
+    has("--bench")
+        && !["--test", "--list", "--profile-time", "--load-baseline"]
+            .into_iter()
+            .any(has)
 }
 
 impl RunManifest {
@@ -418,14 +429,18 @@ mod tests {
     }
 
     #[test]
-    fn finds_the_criterion_directory() {
-        let path = |text: &str| Some(PathBuf::from(text));
-        let found = directory_for_criterion(path("home"), path("build"));
-        assert_eq!(found, Path::new("home"));
-        let found = directory_for_criterion(None, path("build"));
-        assert_eq!(found, Path::new("build/criterion"));
-        let found = directory_for_criterion(None, None);
-        assert_eq!(found, Path::new("target/criterion"));
+    fn only_runs_that_store_results_need_a_manifest() {
+        let stores = |arguments: &[&str]| {
+            let arguments: Vec<String> = arguments.iter().map(ToString::to_string).collect();
+            criterion_stores_results(&arguments)
+        };
+        assert!(stores(&["scipy/", "--bench"]));
+        assert!(stores(&["--save-baseline", "before", "--bench"]));
+        assert!(!stores(&[]));
+        assert!(!stores(&["--test", "--bench"]));
+        assert!(!stores(&["--list", "--bench"]));
+        assert!(!stores(&["--profile-time=5", "--bench"]));
+        assert!(!stores(&["--load-baseline", "before", "--bench"]));
     }
 
     #[test]
@@ -441,7 +456,7 @@ mod tests {
     #[test]
     fn the_notice_and_the_version_name_what_was_built() {
         let build = BuildInfo::current();
-        for tested in [Tested::Runner, Tested::External] {
+        for tested in [Tested::Runner, Tested::External, Tested::CargoBench] {
             let silent = published_notice(tested).is_none();
             assert_eq!(silent, build.dependencies == "source");
         }
