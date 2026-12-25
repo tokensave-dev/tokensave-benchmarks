@@ -67,8 +67,8 @@ const MAX_INFO_BYTES: u64 = 64 * 1024;
 /// Maximum bytes of stderr captured when reporting a startup failure.
 const STDERR_PREVIEW_BYTES: usize = 4096;
 
-/// Wait time when peeking at stderr of a Bubblewrap process that already exited.
-const STDERR_PREVIEW_WAIT_MS: libc::c_int = 10;
+/// Bounded time spent draining stderr until EOF after a startup failure.
+const STDERR_PREVIEW_LIMIT: Duration = Duration::from_millis(500);
 
 /// Initial and maximum backoff intervals while polling startup state.
 const INITIAL_POLL_DELAY: Duration = Duration::from_micros(200);
@@ -89,6 +89,7 @@ const GATE_FD: RawFd = 9;
 /// POSIX `sh` gate run inside the sandbox before `exec`ing the target command.
 /// Reads optional `env` name/value lines until `go`, closes descriptor 9,
 /// removes its temporary variables, and replaces itself with `"$@"`.
+/// `--` is omitted after `exec` because `dash` rejects `exec -- "$@"`.
 const GATE_SCRIPT: &str = "\
 _ts_k=''; \
 while IFS= read -r _ts_k <&9; do \
@@ -533,6 +534,7 @@ pub(super) struct FirstProcess {
     pidfd: OwnedFd,
     life: Option<OwnedFd>,
     guardian: Option<Arc<Mutex<Option<i32>>>>,
+    ended: bool,
 }
 
 /// Starts a Bubblewrap command configured with [`options`] and [`gate_command`]
@@ -996,19 +998,18 @@ unsafe fn shutdown_after_runner_exit(
     bwrap_pid: libc::pid_t,
     info_read: RawFd,
     sigchld_fd: RawFd,
-    mut inner_pidfd: RawFd,
+    inner_pidfd: RawFd,
 ) -> libc::c_int {
     let deadline = monotonic_ms().saturating_add(GUARDIAN_SHUTDOWN_LIMIT_MS);
-    if inner_pidfd >= 0 {
+    let mut killed_inner = inner_pidfd >= 0;
+    if killed_inner {
         kill_and_wait_pidfd(inner_pidfd);
-        inner_pidfd = -1;
     }
-    let mut killed_inner = false;
     loop {
         if let Some(status) = try_reap(bwrap_pid) {
             return status;
         }
-        if !killed_inner && inner_pidfd < 0 {
+        if !killed_inner {
             let pidfd = open_inner_pidfd(info_read, bwrap_pid);
             if pidfd >= 0 {
                 kill_and_wait_pidfd(pidfd);
@@ -1019,7 +1020,11 @@ unsafe fn shutdown_after_runner_exit(
         if now >= deadline {
             libc::kill(bwrap_pid, libc::SIGKILL);
             let mut status = 0;
-            while libc::waitpid(bwrap_pid, &mut status, 0) < 0 {}
+            while libc::waitpid(bwrap_pid, &mut status, 0) < 0 {
+                if *libc::__errno_location() != libc::EINTR {
+                    break;
+                }
+            }
             return status;
         }
         let wait_ms = if killed_inner {
@@ -1250,7 +1255,12 @@ fn finish_start_with_handshake(
     };
     // Complete guardian pidfd acquisition before `send_gate` so Bubblewrap
     // cannot exit and leave a reparented `inner bwrap` behind.
-    handshake()?;
+    if let Err(error) = handshake() {
+        if error.kind() == io::ErrorKind::TimedOut {
+            return Err(error);
+        }
+        return Err(exited_early_error(started, &error.to_string()));
+    }
     if let Err(error) = wait_until_ready(pid, ready_limit) {
         if error.kind() == io::ErrorKind::TimedOut {
             return Err(error);
@@ -1297,6 +1307,9 @@ fn wait_for_ack(fd: RawFd, limit: Duration) -> io::Result<()> {
         let mut reply = 0_u8;
         // SAFETY: `reply` points to 1 valid writable byte.
         let count = unsafe { libc::read(fd, (&mut reply as *mut u8).cast(), 1) };
+        if count < 0 && io::Error::last_os_error().kind() == io::ErrorKind::Interrupted {
+            continue;
+        }
         if count == 1 && reply == b'!' {
             return Ok(());
         }
@@ -1418,9 +1431,10 @@ fn wait_for_info(info: &File, started: &mut impl StartedChild, limit: Duration) 
     }
 }
 
-/// Waits until Bubblewrap's first process has finished setup, bound
-/// `--die-with-parent`, and forked the gate shell. Opening the gate earlier
-/// could let the program start while the runner is already gone.
+/// Waits until Bubblewrap's first process has finished setup and forked the
+/// gate shell (runner death is supervised by the guardian process instead of
+/// `--die-with-parent`). Opening the gate earlier could race with sandbox
+/// setup or let the program start before the gate shell is running.
 fn wait_until_ready(pid: i32, limit: Duration) -> io::Result<()> {
     let deadline = Instant::now() + limit;
     let children_path = format!("/proc/{pid}/task/{pid}/children");
@@ -1469,26 +1483,52 @@ fn send_gate(opener: &mut impl Write, secrets: &[(&str, &str)]) -> io::Result<()
 }
 
 fn read_fd_preview(fd: RawFd) -> String {
-    let mut buffer = [0u8; STDERR_PREVIEW_BYTES];
-    let mut pollfd = libc::pollfd {
-        fd,
-        events: libc::POLLIN,
-        revents: 0,
-    };
-    // SAFETY: `pollfd` points to one valid entry for the duration of the call.
-    let ready = unsafe { libc::poll(&mut pollfd, 1, STDERR_PREVIEW_WAIT_MS) };
-    if ready <= 0 || pollfd.revents & libc::POLLIN == 0 {
-        return String::new();
+    let mut bytes = Vec::new();
+    let mut chunk = [0u8; 1024];
+    let deadline = Instant::now() + STDERR_PREVIEW_LIMIT;
+    while bytes.len() < STDERR_PREVIEW_BYTES {
+        let now = Instant::now();
+        if now >= deadline {
+            break;
+        }
+        let wait_ms = (deadline - now).as_millis().clamp(1, i32::MAX as u128) as libc::c_int;
+        let mut pollfd = libc::pollfd {
+            fd,
+            events: libc::POLLIN,
+            revents: 0,
+        };
+        // SAFETY: `pollfd` points to one valid entry for the duration of the call.
+        let ready = unsafe { libc::poll(&mut pollfd, 1, wait_ms) };
+        if ready < 0 {
+            if io::Error::last_os_error().kind() == io::ErrorKind::Interrupted {
+                continue;
+            }
+            break;
+        }
+        if ready == 0 {
+            break;
+        }
+        if pollfd.revents & (libc::POLLIN | libc::POLLHUP | libc::POLLERR) == 0 {
+            break;
+        }
+        let remaining = (STDERR_PREVIEW_BYTES - bytes.len()).min(chunk.len());
+        // SAFETY: `chunk` is valid for writes up to `remaining` bytes.
+        let count = unsafe { libc::read(fd, chunk.as_mut_ptr().cast(), remaining) };
+        if count < 0 {
+            if io::Error::last_os_error().kind() == io::ErrorKind::Interrupted {
+                continue;
+            }
+            break;
+        }
+        if count == 0 {
+            break;
+        }
+        let Ok(read) = usize::try_from(count) else {
+            break;
+        };
+        bytes.extend_from_slice(&chunk[..read]);
     }
-    // SAFETY: `buffer` is valid for writes up to `buffer.len()` bytes.
-    let count = unsafe { libc::read(fd, buffer.as_mut_ptr().cast(), buffer.len()) };
-    let Ok(count) = usize::try_from(count) else {
-        return String::new();
-    };
-    if count == 0 {
-        return String::new();
-    }
-    String::from_utf8_lossy(&buffer[..count]).trim().to_owned()
+    String::from_utf8_lossy(&bytes).trim().to_owned()
 }
 
 fn open_pidfd(pid: i32) -> io::Result<Option<OwnedFd>> {
@@ -1514,6 +1554,7 @@ impl FirstProcess {
                 pidfd,
                 life: None,
                 guardian: None,
+                ended: false,
             })),
             Ok(None) => Ok(None),
             Err(error) => {
@@ -1525,8 +1566,13 @@ impl FirstProcess {
     }
 
     /// Kills the sandbox and waits until it is empty, which usually takes a few
-    /// milliseconds. It blocks the thread, so that a destructor can use it.
-    pub(super) fn end(&self) -> io::Result<()> {
+    /// milliseconds. Consumes `self` so [`Drop`] does not repeat the wait.
+    pub(super) fn end(mut self) -> io::Result<()> {
+        self.ended = true;
+        self.kill_and_wait()
+    }
+
+    fn kill_and_wait(&self) -> io::Result<()> {
         let file = self.pidfd.as_raw_fd();
         let no_details = std::ptr::null::<libc::siginfo_t>();
         // SAFETY: the kernel accepts no details, and reads no other memory.
@@ -1568,8 +1614,11 @@ impl FirstProcess {
 
 impl Drop for FirstProcess {
     fn drop(&mut self) {
-        if let Err(error) = self.end() {
-            eprintln!("cannot stop a sandbox: {error}");
+        if !self.ended {
+            self.ended = true;
+            if let Err(error) = self.kill_and_wait() {
+                eprintln!("cannot stop a sandbox: {error}");
+            }
         }
         drop(self.life.take());
         if let Some(guardian) = self.guardian.take() {
@@ -1761,6 +1810,52 @@ mod tests {
                 .to_string()
                 .contains("exited before the sandbox became ready"),
             "unexpected message: {error}"
+        );
+    }
+
+    #[test]
+    fn handshake_failure_attaches_delayed_and_chunked_stderr() {
+        let (info, info_writer) = create_info_memfd().unwrap();
+        let (ack_read, mut ack_write) = io::pipe().unwrap();
+        ack_write.write_all(b"?").unwrap();
+        drop(ack_write);
+
+        let mut child = Command::new("/bin/sh")
+            .args([
+                "-c",
+                "sleep 0.04; printf 'bwrap: ' >&2; sleep 0.02; \
+                 printf \"Can't find source path\\n\" >&2; exit 1",
+            ])
+            .stdin(Stdio::null())
+            .stdout(Stdio::null())
+            .stderr(Stdio::piped())
+            .spawn()
+            .unwrap();
+        File::from(info_writer)
+            .write_all(format!("{{\"child-pid\":{}}}", child.id()).as_bytes())
+            .unwrap();
+
+        let mut opener = io::sink();
+        let error = finish_start_with_handshake(
+            &info,
+            &mut child,
+            &mut opener,
+            &[],
+            Duration::from_secs(2),
+            READY_LIMIT,
+            || wait_for_ack(ack_read.as_raw_fd(), READY_LIMIT),
+        )
+        .err()
+        .expect("b'?' ack must return Err");
+        let _ = child.wait();
+        let message = error.to_string();
+        assert!(
+            message.contains("exited before the guardian attached"),
+            "unexpected message: {message}"
+        );
+        assert!(
+            message.contains("bwrap: Can't find source path"),
+            "stderr missing or truncated: {message}"
         );
     }
 }

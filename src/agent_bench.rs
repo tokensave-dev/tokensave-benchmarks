@@ -42,6 +42,8 @@ use tokio::task::JoinHandle;
 use crate::isolation::IsolatedEnv;
 use crate::manifest::{BuildInfo, HardwareInfo};
 use crate::process;
+#[cfg(not(target_os = "linux"))]
+use sandbox::first_process;
 use sandbox::{Confinement, Sandbox};
 use skill::Skill;
 use task::{Check, Task, TaskId};

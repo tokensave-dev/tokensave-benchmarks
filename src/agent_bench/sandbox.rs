@@ -489,7 +489,7 @@ impl SandboxChild {
         }
     }
 
-    #[cfg(test)]
+    #[cfg(all(test, target_os = "linux"))]
     pub(super) async fn wait_with_output(self) -> io::Result<Output> {
         match self.inner {
             SandboxChildInner::Direct(child) => child.wait_with_output().await,
@@ -526,9 +526,7 @@ impl Running {
     /// afterwards. The caller must not go on then.
     pub(super) fn stop(&mut self) -> io::Result<()> {
         let ended = if let Some(first) = self.first.take() {
-            let result = first.end();
-            drop(first);
-            result
+            first.end()
         } else {
             Ok(())
         };
@@ -586,21 +584,21 @@ pub(super) mod first_process {
     use std::task::{Context, Poll};
 
     #[derive(Debug, Clone, Copy)]
-    pub(super) struct StdioConfig {
-        pub(super) stdin: bool,
-        pub(super) stdout: bool,
-        pub(super) stderr: bool,
+    pub(in crate::agent_bench) struct StdioConfig {
+        pub(in crate::agent_bench) stdin: bool,
+        pub(in crate::agent_bench) stdout: bool,
+        pub(in crate::agent_bench) stderr: bool,
     }
 
     impl StdioConfig {
-        pub(super) const CAPTURED: Self = Self {
+        pub(in crate::agent_bench) const CAPTURED: Self = Self {
             stdin: false,
             stdout: true,
             stderr: true,
         };
     }
 
-    pub(super) enum AsyncPipe {}
+    pub(in crate::agent_bench) enum AsyncPipe {}
 
     impl tokio::io::AsyncRead for AsyncPipe {
         fn poll_read(
@@ -642,24 +640,26 @@ pub(super) mod first_process {
         }
     }
 
-    pub(super) enum AsyncGuardedChild {}
+    enum Never {}
+
+    pub(super) struct AsyncGuardedChild {
+        pub(super) stdin: Option<AsyncPipe>,
+        pub(super) stdout: Option<AsyncPipe>,
+        pub(super) stderr: Option<AsyncPipe>,
+        inner: Never,
+    }
 
     impl AsyncGuardedChild {
         pub(super) async fn wait(&mut self) -> io::Result<ExitStatus> {
-            match *self {}
-        }
-
-        #[cfg(test)]
-        pub(super) async fn wait_with_output(self) -> io::Result<Output> {
-            match self {}
+            match self.inner {}
         }
     }
 
     pub(super) enum FirstProcess {}
 
     impl FirstProcess {
-        pub(super) fn end(&self) -> io::Result<()> {
-            match *self {}
+        pub(super) fn end(self) -> io::Result<()> {
+            match self {}
         }
     }
 
