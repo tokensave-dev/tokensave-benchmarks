@@ -1,5 +1,9 @@
 # Feature task in Helix with Sonnet 5.6, 20 repetitions, 2026-12-22
 
+> **Isolation not verified** (added on 2026-12-24): agents could open files outside their checkout,
+> including the held-out tests. No record shows that one did, and the records cannot rule it out.
+> See [`ISOLATION.md`](../../ISOLATION.md).
+
 The feature task `helix-short-hex` of the [Haiku 4.5 run](../2026-12-22-helix-short-hex-20),
 repeated with `claude-sonnet-5-6` (Refs #3, #52). This is the second-tier implementation
 task from #52. The prompt, held-out tests, grader, TokenSave binary, rules text, seed and

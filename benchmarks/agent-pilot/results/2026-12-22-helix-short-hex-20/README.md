@@ -1,5 +1,9 @@
 # Feature task in Helix, 20 repetitions, 2026-12-22
 
+> **Isolation not verified** (added on 2026-12-24): agents could open files outside their checkout,
+> including the held-out tests. No record shows that one did, and the records cannot rule it out.
+> See [`ISOLATION.md`](../../ISOLATION.md).
+
 The first main run of `helix-short-hex` (Refs #3, #52), with the prompt from #63. The agent
 adds the CSS shorthand hex colors `#RGB` and `#RGBA` to Helix's themes. Five held-out tests
 grade the patch. One of them, the multibyte test, checks that a theme ignores a malformed

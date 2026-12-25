@@ -1,5 +1,9 @@
 # Calibration of the two ripgrep tasks, 2026-12-22
 
+> **Isolation not verified** (added on 2026-12-24): agents could open files outside their checkout,
+> including the held-out tests. No record shows that one did, and the records cannot rule it out.
+> See [`ISOLATION.md`](../../ISOLATION.md).
+
 The third calibration of `ripgrep-posix-classes`, the first with its revised prompt and
 grader, and the first calibration of `ripgrep-loop-error-impact` (Refs #3, #71). Each task
 ran two repetitions of `baseline` and `tokensave_guided`. The runs check the tasks and

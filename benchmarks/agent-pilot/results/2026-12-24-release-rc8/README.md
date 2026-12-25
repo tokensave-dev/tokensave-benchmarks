@@ -1,5 +1,9 @@
 # Releases 8.0.0-rc.8 and rc.7 on two caller searches, 20 repetitions each
 
+> **Isolation not verified** (added on 2026-12-24): the agents with TokenSave could query other
+> indexed projects on the machine. No record shows that one did, and the records cannot rule it
+> out. See [`ISOLATION.md`](../../ISOLATION.md).
+
 Does 8.0.0-rc.8 cost more or answer worse than rc.7? Claude Haiku 4.5, 60 trials for each task on
 2026-12-24. The
 [plan](https://github.com/tokensave-dev/tokensave-benchmarks/issues/52#issuecomment-8015561361) was

@@ -12,6 +12,7 @@ use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
 
+use super::exposure::Exposure;
 use super::{read_records, Arm, Record, Records, HARNESS_ERROR};
 use crate::stats;
 
@@ -60,6 +61,7 @@ pub(super) struct LoadedRun {
     planned_repetitions: u64,
     /// Set if the run compares two TokenSave releases.
     pub(super) releases: Option<ReleaseVersions>,
+    exposure: Exposure,
     pub(super) records: Records,
 }
 
@@ -113,6 +115,8 @@ struct RunSummary {
     note: Option<String>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     excluded: Vec<Exclusion>,
+    /// What the agents could reach outside their trial.
+    exposure: Exposure,
     arms: BTreeMap<Arm, ArmSummary>,
     comparisons: Vec<Comparison>,
 }
@@ -229,6 +233,7 @@ fn record_files(root: &Path) -> Result<Vec<PathBuf>, Box<dyn Error>> {
 fn load_run(root: &Path, run: Run) -> Result<LoadedRun, Box<dyn Error>> {
     let context = |error: Box<dyn Error>| format!("{}: {error}", run.file.display());
     let (manifest, _, mut records) = read_records(&root.join(&run.file)).map_err(context)?;
+    let exposure = Exposure::new(&manifest, &records);
     for exclusion in &run.exclude {
         if records.remove(&exclusion.repetition).is_none() {
             return Err(context("excludes a repetition without records".into()).into());
@@ -252,6 +257,7 @@ fn load_run(root: &Path, run: Run) -> Result<LoadedRun, Box<dyn Error>> {
     };
     Ok(LoadedRun {
         releases,
+        exposure,
         task: text("task")?,
         model: text("requested_model")?,
         planned_repetitions: manifest["plan"]["repetitions"]
@@ -301,6 +307,7 @@ fn summarize_run(run: LoadedRun) -> RunSummary {
         planned_repetitions: run.planned_repetitions,
         note: run.note,
         excluded: run.excluded,
+        exposure: run.exposure,
     }
 }
 
@@ -573,6 +580,29 @@ impl RunSummary {
         Ok(())
     }
 
+    fn write_exposure(&self, out: &mut String) -> std::fmt::Result {
+        let exposure = &self.exposure;
+        let reach = |possible: bool, arms: &'static str| if possible { arms } else { "no" };
+        writeln!(
+            out,
+            "| `{}` | {} | {} | {} | {} | {} | {} | {} |",
+            self.task,
+            self.link(),
+            reach(exposure.held_out_tests, "**every arm**"),
+            reach(exposure.other_files, "every arm"),
+            reach(exposure.other_projects, "TokenSave arms"),
+            reach(exposure.graded_code, "every arm"),
+            exposure
+                .held_out_sized_reads
+                .map_or_else(|| "n/a".into(), |count| count.to_string()),
+            if exposure.is_possible() {
+                "not verified"
+            } else {
+                "no known leak"
+            },
+        )
+    }
+
     fn write_arms(&self, out: &mut String) -> std::fmt::Result {
         for (arm, summary) in &self.arms {
             let mut outcomes: Vec<String> = summary
@@ -630,7 +660,8 @@ tokensave-bench agent summary --runs benchmarks/agent-pilot/runs.json --format j
 - **Runs are not pooled.** Tasks, prompts, TokenSave builds and isolation differ between runs.
   Each run's own report explains its setup and limits.
 - **Isolation:** in the runs of 2026-12-20, Claude Code used the operator's real `HOME`. Later
-  runs use an isolated one.
+  runs use an isolated one. The [last table](#reach-outside-the-trial) shows for which runs a leak
+  of the evaluation was possible.
 - **Arms:** Baseline has native tools only. TokenSave adds the TokenSave tools. Guided also
   adds the rules text that `tokensave install` writes. With skill adds a TokenSave skill to the
   tools, without the rules ([`SKILLS.md`](SKILLS.md)).
@@ -659,6 +690,26 @@ const COMPARISON_HEADER: &str = "
 const ARM_HEADER: &str = "
 | Task | Model | Run | Arm | Passed | Outcomes | Used TokenSave | Estimated cost | Cost per pass | Median input tokens | Median turns | Median native retrieval calls | Median agent seconds, passed |
 |---|---|---|---|---:|---|---:|---:|---:|---:|---:|---:|---:|
+";
+
+const EXPOSURE_NOTES: &str = "
+## Reach outside the trial
+
+What the agents of each run could open besides their own trial. **\"Not verified\" means that a
+leak was possible. No record shows that one was used, and the records cannot rule it out.**
+[`ISOLATION.md`](ISOLATION.md) explains the evidence and lists the runs to repeat.
+
+- **Held-out tests:** the grader kept them in a directory next to the checkout.
+- **Other files:** the file tools could leave the checkout, for example to the source of this
+  repository, which holds the expected answers.
+- **Other indexed projects:** the TokenSave server answers about any indexed project whose path
+  the agent gives it.
+- **Graded code:** the grader ran the code of a patch with all rights of the operator.
+- **Reads of that size:** `Read` results with exactly the size of the held-out test file. This
+  would find a complete read, but no partial read or search.
+
+| Task | Run | Held-out tests | Other files | Other indexed projects | Graded code | Reads of that size | Isolation |
+|---|---|---|---|---|---|---:|---|
 ";
 
 const MISSING: &str = "
@@ -718,6 +769,10 @@ impl Summary {
                     exclusion.reason
                 )?;
             }
+        }
+        out.push_str(EXPOSURE_NOTES);
+        for run in &self.runs {
+            run.write_exposure(&mut out)?;
         }
         out.push_str(MISSING);
         Ok(out)

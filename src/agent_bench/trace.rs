@@ -25,6 +25,49 @@ fn source(tool: &str) -> &'static str {
     }
 }
 
+/// Finds tools that do not work at all, for example because the sandbox or a
+/// change in Claude Code blocks what they need. Counts each arm and each source
+/// of tools on its own: one can work while the other does not. Does not notice
+/// a single broken tool in a source whose other tools work.
+#[derive(Default)]
+pub(super) struct ToolCheck {
+    /// Failed calls so far, or `None` once a call has worked.
+    failures: BTreeMap<(Arm, &'static str), Option<u32>>,
+}
+
+impl ToolCheck {
+    /// Agents sometimes ask for a file that does not exist, so one failed call
+    /// says nothing yet.
+    const FAILURES: u32 = 2;
+
+    /// Adds a trial. Returns the source if all of its calls have failed.
+    pub(super) fn observe(&mut self, arm: Arm, trace: &Trace) -> Option<&'static str> {
+        let mut sources = HashMap::new();
+        for event in &trace.events {
+            let call = event["call"].as_u64();
+            if event["event"] == "tool_call" {
+                sources.insert(call, source(event["tool"].as_str().unwrap_or("unknown")));
+            } else if event["event"] == "tool_result" {
+                let source = sources.get(&call).copied().unwrap_or("other");
+                // An agent without the server can only have invented the tool.
+                if source == "tokensave" && !arm.indexed() {
+                    continue;
+                }
+                let failures = self.failures.entry((arm, source)).or_insert(Some(0));
+                *failures = failures
+                    .filter(|_| event["error"] == true)
+                    .map(|count| count + 1);
+            }
+        }
+        self.failures
+            .iter()
+            .find(|((observed, _), failures)| {
+                *observed == arm && failures.is_some_and(|count| count >= Self::FAILURES)
+            })
+            .map(|((_, source), _)| *source)
+    }
+}
+
 /// Bytes of text and of serialized non-text blocks in a tool result's content.
 fn content_bytes(content: &Value) -> Option<(u64, u64)> {
     match content {

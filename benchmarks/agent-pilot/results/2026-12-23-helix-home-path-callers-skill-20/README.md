@@ -1,5 +1,9 @@
 # Caller search with TokenSave's skill, 20 repetitions
 
+> **Isolation not verified** (added on 2026-12-24): the agents with TokenSave could query other
+> indexed projects on the machine. No record shows that one did, and the records cannot rule it
+> out. See [`ISOLATION.md`](../../ISOLATION.md).
+
 Does the `code-exploration` skill for Claude Code change the cost of a caller search when the
 TokenSave tools are available? Claude Haiku 4.5, task `helix-home-path-callers`, 60 trials on
 2026-12-23. The [plan](https://github.com/tokensave-dev/tokensave-benchmarks/issues/3#issuecomment-7972434691)

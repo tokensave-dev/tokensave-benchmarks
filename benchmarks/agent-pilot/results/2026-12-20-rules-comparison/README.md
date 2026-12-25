@@ -1,5 +1,9 @@
 # Claude rules comparison, 2026-12-20
 
+> **Isolation not verified** (added on 2026-12-24): agents could open files outside their checkout,
+> including the held-out tests. No record shows that one did, and the records cannot rule it out.
+> See [`ISOLATION.md`](../../ISOLATION.md).
+
 Five live repetitions of `undecided-calls` (Refs #3) with Claude Haiku 4.5. Two
 arms differ only in the rules text:
 

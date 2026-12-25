@@ -1,5 +1,9 @@
 # Calibration of a second test-writing task
 
+> **Isolation not verified** (added on 2026-12-24): the agents with TokenSave could query other
+> indexed projects on the machine. No record shows that one did, and the records cannot rule it
+> out. See [`ISOLATION.md`](../../ISOLATION.md).
+
 Can `ripgrep-sibling-root-test` (#82) compare the arms? Claude Haiku 4.5, 2 repetitions of 2 arms
 on 2026-12-23. The [plan](https://github.com/tokensave-dev/tokensave-benchmarks/issues/3#issuecomment-7974429210)
 was posted before any trial.

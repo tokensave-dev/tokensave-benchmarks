@@ -1,5 +1,9 @@
 # Calibration of the two new Helix tasks, 2026-12-22
 
+> **Isolation not verified** (added on 2026-12-24): agents could open files outside their checkout,
+> including the held-out tests. No record shows that one did, and the records cannot rule it out.
+> See [`ISOLATION.md`](../../ISOLATION.md).
+
 Two paired repetitions of each new task (Refs #3, #52): the feature task
 `helix-short-hex` (#57) and the test-writing task `helix-undo-branch-test` (#58).
 The run checks the turn and cost limits and how hard each task is. It is not a

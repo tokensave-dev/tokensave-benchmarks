@@ -1,5 +1,9 @@
 # Guided search pilot, 2026-12-20
 
+> **Isolation not verified** (added on 2026-12-24): agents could open files outside their checkout.
+> No record shows that one did, and the records cannot rule it out. See
+> [`ISOLATION.md`](../../ISOLATION.md).
+
 Five live repetitions of `source-reader-callers` (Refs #3) with Claude Haiku
 4.5 and three arms. The guided arm is the TokenSave arm plus the rules text that
 `tokensave install` writes for Claude Code.

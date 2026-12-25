@@ -1,5 +1,9 @@
 # Live code search pilot, 2026-12-20
 
+> **Isolation not verified** (added on 2026-12-24): agents could open files outside their checkout.
+> No record shows that one did, and the records cannot rule it out. See
+> [`ISOLATION.md`](../../ISOLATION.md).
+
 Live runs of the `source-reader-callers` task (Refs #3, #32) with Claude Haiku
 4.5. The agent must find a function from its behavior in pinned
 `tokensave-core` source, then name all eight production callers.

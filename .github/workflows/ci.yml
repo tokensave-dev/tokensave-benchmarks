@@ -424,8 +424,27 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - name: Build tokensave-bench from the root lockfile
         run: cargo build --locked --bin tokensave-bench
+      # The tests of the agent pilot fail without its sandbox. Ubuntu refuses user
+      # namespaces to programs without an AppArmor profile, such as this package.
+      - name: Install the sandbox of the agent pilot
+        run: |
+          sudo apt-get update --quiet
+          sudo apt-get install --quiet --yes bubblewrap
+          sudo sysctl --write kernel.apparmor_restrict_unprivileged_userns=0
       - name: Run the library tests on the published pins
         run: cargo test --locked --lib
+      # No model runs here. A script takes the place of the agent.
+      - name: Check that a real TokenSave server cannot leave an agent's trial
+        env:
+          ARCHIVE: tokensave-beta-v8.0.0-rc.8-x86_64-linux.tar.gz
+          ARCHIVE_SHA256: f0c8bfed1f611cce3847963c348f780365dcb2ae1317aeceb7b4552e29313964
+        run: |
+          curl --fail --location --retry 3 --output "$RUNNER_TEMP/$ARCHIVE" \
+            "https://github.com/tokensave-dev/tokensave-cli/releases/download/v8.0.0-rc.8/$ARCHIVE"
+          echo "$ARCHIVE_SHA256  $RUNNER_TEMP/$ARCHIVE" | sha256sum --strict --check
+          tar -xzf "$RUNNER_TEMP/$ARCHIVE" -C "$RUNNER_TEMP" tokensave
+          TOKENSAVE_BIN="$RUNNER_TEMP/tokensave" cargo test --locked --lib -- \
+            --ignored the_tokensave_server_answers_only_about_the_trial
       # Reads committed records only. Agent runs cost money, so a person starts
       # them. No workflow here has a model login, and none may call `agent run`.
       - name: Report agent results and release comparisons
@@ -514,6 +533,13 @@ jobs:
           cd "$BENCH_SOURCE_DIR/benchmarks"
           cargo build --locked --target-dir "$GITHUB_WORKSPACE/target" --bin tokensave-bench ${{ matrix.feature_flag }} ${{ matrix.config_flag }}
 
+      # The tests of the agent pilot fail without its sandbox. Ubuntu refuses user
+      # namespaces to programs without an AppArmor profile, such as this package.
+      - name: Install the sandbox of the agent pilot
+        run: |
+          sudo apt-get update --quiet
+          sudo apt-get install --quiet --yes bubblewrap
+          sudo sysctl --write kernel.apparmor_restrict_unprivileged_userns=0
       - name: Run Rust infrastructure tests
         run: |
           cd "$BENCH_SOURCE_DIR/benchmarks"

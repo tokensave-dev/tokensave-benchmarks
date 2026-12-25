@@ -1,5 +1,9 @@
 # Second calibration of the two new Helix tasks, 2026-12-22
 
+> **Isolation not verified** (added on 2026-12-24): agents could open files outside their checkout,
+> including the held-out tests. No record shows that one did, and the records cannot rule it out.
+> See [`ISOLATION.md`](../../ISOLATION.md).
+
 A repeat of the [first calibration](../2026-12-22-helix-new-tasks-calibration) (Refs #3,
 #52) with the runner from #61. That runner records which held-out tests failed and how
 many of the agent's tests passed, so each failure can be traced. The tasks, limits,

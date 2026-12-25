@@ -1,5 +1,9 @@
 # Impact task in ripgrep, 20 repetitions, 2026-12-22
 
+> **Isolation not verified** (added on 2026-12-24): agents could open files outside their checkout.
+> No record shows that one did, and the records cannot rule it out. See
+> [`ISOLATION.md`](../../ISOLATION.md).
+
 The first main run of `ripgrep-loop-error-impact` (Refs #3, #71). The agent reads ripgrep
 without changing it and answers an impact question. One kind of the traversal library's error
 gains a third named field without a default, and the agent lists every function whose body

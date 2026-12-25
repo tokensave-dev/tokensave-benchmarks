@@ -30,6 +30,7 @@ pub mod resolver_precision;
 pub mod retrieval;
 pub mod retrieval_repos;
 mod shared_mcp;
+pub mod shutdown;
 pub mod stats;
 mod stdio_mcp;
 pub mod token_savior;

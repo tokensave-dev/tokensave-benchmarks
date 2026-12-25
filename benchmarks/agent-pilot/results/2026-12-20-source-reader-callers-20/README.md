@@ -1,5 +1,9 @@
 # Caller search with TokenSave and its rules, 20 repetitions, 2026-12-20
 
+> **Isolation not verified** (added on 2026-12-24): agents could open files outside their checkout.
+> No record shows that one did, and the records cannot rule it out. See
+> [`ISOLATION.md`](../../ISOLATION.md).
+
 Twenty live repetitions of `source-reader-callers` (Refs #3) with Claude Haiku 4.5.
 The baseline has native tools only. The guided arm adds TokenSave and the rules
 text that `tokensave install` writes for Claude Code.
