@@ -1,5 +1,6 @@
 //! Reproducibility manifest recorded with every benchmark run.
 
+use std::ffi::OsStr;
 use std::io;
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -357,16 +358,33 @@ pub fn build_manifest(
     }
 }
 
-/// Where Criterion keeps its results. Cargo sets the variable from
-/// `.cargo/config.toml`, unless the caller did.
+/// Where Criterion keeps its results, matching Criterion 0.5's precedence:
+/// `CRITERION_HOME`, then `CARGO_TARGET_DIR/criterion`, then
+/// `target/criterion`. Cargo sets `CRITERION_HOME` from `.cargo/config.toml`,
+/// unless the caller did.
 pub fn criterion_directory() -> PathBuf {
-    std::env::var_os("CRITERION_HOME")
-        .map(PathBuf::from)
-        .unwrap_or_else(|| PathBuf::from("target/criterion"))
+    criterion_directory_from(
+        std::env::var_os("CRITERION_HOME").as_deref(),
+        std::env::var_os("CARGO_TARGET_DIR").as_deref(),
+    )
+}
+
+fn criterion_directory_from(
+    criterion_home: Option<&OsStr>,
+    cargo_target_dir: Option<&OsStr>,
+) -> PathBuf {
+    if let Some(home) = criterion_home.filter(|value| !value.is_empty()) {
+        PathBuf::from(home)
+    } else if let Some(target_dir) = cargo_target_dir.filter(|value| !value.is_empty()) {
+        PathBuf::from(target_dir).join("criterion")
+    } else {
+        PathBuf::from("target/criterion")
+    }
 }
 
 /// Whether Criterion measures and stores results with these arguments. It only
-/// tests every benchmark once if Cargo does not pass `--bench`.
+/// tests every benchmark once if Cargo does not pass `--bench`, and skips
+/// saving under `--load-baseline` or `--discard-baseline`.
 pub fn criterion_stores_results(arguments: &[String]) -> bool {
     let has = |option: &str| {
         arguments
@@ -374,9 +392,15 @@ pub fn criterion_stores_results(arguments: &[String]) -> bool {
             .any(|argument| argument.split('=').next() == Some(option))
     };
     has("--bench")
-        && !["--test", "--list", "--profile-time", "--load-baseline"]
-            .into_iter()
-            .any(has)
+        && ![
+            "--test",
+            "--list",
+            "--profile-time",
+            "--load-baseline",
+            "--discard-baseline",
+        ]
+        .into_iter()
+        .any(has)
 }
 
 impl RunManifest {
@@ -441,6 +465,34 @@ mod tests {
         assert!(!stores(&["--list", "--bench"]));
         assert!(!stores(&["--profile-time=5", "--bench"]));
         assert!(!stores(&["--load-baseline", "before", "--bench"]));
+        assert!(!stores(&["--discard-baseline", "--bench"]));
+    }
+
+    #[test]
+    fn criterion_directory_follows_criterion_precedence() {
+        let home = Some(OsStr::new("/tmp/custom-criterion"));
+        let target = Some(OsStr::new("/tmp/custom-target"));
+        let empty = Some(OsStr::new(""));
+        assert_eq!(
+            criterion_directory_from(home, target),
+            PathBuf::from("/tmp/custom-criterion")
+        );
+        assert_eq!(
+            criterion_directory_from(None, target),
+            PathBuf::from("/tmp/custom-target/criterion")
+        );
+        assert_eq!(
+            criterion_directory_from(empty, target),
+            PathBuf::from("/tmp/custom-target/criterion")
+        );
+        assert_eq!(
+            criterion_directory_from(empty, empty),
+            PathBuf::from("target/criterion")
+        );
+        assert_eq!(
+            criterion_directory_from(None, None),
+            PathBuf::from("target/criterion")
+        );
     }
 
     #[test]

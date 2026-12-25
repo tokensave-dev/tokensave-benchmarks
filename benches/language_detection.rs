@@ -20,18 +20,97 @@ const CASES: [&str; 4] = [
     "unknown-on",
 ];
 
+/// Criterion 0.5 options that consume a separate value argument when not passed
+/// as `--flag=value`.
+const VALUE_FLAGS: &[&str] = &[
+    "-b",
+    "-c",
+    "-s",
+    "--baseline",
+    "--baseline-lenient",
+    "--color",
+    "--colour",
+    "--confidence-level",
+    "--format",
+    "--load-baseline",
+    "--measurement-time",
+    "--noise-threshold",
+    "--nresamples",
+    "--output-format",
+    "--plotting-backend",
+    "--profile-time",
+    "--sample-size",
+    "--save-baseline",
+    "--significance-level",
+    "--warm-up-time",
+];
+
+struct BenchArgs {
+    case: Option<String>,
+    list: bool,
+    ignored: bool,
+}
+
+fn parse_args(arguments: &[String]) -> BenchArgs {
+    let mut parsed = BenchArgs {
+        case: None,
+        list: false,
+        ignored: false,
+    };
+    let mut iter = arguments.iter();
+    let mut after_double_dash = false;
+    while let Some(arg) = iter.next() {
+        if !after_double_dash {
+            if arg == "--" {
+                after_double_dash = true;
+                continue;
+            }
+            if arg == "--list" {
+                parsed.list = true;
+                continue;
+            }
+            if arg == "--ignored" {
+                parsed.ignored = true;
+                continue;
+            }
+            if VALUE_FLAGS.contains(&arg.as_str()) {
+                // Skip the flag's value so it is not mistaken for a case filter.
+                let _ = iter.next();
+                continue;
+            }
+            if arg.starts_with('-') {
+                continue;
+            }
+        }
+        if parsed.case.is_none() {
+            parsed.case = Some(arg.clone());
+        }
+    }
+    parsed
+}
+
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let case = std::env::args()
-        .nth(1)
-        .filter(|a| !a.starts_with('-'))
-        .unwrap_or_else(|| "unknown-on".into());
+    let arguments: Vec<String> = std::env::args().skip(1).collect();
+    let parsed = parse_args(&arguments);
+    if parsed.ignored {
+        return Ok(());
+    }
+    if parsed.list {
+        for case in CASES {
+            if parsed.case.as_deref().is_none_or(|filter| filter == case) {
+                println!("{case}: benchmark");
+            }
+        }
+        return Ok(());
+    }
+    let case = parsed.case.unwrap_or_else(|| "unknown-on".into());
     if !CASES.contains(&case.as_str()) {
         // `cargo bench -- <filter>` passes the filter for Criterion here, too.
         eprintln!("language_detection: skipped, `{case}` is none of {CASES:?}");
         return Ok(());
     }
-    let results = manifest::criterion_directory();
+    let stores_results = manifest::criterion_stores_results(&arguments);
     if let Some(notice) = manifest::published_notice(Tested::CargoBench) {
         eprintln!("{notice}");
     }
@@ -99,7 +178,10 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         files.len(),
         env!("TOKENSAVE_BENCH_LIBSQL_BACKEND"),
     );
-    write_manifest(&graph, &results, &case, count).await?;
+    if stores_results {
+        let results = manifest::criterion_directory();
+        write_manifest(&graph, &results, &case, count).await?;
+    }
     drop(graph);
     dir.close()?;
     Ok(())
