@@ -154,6 +154,31 @@ sandbox. It then grades one patch with each grader. It takes about ten minutes, 
 cargo test --lib -- --ignored pinned_tasks_hold_no_answers
 ```
 
+### Offline Codex control
+
+The ignored Linux test `codex_uses_only_the_offline_fixture` needs the sandbox above,
+`rustc` and two x86-64 Linux executables. It checks each binary's SHA-256 before use.
+
+| Variable | Executable | SHA-256 |
+|---|---|---|
+| `CODEX_BIN` | Codex CLI 0.179.0 | `edfc602904a8b44824d8741ee1c38574ba880734157e17181de72aa56deac316` |
+| `TOKENSAVE_BIN` | TokenSave CLI 8.0.0-rc.8 | `332de0b0c3114fd54bdcadef960e2486693f9b3e1fab6c5e1995f594f5e75cc8` |
+
+Run the Cargo command from a disposable checkout with an isolated home, XDG directories,
+and TokenSave state, following the [repository isolation rules](../../AGENTS.md#isolation-rules-non-negotiable).
+
+```sh
+CODEX_BIN=/path/to/codex TOKENSAVE_BIN=/path/to/tokensave \
+  cargo test --locked --offline --lib -- --ignored codex_uses_only_the_offline_fixture
+```
+
+Each arm gets a fresh checkout, home and `CODEX_HOME`. A Rust mock runs on loopback in
+the same private network namespace as Codex. Only the indexed arm gets a TokenSave server.
+The test checks the event sequence, the real search result, synthetic usage totals and both
+answers through the existing grader. It writes no trial records. The mock supplies the
+answers and usage counts, and the baseline performs no native retrieval. This check cannot
+establish live model quality, account isolation, subscription capacity or billing behavior.
+
 ## Published runs
 
 **Held-out tests in reach: 18 files, no complete read found.** Claude Code returns a file with
