@@ -166,9 +166,10 @@ No benchmark release has been tagged yet. The changes below are on `main`.
   differences, simultaneous confidence intervals and planning power for main runs.
   Decisions use prospective cost and correctness margins. Earlier records without
   verified sandbox controls remain exploratory (Refs #105).
-- **Offline Codex control.** Check two isolated Codex CLI sessions against a local Rust
-  fixture, verify a real TokenSave lookup in the indexed arm and grade both answers.
-  The test uses no account and measures no model performance (Refs #104).
+- **Offline Codex control.** Check the Helix caller release schedule with three isolated Codex
+  CLI sessions against a local fixture. Verify both releases' guidance, perform real TokenSave
+  lookups and grade all three mock answers. The test uses no account and measures no model
+  performance (Refs #104).
 - **One command for the latest `main`.** `cargo source-bench -- <command>` builds `tokensave-bench`
   from the latest `main` of Core and MCP, or from given refs, and runs it. An error before the start
   names both commits, and it never falls back to other versions. Suites that test a program, such as
