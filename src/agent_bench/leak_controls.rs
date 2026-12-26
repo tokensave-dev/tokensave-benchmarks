@@ -460,9 +460,16 @@ async fn the_tokensave_server_answers_only_about_the_trial() {
         let mut init = super::isolated(&program, env, cwd);
         let output = init.args(["init", "--no-git-hook"]).output().unwrap();
         assert!(output.status.success(), "{output:?}");
+        assert!(
+            cwd.join(".tokensave").is_dir(),
+            "fixture initialization reused an ancestor index: {output:?}"
+        );
     };
     // An indexed project with the solution, such as the operator's own clone.
     let foreign = TempDir::new().unwrap();
+    // Like trial_checkout, give this fixture its own repository boundary.
+    // Otherwise init can succeed by finding an index above the temp directory.
+    git_args(&setup, foreign.path(), &["init", "-q"]).expect("initialize the fixture repository");
     fs::create_dir(foreign.path().join("src")).unwrap();
     fs::write(
         foreign.path().join("src/lib.rs"),
