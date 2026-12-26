@@ -458,6 +458,14 @@ and any repetition that the run's report left out, with the reason. The command 
 record file under `results/` is not listed, is listed twice or has no trials, and a test fails if the generated files are stale.
 Runs are never pooled, and calibrations are not compared.
 
+For decisions on future main runs, use the [paired inference protocol](benchmarks/agent-pilot/INFERENCE.md).
+The command reads records offline and leaves the published summaries unchanged.
+
+```bash
+./target/release/tokensave-bench agent inference --runs benchmarks/agent-pilot/runs.json
+./target/release/tokensave-bench agent inference --runs benchmarks/agent-pilot/runs.json --format json
+```
+
 `agent trajectories` takes the same options and compares how the agents used their tools: first
 search, repeated and native searches, failed calls, and pairs of trials selected by fixed rules.
 It generates [`TRAJECTORIES.md`](benchmarks/agent-pilot/TRAJECTORIES.md) and `trajectories.json`.

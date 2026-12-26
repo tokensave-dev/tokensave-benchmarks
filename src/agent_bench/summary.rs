@@ -11,6 +11,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
+use serde_json::Value;
 
 use super::exposure::Exposure;
 use super::{read_records, Arm, Record, Records, HARNESS_ERROR};
@@ -52,13 +53,15 @@ struct Run {
 
 /// A listed record file without the trials that its report left out.
 pub(super) struct LoadedRun {
+    pub(super) manifest: Value,
+    pub(super) preflight: Option<Value>,
     pub(super) file: PathBuf,
     pub(super) kind: Kind,
     pub(super) note: Option<String>,
     excluded: Vec<Exclusion>,
     pub(super) task: String,
     pub(super) model: String,
-    planned_repetitions: u64,
+    pub(super) planned_repetitions: u64,
     /// Set if the run compares two TokenSave releases.
     pub(super) releases: Option<ReleaseVersions>,
     exposure: Exposure,
@@ -72,7 +75,7 @@ pub(super) struct ReleaseVersions {
 }
 
 /// The arms that are compared, as reference and treatment.
-const COMPARED_ARMS: [(Arm, Arm); 8] = [
+pub(super) const COMPARED_ARMS: [(Arm, Arm); 8] = [
     (Arm::Baseline, Arm::Tokensave),
     (Arm::Baseline, Arm::TokensaveGuided),
     (Arm::TokensaveGuided, Arm::TokensaveCandidate),
@@ -232,7 +235,8 @@ fn record_files(root: &Path) -> Result<Vec<PathBuf>, Box<dyn Error>> {
 
 fn load_run(root: &Path, run: Run) -> Result<LoadedRun, Box<dyn Error>> {
     let context = |error: Box<dyn Error>| format!("{}: {error}", run.file.display());
-    let (manifest, _, mut records) = read_records(&root.join(&run.file)).map_err(context)?;
+    let (manifest, preflight, mut records) =
+        read_records(&root.join(&run.file)).map_err(context)?;
     let exposure = Exposure::new(&manifest, &records);
     for exclusion in &run.exclude {
         if records.remove(&exclusion.repetition).is_none() {
@@ -264,6 +268,8 @@ fn load_run(root: &Path, run: Run) -> Result<LoadedRun, Box<dyn Error>> {
             .as_u64()
             .ok_or_else(|| context("manifest has no repetitions".into()))?,
         records,
+        manifest,
+        preflight,
         file: run.file,
         kind: run.kind,
         note: run.note,
@@ -272,6 +278,10 @@ fn load_run(root: &Path, run: Run) -> Result<LoadedRun, Box<dyn Error>> {
 }
 
 impl LoadedRun {
+    pub(super) fn has_exclusions(&self) -> bool {
+        !self.excluded.is_empty()
+    }
+
     pub(super) fn arms(&self) -> BTreeMap<Arm, Vec<&Record>> {
         let mut arms: BTreeMap<Arm, Vec<&Record>> = BTreeMap::new();
         for record in self.records.values().flat_map(BTreeMap::values) {
@@ -359,7 +369,7 @@ fn summarize_arm(records: &[&Record]) -> ArmSummary {
 }
 
 /// `None` if the run does not have both arms.
-fn pair_up(records: &Records, reference: Arm, treatment: Arm) -> Option<Pairs<'_>> {
+pub(super) fn pair_up(records: &Records, reference: Arm, treatment: Arm) -> Option<Pairs<'_>> {
     let has = |arm| records.values().any(|arms| arms.contains_key(&arm));
     if !has(reference) || !has(treatment) {
         return None;
