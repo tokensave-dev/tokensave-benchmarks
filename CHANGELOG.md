@@ -11,6 +11,9 @@ No benchmark release has been tagged yet. The changes below are on `main`.
 
 ### Fixed
 
+- **Agent isolation control.** The real-server check gives its second fixture a Git
+  repository so TokenSave creates a separate index even under an indexed temporary
+  directory. The check verifies local initialization in both fixtures (Refs #104).
 - **Agent sandbox startup and cleanup.** Supervise Bubblewrap with a guardian process (removing
   `--die-with-parent`), report `child-pid` over an anonymous `memfd`, and gate execution behind a
   POSIX shell script on descriptor 9 that receives session login credentials only after the sandbox
