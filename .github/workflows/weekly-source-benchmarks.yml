@@ -119,6 +119,7 @@ jobs:
             --core-ref "$PREVIOUS_CORE" --mcp-ref "$PREVIOUS_MCP" 2>&1 |
             tee artifacts/weekly/previous-source.log
           cp "$source_dir/sources.json" artifacts/weekly/previous-sources.json
+          cp "$source_dir/benchmarks/Cargo.lock" artifacts/weekly/previous-Cargo.lock
           cd "$source_dir/benchmarks"
           if cargo build --locked --target-dir "$RUNNER_TEMP/target-previous" --release \
               --bin tokensave-bench --config .cargo/patched-libsql.toml \

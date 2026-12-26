@@ -117,14 +117,14 @@ fn write_manifest(rt: &Runtime, directory: &Path, repo: &RepoBench, arguments: &
         "warm",
         None,
         0,
-        SAMPLES,
+        manifest::criterion_sample_size(arguments, SAMPLES),
         vec![repo.dataset.clone()],
         vec![
             "Direct handler calls without JSON-RPC.".to_string(),
             "Each query runs once untimed, and Criterion then warms it up for a time and not \
              for a number of calls (3 seconds by default), so the warm-up count is 0."
                 .to_string(),
-            "The repetition count is the default number of Criterion samples. Each sample can \
+            "The repetition count is the configured number of Criterion samples. Each sample can \
              have several calls."
                 .to_string(),
             format!(

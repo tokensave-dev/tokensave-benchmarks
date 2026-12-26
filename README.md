@@ -533,11 +533,15 @@ only a version. To test and record the commits of `main`, use a
 
 ### Profiler overhead
 
-Build the database workload executable with `cargo bench --locked --bench db_workloads --no-run`.
-Pass the executable path printed by Cargo to the runner.
+Prepare a fresh source workspace and build both programs there with the same effective
+lockfile and database backend. Keep the workspace's `sources.json` and `benchmarks/Cargo.lock`
+with the results. Pass the workload executable path printed by Cargo to the runner.
 
 ```bash
-cargo run --locked --bin tokensave-bench -- profile-overhead \
+cargo source-bench --output target/profile-source --patched
+cd target/profile-source/benchmarks
+cargo bench --locked --config .cargo/patched-libsql.toml --bench db_workloads --no-run
+cargo run --locked --config .cargo/patched-libsql.toml --release --bin tokensave-bench -- profile-overhead \
   --binary /path/to/db_workloads \
   --project benchmarks/profile-fixture \
   --out target/profile-overhead
