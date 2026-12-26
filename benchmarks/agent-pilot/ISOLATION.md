@@ -157,27 +157,33 @@ cargo test --lib -- --ignored pinned_tasks_hold_no_answers
 ### Offline Codex control
 
 The ignored Linux test `codex_uses_only_the_offline_fixture` needs the sandbox above,
-`rustc` and two x86-64 Linux executables. It checks each binary's SHA-256 before use.
+`rustc` and three x86-64 Linux executables. It checks each binary's SHA-256 before use.
 
 | Variable | Executable | SHA-256 |
 |---|---|---|
 | `CODEX_BIN` | Codex CLI 0.179.0 | `edfc602904a8b44824d8741ee1c38574ba880734157e17181de72aa56deac316` |
 | `TOKENSAVE_BIN` | TokenSave CLI 8.0.0-rc.8 | `332de0b0c3114fd54bdcadef960e2486693f9b3e1fab6c5e1995f594f5e75cc8` |
+| `TOKENSAVE_PREVIOUS_BIN` | TokenSave CLI 8.0.0-rc.7 | `3aaf809ba54a9be0c591bd196500d8dd98f56d829e27c8d51770e7edf4b2267e` |
 
 Run the Cargo command from a disposable checkout with an isolated home, XDG directories,
 and TokenSave state, following the [repository isolation rules](../../AGENTS.md#isolation-rules-non-negotiable).
 
 ```sh
-CODEX_BIN=/path/to/codex TOKENSAVE_BIN=/path/to/tokensave \
+CODEX_BIN=/path/to/codex TOKENSAVE_BIN=/path/to/rc8/tokensave \
+  TOKENSAVE_PREVIOUS_BIN=/path/to/rc7/tokensave \
   cargo test --locked --offline --lib -- --ignored codex_uses_only_the_offline_fixture
 ```
 
-Each arm gets a fresh checkout, home and `CODEX_HOME`. A Rust mock runs on loopback in
-the same private network namespace as Codex. Only the indexed arm gets a TokenSave server.
-The test checks the event sequence, the real search result, synthetic usage totals and both
-answers through the existing grader. It writes no trial records. The mock supplies the
-answers and usage counts, and the baseline performs no native retrieval. This check cannot
-establish live model quality, account isolation, subscription capacity or billing behavior.
+The test verifies the Helix caller task's revision metadata and uses its one-repetition release
+schedule at seed 948. It runs the three sessions against a synthetic repository. Each gets a
+fresh checkout, home and `CODEX_HOME`. A Rust mock runs on loopback in the same private
+network namespace as Codex. Only the two guided arms get TokenSave, and each loads the
+rules from its pinned release. The mock verifies that the request contains the tools and
+rules only in those arms. The test checks the event sequence, real search results, synthetic
+usage totals and all three answers through the existing grader. It writes no trial records.
+The mock supplies the answers and usage counts, and the baseline performs no native retrieval.
+This check cannot establish live model quality, account isolation, subscription capacity or
+billing behavior.
 
 ## Published runs
 
