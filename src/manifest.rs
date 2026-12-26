@@ -382,6 +382,23 @@ fn criterion_directory_from(
     }
 }
 
+/// Configured sample count after Criterion 0.5 has validated its arguments.
+/// A positional filter following `--` cannot override the sample count.
+pub fn criterion_sample_size(arguments: &[String], default: usize) -> usize {
+    let mut args = arguments.iter().map(String::as_str);
+    while let Some(arg) = args.next() {
+        let value = match arg {
+            "--" => break,
+            "--sample-size" => args.next(),
+            _ => arg.strip_prefix("--sample-size="),
+        };
+        if let Some(size) = value.and_then(|text| text.parse().ok()) {
+            return size;
+        }
+    }
+    default
+}
+
 /// Whether Criterion measures and stores results with these arguments. It only
 /// tests every benchmark once if Cargo does not pass `--bench`, and skips
 /// saving under `--load-baseline` or `--discard-baseline`.
@@ -450,6 +467,18 @@ mod tests {
         assert_eq!(read.build.core_revision, manifest.build.core_revision);
         assert_eq!(read.build.mcp_revision, manifest.build.mcp_revision);
         assert_eq!(read.datasets[0].commit, manifest.datasets[0].commit);
+    }
+
+    #[test]
+    fn criterion_samples_follow_the_command_line() {
+        let samples = |args: &[&str]| {
+            let args: Vec<_> = args.iter().map(ToString::to_string).collect();
+            criterion_sample_size(&args, 10)
+        };
+        assert_eq!(samples(&["--bench"]), 10);
+        assert_eq!(samples(&["filter", "--sample-size", "24", "--bench"]), 24);
+        assert_eq!(samples(&["--bench", "--sample-size=17"]), 17);
+        assert_eq!(samples(&["--bench", "--", "--sample-size=17"]), 10);
     }
 
     #[test]

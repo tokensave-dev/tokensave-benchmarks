@@ -11,6 +11,10 @@ No benchmark release has been tagged yet. The changes below are on `main`.
 
 ### Fixed
 
+- **Source benchmark provenance.** Weekly artifacts keep the previous runner's effective
+  lockfile alongside the current one. The profiling recipe builds both programs in one
+  prepared source workspace. Large-repository manifests record the configured Criterion
+  sample count, including `--sample-size` overrides (Refs #15).
 - **Agent isolation control.** The real-server check gives its second fixture a Git
   repository so TokenSave creates a separate index even under an indexed temporary
   directory. The check verifies local initialization in both fixtures (Refs #104).
