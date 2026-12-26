@@ -8,6 +8,7 @@ mod exposure;
 mod first_process;
 mod footprint;
 mod grader;
+mod inference;
 mod instructions;
 #[cfg(all(test, target_os = "linux"))]
 mod leak_controls;
@@ -115,6 +116,14 @@ pub enum AgentCommand {
     /// Compare the tool sequences of every published run, from its trial records.
     Trajectories {
         /// JSON list of the record files, each with its kind, notes and exclusions.
+        #[arg(long)]
+        runs: PathBuf,
+        #[arg(long, value_enum, default_value_t = SummaryFormat::Markdown)]
+        format: SummaryFormat,
+    },
+    /// Assess paired cost and correctness against fixed margins. Starts no agent.
+    Inference {
+        /// Complete list of runs in the comparison family.
         #[arg(long)]
         runs: PathBuf,
         #[arg(long, value_enum, default_value_t = SummaryFormat::Markdown)]
@@ -422,6 +431,13 @@ async fn execute(command: AgentCommand) -> PilotResult<()> {
             match format {
                 SummaryFormat::Markdown => print!("{}", summary.markdown()?),
                 SummaryFormat::Json => println!("{}", serde_json::to_string_pretty(&summary)?),
+            }
+        }
+        AgentCommand::Inference { runs, format } => {
+            let report = inference::analyze(&runs)?;
+            match format {
+                SummaryFormat::Markdown => print!("{}", report.markdown()?),
+                SummaryFormat::Json => println!("{}", serde_json::to_string_pretty(&report)?),
             }
         }
         AgentCommand::Trajectories { runs, format } => {

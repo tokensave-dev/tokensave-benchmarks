@@ -158,6 +158,10 @@ No benchmark release has been tagged yet. The changes below are on `main`.
 
 ### Added
 
+- **Paired agent inference.** `agent inference` reports median cost ratios, pass-rate
+  differences, simultaneous confidence intervals and planning power for main runs.
+  Decisions use prospective cost and correctness margins. Earlier records without
+  verified sandbox controls remain exploratory (Refs #105).
 - **One command for the latest `main`.** `cargo source-bench -- <command>` builds `tokensave-bench`
   from the latest `main` of Core and MCP, or from given refs, and runs it. An error before the start
   names both commits, and it never falls back to other versions. Suites that test a program, such as
