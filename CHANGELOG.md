@@ -30,6 +30,10 @@ No benchmark release has been tagged yet. The changes below are on `main`.
 
 ### Changed
 
+- **Runner dependencies.** Update the benchmark runner to MCP 0.2.7, Criterion 0.8 and sysinfo 0.40.
+  When hardware information cannot be collected, manifests now record `null` for `logical_cpus` and
+  `total_memory_bytes` (`memory_bytes` in the MCP reports) instead of a zero that looks measured, and
+  the result schema allows it.
 - **Sixth agent pilot rerun under strict isolation.** Publish 20 repetitions of the caller search
   `helix-home-path-callers` with Sonnet 5.6, 8.0.0-rc.8 and native tools in the sandbox. The saving of the
   unverified run remains (cost ratio 0.63, 0.58 to 0.69), with 20 of 20 passes in both arms. With index

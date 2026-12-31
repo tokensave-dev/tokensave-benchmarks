@@ -102,8 +102,10 @@ pub struct HardwareInfo {
     pub kernel: Option<String>,
     pub arch: String,
     pub cpu_brand: Option<String>,
-    pub logical_cpus: usize,
-    pub total_memory_bytes: u64,
+    /// `None` when the hardware information could not be collected.
+    pub logical_cpus: Option<usize>,
+    /// `None` when the hardware information could not be collected.
+    pub total_memory_bytes: Option<u64>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -231,19 +233,34 @@ pub fn published_notice(tested: Tested) -> Option<String> {
 impl HardwareInfo {
     pub fn collect() -> Self {
         let sys = sysinfo::System::new_with_specifics(
-            sysinfo::RefreshKind::new()
-                .with_memory(sysinfo::MemoryRefreshKind::new().with_ram())
-                .with_cpu(sysinfo::CpuRefreshKind::new()),
+            sysinfo::RefreshKind::nothing()
+                .with_memory(sysinfo::MemoryRefreshKind::nothing().with_ram())
+                .with_cpu(sysinfo::CpuRefreshKind::nothing()),
         );
-        let cpu_brand = sys.cpus().first().map(|c| c.brand().trim().to_string());
+        Self::from_system(sys.ok().as_ref())
+    }
+
+    /// The processor count for text reports, or `unknown`.
+    pub fn logical_cpus_label(&self) -> String {
+        self.logical_cpus
+            .map_or_else(|| "unknown".to_string(), |count| count.to_string())
+    }
+
+    /// Describes `system`, or only the operating system when sysinfo could not
+    /// initialize. A count or size of zero is not a measurement, so it is `None`.
+    fn from_system(system: Option<&sysinfo::System>) -> Self {
+        let cpus = system.map_or(&[][..], sysinfo::System::cpus);
+        let cpu_brand = cpus.first().map(|c| c.brand().trim().to_string());
         Self {
             os: sysinfo::System::long_os_version()
-                .unwrap_or_else(|| std::env::consts::OS.to_string()),
-            kernel: sysinfo::System::kernel_version(),
+                .unwrap_or_else(|_| std::env::consts::OS.to_string()),
+            kernel: sysinfo::System::kernel_version().ok(),
             arch: std::env::consts::ARCH.to_string(),
             cpu_brand,
-            logical_cpus: sys.cpus().len(),
-            total_memory_bytes: sys.total_memory(),
+            logical_cpus: Some(cpus.len()).filter(|&count| count > 0),
+            total_memory_bytes: system
+                .map(sysinfo::System::total_memory)
+                .filter(|&bytes| bytes > 0),
         }
     }
 }
@@ -434,6 +451,26 @@ impl RunManifest {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn hardware_that_cannot_be_collected_is_null_and_not_zero() {
+        let hardware = serde_json::to_value(HardwareInfo::from_system(None))
+            .expect("hardware information serializes");
+        for field in ["cpu_brand", "logical_cpus", "total_memory_bytes"] {
+            assert_eq!(
+                hardware.get(field),
+                Some(&serde_json::Value::Null),
+                "{field}"
+            );
+        }
+    }
+
+    #[test]
+    fn collected_hardware_has_processors_and_memory() {
+        let hardware = HardwareInfo::collect();
+        assert!(hardware.logical_cpus.is_some(), "{hardware:?}");
+        assert!(hardware.total_memory_bytes.is_some(), "{hardware:?}");
+    }
 
     #[test]
     fn a_cargo_bench_manifest_names_the_commits_and_datasets() {

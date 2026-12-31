@@ -124,11 +124,13 @@ async fn execute(args: RetrievalReposArgs) -> Result<bool> {
     let mut info = String::new();
     writeln!(info, "date: {}", manifest::format_rfc3339(now.try_into()?))?;
     writeln!(info, "binary: {} sha256 {hash}", version.trim())?;
-    let kernel = hardware.kernel.unwrap_or_default();
+    let kernel = hardware.kernel.as_deref().unwrap_or_default();
     writeln!(
         info,
         "host: {} {kernel} {}, {} CPUs",
-        hardware.os, hardware.arch, hardware.logical_cpus
+        hardware.os,
+        hardware.arch,
+        hardware.logical_cpus_label()
     )?;
     let runner = serde_json::to_string(&BuildInfo::current())?;
     writeln!(info, "runner_build: {runner}")?;

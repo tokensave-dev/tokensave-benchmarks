@@ -50,7 +50,11 @@
         },
         "hardware": {
           "type": "object",
-          "required": ["os", "arch", "logical_cpus", "total_memory_bytes"]
+          "required": ["os", "arch", "logical_cpus", "total_memory_bytes"],
+          "properties": {
+            "logical_cpus": { "type": ["integer", "null"], "minimum": 1 },
+            "total_memory_bytes": { "type": ["integer", "null"], "minimum": 1 }
+          }
         },
         "execution": {
           "type": "object",

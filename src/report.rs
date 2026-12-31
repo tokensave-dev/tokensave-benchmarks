@@ -505,7 +505,7 @@ pub fn to_website_retrieval_export(
                 "{} {}, {} CPUs",
                 res.manifest.hardware.os,
                 res.manifest.hardware.arch,
-                res.manifest.hardware.logical_cpus
+                res.manifest.hardware.logical_cpus_label()
             ),
             runs: res.runs.len(),
             cpu_usage: res.manifest.cpu_usage_profile.clone(),

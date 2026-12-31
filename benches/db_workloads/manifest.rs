@@ -4,7 +4,7 @@ use std::path::Path;
 use std::process::Command;
 
 use serde_json::{json, Value};
-use tokensave_benchmarks::manifest::{query_db_info, BuildInfo};
+use tokensave_benchmarks::manifest::{query_db_info, BuildInfo, HardwareInfo};
 use tokensave_core::tokensave::TokenSave;
 
 fn command_line(program: &str, args: &[&str], dir: &Path) -> Option<String> {
@@ -19,12 +19,7 @@ fn command_line(program: &str, args: &[&str], dir: &Path) -> Option<String> {
 }
 
 pub async fn collect(repo_root: &Path, cg: &TokenSave) -> Value {
-    let sys = sysinfo::System::new_with_specifics(
-        sysinfo::RefreshKind::new()
-            .with_memory(sysinfo::MemoryRefreshKind::new().with_ram())
-            .with_cpu(sysinfo::CpuRefreshKind::new()),
-    );
-    let cpu = sys.cpus().first().map(|c| c.brand().trim().to_string());
+    let hardware = HardwareInfo::collect();
     let build = BuildInfo::current();
     let (sqlite_version, schema_version) = query_db_info(cg).await;
     json!({
@@ -42,11 +37,11 @@ pub async fn collect(repo_root: &Path, cg: &TokenSave) -> Value {
         "sqlite_version": sqlite_version,
         "db_schema_version": schema_version,
         "extraction_mode": tokensave_benchmarks::host::extraction_mode(),
-        "os": sysinfo::System::long_os_version(),
-        "kernel": sysinfo::System::kernel_version(),
-        "cpu": cpu,
-        "logical_cpus": sys.cpus().len(),
-        "total_memory_bytes": sys.total_memory(),
+        "os": hardware.os,
+        "kernel": hardware.kernel,
+        "cpu": hardware.cpu_brand,
+        "logical_cpus": hardware.logical_cpus,
+        "total_memory_bytes": hardware.total_memory_bytes,
         "profile": if cfg!(debug_assertions) { "debug" } else { "release" },
     })
 }
