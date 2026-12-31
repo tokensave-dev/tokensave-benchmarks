@@ -646,6 +646,43 @@ The workspace has its own `Cargo.lock`, so this checkout's lockfile is never
 rewritten. The result's `build` section records `core_source: path`, both
 revisions and repositories, and the real Core version (`0.1.10`).
 
+### Index growth across syncs
+
+`tokensave-bench sync-growth` measures how much larger an index becomes while a
+project is synced, compared with a fresh index of the same files. It needs a
+program to test and a Git checkout, which it clones and never changes. It
+starts no agent.
+
+```bash
+tokensave-bench sync-growth --external-bin /path/to/tokensave \
+  --source /path/to/checkout --extension rs \
+  --steps 2000 --checkpoints 10 --seed 42 --json growth.json
+```
+
+- `--workload edits` (the default) adds a blank first or last line to a file,
+  renames it or deletes it, syncs, undoes the change and syncs again. It edits
+  only indexed files. The files at each checkpoint are the ones first indexed,
+  so all growth is overhead. A sync that reports no changed file stops the run.
+- `--workload history` replays the last `--steps` commits along the first
+  parent, and builds a fresh index at each checkpoint. The checkout needs that
+  much history.
+
+At each checkpoint it records the size of the database, the pages of every
+table and index, row counts, the size after `VACUUM`, and the symbols and edges
+that only one of the two indexes holds. After the last step it also merges the
+full-text segments, and runs `sync --force`. `--json` is written after every
+checkpoint.
+
+Read the results with these limits:
+
+- Sizes cover `.tokensave/tokensave.db`, after its write-ahead log is applied.
+  They say nothing about the largest size of that log.
+- The graph comparison covers symbol IDs and the source, target, kind and line
+  of edges. It does not compare other columns, unresolved references or the
+  full-text tables.
+- The probe and search times are medians from one machine, with process start
+  in each sync. Use them to spot a trend, not to compare releases.
+
 ## Running Infrastructure Tests
 
 ```bash

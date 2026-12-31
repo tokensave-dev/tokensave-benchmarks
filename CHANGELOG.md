@@ -194,6 +194,10 @@ No benchmark release has been tagged yet. The changes below are on `main`.
 
 ### Added
 
+- **Index growth across syncs.** `tokensave-bench sync-growth` compares an index that was synced
+  many times with a fresh index of the same files: size per table and index, what `VACUUM` and
+  `sync --force` give back, graph differences and times. It tests the program that you pass and
+  starts no agent.
 - **The Rust caller search with Sonnet 5.6 stays cheaper with rc.9.** In `helix-home-path-callers`, 20 pairs, TokenSave with its rules cost 42% less
   (ratio 0.58, 95% interval 0.55 to 0.61), and all 40 answers were correct. So the direction of the three caller searches
   with Sonnet depends on the task (Refs #107).

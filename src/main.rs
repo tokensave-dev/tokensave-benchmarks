@@ -72,6 +72,9 @@ enum Commands {
     /// Measure several projects in one folder: discovery, separation, sync and search.
     Workspace(tokensave_benchmarks::workspace_bench::WorkspaceArgs),
 
+    /// Measure how an index grows while a project is edited and synced.
+    SyncGrowth(tokensave_benchmarks::sync_growth::SyncGrowthArgs),
+
     /// Compare profiling modes in fresh database workload processes.
     ProfileOverhead(tokensave_benchmarks::profile_overhead::ProfileArgs),
 
@@ -438,6 +441,7 @@ async fn dispatch(cli: Cli) -> Result<bool, String> {
         Commands::RetrievalRepos(args) => tokensave_benchmarks::retrieval_repos::run(args).await,
         Commands::McpLoad(args) => tokensave_benchmarks::mcp_load::run(args).await,
         Commands::Workspace(args) => tokensave_benchmarks::workspace_bench::run(args).await,
+        Commands::SyncGrowth(args) => tokensave_benchmarks::sync_growth::run(args).await,
         Commands::GraphifyCompat(args) => {
             tokensave_benchmarks::graphify_bench::run_compat(args).await?;
             Ok(true)
