@@ -293,12 +293,16 @@ pub async fn detect_external_execution(binary: &Path) -> ExecutionInfo {
         .ok()
         .filter(|o| o.status.success())
         .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string());
-    let sha256 = file_sha256(binary);
+    external_execution(binary, version)
+}
+
+/// Describes an external binary whose version the caller already read.
+pub fn external_execution(binary: &Path, version: Option<String>) -> ExecutionInfo {
     ExecutionInfo {
         mode: "external".to_string(),
         external_binary: Some(binary.display().to_string()),
         external_version: version,
-        external_sha256: sha256,
+        external_sha256: file_sha256(binary),
     }
 }
 
