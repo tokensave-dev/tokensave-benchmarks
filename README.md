@@ -625,14 +625,15 @@ Without `--source`, the pinned commit is fetched into the scratch directory.
 #### Rattle
 
 The Rattle spec, `benchmarks/edges/rattle-examples.toml`, needs Rattle support
-from tokensave-core#111. Published Core releases do not include it yet. A plain
-build from this repository uses the published `tokensave-core = "=0.1.9"`. The
-probe stops there with exit code 2 and says that the build does not index the
-sample. The full-tier CI job builds Core and MCP from `main` and runs the probe.
+from tokensave-core#111. The published `tokensave-core = "=0.1.12"` that a plain
+build from this repository uses includes it, and the probe passes there. With an
+older Core, the probe stops with exit code 2 and says that the build does not
+index the sample. The full-tier CI job builds Core and MCP from `main` and runs
+the probe.
 
-Build the runner from a prepared source workspace instead. The preparer links
-Core and MCP as path dependencies, so their version pins do not apply. This
-pair was tested and passes:
+To probe other commits, build the runner from a prepared source workspace. The
+preparer links Core and MCP as path dependencies, so their version pins do not
+apply. This pair was tested and passes:
 
 ```sh
 cargo source-bench \

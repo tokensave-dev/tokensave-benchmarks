@@ -30,6 +30,10 @@ No benchmark release has been tagged yet. The changes below are on `main`.
 
 ### Changed
 
+- **Published engine pins.** Move the runner from Core 0.1.9 and MCP 0.2.7 to Core 0.1.12 and MCP
+  0.2.12. Results of native runs on the new pins measure a different engine, so do not compare them
+  with earlier results as if only the runner changed. No recorded measurement changes.
+  The Rattle edge probe now passes on the published pins.
 - **Runner dependencies.** Update the benchmark runner to MCP 0.2.7, Criterion 0.8 and sysinfo 0.40.
   When hardware information cannot be collected, manifests now record `null` for `logical_cpus` and
   `total_memory_bytes` (`memory_bytes` in the MCP reports) instead of a zero that looks measured, and
