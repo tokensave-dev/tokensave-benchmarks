@@ -464,6 +464,19 @@ jobs:
           done
           cat "$pilot/RELEASES.md" >> "$GITHUB_STEP_SUMMARY"
 
+  published-pins-windows:
+    name: Build & Test (published pins, Windows)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: rustc --version --verbose
+      - run: cargo build --locked --bin tokensave-bench
+      - run: cargo test --locked --lib
+
   process-cleanup-macos:
     # Child processes are stopped through Unix process groups. The other jobs
     # only check this on Linux.

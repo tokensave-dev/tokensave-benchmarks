@@ -30,6 +30,8 @@ No benchmark release has been tagged yet. The changes below are on `main`.
 
 ### Changed
 
+- **Windows benchmark CI.** Build the Rust runner and run its library tests with the published
+  Core and MCP pins on Windows. Log the exact compiler used by the floating stable toolchain.
 - **Runner dependencies.** Update the benchmark runner to MCP 0.2.7, Criterion 0.8 and sysinfo 0.40.
   When hardware information cannot be collected, manifests now record `null` for `logical_cpus` and
   `total_memory_bytes` (`memory_bytes` in the MCP reports) instead of a zero that looks measured, and
