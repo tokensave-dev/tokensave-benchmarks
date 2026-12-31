@@ -63,6 +63,11 @@ enum Commands {
     /// Measure startup, the first call and warm calls of an MCP server, with one and several projects
     McpCalls(tokensave_benchmarks::mcp_calls::CallsArgs),
 
+    /// Measure precision, recall and rank of search results against known answers.
+    SearchQuality(tokensave_benchmarks::search_quality::SearchQualityArgs),
+    /// Check that TokenSave and a command-output optimizer work side by side
+    Interop(tokensave_benchmarks::interop::InteropArgs),
+
     /// Run the retrieval benchmark on four pinned repositories with any TokenSave binary.
     RetrievalRepos(tokensave_benchmarks::retrieval_repos::RetrievalReposArgs),
 
@@ -434,6 +439,8 @@ async fn dispatch(cli: Cli) -> Result<bool, String> {
         }
         Commands::McpProbe(args) => tokensave_benchmarks::mcp_probe::run(args).await,
         Commands::PluginHooks(args) => tokensave_benchmarks::plugin_hooks::run(args).await,
+        Commands::SearchQuality(args) => tokensave_benchmarks::search_quality::run(args).await,
+        Commands::Interop(args) => tokensave_benchmarks::interop::run(args).await,
         Commands::McpCalls(args) => tokensave_benchmarks::mcp_calls::run(args).await,
         Commands::RetrievalRepos(args) => tokensave_benchmarks::retrieval_repos::run(args).await,
         Commands::McpLoad(args) => tokensave_benchmarks::mcp_load::run(args).await,
