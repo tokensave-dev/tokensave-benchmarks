@@ -1,0 +1,22 @@
+{
+  "runs": [
+    "results/2026-12-27-source-reader-rc9/trials.jsonl",
+    "results/2026-12-27-helix-rc9/trials.jsonl",
+    "results/2026-12-27-worktree-config-rc9/trials.jsonl",
+    "results/2026-12-27-undecided-calls-isolated-rc8/trials.jsonl",
+    "results/2026-12-27-helix-short-hex-isolated-rc8/trials.jsonl",
+    "results/2026-12-27-helix-field-impact-rc9/trials.jsonl",
+    "results/2026-12-27-connected-unused-rc9/trials.jsonl",
+    "results/2026-12-27-ripgrep-impact-rc9/trials.jsonl"
+  ],
+  "without": [
+    {
+      "label": "Without `worktree-config`, the task added last",
+      "tasks": ["worktree-config"]
+    },
+    {
+      "label": "Without the 2 caller searches",
+      "tasks": ["source-reader-callers", "helix-home-path-callers"]
+    }
+  ]
+}

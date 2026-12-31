@@ -1,6 +1,7 @@
 //! Held-out paired agent pilot. Trial worktrees, agent homes and graders live
 //! in separate temporary directories.
 
+mod aggregate;
 #[cfg(all(test, target_os = "linux"))]
 mod codex_control;
 #[cfg(all(test, target_os = "linux"))]
@@ -128,6 +129,17 @@ pub enum AgentCommand {
         /// Complete list of runs in the comparison family.
         #[arg(long)]
         runs: PathBuf,
+        #[arg(long, value_enum, default_value_t = SummaryFormat::Markdown)]
+        format: SummaryFormat,
+    },
+    /// Calculate the mix of tasks in `AGGREGATE.md`. Starts no agent.
+    Aggregate {
+        /// JSON list of the record files, each with its kind, notes and exclusions.
+        #[arg(long)]
+        runs: PathBuf,
+        /// The runs of the mix, one for each task.
+        #[arg(long)]
+        mix: PathBuf,
         #[arg(long, value_enum, default_value_t = SummaryFormat::Markdown)]
         format: SummaryFormat,
     },
@@ -433,6 +445,13 @@ async fn execute(command: AgentCommand) -> PilotResult<()> {
             match format {
                 SummaryFormat::Markdown => print!("{}", summary.markdown()?),
                 SummaryFormat::Json => println!("{}", serde_json::to_string_pretty(&summary)?),
+            }
+        }
+        AgentCommand::Aggregate { runs, mix, format } => {
+            let report = aggregate::analyze(&runs, &mix)?;
+            match format {
+                SummaryFormat::Markdown => print!("{}", report.markdown()?),
+                SummaryFormat::Json => println!("{}", serde_json::to_string_pretty(&report)?),
             }
         }
         AgentCommand::Inference { runs, format } => {

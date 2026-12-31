@@ -126,12 +126,17 @@ pub(crate) fn median(values: &[f64]) -> Option<f64> {
 pub(crate) fn shuffle<T>(values: &mut [T], seed: u64) {
     let mut state = seed;
     for i in (1..values.len()).rev() {
-        state = state.wrapping_add(0x9e3779b97f4a7c15);
-        let mut mixed = state;
-        mixed = (mixed ^ (mixed >> 30)).wrapping_mul(0xbf58476d1ce4e5b9);
-        mixed = (mixed ^ (mixed >> 27)).wrapping_mul(0x94d049bb133111eb);
-        values.swap(i, ((mixed ^ (mixed >> 31)) % (i as u64 + 1)) as usize);
+        values.swap(i, (split_mix_64(&mut state) % (i as u64 + 1)) as usize);
     }
+}
+
+/// The next number of the SplitMix64 sequence that starts at `state`.
+pub(crate) fn split_mix_64(state: &mut u64) -> u64 {
+    *state = state.wrapping_add(0x9e3779b97f4a7c15);
+    let mut mixed = *state;
+    mixed = (mixed ^ (mixed >> 30)).wrapping_mul(0xbf58476d1ce4e5b9);
+    mixed = (mixed ^ (mixed >> 27)).wrapping_mul(0x94d049bb133111eb);
+    mixed ^ (mixed >> 31)
 }
 
 /// Geometric mean of paired ratios, with a 95% interval.

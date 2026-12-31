@@ -38,7 +38,7 @@ second result depends on single tasks, and neither shows a saving for coding wor
 |---|---:|---:|
 | All 8 tasks | 0.75 (0.70 to 0.81) | 0.80 (0.68 to 0.96) |
 | Without `worktree-config`, the task added last | 0.78 (0.72 to 0.84) | 0.85 (0.68 to 1.05) |
-| Without the 2 caller searches | 0.85 (0.78 to 0.92) | 1.00 (0.79 to 1.26) |
+| Without the 2 caller searches | 0.84 (0.78 to 0.92) | 1.00 (0.79 to 1.26) |
 
 - **Without the caller searches, a cost saving remains, but none per correct answer.** Fewer answers were correct
   with TokenSave in those six tasks (2.9 instead of 3.4), a difference that is within chance.
@@ -83,9 +83,20 @@ the sum of the mean costs, and the expected correct answers are the sum of the p
 answer divides the two. Failed trials count with their cost. No trials are pooled, so a task with fewer pairs has the
 same weight.
 
-The intervals come from a bootstrap: 10,000 times, draw the pairs of each task again with replacement and repeat the
+The ratio of a single task is the geometric mean of its paired cost ratios, with a t interval.
+
+The intervals of the mix come from a bootstrap: 10,000 times, draw the pairs of each task again with replacement and repeat the
 calculation, then take the 2.5% and 97.5% points. The interval over tasks is a t interval on the eight mean logarithms
 of the cost ratio. All of it is descriptive. The comparisons are not corrected for their number, and apart
 from adding the eighth task, no rule was fixed in advance for the mix.
 
-This page was calculated from the listed records with a one-off script. No command generates it and no test checks it.
+This page is written by hand. A test checks the numbers in the three tables and the interval over tasks against the
+trial records of the runs in [`mix.json`](mix.json). It does not check the other figures or the other columns. To
+calculate the checked figures:
+
+```bash
+tokensave-bench agent aggregate --runs benchmarks/agent-pilot/runs.json --mix benchmarks/agent-pilot/mix.json
+```
+
+The bootstrap has a fixed seed. A bound that rests on random draws may differ from the command by 0.01 (0.1 for
+correct answers).
