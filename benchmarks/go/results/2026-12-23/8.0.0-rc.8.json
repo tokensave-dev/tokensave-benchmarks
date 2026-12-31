@@ -1,0 +1,594 @@
+{
+  "schema": 3,
+  "language": "go",
+  "binary": "tokensave 8.0.0-rc.8",
+  "binary_sha256": "332de0b0c3114fd54bdcadef960e2486693f9b3e1fab6c5e1995f594f5e75cc8",
+  "lock_sha256": "b23b5aad5cd31519fd43dae2fac7a88f4c2c691f3dc5a3d349033c0f6ea0dcdb",
+  "build_features": "full",
+  "db_backend": "patched",
+  "extraction_mode": "subprocess",
+  "rustc": "1.100.1",
+  "hardware": {
+    "os": "Linux 26.04 Ubuntu",
+    "cpu": "Intel(R) Core(TM) i5-8350U CPU @ 1.70GHz",
+    "logical_cpus": 8
+  },
+  "corpus_sha256": "37ca9599475bd10a866c8dcc8e3173bc8e4e1720d7d70867c227fde8a6f2ba5c",
+  "cpu_usage": "balanced",
+  "index_repetitions": 3,
+  "query_warmup": 1,
+  "query_repetitions": 5,
+  "repos": {
+    "kubernetes": {
+      "commit": "b63bb470f728d1215ebf2aa9c11c91ca3cdcd210",
+      "paths": [
+        "go.mod",
+        "go.work",
+        "pkg/kubelet",
+        "staging/src/k8s.io/apimachinery"
+      ],
+      "index": {
+        "seconds": 11.983071999,
+        "peak_process_rss_kib": 515016,
+        "database_bytes": 261791744,
+        "go_tracked_files": 1292,
+        "go_indexed_files": 1292,
+        "go_missing_files": [],
+        "go_files_without_nodes": [],
+        "go_nodes": 36286,
+        "reported_warnings_and_errors": [
+          "warning:\u001b[0m skipped 1 tracked file in hidden directories (staging/src/k8s.io/apimachinery/.github: 1) — add \"staging/src/k8s.io/apimachinery/.github\" and \"staging/src/k8s.io/apimachinery/.github/**\" to include[] in .tokensave/config.json, then run `tokensave sync -f` to index them (or add \"staging/src/k8s.io/apimachinery/.github/**\" to exclude[] to silence this warning)"
+        ]
+      },
+      "index_trials": [
+        {
+          "seconds": 11.983071999,
+          "peak_process_rss_kib": 515016,
+          "database_bytes": 261791744,
+          "go_tracked_files": 1292,
+          "go_indexed_files": 1292,
+          "go_missing_files": [],
+          "go_files_without_nodes": [],
+          "go_nodes": 36286,
+          "reported_warnings_and_errors": [
+            "warning:\u001b[0m skipped 1 tracked file in hidden directories (staging/src/k8s.io/apimachinery/.github: 1) — add \"staging/src/k8s.io/apimachinery/.github\" and \"staging/src/k8s.io/apimachinery/.github/**\" to include[] in .tokensave/config.json, then run `tokensave sync -f` to index them (or add \"staging/src/k8s.io/apimachinery/.github/**\" to exclude[] to silence this warning)"
+          ]
+        },
+        {
+          "seconds": 12.021952112,
+          "peak_process_rss_kib": 515764,
+          "database_bytes": 261791744,
+          "go_tracked_files": 1292,
+          "go_indexed_files": 1292,
+          "go_missing_files": [],
+          "go_files_without_nodes": [],
+          "go_nodes": 36286,
+          "reported_warnings_and_errors": [
+            "warning:\u001b[0m skipped 1 tracked file in hidden directories (staging/src/k8s.io/apimachinery/.github: 1) — add \"staging/src/k8s.io/apimachinery/.github\" and \"staging/src/k8s.io/apimachinery/.github/**\" to include[] in .tokensave/config.json, then run `tokensave sync -f` to index them (or add \"staging/src/k8s.io/apimachinery/.github/**\" to exclude[] to silence this warning)"
+          ]
+        },
+        {
+          "seconds": 11.458461102,
+          "peak_process_rss_kib": 514668,
+          "database_bytes": 261791744,
+          "go_tracked_files": 1292,
+          "go_indexed_files": 1292,
+          "go_missing_files": [],
+          "go_files_without_nodes": [],
+          "go_nodes": 36286,
+          "reported_warnings_and_errors": [
+            "warning:\u001b[0m skipped 1 tracked file in hidden directories (staging/src/k8s.io/apimachinery/.github: 1) — add \"staging/src/k8s.io/apimachinery/.github\" and \"staging/src/k8s.io/apimachinery/.github/**\" to include[] in .tokensave/config.json, then run `tokensave sync -f` to index them (or add \"staging/src/k8s.io/apimachinery/.github/**\" to exclude[] to silence this warning)"
+          ]
+        }
+      ],
+      "edge_sample": {
+        "tp": 5,
+        "fp": 2,
+        "fn": 0,
+        "precision": 0.7142857142857143,
+        "recall": 1.0
+      },
+      "edge_checks": {
+        "aliased-package-in-closure": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            529
+          ]
+        },
+        "aliased-package-in-other-module": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            48
+          ]
+        },
+        "aliased-package-in-same-module": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            152
+          ]
+        },
+        "aliased-package-from-handler": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            832
+          ]
+        },
+        "method-of-package-variable": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            293
+          ]
+        },
+        "standard-library-is-not-forked-copy": {
+          "expected": false,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            293
+          ]
+        },
+        "standard-library-is-not-local-method": {
+          "expected": false,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            35
+          ]
+        }
+      },
+      "symbol_checks": {
+        "linux-build-variant": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "function",
+              "qualified_name": "pkg/kubelet/cadvisor/cadvisor_linux.go::New",
+              "file": "pkg/kubelet/cadvisor/cadvisor_linux.go",
+              "line": 91
+            }
+          ]
+        },
+        "windows-build-variant": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "function",
+              "qualified_name": "pkg/kubelet/cadvisor/cadvisor_windows.go::New",
+              "file": "pkg/kubelet/cadvisor/cadvisor_windows.go",
+              "line": 37
+            }
+          ]
+        },
+        "method-with-value-receiver": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "struct_method",
+              "qualified_name": "staging/src/k8s.io/apimachinery/third_party/forked/golang/reflect/deep_equal.go::DeepEqual",
+              "file": "staging/src/k8s.io/apimachinery/third_party/forked/golang/reflect/deep_equal.go",
+              "line": 293
+            }
+          ]
+        }
+      },
+      "queries": [
+        {
+          "id": "package-function-definition",
+          "grep_correct": true,
+          "mcp_correct": true,
+          "grep_samples_ms": [
+            7.871072999999999,
+            8.5495,
+            9.199614,
+            31.086321,
+            12.604637
+          ],
+          "grep_median_ms": 9.199614,
+          "mcp_samples_ms": [
+            31.031191,
+            28.784651,
+            28.598889,
+            35.755629,
+            26.435032
+          ],
+          "mcp_median_ms": 28.784651,
+          "grep_bytes": 95.0,
+          "mcp_bytes": 134.0,
+          "grep_tokens_est": 23.75,
+          "mcp_tokens_est": 33.5,
+          "mcp_vs_grep_savings_pct": -41.05263157894736,
+          "failures": []
+        },
+        {
+          "id": "aliased-package-callers",
+          "grep_correct": true,
+          "mcp_correct": true,
+          "grep_samples_ms": [
+            30.129348,
+            31.017048,
+            20.328292,
+            31.095363000000003,
+            20.771744
+          ],
+          "grep_median_ms": 30.129348,
+          "mcp_samples_ms": [
+            31.500911,
+            36.820906,
+            30.866584,
+            37.425207,
+            29.519761
+          ],
+          "mcp_median_ms": 31.500911,
+          "grep_bytes": 680.0,
+          "mcp_bytes": 10052.0,
+          "grep_tokens_est": 170.0,
+          "mcp_tokens_est": 2513.0,
+          "mcp_vs_grep_savings_pct": -1378.235294117647,
+          "failures": []
+        },
+        {
+          "id": "aliased-package-callees",
+          "grep_correct": true,
+          "mcp_correct": true,
+          "grep_samples_ms": [
+            30.641298000000003,
+            30.240778,
+            20.079213,
+            31.727337000000002,
+            32.264741
+          ],
+          "grep_median_ms": 30.641298000000003,
+          "mcp_samples_ms": [
+            28.474144,
+            28.632075999999998,
+            22.56192,
+            61.804252,
+            28.950720999999998
+          ],
+          "mcp_median_ms": 28.632075999999998,
+          "grep_bytes": 110.0,
+          "mcp_bytes": 2095.0,
+          "grep_tokens_est": 27.5,
+          "mcp_tokens_est": 523.75,
+          "mcp_vs_grep_savings_pct": -1804.5454545454547,
+          "failures": []
+        }
+      ]
+    },
+    "prometheus": {
+      "commit": "d1b193ef81573662daefb7d03f52f08eb9f25d11",
+      "paths": [],
+      "index": {
+        "seconds": 11.422900041,
+        "peak_process_rss_kib": 524316,
+        "database_bytes": 238649344,
+        "go_tracked_files": 784,
+        "go_indexed_files": 784,
+        "go_missing_files": [],
+        "go_files_without_nodes": [],
+        "go_nodes": 31506,
+        "reported_warnings_and_errors": [
+          "warning:\u001b[0m skipped 7 tracked files in hidden directories (.agents: 6, .github: 1) — add \".agents\" and \".agents/**\" to include[] in .tokensave/config.json, then run `tokensave sync -f` to index them (or add \".agents/**\" to exclude[] to silence this warning)"
+        ]
+      },
+      "index_trials": [
+        {
+          "seconds": 11.422900041,
+          "peak_process_rss_kib": 524316,
+          "database_bytes": 238649344,
+          "go_tracked_files": 784,
+          "go_indexed_files": 784,
+          "go_missing_files": [],
+          "go_files_without_nodes": [],
+          "go_nodes": 31506,
+          "reported_warnings_and_errors": [
+            "warning:\u001b[0m skipped 7 tracked files in hidden directories (.agents: 6, .github: 1) — add \".agents\" and \".agents/**\" to include[] in .tokensave/config.json, then run `tokensave sync -f` to index them (or add \".agents/**\" to exclude[] to silence this warning)"
+          ]
+        },
+        {
+          "seconds": 11.590865674,
+          "peak_process_rss_kib": 524396,
+          "database_bytes": 238649344,
+          "go_tracked_files": 784,
+          "go_indexed_files": 784,
+          "go_missing_files": [],
+          "go_files_without_nodes": [],
+          "go_nodes": 31506,
+          "reported_warnings_and_errors": [
+            "warning:\u001b[0m skipped 7 tracked files in hidden directories (.agents: 6, .github: 1) — add \".agents\" and \".agents/**\" to include[] in .tokensave/config.json, then run `tokensave sync -f` to index them (or add \".agents/**\" to exclude[] to silence this warning)"
+          ]
+        },
+        {
+          "seconds": 10.986933459,
+          "peak_process_rss_kib": 523760,
+          "database_bytes": 238649344,
+          "go_tracked_files": 784,
+          "go_indexed_files": 784,
+          "go_missing_files": [],
+          "go_files_without_nodes": [],
+          "go_nodes": 31506,
+          "reported_warnings_and_errors": [
+            "warning:\u001b[0m skipped 7 tracked files in hidden directories (.agents: 6, .github: 1) — add \".agents\" and \".agents/**\" to include[] in .tokensave/config.json, then run `tokensave sync -f` to index them (or add \".agents/**\" to exclude[] to silence this warning)"
+          ]
+        }
+      ],
+      "edge_sample": {
+        "tp": 4,
+        "fp": 0,
+        "fn": 2,
+        "precision": 1.0,
+        "recall": 0.6666666666666666
+      },
+      "edge_checks": {
+        "package-name-selects-function": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            152
+          ]
+        },
+        "package-name-excludes-aliased-package": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [
+            "prompb/codec.go"
+          ],
+          "same_file_target_lines": []
+        },
+        "alias-selects-function": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            172
+          ]
+        },
+        "alias-excludes-package-name": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [
+            "prompb/io/prometheus/write/v2/codec.go"
+          ],
+          "same_file_target_lines": []
+        },
+        "constructor-by-package": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            185
+          ]
+        },
+        "constructor-not-other-package": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [
+            "rules/manager.go"
+          ],
+          "same_file_target_lines": []
+        },
+        "embedded-interface": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            69
+          ]
+        },
+        "implicit-interface-implementation": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "interface-not-implemented": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "interface-method-call-not-other-interface": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 0,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "interface-method-call": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 0,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        }
+      },
+      "symbol_checks": {
+        "struct": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "struct",
+              "qualified_name": "storage/noop.go::noopQuerier",
+              "file": "storage/noop.go",
+              "line": 23
+            }
+          ]
+        },
+        "interface-method": {
+          "expected": true,
+          "observed": false,
+          "matches": []
+        }
+      },
+      "queries": [
+        {
+          "id": "interface-definition",
+          "grep_correct": true,
+          "mcp_correct": true,
+          "grep_samples_ms": [
+            2.673151,
+            2.907307,
+            2.863689,
+            3.002783,
+            2.7781569999999998
+          ],
+          "grep_median_ms": 2.863689,
+          "mcp_samples_ms": [
+            5.126522,
+            5.019035,
+            5.175921,
+            5.271369,
+            5.506493000000001
+          ],
+          "mcp_median_ms": 5.175921,
+          "grep_bytes": 51.0,
+          "mcp_bytes": 170.0,
+          "grep_tokens_est": 12.75,
+          "mcp_tokens_est": 42.5,
+          "mcp_vs_grep_savings_pct": -233.33333333333334,
+          "failures": []
+        },
+        {
+          "id": "same-name-package-callers",
+          "grep_correct": true,
+          "mcp_correct": true,
+          "grep_samples_ms": [
+            2.9880739999999997,
+            2.95185,
+            2.779374,
+            3.2718030000000002,
+            2.941922
+          ],
+          "grep_median_ms": 2.95185,
+          "mcp_samples_ms": [
+            8.619972,
+            8.725781,
+            8.607391000000002,
+            8.468838,
+            8.521246
+          ],
+          "mcp_median_ms": 8.607391000000002,
+          "grep_bytes": 148.0,
+          "mcp_bytes": 14268.0,
+          "grep_tokens_est": 37.0,
+          "mcp_tokens_est": 3567.0,
+          "mcp_vs_grep_savings_pct": -9540.54054054054,
+          "failures": []
+        },
+        {
+          "id": "implicit-interface-implementations",
+          "grep_correct": true,
+          "mcp_correct": false,
+          "grep_samples_ms": [
+            2.754749,
+            2.847226,
+            2.677507,
+            3.399899,
+            3.240667
+          ],
+          "grep_median_ms": 2.847226,
+          "mcp_samples_ms": [],
+          "mcp_median_ms": null,
+          "grep_bytes": 50.0,
+          "mcp_bytes": null,
+          "grep_tokens_est": 12.5,
+          "mcp_tokens_est": null,
+          "mcp_vs_grep_savings_pct": null,
+          "failures": [
+            {
+              "trial": -1,
+              "kind": "missing_evidence",
+              "missing": [
+                "implements noopQuerier \\(struct\\) -- storage/noop\\.go:23\\b"
+              ]
+            },
+            {
+              "trial": 0,
+              "kind": "missing_evidence",
+              "missing": [
+                "implements noopQuerier \\(struct\\) -- storage/noop\\.go:23\\b"
+              ]
+            },
+            {
+              "trial": 1,
+              "kind": "missing_evidence",
+              "missing": [
+                "implements noopQuerier \\(struct\\) -- storage/noop\\.go:23\\b"
+              ]
+            },
+            {
+              "trial": 2,
+              "kind": "missing_evidence",
+              "missing": [
+                "implements noopQuerier \\(struct\\) -- storage/noop\\.go:23\\b"
+              ]
+            },
+            {
+              "trial": 3,
+              "kind": "missing_evidence",
+              "missing": [
+                "implements noopQuerier \\(struct\\) -- storage/noop\\.go:23\\b"
+              ]
+            },
+            {
+              "trial": 4,
+              "kind": "missing_evidence",
+              "missing": [
+                "implements noopQuerier \\(struct\\) -- storage/noop\\.go:23\\b"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

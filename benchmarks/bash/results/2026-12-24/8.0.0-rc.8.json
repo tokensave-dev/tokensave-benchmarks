@@ -1,0 +1,624 @@
+{
+  "schema": 3,
+  "language": "bash",
+  "binary": "tokensave 8.0.0-rc.8",
+  "binary_sha256": "332de0b0c3114fd54bdcadef960e2486693f9b3e1fab6c5e1995f594f5e75cc8",
+  "lock_sha256": "b23b5aad5cd31519fd43dae2fac7a88f4c2c691f3dc5a3d349033c0f6ea0dcdb",
+  "build_features": "full",
+  "db_backend": "patched",
+  "extraction_mode": "subprocess",
+  "rustc": "1.100.1",
+  "hardware": {
+    "os": "Linux 26.04 Ubuntu",
+    "cpu": "Intel(R) Core(TM) i5-8350U CPU @ 1.70GHz",
+    "logical_cpus": 8
+  },
+  "corpus_sha256": "4b58a583e299595da6b7aeecc245f0203ef6e12c27229292fd6663df4279e0bb",
+  "cpu_usage": "balanced",
+  "index_repetitions": 3,
+  "query_warmup": 1,
+  "query_repetitions": 5,
+  "repos": {
+    "kubernetes": {
+      "commit": "b63bb470f728d1215ebf2aa9c11c91ca3cdcd210",
+      "paths": [
+        "hack",
+        "cluster",
+        "test/cmd"
+      ],
+      "index": {
+        "seconds": 1.135697459,
+        "peak_process_rss_kib": 47676,
+        "database_bytes": 14082048,
+        "bash_tracked_files": 206,
+        "bash_indexed_files": 206,
+        "bash_missing_files": [],
+        "bash_files_without_nodes": [],
+        "bash_nodes": 1652,
+        "reported_warnings_and_errors": []
+      },
+      "index_trials": [
+        {
+          "seconds": 1.135697459,
+          "peak_process_rss_kib": 47676,
+          "database_bytes": 14082048,
+          "bash_tracked_files": 206,
+          "bash_indexed_files": 206,
+          "bash_missing_files": [],
+          "bash_files_without_nodes": [],
+          "bash_nodes": 1652,
+          "reported_warnings_and_errors": []
+        },
+        {
+          "seconds": 1.12941762,
+          "peak_process_rss_kib": 48168,
+          "database_bytes": 14082048,
+          "bash_tracked_files": 206,
+          "bash_indexed_files": 206,
+          "bash_missing_files": [],
+          "bash_files_without_nodes": [],
+          "bash_nodes": 1652,
+          "reported_warnings_and_errors": []
+        },
+        {
+          "seconds": 1.123728354,
+          "peak_process_rss_kib": 48368,
+          "database_bytes": 14082048,
+          "bash_tracked_files": 206,
+          "bash_indexed_files": 206,
+          "bash_missing_files": [],
+          "bash_files_without_nodes": [],
+          "bash_nodes": 1652,
+          "reported_warnings_and_errors": []
+        }
+      ],
+      "edge_sample": {
+        "tp": 7,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "edge_checks": {
+        "function-in-other-sourced-file": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            159
+          ]
+        },
+        "function-in-same-file": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            42
+          ]
+        },
+        "command-substitution-in-string": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            158
+          ]
+        },
+        "command-substitution-in-heredoc-target": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            707
+          ]
+        },
+        "process-substitution-argument": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            839
+          ]
+        },
+        "same-name-own-file": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            75
+          ]
+        },
+        "same-name-not-other-script": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [
+            "hack/make-rules/test-integration.sh"
+          ],
+          "same_file_target_lines": []
+        },
+        "function-keyword-same-name": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            83
+          ]
+        },
+        "function-keyword-not-other-script": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [
+            "cluster/log-dump/log-dump.sh"
+          ],
+          "same_file_target_lines": []
+        },
+        "word-in-string": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        }
+      },
+      "symbol_checks": {
+        "function-keyword-without-parentheses": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "function",
+              "qualified_name": "hack/lib/util.sh::kube::util::sourced_variable",
+              "file": "hack/lib/util.sh",
+              "line": 17
+            }
+          ]
+        },
+        "function-with-subshell-body": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "function",
+              "qualified_name": "hack/lib/logging.sh::kube::log::run",
+              "file": "hack/lib/logging.sh",
+              "line": 174
+            }
+          ]
+        },
+        "function-inside-function": {
+          "expected": true,
+          "observed": false,
+          "matches": []
+        },
+        "brace-on-next-line": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "function",
+              "qualified_name": "hack/update-openapi-spec.sh::cleanup",
+              "file": "hack/update-openapi-spec.sh",
+              "line": 37
+            }
+          ]
+        },
+        "function-text-in-heredoc": {
+          "expected": false,
+          "observed": false,
+          "matches": []
+        }
+      },
+      "queries": [
+        {
+          "id": "namespaced-function-definition",
+          "grep_correct": true,
+          "mcp_correct": true,
+          "grep_samples_ms": [
+            8.352127000000001,
+            11.194609,
+            7.806643,
+            8.763729,
+            8.112354999999999
+          ],
+          "grep_median_ms": 8.352127000000001,
+          "mcp_samples_ms": [
+            4.820873,
+            5.034186,
+            5.0534300000000005,
+            4.840915000000001,
+            4.870209
+          ],
+          "mcp_median_ms": 4.870209,
+          "grep_bytes": 49.0,
+          "mcp_bytes": 232.0,
+          "grep_tokens_est": 12.25,
+          "mcp_tokens_est": 58.0,
+          "mcp_vs_grep_savings_pct": -373.46938775510205,
+          "failures": []
+        },
+        {
+          "id": "sourced-function-callers",
+          "grep_correct": true,
+          "mcp_correct": true,
+          "grep_samples_ms": [
+            8.145614,
+            8.740085,
+            8.707583,
+            9.202379,
+            9.025337
+          ],
+          "grep_median_ms": 8.740085,
+          "mcp_samples_ms": [
+            5.14691,
+            5.1179,
+            5.270363,
+            4.993982,
+            5.2711310000000005
+          ],
+          "mcp_median_ms": 5.14691,
+          "grep_bytes": 181.0,
+          "mcp_bytes": 1566.0,
+          "grep_tokens_est": 45.25,
+          "mcp_tokens_est": 391.5,
+          "mcp_vs_grep_savings_pct": -765.1933701657459,
+          "failures": []
+        },
+        {
+          "id": "same-name-callees",
+          "grep_correct": true,
+          "mcp_correct": true,
+          "grep_samples_ms": [
+            9.968566,
+            10.67113,
+            9.835016,
+            10.059142999999999,
+            9.6377
+          ],
+          "grep_median_ms": 9.968566,
+          "mcp_samples_ms": [
+            7.533958999999999,
+            7.301636,
+            7.43246,
+            7.6304989999999995,
+            7.250233
+          ],
+          "mcp_median_ms": 7.43246,
+          "grep_bytes": 109.0,
+          "mcp_bytes": 8997.0,
+          "grep_tokens_est": 27.25,
+          "mcp_tokens_est": 2249.25,
+          "mcp_vs_grep_savings_pct": -8154.128440366972,
+          "failures": []
+        }
+      ]
+    },
+    "brew": {
+      "commit": "386b59f4a673057c7c34b4b6fa139b48d4720ef0",
+      "paths": [
+        "bin",
+        "Library/Homebrew"
+      ],
+      "index": {
+        "seconds": 7.151524515,
+        "peak_process_rss_kib": 286416,
+        "database_bytes": 99024896,
+        "bash_tracked_files": 45,
+        "bash_indexed_files": 45,
+        "bash_missing_files": [],
+        "bash_files_without_nodes": [],
+        "bash_nodes": 211,
+        "reported_warnings_and_errors": [
+          "warning:\u001b[0m skipped 2 tracked files in hidden directories (Library/Homebrew/test/support/fixtures/cask/aged_caskroom/pre-receipt-rb/.metadata: 1, Library/Homebrew/test/support/fixtures/cask/aged_caskroom/uninstall-flight-block/.metadata: 1) — add \"Library/Homebrew/test/support/fixtures/cask/aged_caskroom/pre-receipt-rb/.metadata\" and \"Library/Homebrew/test/support/fixtures/cask/aged_caskroom/pre-receipt-rb/.metadata/**\" to include[] in .tokensave/config.json, then run `tokensave sync -f` to index them (or add \"Library/Homebrew/test/support/fixtures/cask/aged_caskroom/pre-receipt-rb/.metadata/**\" to exclude[] to silence this warning)"
+        ]
+      },
+      "index_trials": [
+        {
+          "seconds": 7.151524515,
+          "peak_process_rss_kib": 286416,
+          "database_bytes": 99024896,
+          "bash_tracked_files": 45,
+          "bash_indexed_files": 45,
+          "bash_missing_files": [],
+          "bash_files_without_nodes": [],
+          "bash_nodes": 211,
+          "reported_warnings_and_errors": [
+            "warning:\u001b[0m skipped 2 tracked files in hidden directories (Library/Homebrew/test/support/fixtures/cask/aged_caskroom/pre-receipt-rb/.metadata: 1, Library/Homebrew/test/support/fixtures/cask/aged_caskroom/uninstall-flight-block/.metadata: 1) — add \"Library/Homebrew/test/support/fixtures/cask/aged_caskroom/pre-receipt-rb/.metadata\" and \"Library/Homebrew/test/support/fixtures/cask/aged_caskroom/pre-receipt-rb/.metadata/**\" to include[] in .tokensave/config.json, then run `tokensave sync -f` to index them (or add \"Library/Homebrew/test/support/fixtures/cask/aged_caskroom/pre-receipt-rb/.metadata/**\" to exclude[] to silence this warning)"
+          ]
+        },
+        {
+          "seconds": 6.513727557,
+          "peak_process_rss_kib": 286168,
+          "database_bytes": 99024896,
+          "bash_tracked_files": 45,
+          "bash_indexed_files": 45,
+          "bash_missing_files": [],
+          "bash_files_without_nodes": [],
+          "bash_nodes": 211,
+          "reported_warnings_and_errors": [
+            "warning:\u001b[0m skipped 2 tracked files in hidden directories (Library/Homebrew/test/support/fixtures/cask/aged_caskroom/pre-receipt-rb/.metadata: 1, Library/Homebrew/test/support/fixtures/cask/aged_caskroom/uninstall-flight-block/.metadata: 1) — add \"Library/Homebrew/test/support/fixtures/cask/aged_caskroom/pre-receipt-rb/.metadata\" and \"Library/Homebrew/test/support/fixtures/cask/aged_caskroom/pre-receipt-rb/.metadata/**\" to include[] in .tokensave/config.json, then run `tokensave sync -f` to index them (or add \"Library/Homebrew/test/support/fixtures/cask/aged_caskroom/pre-receipt-rb/.metadata/**\" to exclude[] to silence this warning)"
+          ]
+        },
+        {
+          "seconds": 7.313119445,
+          "peak_process_rss_kib": 286076,
+          "database_bytes": 99024896,
+          "bash_tracked_files": 45,
+          "bash_indexed_files": 45,
+          "bash_missing_files": [],
+          "bash_files_without_nodes": [],
+          "bash_nodes": 211,
+          "reported_warnings_and_errors": [
+            "warning:\u001b[0m skipped 2 tracked files in hidden directories (Library/Homebrew/test/support/fixtures/cask/aged_caskroom/pre-receipt-rb/.metadata: 1, Library/Homebrew/test/support/fixtures/cask/aged_caskroom/uninstall-flight-block/.metadata: 1) — add \"Library/Homebrew/test/support/fixtures/cask/aged_caskroom/pre-receipt-rb/.metadata\" and \"Library/Homebrew/test/support/fixtures/cask/aged_caskroom/pre-receipt-rb/.metadata/**\" to include[] in .tokensave/config.json, then run `tokensave sync -f` to index them (or add \"Library/Homebrew/test/support/fixtures/cask/aged_caskroom/pre-receipt-rb/.metadata/**\" to exclude[] to silence this warning)"
+          ]
+        }
+      ],
+      "edge_sample": {
+        "tp": 6,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "edge_checks": {
+        "function-in-other-sourced-file": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            29
+          ]
+        },
+        "command-name-as-argument": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "function-hides-command": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            9
+          ]
+        },
+        "function-hides-command-not-sourced-one": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [
+            "Library/Homebrew/cmd/update-reset.sh"
+          ],
+          "same_file_target_lines": []
+        },
+        "function-hides-command-not-other-script": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [
+            "Library/Homebrew/cmd/update-reset.sh"
+          ],
+          "same_file_target_lines": []
+        },
+        "realpath-of-own-file": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            23
+          ]
+        },
+        "realpath-not-other-script": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [
+            "Library/Homebrew/shims/utils.sh"
+          ],
+          "same_file_target_lines": []
+        },
+        "call-after-variable-assignments": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            130
+          ]
+        },
+        "word-in-heredoc": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "call-after-or": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            119
+          ]
+        },
+        "negated-call": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            50
+          ]
+        }
+      },
+      "symbol_checks": {
+        "function-that-hides-git": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "function",
+              "qualified_name": "Library/Homebrew/utils.sh::git",
+              "file": "Library/Homebrew/utils.sh",
+              "line": 142
+            }
+          ]
+        },
+        "second-function-that-hides-git": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "function",
+              "qualified_name": "Library/Homebrew/cmd/update.sh::git",
+              "file": "Library/Homebrew/cmd/update.sh",
+              "line": 76
+            }
+          ]
+        },
+        "function-with-subshell-body": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "function",
+              "qualified_name": "Library/Homebrew/utils/macos_user.sh::homebrew-login",
+              "file": "Library/Homebrew/utils/macos_user.sh",
+              "line": 5
+            }
+          ]
+        },
+        "leading-underscore": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "function",
+              "qualified_name": "Library/Homebrew/utils/lock.sh::_create_lock",
+              "file": "Library/Homebrew/utils/lock.sh",
+              "line": 50
+            }
+          ]
+        }
+      },
+      "queries": [
+        {
+          "id": "command-override-definition",
+          "grep_correct": true,
+          "mcp_correct": true,
+          "grep_samples_ms": [
+            2.824472,
+            10.77433,
+            10.260212,
+            3.474786,
+            3.7772040000000002
+          ],
+          "grep_median_ms": 3.7772040000000002,
+          "mcp_samples_ms": [
+            124.742705,
+            20.823319,
+            16.535182,
+            8.261968,
+            8.915669
+          ],
+          "mcp_median_ms": 16.535182,
+          "grep_bytes": 45.0,
+          "mcp_bytes": 78.0,
+          "grep_tokens_est": 11.25,
+          "mcp_tokens_est": 19.5,
+          "mcp_vs_grep_savings_pct": -73.33333333333334,
+          "failures": []
+        },
+        {
+          "id": "sourced-function-callers",
+          "grep_correct": true,
+          "mcp_correct": true,
+          "grep_samples_ms": [
+            4.5149040000000005,
+            4.5306560000000005,
+            4.522772000000001,
+            5.386846,
+            5.285337999999999
+          ],
+          "grep_median_ms": 4.5306560000000005,
+          "mcp_samples_ms": [
+            8.182801999999999,
+            8.153663,
+            8.678643999999998,
+            9.325953,
+            9.278599
+          ],
+          "mcp_median_ms": 8.678643999999998,
+          "grep_bytes": 245.0,
+          "mcp_bytes": 4146.0,
+          "grep_tokens_est": 61.25,
+          "mcp_tokens_est": 1036.5,
+          "mcp_vs_grep_savings_pct": -1592.2448979591838,
+          "failures": []
+        },
+        {
+          "id": "command-override-callees",
+          "grep_correct": true,
+          "mcp_correct": true,
+          "grep_samples_ms": [
+            5.057338,
+            5.093526,
+            5.434414,
+            5.4037429999999995,
+            5.837215
+          ],
+          "grep_median_ms": 5.4037429999999995,
+          "mcp_samples_ms": [
+            7.004313,
+            6.856702,
+            12.179069,
+            7.173462000000001,
+            8.342221
+          ],
+          "mcp_median_ms": 7.173462000000001,
+          "grep_bytes": 376.0,
+          "mcp_bytes": 4017.0,
+          "grep_tokens_est": 94.0,
+          "mcp_tokens_est": 1004.25,
+          "mcp_vs_grep_savings_pct": -968.3510638297871,
+          "failures": []
+        }
+      ]
+    }
+  }
+}

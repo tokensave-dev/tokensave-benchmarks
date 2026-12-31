@@ -4,11 +4,15 @@ Adapts [`Mibayy/tsbench`](https://github.com/Mibayy/tsbench) (the 96-task
 agent benchmark token-savior uses to publish its 97.9% score) to drive
 tokensave instead of token-savior, then reports the result.
 
+> **Record of an earlier run.** It used an external Python benchmark at an unpinned commit and without
+> the isolation that this repository requires. It is not a supported benchmark here. For new agent
+> measurements use [`tokensave-bench agent`](../../README.md#rust-agent-pilot).
+
 Headline: **184 / 192 (95.8%)** on the first untuned run. Full breakdown in
 [`SUMMARY.md`](SUMMARY.md). See also
 [`docs/TOKENSAVE-VS-TOKENSAVIOR.md`](../../docs/TOKENSAVE-VS-TOKENSAVIOR.md) §4.
 
-## Reproduce
+## How it was run
 
 ```bash
 # 1. Clone tsbench

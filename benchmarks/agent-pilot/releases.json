@@ -1,0 +1,295 @@
+{
+  "schema": "tokensave-agent-releases/1",
+  "thresholds": [
+    {
+      "task": "build-lock-package-fields",
+      "model": "claude-haiku-4-5-20251001",
+      "trials": 20,
+      "log_cost_deviation": 0.27831803193142357,
+      "pairs": 20,
+      "cost_ratio": 1.2947060179204355
+    },
+    {
+      "task": "excalidraw-json-copy-callers",
+      "model": "claude-haiku-4-5-20251001",
+      "trials": 20,
+      "log_cost_deviation": 0.33018917766669,
+      "pairs": 20,
+      "cost_ratio": 1.358554031927561
+    },
+    {
+      "task": "excalidraw-json-copy-callers",
+      "model": "claude-sonnet-5-6",
+      "trials": 20,
+      "log_cost_deviation": 0.04464471668520478,
+      "pairs": 20,
+      "cost_ratio": 1.0423012640812268
+    },
+    {
+      "task": "gh-clone-address-callers",
+      "model": "claude-haiku-4-5-20251001",
+      "trials": 20,
+      "log_cost_deviation": 0.4140437500908488,
+      "pairs": 20,
+      "cost_ratio": 1.468496852238917
+    },
+    {
+      "task": "gh-clone-address-callers",
+      "model": "claude-sonnet-5-6",
+      "trials": 20,
+      "log_cost_deviation": 0.15509415176162322,
+      "pairs": 20,
+      "cost_ratio": 1.1548031459650654
+    },
+    {
+      "task": "helix-field-impact",
+      "model": "claude-haiku-4-5-20251001",
+      "trials": 40,
+      "log_cost_deviation": 0.31436738484003846,
+      "pairs": 20,
+      "cost_ratio": 1.3387522741345177
+    },
+    {
+      "task": "helix-home-path-callers",
+      "model": "claude-haiku-4-5-20251001",
+      "trials": 60,
+      "log_cost_deviation": 0.2986906662436735,
+      "pairs": 20,
+      "cost_ratio": 1.319416761861322
+    },
+    {
+      "task": "helix-home-path-callers",
+      "model": "claude-sonnet-5-6",
+      "trials": 60,
+      "log_cost_deviation": 0.16524011670589664,
+      "pairs": 20,
+      "cost_ratio": 1.165727683892843
+    },
+    {
+      "task": "helix-short-hex",
+      "model": "claude-haiku-4-5-20251001",
+      "trials": 40,
+      "log_cost_deviation": 0.27950094096997347,
+      "pairs": 20,
+      "cost_ratio": 1.2961280732515037
+    },
+    {
+      "task": "helix-short-hex",
+      "model": "claude-sonnet-5-6",
+      "trials": 40,
+      "log_cost_deviation": 0.13561302004093032,
+      "pairs": 20,
+      "cost_ratio": 1.1341132706549328
+    },
+    {
+      "task": "helix-terminal-config",
+      "model": "claude-haiku-4-5-20251001",
+      "trials": 20,
+      "log_cost_deviation": 0.21137552031777676,
+      "pairs": 20,
+      "cost_ratio": 1.216721464983165
+    },
+    {
+      "task": "ripgrep-loop-error-impact",
+      "model": "claude-haiku-4-5-20251001",
+      "trials": 120,
+      "log_cost_deviation": 0.23290624283111303,
+      "pairs": 20,
+      "cost_ratio": 1.241277111188471
+    },
+    {
+      "task": "source-reader-callers",
+      "model": "claude-haiku-4-5-20251001",
+      "trials": 40,
+      "log_cost_deviation": 0.3024313720592309,
+      "pairs": 20,
+      "cost_ratio": 1.324004991684521
+    },
+    {
+      "task": "undecided-calls",
+      "model": "claude-haiku-4-5-20251001",
+      "trials": 32,
+      "log_cost_deviation": 0.2512282961303459,
+      "pairs": 20,
+      "cost_ratio": 1.2625632010730277
+    },
+    {
+      "task": "worktree-config",
+      "model": "claude-haiku-4-5-20251001",
+      "trials": 20,
+      "log_cost_deviation": 0.26820070876223867,
+      "pairs": 20,
+      "cost_ratio": 1.2826068595620617
+    },
+    {
+      "task": "worktree-config",
+      "model": "claude-sonnet-5-6",
+      "trials": 20,
+      "log_cost_deviation": 0.16074283957577784,
+      "pairs": 20,
+      "cost_ratio": 1.160872603980159
+    }
+  ],
+  "comparisons": [
+    {
+      "file": "results/2026-12-23-helix-home-path-callers-release-20/trials.jsonl",
+      "task": "helix-home-path-callers",
+      "model": "claude-haiku-4-5-20251001",
+      "previous": "tokensave 8.0.0-rc.5",
+      "candidate": "tokensave 8.0.0-rc.7",
+      "pairs": 20,
+      "left_out": 0,
+      "previous_passed": 14,
+      "candidate_passed": 15,
+      "mcnemar_p": 1.0,
+      "pass_result": "no_regression_shown",
+      "cost": {
+        "mean": 1.1630995932512114,
+        "low": 0.9782000731588862,
+        "high": 1.3829488475221179
+      },
+      "cost_threshold": 1.319416761861322,
+      "cost_result": "inconclusive",
+      "note": "Uses published release builds. The other runs since 2026-12-21 use rc.6 with a backport of tokensave-core#113, which changes the callers this task asks for."
+    },
+    {
+      "file": "results/2026-12-24-release-rc8/helix-home-path-callers-interrupted.jsonl",
+      "task": "helix-home-path-callers",
+      "model": "claude-haiku-4-5-20251001",
+      "previous": "tokensave 8.0.0-rc.7",
+      "candidate": "tokensave 8.0.0-rc.8",
+      "pairs": 6,
+      "left_out": 0,
+      "previous_passed": 4,
+      "candidate_passed": 6,
+      "mcnemar_p": 0.5,
+      "pass_result": "no_regression_shown",
+      "cost": {
+        "mean": 0.9582060480861081,
+        "low": 0.5240299066717387,
+        "high": 1.752111509093597
+      },
+      "cost_threshold": 1.8011609564024902,
+      "cost_result": "no_regression_shown",
+      "note": "Stopped at trial 19 of 60 by the account's usage limit. Not pooled with the complete run."
+    },
+    {
+      "file": "results/2026-12-24-release-rc8/helix-home-path-callers.jsonl",
+      "task": "helix-home-path-callers",
+      "model": "claude-haiku-4-5-20251001",
+      "previous": "tokensave 8.0.0-rc.7",
+      "candidate": "tokensave 8.0.0-rc.8",
+      "pairs": 20,
+      "left_out": 0,
+      "previous_passed": 12,
+      "candidate_passed": 20,
+      "mcnemar_p": 0.0078125,
+      "pass_result": "no_regression_shown",
+      "cost": {
+        "mean": 0.9236586852378964,
+        "low": 0.7600651404056823,
+        "high": 1.12246348564287
+      },
+      "cost_threshold": 1.319416761861322,
+      "cost_result": "no_regression_shown"
+    },
+    {
+      "file": "results/2026-12-24-release-rc8/source-reader-callers.jsonl",
+      "task": "source-reader-callers",
+      "model": "claude-haiku-4-5-20251001",
+      "previous": "tokensave 8.0.0-rc.7",
+      "candidate": "tokensave 8.0.0-rc.8",
+      "pairs": 20,
+      "left_out": 0,
+      "previous_passed": 19,
+      "candidate_passed": 18,
+      "mcnemar_p": 1.0,
+      "pass_result": "no_regression_shown",
+      "cost": {
+        "mean": 0.9277256232174123,
+        "low": 0.7090715073311806,
+        "high": 1.2138054104212468
+      },
+      "cost_threshold": 1.324004991684521,
+      "cost_result": "no_regression_shown"
+    },
+    {
+      "file": "results/2026-12-27-helix-rc9/interrupted.jsonl",
+      "task": "helix-home-path-callers",
+      "model": "claude-haiku-4-5-20251001",
+      "previous": "tokensave 8.0.0-rc.8",
+      "candidate": "tokensave 8.0.0-rc.9",
+      "pairs": 1,
+      "left_out": 1,
+      "previous_passed": 1,
+      "candidate_passed": 1,
+      "mcnemar_p": 1.0,
+      "pass_result": "no_regression_shown",
+      "cost": null,
+      "cost_threshold": null,
+      "cost_result": "no_data",
+      "note": "Stopped at trial 5 of 60 by the account's usage limit. Not pooled with the complete run."
+    },
+    {
+      "file": "results/2026-12-27-helix-rc9/trials.jsonl",
+      "task": "helix-home-path-callers",
+      "model": "claude-haiku-4-5-20251001",
+      "previous": "tokensave 8.0.0-rc.8",
+      "candidate": "tokensave 8.0.0-rc.9",
+      "pairs": 20,
+      "left_out": 0,
+      "previous_passed": 19,
+      "candidate_passed": 19,
+      "mcnemar_p": 1.0,
+      "pass_result": "no_regression_shown",
+      "cost": {
+        "mean": 0.9824966601751981,
+        "low": 0.8074666979340315,
+        "high": 1.1954668715443195
+      },
+      "cost_threshold": 1.319416761861322,
+      "cost_result": "no_regression_shown"
+    },
+    {
+      "file": "results/2026-12-27-source-reader-rc9/trials.jsonl",
+      "task": "source-reader-callers",
+      "model": "claude-haiku-4-5-20251001",
+      "previous": "tokensave 8.0.0-rc.8",
+      "candidate": "tokensave 8.0.0-rc.9",
+      "pairs": 20,
+      "left_out": 0,
+      "previous_passed": 19,
+      "candidate_passed": 18,
+      "mcnemar_p": 1.0,
+      "pass_result": "no_regression_shown",
+      "cost": {
+        "mean": 1.0841607514967706,
+        "low": 0.8076026101245064,
+        "high": 1.4554243886171103
+      },
+      "cost_threshold": 1.324004991684521,
+      "cost_result": "inconclusive"
+    },
+    {
+      "file": "results/2026-12-28-gh-clone-address-callers-core-15a4b6d/trials.jsonl",
+      "task": "gh-clone-address-callers",
+      "model": "claude-haiku-4-5-20251001",
+      "previous": "tokensave 8.0.0-rc.9",
+      "candidate": "tokensave 8.0.0-rc.9",
+      "pairs": 30,
+      "left_out": 0,
+      "previous_passed": 14,
+      "candidate_passed": 14,
+      "mcnemar_p": 1.0,
+      "pass_result": "no_regression_shown",
+      "cost": {
+        "mean": 0.885284392154469,
+        "low": 0.7196890542305441,
+        "high": 1.0889820407651345
+      },
+      "cost_threshold": 1.3615457096954109,
+      "cost_result": "no_regression_shown",
+      "note": "The candidate is a test build of Core 15a4b6d that also reports 8.0.0-rc.9. The previous release is the published rc.9."
+    }
+  ]
+}

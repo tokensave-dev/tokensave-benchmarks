@@ -1,0 +1,302 @@
+{
+  "kong": {
+    "url": "https://github.com/Kong/kong.git",
+    "commit": "e329db8a35cce33dd88c74ca08dcd9bc8b8ed137",
+    "paths": [
+      "kong"
+    ],
+    "queries": [
+      {
+        "id": "module-function-definition",
+        "tool": "tokensave_search",
+        "args": {"query": "parse_directive_header", "path_include": ["kong/tools/http.lua"], "limit": 10},
+        "grep": "^function _M\\.parse_directive_header\\(",
+        "grep_paths": ["kong/tools/http.lua"],
+        "grep_expected": ["http\\.lua:579:"],
+        "mcp_expected": ["^kong/tools/http\\.lua:579(?:-\\d+)?: \\S*parse_directive_header \\((?:function|method)\\)"]
+      },
+      {
+        "id": "required-function-callers",
+        "tool": "tokensave_callers",
+        "args": {"symbol": "parse_directive_header", "limit": 50, "max_matches": 20},
+        "grep": "parse_directive_header\\(",
+        "grep_paths": ["kong/plugins/proxy-cache/handler.lua"],
+        "grep_expected": ["handler\\.lua:73:", "handler\\.lua:78:"],
+        "mcp_subject": {"file": "kong/tools/http.lua"},
+        "mcp_records": [
+          {"file": "kong/plugins/proxy-cache/handler.lua", "name": "req_cc"},
+          {"file": "kong/plugins/proxy-cache/handler.lua", "name": "res_cc"}
+        ]
+      },
+      {
+        "id": "method-callees",
+        "tool": "tokensave_callees",
+        "args": {"symbol": "drop_oldest_entry", "max_depth": 1, "limit": 50, "max_matches": 20},
+        "grep": "self:delete_frontmost_entry\\(",
+        "grep_paths": ["kong/tools/queue.lua"],
+        "grep_expected": ["queue\\.lua:380:"],
+        "mcp_subject": {"file": "kong/tools/queue.lua"},
+        "mcp_records": [
+          {"file": "kong/tools/queue.lua", "name": "delete_frontmost_entry"}
+        ],
+        "mcp_forbidden": [
+          {"file": "kong/tools/queue.lua", "name": "count"}
+        ]
+      }
+    ],
+    "symbols": [
+      {"id": "colon-method", "name": "afterHostUpdate", "kind": "method", "file": "kong/runloop/balancer/latency.lua", "line": 71, "expected": true},
+      {"id": "table-function", "name": "new", "file": "kong/runloop/balancer/latency.lua", "line": 233, "expected": true},
+      {"id": "function-assigned-to-field", "name": "check_https", "file": "kong/tools/http.lua", "line": 219, "expected": true},
+      {"id": "function-in-do-block", "name": "get_default_exit_body", "file": "kong/tools/http.lua", "line": 359, "expected": true},
+      {"id": "one-line-method", "name": "log_trace", "kind": "method", "file": "kong/tools/queue.lua", "line": 277, "expected": true},
+      {"id": "commented-out-function", "name": "is_valid_uuid", "file": "kong/tools/uuid.lua", "line": 30, "expected": false}
+    ],
+    "edges": [
+      {
+        "id": "function-through-require-alias",
+        "source": ["kong/runloop/balancer/latency.lua", "getPeer"],
+        "source_line": 150,
+        "target": ["kong/runloop/balancer/balancers.lua", "getAddressPeer"],
+        "target_line": 560,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "method-of-metatable",
+        "source": ["kong/runloop/balancer/latency.lua", "new"],
+        "source_line": 233,
+        "target": ["kong/runloop/balancer/latency.lua", "afterHostUpdate"],
+        "target_line": 71,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "method-not-other-class",
+        "source": ["kong/runloop/balancer/latency.lua", "new"],
+        "source_line": 233,
+        "target": ["kong/runloop/balancer/least_connections.lua", "afterHostUpdate"],
+        "target_line": 157,
+        "kind": "calls",
+        "expected": false
+      },
+      {
+        "id": "local-function",
+        "source": ["kong/runloop/balancer/latency.lua", "afterHostUpdate"],
+        "source_line": 71,
+        "target": ["kong/runloop/balancer/latency.lua", "calculate_slow_start_ewma"],
+        "target_line": 47,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "delegation-is-not-recursion",
+        "source": ["kong/runloop/balancer/balancers.lua", "afterHostUpdate"],
+        "source_line": 551,
+        "target": ["kong/runloop/balancer/balancers.lua", "afterHostUpdate"],
+        "target_line": 551,
+        "kind": "calls",
+        "expected": false
+      },
+      {
+        "id": "method-on-self",
+        "source": ["kong/tools/queue.lua", "drop_oldest_entry"],
+        "source_line": 377,
+        "target": ["kong/tools/queue.lua", "delete_frontmost_entry"],
+        "target_line": 361,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "method-of-library-object",
+        "source": ["kong/tools/queue.lua", "drop_oldest_entry"],
+        "source_line": 377,
+        "target": ["kong/tools/queue.lua", "count"],
+        "target_line": 284,
+        "kind": "calls",
+        "expected": false
+      },
+      {
+        "id": "field-of-require-as-local",
+        "source": ["kong/plugins/proxy-cache/handler.lua", "req_cc"],
+        "source_line": 72,
+        "target": ["kong/tools/http.lua", "parse_directive_header"],
+        "target_line": 579,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "call-in-one-line-method",
+        "source": ["kong/tools/queue.lua", "log_trace"],
+        "source_line": 277,
+        "target": ["kong/tools/queue.lua", "log"],
+        "target_line": 268,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "function-as-table-lookup-argument",
+        "source": ["kong/tools/queue.lua", "exists"],
+        "source_line": 196,
+        "target": ["kong/tools/queue.lua", "_make_queue_key"],
+        "target_line": 98,
+        "kind": "calls",
+        "expected": true
+      }
+    ]
+  },
+  "neovim": {
+    "url": "https://github.com/neovim/neovim.git",
+    "commit": "37e2ee4b26875d3327f0e232ac91d86fefa9b70e",
+    "paths": [
+      "runtime/lua"
+    ],
+    "queries": [
+      {
+        "id": "module-function-definition",
+        "tool": "tokensave_search",
+        "args": {"query": "intersect", "path_include": ["runtime/lua/vim/version.lua"], "limit": 10},
+        "grep": "^function M\\.intersect\\(",
+        "grep_paths": ["runtime/lua/vim/version.lua"],
+        "grep_expected": ["version\\.lua:403:"],
+        "mcp_expected": ["^runtime/lua/vim/version\\.lua:403(?:-\\d+)?: \\S*intersect \\((?:function|method)\\)"]
+      },
+      {
+        "id": "local-function-callers",
+        "tool": "tokensave_callers",
+        "args": {"symbol": "cmp_prerel", "limit": 50, "max_matches": 20},
+        "grep": "== cmp_prerel\\(",
+        "grep_paths": ["runtime/lua/vim/version.lua"],
+        "grep_expected": ["version\\.lua:134:", "version\\.lua:157:"],
+        "mcp_subject": {"file": "runtime/lua/vim/version.lua"},
+        "mcp_records": [
+          {"file": "runtime/lua/vim/version.lua", "name": "__eq"},
+          {"file": "runtime/lua/vim/version.lua", "name": "__lt"}
+        ]
+      },
+      {
+        "id": "same-name-callees",
+        "tool": "tokensave_callees",
+        "args": {"symbol": "enable", "max_depth": 1, "limit": 60, "max_matches": 20},
+        "grep": "Capability\\.enable\\('inlay_hint'",
+        "grep_paths": ["runtime/lua/vim/lsp/inlay_hint.lua"],
+        "grep_expected": ["inlay_hint\\.lua:412:"],
+        "mcp_subject": {"file": "runtime/lua/vim/lsp/inlay_hint.lua"},
+        "mcp_records": [
+          {"file": "runtime/lua/vim/lsp/_capability.lua", "name": "enable"}
+        ],
+        "mcp_forbidden": [
+          {"file": "runtime/lua/vim/lsp/inlay_hint.lua", "name": "enable"}
+        ]
+      }
+    ],
+    "symbols": [
+      {"id": "metamethod", "name": "__lt", "kind": "method", "file": "runtime/lua/vim/version.lua", "line": 149, "expected": true},
+      {"id": "colon-method", "name": "has", "kind": "method", "file": "runtime/lua/vim/version.lua", "line": 273, "expected": true},
+      {"id": "table-function", "name": "_version", "file": "runtime/lua/vim/version.lua", "line": 172, "expected": true},
+      {"id": "empty-one-line-method", "name": "on_close", "kind": "method", "file": "runtime/lua/vim/lsp/_capability.lua", "line": 122, "expected": true},
+      {"id": "function-in-doc-comment", "name": "pred", "file": "runtime/lua/vim/iter.lua", "line": 814, "expected": false}
+    ],
+    "edges": [
+      {
+        "id": "local-function-from-metamethod",
+        "source": ["runtime/lua/vim/version.lua", "__lt"],
+        "source_line": 149,
+        "target": ["runtime/lua/vim/version.lua", "cmp_prerel"],
+        "target_line": 79,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "module-function-defined-later",
+        "source": ["runtime/lua/vim/version.lua", "has"],
+        "source_line": 273,
+        "target": ["runtime/lua/vim/version.lua", "parse"],
+        "target_line": 526,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "recursion",
+        "source": ["runtime/lua/vim/version.lua", "range"],
+        "source_line": 307,
+        "target": ["runtime/lua/vim/version.lua", "range"],
+        "target_line": 307,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "string-method",
+        "source": ["runtime/lua/vim/version.lua", "_version"],
+        "source_line": 172,
+        "target": ["runtime/lua/vim/filetype.lua", "match"],
+        "target_line": 3275,
+        "kind": "calls",
+        "expected": false
+      },
+      {
+        "id": "inherited-constructor",
+        "source": ["runtime/lua/vim/lsp/inlay_hint.lua", "new"],
+        "source_line": 42,
+        "target": ["runtime/lua/vim/lsp/_capability.lua", "new"],
+        "target_line": 55,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "inherited-constructor-is-not-recursion",
+        "source": ["runtime/lua/vim/lsp/inlay_hint.lua", "new"],
+        "source_line": 42,
+        "target": ["runtime/lua/vim/lsp/inlay_hint.lua", "new"],
+        "target_line": 42,
+        "kind": "calls",
+        "expected": false
+      },
+      {
+        "id": "method-on-self",
+        "source": ["runtime/lua/vim/lsp/inlay_hint.lua", "on_attach"],
+        "source_line": 56,
+        "target": ["runtime/lua/vim/lsp/inlay_hint.lua", "refresh"],
+        "target_line": 106,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "method-not-other-class",
+        "source": ["runtime/lua/vim/lsp/inlay_hint.lua", "on_attach"],
+        "source_line": 56,
+        "target": ["runtime/lua/vim/lsp/diagnostic.lua", "refresh"],
+        "target_line": 355,
+        "kind": "calls",
+        "expected": false
+      },
+      {
+        "id": "same-name-through-require-alias",
+        "source": ["runtime/lua/vim/lsp/inlay_hint.lua", "enable"],
+        "source_line": 411,
+        "target": ["runtime/lua/vim/lsp/_capability.lua", "enable"],
+        "target_line": 155,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "global-module-path",
+        "source": ["runtime/lua/vim/health/health.lua", "check_stable_version"],
+        "source_line": 741,
+        "target": ["runtime/lua/vim/version.lua", "parse"],
+        "target_line": 526,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "local-function-not-method-of-other-file",
+        "source": ["runtime/lua/vim/lsp/_folding_range.lua", "on_detach"],
+        "source_line": 254,
+        "target": ["runtime/lua/vim/treesitter/_fold.lua", "foldupdate"],
+        "target_line": 219,
+        "kind": "calls",
+        "expected": false
+      }
+    ]
+  }
+}

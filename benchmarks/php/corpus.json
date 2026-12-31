@@ -1,0 +1,314 @@
+{
+  "laravel": {
+    "url": "https://github.com/laravel/framework.git",
+    "commit": "a88bd96f84806f635c9838da4237c4e5550d6d53",
+    "paths": [
+      "src/Illuminate"
+    ],
+    "queries": [
+      {
+        "id": "trait-definition",
+        "tool": "tokensave_search",
+        "args": {"query": "BuildsQueries", "path_include": ["src/Illuminate/Database/Concerns/BuildsQueries.php"], "limit": 10},
+        "grep": "^trait BuildsQueries",
+        "grep_paths": ["src/Illuminate/Database/Concerns/BuildsQueries.php"],
+        "grep_expected": ["BuildsQueries\\.php:29:"],
+        "mcp_expected": ["^src/Illuminate/Database/Concerns/BuildsQueries\\.php:29(?:-\\d+)?: BuildsQueries \\("]
+      },
+      {
+        "id": "static-method-callers",
+        "tool": "tokensave_callers",
+        "args": {"symbol": "setConnectionResolver", "limit": 60, "max_matches": 20},
+        "grep": "Eloquent::setConnectionResolver\\(",
+        "grep_paths": ["src/Illuminate/Database/Capsule/Manager.php"],
+        "grep_expected": ["Manager\\.php:131:"],
+        "mcp_subject": {"file": "src/Illuminate/Database/Eloquent/Model.php"},
+        "mcp_records": [{"file": "src/Illuminate/Database/Capsule/Manager.php", "name": "bootEloquent"}]
+      },
+      {
+        "id": "interface-implementations",
+        "tool": "tokensave_type_hierarchy",
+        "args": {"symbol": "Htmlable", "max_depth": 1, "limit": 50},
+        "grep": "^class HtmlString implements Htmlable",
+        "grep_paths": ["src/Illuminate/Support/HtmlString.php"],
+        "grep_expected": ["HtmlString\\.php:8:"],
+        "mcp_expected": ["implements HtmlString \\(class\\) -- src/Illuminate/Support/HtmlString\\.php:8\\b"]
+      }
+    ],
+    "symbols": [
+      {"id": "trait", "name": "BuildsQueries", "file": "src/Illuminate/Database/Concerns/BuildsQueries.php", "line": 29, "expected": true},
+      {"id": "trait-method", "name": "sole", "file": "src/Illuminate/Database/Concerns/BuildsQueries.php", "line": 457, "expected": true},
+      {"id": "function-inside-if", "name": "data_set", "file": "src/Illuminate/Collections/helpers.php", "line": 138, "expected": true},
+      {"id": "interface-with-same-name-as-class", "name": "Builder", "file": "src/Illuminate/Contracts/Database/Eloquent/Builder.php", "line": 12, "expected": true},
+      {"id": "static-interface-method", "name": "wrap", "file": "src/Illuminate/Collections/Enumerable.php", "line": 63, "expected": true}
+    ],
+    "edges": [
+      {
+        "id": "static-call",
+        "source": ["src/Illuminate/Collections/helpers.php", "data_has"],
+        "source_line": 44,
+        "target": ["src/Illuminate/Collections/Arr.php", "exists"],
+        "target_line": 264,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "static-call-by-class-alias",
+        "source": ["src/Illuminate/Database/Capsule/Manager.php", "bootEloquent"],
+        "source_line": 129,
+        "target": ["src/Illuminate/Database/Eloquent/Model.php", "setConnectionResolver"],
+        "target_line": 2326,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "static-trait-method-by-class-alias",
+        "source": ["src/Illuminate/Database/Eloquent/Concerns/QueriesRelationships.php", "whereMorphedTo"],
+        "source_line": 666,
+        "target": ["src/Illuminate/Collections/Traits/EnumeratesValues.php", "wrap"],
+        "target_line": 132,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "static-trait-method-not-other-class",
+        "source": ["src/Illuminate/Database/Eloquent/Concerns/QueriesRelationships.php", "whereMorphedTo"],
+        "source_line": 666,
+        "target": ["src/Illuminate/Collections/Arr.php", "wrap"],
+        "target_line": 1330,
+        "kind": "calls",
+        "expected": false
+      },
+      {
+        "id": "global-function",
+        "source": ["src/Illuminate/Collections/helpers.php", "data_get"],
+        "source_line": 75,
+        "target": ["src/Illuminate/Collections/helpers.php", "value"],
+        "target_line": 263,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "global-function-not-method",
+        "source": ["src/Illuminate/Collections/helpers.php", "data_get"],
+        "source_line": 75,
+        "target": ["src/Illuminate/Database/Query/Builder.php", "value"],
+        "target_line": 3609,
+        "kind": "calls",
+        "expected": false
+      },
+      {
+        "id": "renamed-trait-method",
+        "source": ["src/Illuminate/Database/Eloquent/Builder.php", "sole"],
+        "source_line": 862,
+        "target": ["src/Illuminate/Database/Concerns/BuildsQueries.php", "sole"],
+        "target_line": 457,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "parent-call-to-grandparent",
+        "source": ["src/Illuminate/Cache/RedisTaggedCache.php", "add"],
+        "source_line": 58,
+        "target": ["src/Illuminate/Cache/Repository.php", "add"],
+        "target_line": 500,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "parent-class-by-alias-with-same-name",
+        "source": ["src/Illuminate/Database/Eloquent/Collection.php", "Collection"],
+        "source_line": 19,
+        "target": ["src/Illuminate/Collections/Collection.php", "Collection"],
+        "target_line": 25,
+        "kind": "extends",
+        "expected": true
+      },
+      {
+        "id": "interface-by-alias-with-same-name",
+        "source": ["src/Illuminate/Database/Eloquent/Builder.php", "Builder"],
+        "source_line": 40,
+        "target": ["src/Illuminate/Contracts/Database/Eloquent/Builder.php", "Builder"],
+        "target_line": 12,
+        "kind": "implements",
+        "expected": true
+      },
+      {
+        "id": "interface-by-alias-not-other-namespace",
+        "source": ["src/Illuminate/Database/Eloquent/Builder.php", "Builder"],
+        "source_line": 40,
+        "target": ["src/Illuminate/Contracts/Database/Query/Builder.php", "Builder"],
+        "target_line": 10,
+        "kind": "implements",
+        "expected": false
+      },
+      {
+        "id": "trait-use",
+        "source": ["src/Illuminate/Database/Eloquent/Builder.php", "Builder"],
+        "source_line": 40,
+        "target": ["src/Illuminate/Database/Concerns/BuildsQueries.php", "BuildsQueries"],
+        "target_line": 29,
+        "kind": "implements",
+        "expected": true
+      }
+    ]
+  },
+  "symfony": {
+    "url": "https://github.com/symfony/symfony.git",
+    "commit": "53336f9d72d3bc4a960d0d7b28d24de4474885ae",
+    "paths": [
+      "src/Symfony/Component/Console",
+      "src/Symfony/Component/DependencyInjection",
+      "src/Symfony/Component/EventDispatcher",
+      "src/Symfony/Component/HttpFoundation",
+      "src/Symfony/Component/HttpKernel"
+    ],
+    "queries": [
+      {
+        "id": "enum-method-definition",
+        "tool": "tokensave_search",
+        "args": {"query": "convertFromHexToAnsiColorCode", "path_include": ["src/Symfony/Component/Console/Output/AnsiColorMode.php"], "limit": 10},
+        "grep": "function convertFromHexToAnsiColorCode\\(",
+        "grep_paths": ["src/Symfony/Component/Console/Output/AnsiColorMode.php"],
+        "grep_expected": ["AnsiColorMode\\.php:45:"],
+        "mcp_expected": ["^src/Symfony/Component/Console/Output/AnsiColorMode\\.php:45(?:-\\d+)?: convertFromHexToAnsiColorCode \\(method\\)"]
+      },
+      {
+        "id": "method-callers",
+        "tool": "tokensave_callers",
+        "args": {"symbol": "removeDefinition", "limit": 100, "max_matches": 20},
+        "grep": "container->removeDefinition\\(",
+        "grep_paths": ["src/Symfony/Component/DependencyInjection/Loader/Configurator/ServicesConfigurator.php"],
+        "grep_expected": ["ServicesConfigurator\\.php:108:"],
+        "mcp_subject": {"file": "src/Symfony/Component/DependencyInjection/ContainerBuilder.php"},
+        "mcp_records": [{"file": "src/Symfony/Component/DependencyInjection/Loader/Configurator/ServicesConfigurator.php", "name": "remove"}]
+      },
+      {
+        "id": "interface-implementations",
+        "tool": "tokensave_type_hierarchy",
+        "args": {"symbol": "HttpKernelInterface", "max_depth": 1, "limit": 50},
+        "grep": "^final class HttpClientKernel implements HttpKernelInterface",
+        "grep_paths": ["src/Symfony/Component/HttpKernel/HttpClientKernel.php"],
+        "grep_expected": ["HttpClientKernel\\.php:34:"],
+        "mcp_expected": ["implements HttpClientKernel \\(class\\) -- src/Symfony/Component/HttpKernel/HttpClientKernel\\.php:34\\b"]
+      }
+    ],
+    "symbols": [
+      {"id": "enum", "name": "AnsiColorMode", "file": "src/Symfony/Component/Console/Output/AnsiColorMode.php", "line": 20, "expected": true},
+      {"id": "enum-case", "name": "Ansi8", "file": "src/Symfony/Component/Console/Output/AnsiColorMode.php", "line": 33, "expected": true},
+      {"id": "trait-method", "name": "decorate", "file": "src/Symfony/Component/DependencyInjection/Loader/Configurator/Traits/DecorateTrait.php", "line": 28, "expected": true},
+      {"id": "interface", "name": "HttpKernelInterface", "file": "src/Symfony/Component/HttpKernel/HttpKernelInterface.php", "line": 22, "expected": true},
+      {"id": "class-with-same-name-in-other-namespace", "name": "ServiceLocator", "file": "src/Symfony/Component/DependencyInjection/Argument/ServiceLocator.php", "line": 21, "expected": true}
+    ],
+    "edges": [
+      {
+        "id": "parent-call",
+        "source": ["src/Symfony/Component/HttpFoundation/InputBag.php", "get"],
+        "source_line": 37,
+        "target": ["src/Symfony/Component/HttpFoundation/ParameterBag.php", "get"],
+        "target_line": 91,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "parent-call-not-same-class-name-elsewhere",
+        "source": ["src/Symfony/Component/HttpFoundation/InputBag.php", "get"],
+        "source_line": 37,
+        "target": ["src/Symfony/Component/DependencyInjection/ParameterBag/ParameterBag.php", "get"],
+        "target_line": 67,
+        "kind": "calls",
+        "expected": false
+      },
+      {
+        "id": "parent-class-in-same-namespace",
+        "source": ["src/Symfony/Component/HttpFoundation/InputBag.php", "InputBag"],
+        "source_line": 24,
+        "target": ["src/Symfony/Component/HttpFoundation/ParameterBag.php", "ParameterBag"],
+        "target_line": 24,
+        "kind": "extends",
+        "expected": true
+      },
+      {
+        "id": "parent-class-not-same-name-elsewhere",
+        "source": ["src/Symfony/Component/HttpFoundation/InputBag.php", "InputBag"],
+        "source_line": 24,
+        "target": ["src/Symfony/Component/DependencyInjection/ParameterBag/ParameterBag.php", "ParameterBag"],
+        "target_line": 25,
+        "kind": "extends",
+        "expected": false
+      },
+      {
+        "id": "parent-class-by-alias-with-same-name",
+        "source": ["src/Symfony/Component/DependencyInjection/Argument/ServiceLocator.php", "ServiceLocator"],
+        "source_line": 21,
+        "target": ["src/Symfony/Component/DependencyInjection/ServiceLocator.php", "ServiceLocator"],
+        "target_line": 33,
+        "kind": "extends",
+        "expected": true
+      },
+      {
+        "id": "parent-call-by-alias",
+        "source": ["src/Symfony/Component/DependencyInjection/Argument/ServiceLocator.php", "get"],
+        "source_line": 31,
+        "target": ["src/Symfony/Component/DependencyInjection/ServiceLocator.php", "get"],
+        "target_line": 42,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "static-call",
+        "source": ["src/Symfony/Component/Console/Color.php", "parseColor"],
+        "source_line": 115,
+        "target": ["src/Symfony/Component/Console/Terminal.php", "getColorMode"],
+        "target_line": 31,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "enum-method-on-returned-value",
+        "source": ["src/Symfony/Component/Console/Color.php", "parseColor"],
+        "source_line": 115,
+        "target": ["src/Symfony/Component/Console/Output/AnsiColorMode.php", "convertFromHexToAnsiColorCode"],
+        "target_line": 45,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "renamed-trait-method",
+        "source": ["src/Symfony/Component/DependencyInjection/Loader/Configurator/StackConfigurator.php", "decorate"],
+        "source_line": 31,
+        "target": ["src/Symfony/Component/DependencyInjection/Loader/Configurator/Traits/DecorateTrait.php", "decorate"],
+        "target_line": 28,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "renamed-trait-method-is-not-recursion",
+        "source": ["src/Symfony/Component/DependencyInjection/Loader/Configurator/StackConfigurator.php", "decorate"],
+        "source_line": 31,
+        "target": ["src/Symfony/Component/DependencyInjection/Loader/Configurator/StackConfigurator.php", "decorate"],
+        "target_line": 31,
+        "kind": "calls",
+        "expected": false
+      },
+      {
+        "id": "method-on-typed-promoted-property",
+        "source": ["src/Symfony/Component/DependencyInjection/Loader/Configurator/ServicesConfigurator.php", "remove"],
+        "source_line": 106,
+        "target": ["src/Symfony/Component/DependencyInjection/ContainerBuilder.php", "removeDefinition"],
+        "target_line": 571,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "method-on-typed-property",
+        "source": ["src/Symfony/Component/HttpKernel/HttpKernel.php", "handle"],
+        "source_line": 73,
+        "target": ["src/Symfony/Component/HttpFoundation/RequestStack.php", "push"],
+        "target_line": 45,
+        "kind": "calls",
+        "expected": true
+      }
+    ]
+  }
+}

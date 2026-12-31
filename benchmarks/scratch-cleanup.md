@@ -1,5 +1,9 @@
 # Large-repository benchmark scratch ownership
 
+> `measure_scratch_cleanup.py` and `scratch-driver.rs.in` compared the old and new
+> cleanup once and have been removed. Check out commit `ba0748e` to run them. The
+> tests are now in `tests/bench_repo_cleanup_test.rs`.
+
 The previous cleanup removed the fixed scratch directory, then stashed and
 dropped **all** tracked/untracked changes in the cached repository. A disposable
 reproduction confirmed that unrelated tracked edits and untracked files were

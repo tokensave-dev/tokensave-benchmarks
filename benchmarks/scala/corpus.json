@@ -1,0 +1,318 @@
+{
+  "spark": {
+    "url": "https://github.com/apache/spark.git",
+    "commit": "9cdb531421c5b6ce34f863d4445cf932cef7b1fa",
+    "paths": [
+      "core/src/main/scala",
+      "common/utils/src/main/scala"
+    ],
+    "queries": [
+      {
+        "id": "trait-definition",
+        "tool": "tokensave_search",
+        "args": {"query": "Clock", "path_include": ["core/src/main/scala/org/apache/spark/util/Clock.scala"], "limit": 10},
+        "grep": "trait Clock ",
+        "grep_paths": ["core/src/main/scala/org/apache/spark/util/Clock.scala"],
+        "grep_expected": ["Clock\\.scala:23:"],
+        "mcp_expected": ["^core/src/main/scala/org/apache/spark/util/Clock\\.scala:23(?:-\\d+)?: Clock \\(trait\\)"]
+      },
+      {
+        "id": "companion-object-callers",
+        "tool": "tokensave_callers",
+        "args": {"symbol": "hashSeed", "limit": 50, "max_matches": 20},
+        "grep": "XORShiftRandom\\.hashSeed\\(",
+        "grep_paths": ["core/src/main/scala/org/apache/spark/util/random/XORShiftRandom.scala"],
+        "grep_expected": ["XORShiftRandom\\.scala:53:"],
+        "mcp_subject": {"file": "core/src/main/scala/org/apache/spark/util/random/XORShiftRandom.scala"},
+        "mcp_records": [
+          {"file": "core/src/main/scala/org/apache/spark/util/random/XORShiftRandom.scala", "name": "setSeed"}
+        ]
+      },
+      {
+        "id": "trait-implementations",
+        "tool": "tokensave_type_hierarchy",
+        "args": {"symbol": "SchedulingAlgorithm", "max_depth": 1, "limit": 50},
+        "grep": "extends SchedulingAlgorithm",
+        "grep_paths": ["core/src/main/scala/org/apache/spark/scheduler/SchedulingAlgorithm.scala"],
+        "grep_expected": ["SchedulingAlgorithm\\.scala:29:", "SchedulingAlgorithm\\.scala:39:"],
+        "mcp_expected": [
+          "FIFOSchedulingAlgorithm \\(class\\) -- core/src/main/scala/org/apache/spark/scheduler/SchedulingAlgorithm\\.scala:29\\b",
+          "FairSchedulingAlgorithm \\(class\\) -- core/src/main/scala/org/apache/spark/scheduler/SchedulingAlgorithm\\.scala:39\\b"
+        ]
+      }
+    ],
+    "symbols": [
+      {"id": "companion-class", "name": "Partitioner", "kind": "class", "file": "core/src/main/scala/org/apache/spark/Partitioner.scala", "line": 41, "expected": true},
+      {"id": "companion-object", "name": "Partitioner", "kind": "object", "file": "core/src/main/scala/org/apache/spark/Partitioner.scala", "line": 46, "expected": true},
+      {"id": "trait", "name": "Clock", "kind": "trait", "file": "core/src/main/scala/org/apache/spark/util/Clock.scala", "line": 23, "expected": true},
+      {"id": "case-class", "name": "RDDBlockId", "kind": "case_class", "file": "core/src/main/scala/org/apache/spark/storage/BlockId.scala", "line": 55, "expected": true},
+      {"id": "implicit-conversion", "name": "rddToPairRDDFunctions", "file": "core/src/main/scala/org/apache/spark/rdd/RDD.scala", "line": 2242, "expected": true}
+    ],
+    "edges": [
+      {
+        "id": "companion-object-method",
+        "source": ["core/src/main/scala/org/apache/spark/util/random/XORShiftRandom.scala", "setSeed"],
+        "source_line": 52,
+        "target": ["core/src/main/scala/org/apache/spark/util/random/XORShiftRandom.scala", "hashSeed"],
+        "target_line": 61,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "imported-object-method",
+        "source": ["core/src/main/scala/org/apache/spark/rdd/PairRDDFunctions.scala", "foldByKey"],
+        "source_line": 235,
+        "target": ["core/src/main/scala/org/apache/spark/Partitioner.scala", "defaultPartitioner"],
+        "target_line": 66,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "renamed-import",
+        "source": ["core/src/main/scala/org/apache/spark/util/Utils.scala", "offsetBytes"],
+        "source_line": 1655,
+        "target": ["core/src/main/scala/org/apache/spark/util/collection/Utils.scala", "toMap"],
+        "target_line": 74,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "overload-by-argument-count",
+        "source": ["core/src/main/scala/org/apache/spark/rdd/RDDOperationScope.scala", "withScope"],
+        "source_line": 99,
+        "target": ["core/src/main/scala/org/apache/spark/rdd/RDDOperationScope.scala", "withScope"],
+        "target_line": 128,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "overload-is-not-recursion",
+        "source": ["core/src/main/scala/org/apache/spark/rdd/RDDOperationScope.scala", "withScope"],
+        "source_line": 99,
+        "target": ["core/src/main/scala/org/apache/spark/rdd/RDDOperationScope.scala", "withScope"],
+        "target_line": 99,
+        "kind": "calls",
+        "expected": false
+      },
+      {
+        "id": "overload-by-argument-count-second",
+        "source": ["core/src/main/scala/org/apache/spark/rdd/RDDOperationScope.scala", "withScope"],
+        "source_line": 128,
+        "target": ["core/src/main/scala/org/apache/spark/rdd/RDDOperationScope.scala", "withScope"],
+        "target_line": 143,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "trait-implementation",
+        "source": ["core/src/main/scala/org/apache/spark/util/Clock.scala", "SystemClock"],
+        "source_line": 61,
+        "target": ["core/src/main/scala/org/apache/spark/util/Clock.scala", "Clock"],
+        "target_line": 23,
+        "kind": "extends",
+        "expected": true
+      },
+      {
+        "id": "class-extends-class",
+        "source": ["core/src/main/scala/org/apache/spark/Partitioner.scala", "HashPartitioner"],
+        "source_line": 113,
+        "target": ["core/src/main/scala/org/apache/spark/Partitioner.scala", "Partitioner"],
+        "target_line": 41,
+        "kind": "extends",
+        "expected": true
+      },
+      {
+        "id": "class-extends-not-companion",
+        "source": ["core/src/main/scala/org/apache/spark/Partitioner.scala", "HashPartitioner"],
+        "source_line": 113,
+        "target": ["core/src/main/scala/org/apache/spark/Partitioner.scala", "Partitioner"],
+        "target_line": 46,
+        "kind": "extends",
+        "expected": false
+      },
+      {
+        "id": "implicit-conversion",
+        "source": ["core/src/main/scala/org/apache/spark/rdd/RDD.scala", "distinct"],
+        "source_line": 505,
+        "target": ["core/src/main/scala/org/apache/spark/rdd/PairRDDFunctions.scala", "reduceByKey"],
+        "target_line": 310,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "receiver-type-decides",
+        "source": ["core/src/main/scala/org/apache/spark/rdd/PairRDDFunctions.scala", "countByKey"],
+        "source_line": 364,
+        "target": ["core/src/main/scala/org/apache/spark/rdd/RDDOperationScope.scala", "withScope"],
+        "target_line": 99,
+        "kind": "calls",
+        "expected": false
+      }
+    ]
+  },
+  "scala3": {
+    "url": "https://github.com/scala/scala3.git",
+    "commit": "e658a8724eb847b3b490cbe459f7550ba0490923",
+    "paths": [
+      "compiler/src",
+      "library/src"
+    ],
+    "queries": [
+      {
+        "id": "extension-method-definition",
+        "tool": "tokensave_search",
+        "args": {"query": "hasSiblingTasty", "path_include": ["compiler/src/dotty/tools/dotc/classpath/FileUtils.scala"], "limit": 10},
+        "grep": "def hasSiblingTasty: Boolean",
+        "grep_paths": ["compiler/src/dotty/tools/dotc/classpath/FileUtils.scala"],
+        "grep_expected": ["FileUtils\\.scala:23:", "FileUtils\\.scala:43:"],
+        "mcp_expected": [
+          "^compiler/src/dotty/tools/dotc/classpath/FileUtils\\.scala:23(?:-\\d+)?: hasSiblingTasty \\(",
+          "^compiler/src/dotty/tools/dotc/classpath/FileUtils\\.scala:43(?:-\\d+)?: hasSiblingTasty \\("
+        ]
+      },
+      {
+        "id": "object-method-callers",
+        "tool": "tokensave_callers",
+        "args": {"symbol": "stripSourceExtension", "limit": 50, "max_matches": 20},
+        "grep": "FileUtils\\.stripSourceExtension\\(",
+        "grep_paths": ["compiler/src/dotty/tools/dotc/classpath/ClassPath.scala"],
+        "grep_expected": ["ClassPath\\.scala:170:"],
+        "mcp_subject": {"file": "compiler/src/dotty/tools/dotc/classpath/FileUtils.scala"},
+        "mcp_records": [
+          {"file": "compiler/src/dotty/tools/dotc/classpath/ClassPath.scala", "name": "name"}
+        ]
+      },
+      {
+        "id": "object-method-callees",
+        "tool": "tokensave_callees",
+        "args": {"symbol": "stripSourceExtension", "max_depth": 1, "limit": 50, "max_matches": 20},
+        "grep": "if endsSourceExtension\\(fileName\\) then stripExtension\\(fileName\\)",
+        "grep_paths": ["compiler/src/dotty/tools/dotc/classpath/FileUtils.scala"],
+        "grep_expected": ["FileUtils\\.scala:52:"],
+        "mcp_subject": {"file": "compiler/src/dotty/tools/dotc/classpath/FileUtils.scala"},
+        "mcp_records": [
+          {"file": "compiler/src/dotty/tools/dotc/classpath/FileUtils.scala", "name": "endsSourceExtension"},
+          {"file": "compiler/src/dotty/tools/dotc/classpath/FileUtils.scala", "name": "stripExtension"}
+        ]
+      }
+    ],
+    "symbols": [
+      {"id": "object-without-braces", "name": "Chars", "kind": "object", "file": "compiler/src/dotty/tools/dotc/util/Chars.scala", "line": 10, "expected": true},
+      {"id": "extension-method-in-braces", "name": "isClassContainer", "file": "compiler/src/dotty/tools/dotc/classpath/FileUtils.scala", "line": 18, "expected": true},
+      {"id": "extension-method-without-braces", "name": "toSemanticConst", "file": "compiler/src/dotty/tools/dotc/semanticdb/ConstantOps.scala", "line": 12, "expected": true},
+      {"id": "inline-method", "name": "requiresFormat", "file": "compiler/src/dotty/tools/dotc/util/Chars.scala", "line": 115, "expected": true},
+      {"id": "named-given", "name": "runContext", "file": "compiler/src/dotty/tools/dotc/Run.scala", "line": 647, "expected": true},
+      {"id": "trait-in-object", "name": "ValueToConstant", "kind": "trait", "file": "compiler/src/dotty/tools/dotc/core/Constants.scala", "line": 229, "expected": true}
+    ],
+    "edges": [
+      {
+        "id": "extension-by-receiver-java-file",
+        "source": ["compiler/src/dotty/tools/dotc/classpath/DirectoryClassPath.scala", "isPackage"],
+        "source_line": 98,
+        "target": ["compiler/src/dotty/tools/dotc/classpath/FileUtils.scala", "isPackage"],
+        "target_line": 29,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "extension-by-receiver-not-abstract-file",
+        "source": ["compiler/src/dotty/tools/dotc/classpath/DirectoryClassPath.scala", "isPackage"],
+        "source_line": 98,
+        "target": ["compiler/src/dotty/tools/dotc/classpath/FileUtils.scala", "isPackage"],
+        "target_line": 15,
+        "kind": "calls",
+        "expected": false
+      },
+      {
+        "id": "extension-is-not-recursion",
+        "source": ["compiler/src/dotty/tools/dotc/classpath/DirectoryClassPath.scala", "isPackage"],
+        "source_line": 98,
+        "target": ["compiler/src/dotty/tools/dotc/classpath/DirectoryClassPath.scala", "isPackage"],
+        "target_line": 98,
+        "kind": "calls",
+        "expected": false
+      },
+      {
+        "id": "extension-by-receiver-abstract-file",
+        "source": ["compiler/src/dotty/tools/dotc/classpath/VirtualDirectoryClassPath.scala", "isPackage"],
+        "source_line": 18,
+        "target": ["compiler/src/dotty/tools/dotc/classpath/FileUtils.scala", "isPackage"],
+        "target_line": 15,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "extension-calls-object-method",
+        "source": ["compiler/src/dotty/tools/dotc/classpath/FileUtils.scala", "isPackage"],
+        "source_line": 15,
+        "target": ["compiler/src/dotty/tools/dotc/classpath/FileUtils.scala", "mayBeValidPackage"],
+        "target_line": 67,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "object-method",
+        "source": ["compiler/src/dotty/tools/dotc/classpath/ClassPath.scala", "name"],
+        "source_line": 170,
+        "target": ["compiler/src/dotty/tools/dotc/classpath/FileUtils.scala", "stripSourceExtension"],
+        "target_line": 51,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "overload-by-char",
+        "source": ["compiler/src/dotty/tools/dotc/util/Chars.scala", "isOperatorPart"],
+        "source_line": 97,
+        "target": ["compiler/src/dotty/tools/dotc/util/Chars.scala", "isSpecial"],
+        "target_line": 70,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "overload-by-code-point",
+        "source": ["compiler/src/dotty/tools/dotc/util/Chars.scala", "isOperatorPart"],
+        "source_line": 104,
+        "target": ["compiler/src/dotty/tools/dotc/util/Chars.scala", "isSpecial"],
+        "target_line": 74,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "overload-by-char-not-code-point",
+        "source": ["compiler/src/dotty/tools/dotc/util/Chars.scala", "isOperatorPart"],
+        "source_line": 97,
+        "target": ["compiler/src/dotty/tools/dotc/util/Chars.scala", "isSpecial"],
+        "target_line": 74,
+        "kind": "calls",
+        "expected": false
+      },
+      {
+        "id": "overload-by-argument-count",
+        "source": ["compiler/src/dotty/tools/dotc/util/Chars.scala", "escapedChar"],
+        "source_line": 138,
+        "target": ["compiler/src/dotty/tools/dotc/util/Chars.scala", "escapedChar"],
+        "target_line": 148,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "overload-is-not-recursion",
+        "source": ["compiler/src/dotty/tools/dotc/util/Chars.scala", "escapedChar"],
+        "source_line": 138,
+        "target": ["compiler/src/dotty/tools/dotc/util/Chars.scala", "escapedChar"],
+        "target_line": 138,
+        "kind": "calls",
+        "expected": false
+      },
+      {
+        "id": "class-extends-trait",
+        "source": ["compiler/src/dotty/tools/dotc/core/Constants.scala", "Constant"],
+        "source_line": 26,
+        "target": ["compiler/src/dotty/tools/dotc/printing/Showable.scala", "Showable"],
+        "target_line": 9,
+        "kind": "extends",
+        "expected": true
+      }
+    ]
+  }
+}

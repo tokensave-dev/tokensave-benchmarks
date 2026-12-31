@@ -1,0 +1,20 @@
+{
+  "project": {
+    "url": "https://github.com/django/django.git",
+    "commit": "56b3b1bf02099ec86c6a4ef7ed17dd674689cedd"
+  },
+  "queries": [
+    {"id": "search", "tool": "tokensave_search", "arguments": {"query": "QuerySet", "limit": 10}, "contains": "django/db/models/query.py"},
+    {"id": "callers", "tool": "tokensave_callers", "arguments": {"symbol": "import_string"}, "contains": "create_connection"},
+    {"id": "context", "tool": "tokensave_context", "arguments": {"task": "how are migrations applied"}, "contains": "migration"},
+    {"id": "read", "tool": "tokensave_read", "arguments": {"file": "django/db/models/query.py", "lines": "1-80"}, "contains": "import"}
+  ],
+  "unread_query": {"id": "read-large-file", "tool": "tokensave_read", "arguments": {"file": "django/db/models/query.py"}, "contains": "class ModelIterable"},
+  "source_directory": "django",
+  "bursts": [
+    {"files": 1, "new_directory": false},
+    {"files": 100, "new_directory": false},
+    {"files": 1000, "new_directory": false},
+    {"files": 100, "new_directory": true}
+  ]
+}

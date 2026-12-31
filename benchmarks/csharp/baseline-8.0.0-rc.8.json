@@ -1,0 +1,34 @@
+{
+  "binary": "tokensave 8.0.0-rc.8",
+  "binary_sha256": "332de0b0c3114fd54bdcadef960e2486693f9b3e1fab6c5e1995f594f5e75cc8",
+  "corpus_sha256": "2724aa14725f8bd8ac1826666ab5828d9b041fcfd0afe58fd3d29e585877306d",
+  "known_misses": {
+    "aspnetcore": {
+      "missing_files": [
+        "src/Http/Routing/perf/Microbenchmarks/Matching/MatcherAzureBenchmarkBase.generated.cs"
+      ],
+      "edges": [
+        "extension-method",
+        "extension-method-other-receiver",
+        "overload-by-named-argument",
+        "overload-is-not-recursion"
+      ]
+    },
+    "roslyn": {
+      "missing_files": [
+        "src/Compilers/CSharp/Portable/Generated/CSharpSyntaxGenerator/CSharpSyntaxGenerator.SourceGenerator/Syntax.xml.Internal.Generated.cs"
+      ],
+      "edges": [
+        "overload-by-argument-count",
+        "overload-by-argument-count-not-recursion",
+        "overload-by-named-argument",
+        "overload-by-named-argument-not-other",
+        "extension-method-by-receiver",
+        "extension-overload-by-argument"
+      ],
+      "queries": [
+        "extension-method-callers"
+      ]
+    }
+  }
+}

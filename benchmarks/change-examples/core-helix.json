@@ -1,0 +1,160 @@
+{
+  "helix": {
+    "url": "https://github.com/helix-editor/helix.git",
+    "commit": "a05c151bb6e8e9c65ec390b0ae2afe7a5efd619b",
+    "queries": [
+      {
+        "id": "all-callers-of-a-function-with-a-test-of-the-same-name",
+        "tool": "tokensave_callers",
+        "args": {
+          "symbol": "expand_tilde",
+          "max_depth": 1,
+          "limit": 50,
+          "max_matches": 20
+        },
+        "grep": "[^\\[]expand_tilde\\(",
+        "grep_paths": [
+          "helix-stdx/src/path.rs"
+        ],
+        "grep_expected": [
+          "path\\.rs:296:"
+        ],
+        "mcp_subject": {
+          "qualified_name": "expand_tilde"
+        },
+        "mcp_records": [
+          {
+            "file": "helix-loader/src/lib.rs",
+            "name": "prioritize_runtime_dirs"
+          },
+          {
+            "file": "helix-stdx/src/path.rs",
+            "name": "canonicalize"
+          },
+          {
+            "file": "helix-stdx/src/path.rs",
+            "name": "expand"
+          },
+          {
+            "file": "helix-term/src/commands/typed.rs",
+            "name": "change_current_directory"
+          },
+          {
+            "file": "helix-term/src/commands/typed.rs",
+            "name": "open"
+          },
+          {
+            "file": "helix-term/src/commands/typed.rs",
+            "name": "read"
+          },
+          {
+            "file": "helix-term/src/ui/mod.rs",
+            "name": "filename_impl"
+          }
+        ],
+        "mcp_forbidden": [
+          {
+            "file": "helix-loader/src/lib.rs",
+            "name": "prioritize_runtime_dirs",
+            "reference_only": true
+          },
+          {
+            "file": "helix-stdx/src/path.rs",
+            "name": "canonicalize",
+            "reference_only": true
+          },
+          {
+            "file": "helix-stdx/src/path.rs",
+            "name": "expand",
+            "reference_only": true
+          },
+          {
+            "file": "helix-term/src/commands/typed.rs",
+            "name": "change_current_directory",
+            "reference_only": true
+          },
+          {
+            "file": "helix-term/src/commands/typed.rs",
+            "name": "open",
+            "reference_only": true
+          },
+          {
+            "file": "helix-term/src/commands/typed.rs",
+            "name": "read",
+            "reference_only": true
+          },
+          {
+            "file": "helix-term/src/ui/mod.rs",
+            "name": "filename_impl",
+            "reference_only": true
+          }
+        ]
+      }
+    ],
+    "symbols": [
+      {
+        "id": "function",
+        "name": "expand_tilde",
+        "kind": "function",
+        "file": "helix-stdx/src/path.rs",
+        "line": 42,
+        "expected": true
+      },
+      {
+        "id": "test-of-the-same-name",
+        "name": "expand_tilde",
+        "kind": "function",
+        "file": "helix-stdx/src/path.rs",
+        "line": 316,
+        "expected": true
+      }
+    ],
+    "edges": [
+      {
+        "id": "call-reaches-the-function",
+        "source": [
+          "helix-stdx/src/path.rs",
+          "expand"
+        ],
+        "source_line": 294,
+        "target": [
+          "helix-stdx/src/path.rs",
+          "expand_tilde"
+        ],
+        "target_line": 42,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "call-does-not-reach-the-test",
+        "source": [
+          "helix-stdx/src/path.rs",
+          "expand"
+        ],
+        "source_line": 294,
+        "target": [
+          "helix-stdx/src/path.rs",
+          "expand_tilde"
+        ],
+        "target_line": 316,
+        "kind": "calls",
+        "expected": false
+      },
+      {
+        "id": "path-in-the-test-reaches-the-function",
+        "source": [
+          "helix-stdx/src/path.rs",
+          "expand_tilde"
+        ],
+        "source_line": 316,
+        "target": [
+          "helix-stdx/src/path.rs",
+          "expand_tilde"
+        ],
+        "target_line": 42,
+        "kind": "calls",
+        "expected": true
+      }
+    ]
+  }
+}

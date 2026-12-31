@@ -1,0 +1,675 @@
+{
+  "schema": 3,
+  "language": "csharp",
+  "binary": "tokensave 8.0.0-rc.8",
+  "binary_sha256": "332de0b0c3114fd54bdcadef960e2486693f9b3e1fab6c5e1995f594f5e75cc8",
+  "lock_sha256": "b23b5aad5cd31519fd43dae2fac7a88f4c2c691f3dc5a3d349033c0f6ea0dcdb",
+  "build_features": "full",
+  "db_backend": "patched",
+  "extraction_mode": "subprocess",
+  "rustc": "1.100.1",
+  "hardware": {
+    "os": "Linux 26.04 Ubuntu",
+    "cpu": "Intel(R) Core(TM) i5-8350U CPU @ 1.70GHz",
+    "logical_cpus": 8
+  },
+  "corpus_sha256": "2724aa14725f8bd8ac1826666ab5828d9b041fcfd0afe58fd3d29e585877306d",
+  "cpu_usage": "balanced",
+  "index_repetitions": 3,
+  "query_warmup": 1,
+  "query_repetitions": 5,
+  "repos": {
+    "aspnetcore": {
+      "commit": "a97abb2b2366e70de1f3d824b0cf15580ee2fe81",
+      "paths": [
+        "src/Http",
+        "src/Mvc/Mvc.Core"
+      ],
+      "index": {
+        "seconds": 10.181201036,
+        "peak_process_rss_kib": 251324,
+        "database_bytes": 158408704,
+        "csharp_tracked_files": 1855,
+        "csharp_indexed_files": 1854,
+        "csharp_missing_files": [
+          "src/Http/Routing/perf/Microbenchmarks/Matching/MatcherAzureBenchmarkBase.generated.cs"
+        ],
+        "csharp_files_without_nodes": [],
+        "csharp_nodes": 46795,
+        "reported_warnings_and_errors": []
+      },
+      "index_trials": [
+        {
+          "seconds": 10.181201036,
+          "peak_process_rss_kib": 251324,
+          "database_bytes": 158408704,
+          "csharp_tracked_files": 1855,
+          "csharp_indexed_files": 1854,
+          "csharp_missing_files": [
+            "src/Http/Routing/perf/Microbenchmarks/Matching/MatcherAzureBenchmarkBase.generated.cs"
+          ],
+          "csharp_files_without_nodes": [],
+          "csharp_nodes": 46795,
+          "reported_warnings_and_errors": []
+        },
+        {
+          "seconds": 9.346021854,
+          "peak_process_rss_kib": 251156,
+          "database_bytes": 158408704,
+          "csharp_tracked_files": 1855,
+          "csharp_indexed_files": 1854,
+          "csharp_missing_files": [
+            "src/Http/Routing/perf/Microbenchmarks/Matching/MatcherAzureBenchmarkBase.generated.cs"
+          ],
+          "csharp_files_without_nodes": [],
+          "csharp_nodes": 46795,
+          "reported_warnings_and_errors": []
+        },
+        {
+          "seconds": 9.430584741,
+          "peak_process_rss_kib": 250372,
+          "database_bytes": 158408704,
+          "csharp_tracked_files": 1855,
+          "csharp_indexed_files": 1854,
+          "csharp_missing_files": [
+            "src/Http/Routing/perf/Microbenchmarks/Matching/MatcherAzureBenchmarkBase.generated.cs"
+          ],
+          "csharp_files_without_nodes": [],
+          "csharp_nodes": 46795,
+          "reported_warnings_and_errors": []
+        }
+      ],
+      "edge_sample": {
+        "tp": 4,
+        "fp": 1,
+        "fn": 3,
+        "precision": 0.8,
+        "recall": 0.5714285714285714
+      },
+      "edge_checks": {
+        "partial-class-in-other-file": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            15
+          ]
+        },
+        "static-class-method": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            13
+          ]
+        },
+        "static-class-method-not-other-overload": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            13
+          ]
+        },
+        "extension-method": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "extension-method-other-receiver": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "overload-by-named-argument": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            22
+          ]
+        },
+        "overload-by-named-argument-not-other": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            22
+          ]
+        },
+        "overload-is-not-recursion": {
+          "expected": false,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            22
+          ]
+        },
+        "base-class-in-other-project": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            26
+          ]
+        },
+        "interface-in-other-project": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            9
+          ]
+        }
+      },
+      "symbol_checks": {
+        "partial-class-main-part": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "class",
+              "qualified_name": "src/Mvc/Mvc.Core/src/ModelBinding/ParameterBinder.cs::Microsoft.AspNetCore.Mvc.ModelBinding::ParameterBinder",
+              "file": "src/Mvc/Mvc.Core/src/ModelBinding/ParameterBinder.cs",
+              "line": 15
+            }
+          ]
+        },
+        "partial-class-other-part": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "class",
+              "qualified_name": "src/Mvc/Mvc.Core/src/ModelBinding/ParameterBinder.Log.cs::Microsoft.AspNetCore.Mvc.ModelBinding::ParameterBinder",
+              "file": "src/Mvc/Mvc.Core/src/ModelBinding/ParameterBinder.Log.cs",
+              "line": 11
+            }
+          ]
+        },
+        "nested-partial-class": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "inner_class",
+              "qualified_name": "src/Mvc/Mvc.Core/src/ModelBinding/ParameterBinder.Log.cs::Microsoft.AspNetCore.Mvc.ModelBinding::ParameterBinder::Log",
+              "file": "src/Mvc/Mvc.Core/src/ModelBinding/ParameterBinder.Log.cs",
+              "line": 13
+            }
+          ]
+        },
+        "partial-method-without-body": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "method",
+              "qualified_name": "src/Mvc/Mvc.Core/src/ModelBinding/ParameterBinder.Log.cs::Microsoft.AspNetCore.Mvc.ModelBinding::ParameterBinder::Log::AttemptingToBindParameter",
+              "file": "src/Mvc/Mvc.Core/src/ModelBinding/ParameterBinder.Log.cs",
+              "line": 55
+            }
+          ]
+        }
+      },
+      "queries": [
+        {
+          "id": "interface-definition",
+          "grep_correct": true,
+          "mcp_correct": true,
+          "grep_samples_ms": [
+            6.339336,
+            7.251251,
+            6.357195000000001,
+            6.007964,
+            6.158587
+          ],
+          "grep_median_ms": 6.339336,
+          "mcp_samples_ms": [
+            5.992465,
+            6.617044,
+            6.734318,
+            6.669202,
+            8.167251
+          ],
+          "mcp_median_ms": 6.669202,
+          "grep_bytes": 69.0,
+          "mcp_bytes": 749.0,
+          "grep_tokens_est": 17.25,
+          "mcp_tokens_est": 187.25,
+          "mcp_vs_grep_savings_pct": -985.5072463768115,
+          "failures": []
+        },
+        {
+          "id": "extension-method-callers",
+          "grep_correct": true,
+          "mcp_correct": true,
+          "grep_samples_ms": [
+            6.468866,
+            6.916191,
+            6.4568259999999995,
+            6.686825000000001,
+            7.8062510000000005
+          ],
+          "grep_median_ms": 6.686825000000001,
+          "mcp_samples_ms": [
+            6.84992,
+            5.212319,
+            6.682352,
+            5.827532,
+            7.855923000000001
+          ],
+          "mcp_median_ms": 6.682352,
+          "grep_bytes": 145.0,
+          "mcp_bytes": 5257.0,
+          "grep_tokens_est": 36.25,
+          "mcp_tokens_est": 1314.25,
+          "mcp_vs_grep_savings_pct": -3525.5172413793107,
+          "failures": []
+        },
+        {
+          "id": "interface-implementations",
+          "grep_correct": true,
+          "mcp_correct": true,
+          "grep_samples_ms": [
+            6.552804,
+            6.700501,
+            6.719777,
+            6.671218,
+            6.7629980000000005
+          ],
+          "grep_median_ms": 6.700501,
+          "mcp_samples_ms": [
+            7.051591999999999,
+            8.970495999999999,
+            7.341707,
+            5.960508,
+            7.069179
+          ],
+          "mcp_median_ms": 7.069179,
+          "grep_bytes": 66.0,
+          "mcp_bytes": 283.0,
+          "grep_tokens_est": 16.5,
+          "mcp_tokens_est": 70.75,
+          "mcp_vs_grep_savings_pct": -328.7878787878788,
+          "failures": []
+        }
+      ]
+    },
+    "roslyn": {
+      "commit": "244bb3e494d376a6e79b555a87354ef3a4ed1138",
+      "paths": [
+        "src/Compilers/Core/Portable",
+        "src/Compilers/CSharp/Portable"
+      ],
+      "index": {
+        "seconds": 33.15139864,
+        "peak_process_rss_kib": 722396,
+        "database_bytes": 362012672,
+        "csharp_tracked_files": 2088,
+        "csharp_indexed_files": 2087,
+        "csharp_missing_files": [
+          "src/Compilers/CSharp/Portable/Generated/CSharpSyntaxGenerator/CSharpSyntaxGenerator.SourceGenerator/Syntax.xml.Internal.Generated.cs"
+        ],
+        "csharp_files_without_nodes": [],
+        "csharp_nodes": 84224,
+        "reported_warnings_and_errors": []
+      },
+      "index_trials": [
+        {
+          "seconds": 33.15139864,
+          "peak_process_rss_kib": 722396,
+          "database_bytes": 362012672,
+          "csharp_tracked_files": 2088,
+          "csharp_indexed_files": 2087,
+          "csharp_missing_files": [
+            "src/Compilers/CSharp/Portable/Generated/CSharpSyntaxGenerator/CSharpSyntaxGenerator.SourceGenerator/Syntax.xml.Internal.Generated.cs"
+          ],
+          "csharp_files_without_nodes": [],
+          "csharp_nodes": 84224,
+          "reported_warnings_and_errors": []
+        },
+        {
+          "seconds": 33.430414292,
+          "peak_process_rss_kib": 721212,
+          "database_bytes": 362012672,
+          "csharp_tracked_files": 2088,
+          "csharp_indexed_files": 2087,
+          "csharp_missing_files": [
+            "src/Compilers/CSharp/Portable/Generated/CSharpSyntaxGenerator/CSharpSyntaxGenerator.SourceGenerator/Syntax.xml.Internal.Generated.cs"
+          ],
+          "csharp_files_without_nodes": [],
+          "csharp_nodes": 84224,
+          "reported_warnings_and_errors": []
+        },
+        {
+          "seconds": 32.557137103,
+          "peak_process_rss_kib": 719120,
+          "database_bytes": 362012672,
+          "csharp_tracked_files": 2088,
+          "csharp_indexed_files": 2087,
+          "csharp_missing_files": [
+            "src/Compilers/CSharp/Portable/Generated/CSharpSyntaxGenerator/CSharpSyntaxGenerator.SourceGenerator/Syntax.xml.Internal.Generated.cs"
+          ],
+          "csharp_files_without_nodes": [],
+          "csharp_nodes": 84224,
+          "reported_warnings_and_errors": []
+        }
+      ],
+      "edge_sample": {
+        "tp": 3,
+        "fp": 2,
+        "fn": 4,
+        "precision": 0.6,
+        "recall": 0.42857142857142855
+      },
+      "edge_checks": {
+        "overload-by-argument-count": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            574
+          ]
+        },
+        "overload-by-argument-count-not-recursion": {
+          "expected": false,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            574
+          ]
+        },
+        "overload-by-named-argument": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            574
+          ]
+        },
+        "overload-by-named-argument-not-other": {
+          "expected": false,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            574
+          ]
+        },
+        "local-function": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            633
+          ]
+        },
+        "call-from-local-function": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            15
+          ]
+        },
+        "call-belongs-to-local-function": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "extension-method-by-receiver": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "extension-method-by-receiver-not-other": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "extension-overload-by-argument": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "extension-overload-by-argument-not-other": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "base-class-in-other-project": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            19
+          ]
+        }
+      },
+      "symbol_checks": {
+        "record-struct": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "struct",
+              "qualified_name": "src/Compilers/Core/Portable/CodeGen/ClosureDebugInfo.cs::Microsoft.CodeAnalysis.CodeGen::ClosureDebugInfo",
+              "file": "src/Compilers/Core/Portable/CodeGen/ClosureDebugInfo.cs",
+              "line": 15
+            }
+          ]
+        },
+        "method-in-extension-block": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "function",
+              "qualified_name": "src/Compilers/Core/Portable/InternalUtilities/PathExtensions.cs::Roslyn.Utilities::PathExtensions::extension::IsPathFullyQualified",
+              "file": "src/Compilers/Core/Portable/InternalUtilities/PathExtensions.cs",
+              "line": 19
+            }
+          ]
+        },
+        "local-function": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "function",
+              "qualified_name": "src/Compilers/CSharp/Portable/Binder/Binder_Expressions.cs::Microsoft.CodeAnalysis.CSharp::Binder::BindExpressionInternal::bindExpressionInternal",
+              "file": "src/Compilers/CSharp/Portable/Binder/Binder_Expressions.cs",
+              "line": 633
+            }
+          ]
+        },
+        "static-local-function": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "function",
+              "qualified_name": "src/Compilers/CSharp/Portable/Binder/Binder_Expressions.cs::Microsoft.CodeAnalysis.CSharp::Binder::GetStackAllocType::isStackallocTargetTyped",
+              "file": "src/Compilers/CSharp/Portable/Binder/Binder_Expressions.cs",
+              "line": 4735
+            }
+          ]
+        },
+        "local-function-not-its-method": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "method",
+              "qualified_name": "src/Compilers/CSharp/Portable/Binder/Binder_Expressions.cs::Microsoft.CodeAnalysis.CSharp::Binder::BindExpressionInternal",
+              "file": "src/Compilers/CSharp/Portable/Binder/Binder_Expressions.cs",
+              "line": 617
+            }
+          ]
+        }
+      },
+      "queries": [
+        {
+          "id": "method-definition-in-partial-class",
+          "grep_correct": true,
+          "mcp_correct": true,
+          "grep_samples_ms": [
+            9.365013,
+            10.117508,
+            9.871042,
+            10.33758,
+            9.742740999999999
+          ],
+          "grep_median_ms": 9.871042,
+          "mcp_samples_ms": [
+            5.267987,
+            5.274115,
+            5.421144,
+            5.285069,
+            5.372242999999999
+          ],
+          "mcp_median_ms": 5.285069,
+          "grep_bytes": 179.0,
+          "mcp_bytes": 217.0,
+          "grep_tokens_est": 44.75,
+          "mcp_tokens_est": 54.25,
+          "mcp_vs_grep_savings_pct": -21.22905027932962,
+          "failures": []
+        },
+        {
+          "id": "extension-method-callers",
+          "grep_correct": true,
+          "mcp_correct": false,
+          "grep_samples_ms": [
+            9.261697,
+            9.814622,
+            10.02145,
+            9.932715,
+            10.241275
+          ],
+          "grep_median_ms": 9.932715,
+          "mcp_samples_ms": [],
+          "mcp_median_ms": null,
+          "grep_bytes": 108.0,
+          "mcp_bytes": null,
+          "grep_tokens_est": 27.0,
+          "mcp_tokens_est": null,
+          "mcp_vs_grep_savings_pct": null,
+          "failures": [
+            {
+              "trial": -1,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "src/Compilers/CSharp/Portable/CSharpCompilationOptions.cs",
+                  "name": "ValidateOptions"
+                }
+              ]
+            },
+            {
+              "trial": 0,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "src/Compilers/CSharp/Portable/CSharpCompilationOptions.cs",
+                  "name": "ValidateOptions"
+                }
+              ]
+            },
+            {
+              "trial": 1,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "src/Compilers/CSharp/Portable/CSharpCompilationOptions.cs",
+                  "name": "ValidateOptions"
+                }
+              ]
+            },
+            {
+              "trial": 2,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "src/Compilers/CSharp/Portable/CSharpCompilationOptions.cs",
+                  "name": "ValidateOptions"
+                }
+              ]
+            },
+            {
+              "trial": 3,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "src/Compilers/CSharp/Portable/CSharpCompilationOptions.cs",
+                  "name": "ValidateOptions"
+                }
+              ]
+            },
+            {
+              "trial": 4,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "src/Compilers/CSharp/Portable/CSharpCompilationOptions.cs",
+                  "name": "ValidateOptions"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

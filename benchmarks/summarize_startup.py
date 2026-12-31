@@ -1,4 +1,4 @@
-"""Summarize mcp_startup.py JSONL; bootstrap paired median differences."""
+"""Summarize MCP startup JSONL and bootstrap paired median differences."""
 import argparse
 import json
 import random
@@ -76,10 +76,12 @@ def summarize(path):
         result['idle'][label]['cpu_percent_one_core_per_instance'] = cpu
         rebuild = [r for r in rows if r['type'] == 'reindex' and r['build'] == label]
         if rebuild:
+            successful = [r for r in rebuild if not r['error']]
             result['reindex'][label] = {
                 'trials': len(rebuild),
-                'errors': sum(bool(r['error']) for r in rebuild),
-                'median_settled_ms': statistics.median(r['settled_ms'] for r in rebuild),
+                'errors': len(rebuild) - len(successful),
+                'median_settled_ms': statistics.median(r['settled_ms'] for r in successful)
+                if successful else None,
                 'max_peak_mib': {
                     role: max(r['peak_mib'][role] for r in rebuild)
                     for role in ['parent', 'worker', 'other', 'tree']

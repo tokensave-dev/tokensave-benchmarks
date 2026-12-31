@@ -1,0 +1,260 @@
+{
+  "typescript": {
+    "url": "https://github.com/microsoft/TypeScript.git",
+    "commit": "9cb19ed126c7a88004cb64ef52b2ecbf26f56b42",
+    "paths": [
+      "packages",
+      "tools"
+    ],
+    "queries": [
+      {
+        "id": "exported-function-definition",
+        "tool": "tokensave_search",
+        "args": {"query": "createTypeScriptModuleLoader", "path_include": ["vscode/moduleLoader.ts"], "limit": 5},
+        "grep": "export function createTypeScriptModuleLoader\\(",
+        "grep_paths": ["packages/typescript/src/vscode/moduleLoader.ts"],
+        "grep_expected": ["moduleLoader\\.ts:24:"],
+        "mcp_expected": ["^packages/typescript/src/vscode/moduleLoader\\.ts:24(?:-\\d+)?: createTypeScriptModuleLoader \\(function\\)"]
+      },
+      {
+        "id": "package-export-callers",
+        "tool": "tokensave_callers",
+        "args": {"symbol": "createTypeScriptModuleLoader", "limit": 20},
+        "grep": "createTypeScriptModuleLoader\\(packageJsonPath\\)",
+        "grep_paths": ["packages/vscode-typescript/src/tsdkPackage.ts"],
+        "grep_expected": ["tsdkPackage\\.ts:182:"],
+        "mcp_subject": {"file": "packages/typescript/src/vscode/moduleLoader.ts"},
+        "mcp_records": [{"file": "packages/vscode-typescript/src/tsdkPackage.ts", "name": "createTypeScriptSDK"}]
+      },
+      {
+        "id": "same-name-in-sibling-callees",
+        "tool": "tokensave_callees",
+        "args": {"symbol": "getImportAdderEdits", "max_depth": 1, "limit": 60, "max_matches": 20},
+        "grep": "assertNever\\(action\\.kind\\)",
+        "grep_paths": ["packages/typescript/src/api/sync/api.ts"],
+        "grep_expected": ["api\\.ts:2917:", "api\\.ts:2942:"],
+        "mcp_subject": {"file": "packages/typescript/src/api/sync/api.ts"},
+        "mcp_records": [{"file": "packages/typescript/src/internal/utils.ts", "name": "assertNever"}]
+      }
+    ],
+    "symbols": [
+      {"id": "generated-class", "name": "RemoteNode", "kind": "class", "file": "packages/typescript/src/api/node/node.generated.ts", "line": 240, "expected": true},
+      {"id": "interface", "name": "TypeScriptSDK", "kind": "interface", "file": "packages/typescript/src/vscode/extensionApi.ts", "line": 76, "expected": true},
+      {"id": "type-guard-function", "name": "isTupleType", "kind": "function", "file": "packages/typescript/src/api/sync/api.ts", "line": 9219, "expected": true},
+      {"id": "re-export-is-not-a-declaration", "name": "createTypeScriptModuleLoader", "kind": "function", "file": "packages/typescript/src/vscode/extensionApi.ts", "line": 3, "expected": false}
+    ],
+    "edges": [
+      {
+        "id": "package-export-call",
+        "source": ["packages/vscode-typescript/src/tsdkPackage.ts", "createTypeScriptSDK"],
+        "source_line": 176,
+        "target": ["packages/typescript/src/vscode/moduleLoader.ts", "createTypeScriptModuleLoader"],
+        "target_line": 24,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "package-export-type-import-is-a-use",
+        "source": ["packages/vscode-typescript/src/tsdkPackage.ts", "createTypeScriptSDK"],
+        "source_line": 176,
+        "target": ["packages/typescript/src/vscode/extensionApi.ts", "TypeScriptSDK"],
+        "target_line": 76,
+        "kind": "uses",
+        "expected": true
+      },
+      {
+        "id": "type-import-is-not-a-call",
+        "source": ["packages/vscode-typescript/src/tsdkPackage.ts", "createTypeScriptSDK"],
+        "source_line": 176,
+        "target": ["packages/typescript/src/vscode/extensionApi.ts", "TypeScriptSDK"],
+        "target_line": 76,
+        "kind": "calls",
+        "expected": false
+      },
+      {
+        "id": "relative-import-call",
+        "source": ["packages/typescript/src/api/sync/api.ts", "getImportAdderEdits"],
+        "source_line": 2896,
+        "target": ["packages/typescript/src/internal/utils.ts", "assertNever"],
+        "target_line": 31,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "re-exported-function-call",
+        "source": ["packages/typescript/src/ast/clone.ts", "getSynthesizedDeepCloneWorker"],
+        "source_line": 112,
+        "target": ["packages/typescript/src/ast/visitor.generated.ts", "visitEachChild"],
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "interface-method-call",
+        "source": ["packages/typescript/src/api/sync/api.ts", "isTupleType"],
+        "source_line": 9219,
+        "target": ["packages/typescript/src/api/sync/types.ts", "isTupleType"],
+        "target_line": 181,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "interface-method-not-sibling-module",
+        "source": ["packages/typescript/src/api/sync/api.ts", "isTupleType"],
+        "source_line": 9219,
+        "target": ["packages/typescript/src/api/async/types.ts", "isTupleType"],
+        "target_line": 123,
+        "kind": "calls",
+        "expected": false
+      },
+      {
+        "id": "built-in-map-is-not-local-class",
+        "source": ["packages/vscode-typescript/src/tsdkPackage.ts", "acquireTypeScriptSDK"],
+        "source_line": 46,
+        "target": ["packages/typescript/src/api/sourceFileCache.ts", "set"],
+        "target_line": 162,
+        "kind": "calls",
+        "expected": false
+      },
+      {
+        "id": "class-extends-across-files",
+        "source": ["packages/typescript/src/api/node/node.ts", "RemoteSourceFile"],
+        "source_line": 87,
+        "target": ["packages/typescript/src/api/node/node.generated.ts", "RemoteNode"],
+        "target_line": 240,
+        "kind": "extends",
+        "expected": true
+      },
+      {
+        "id": "class-does-not-extend-grandparent",
+        "source": ["packages/typescript/src/api/node/node.ts", "RemoteSourceFile"],
+        "source_line": 87,
+        "target": ["packages/typescript/src/api/node/node.infrastructure.ts", "RemoteNodeBase"],
+        "target_line": 122,
+        "kind": "extends",
+        "expected": false
+      },
+      {
+        "id": "class-implements-interface",
+        "source": ["packages/typescript/src/api/node/node.ts", "RemoteSourceFile"],
+        "source_line": 87,
+        "target": ["packages/typescript/src/api/node/node.infrastructure.ts", "SourceFileInfo"],
+        "target_line": 49,
+        "kind": "implements",
+        "expected": true
+      }
+    ]
+  },
+  "vscode": {
+    "url": "https://github.com/microsoft/vscode.git",
+    "commit": "21c0903dad8b20a8617300fe95acf7177f085658",
+    "paths": [
+      "extensions/copilot/src",
+      "src/vs/base",
+      "src/vs/platform"
+    ],
+    "queries": [
+      {
+        "id": "tsx-component-definition",
+        "tool": "tokensave_search",
+        "args": {"query": "FindMatch", "path_include": ["tools/node/findTextInFilesTool.tsx"], "limit": 10},
+        "grep": "^export class FindMatch ",
+        "grep_paths": ["extensions/copilot/src/extension/tools/node/findTextInFilesTool.tsx"],
+        "grep_expected": ["findTextInFilesTool\\.tsx:541:"],
+        "mcp_expected": ["^extensions/copilot/src/extension/tools/node/findTextInFilesTool\\.tsx:541(?:-\\d+)?: FindMatch \\(class\\)"]
+      },
+      {
+        "id": "typescript-calls-tsx-callers",
+        "tool": "tokensave_callers",
+        "args": {"symbol": "renderDataPartToString", "limit": 20},
+        "grep": "renderDataPartToString\\(content\\)",
+        "grep_paths": ["extensions/copilot/src/extension/prompt/vscode-node/requestLoggerImpl.ts"],
+        "grep_expected": ["requestLoggerImpl\\.ts:253:", "requestLoggerImpl\\.ts:575:"],
+        "mcp_subject": {"file": "extensions/copilot/src/extension/prompt/vscode-node/requestLoggerToolResult.tsx"},
+        "mcp_records": [{"file": "extensions/copilot/src/extension/prompt/vscode-node/requestLoggerImpl.ts", "name": "_renderToolCallToMarkdown"}, {"file": "extensions/copilot/src/extension/prompt/vscode-node/requestLoggerImpl.ts", "name": "toJSON"}]
+      },
+      {
+        "id": "duplicate-module-callees",
+        "tool": "tokensave_callees",
+        "args": {"symbol": "_acquireClient", "max_depth": 1, "limit": 60},
+        "grep": "const release = toDisposable\\(",
+        "grep_paths": ["src/vs/platform/github/common/githubService.ts"],
+        "grep_expected": ["githubService\\.ts:176:"],
+        "mcp_subject": {"file": "src/vs/platform/github/common/githubService.ts"},
+        "mcp_records": [{"file": "src/vs/base/common/lifecycle.ts", "name": "toDisposable"}],
+        "mcp_forbidden": [{"file": "extensions/copilot/src/util/vs/base/common/lifecycle.ts", "name": "toDisposable"}]
+      }
+    ],
+    "symbols": [
+      {"id": "tsx-component-class", "name": "FindMatch", "kind": "class", "file": "extensions/copilot/src/extension/tools/node/findTextInFilesTool.tsx", "line": 541, "expected": true},
+      {"id": "tsx-component-render-method", "name": "render", "kind": "method", "file": "extensions/copilot/src/extension/tools/node/findTextInFilesTool.tsx", "line": 549, "expected": true},
+      {"id": "tsx-function", "name": "isTextSearchMatch", "kind": "function", "file": "extensions/copilot/src/extension/tools/node/findTextInFilesTool.tsx", "line": 700, "expected": true},
+      {"id": "tsx-arrow-function", "name": "getReadFileV2Description", "kind": "arrow_function", "file": "extensions/copilot/src/extension/tools/node/readFileTool.tsx", "line": 44, "expected": true},
+      {"id": "same-function-in-second-copy", "name": "toDisposable", "kind": "function", "file": "extensions/copilot/src/util/vs/base/common/lifecycle.ts", "line": 407, "expected": true}
+    ],
+    "edges": [
+      {
+        "id": "javascript-suffix-import",
+        "source": ["src/vs/platform/github/common/githubService.ts", "_acquireClient"],
+        "source_line": 141,
+        "target": ["src/vs/base/common/lifecycle.ts", "toDisposable"],
+        "target_line": 405,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "javascript-suffix-import-not-second-copy",
+        "source": ["src/vs/platform/github/common/githubService.ts", "_acquireClient"],
+        "source_line": 141,
+        "target": ["extensions/copilot/src/util/vs/base/common/lifecycle.ts", "toDisposable"],
+        "target_line": 407,
+        "kind": "calls",
+        "expected": false
+      },
+      {
+        "id": "extension-import",
+        "source": ["extensions/copilot/src/platform/authentication/node/copilotTokenManager.ts", "constructor"],
+        "source_line": 84,
+        "target": ["extensions/copilot/src/util/vs/base/common/lifecycle.ts", "toDisposable"],
+        "target_line": 407,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "extension-import-not-first-copy",
+        "source": ["extensions/copilot/src/platform/authentication/node/copilotTokenManager.ts", "constructor"],
+        "source_line": 84,
+        "target": ["src/vs/base/common/lifecycle.ts", "toDisposable"],
+        "target_line": 405,
+        "kind": "calls",
+        "expected": false
+      },
+      {
+        "id": "typescript-calls-tsx",
+        "source": ["extensions/copilot/src/extension/prompt/vscode-node/requestLoggerImpl.ts", "_renderToolCallToMarkdown"],
+        "source_line": 542,
+        "target": ["extensions/copilot/src/extension/prompt/vscode-node/requestLoggerToolResult.tsx", "renderDataPartToString"],
+        "target_line": 25,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "local-class-method",
+        "source": ["src/vs/platform/github/common/githubService.ts", "_acquireClient"],
+        "source_line": 141,
+        "target": ["src/vs/base/common/lifecycle.ts", "add"],
+        "target_line": 467,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "local-class-method-not-second-copy",
+        "source": ["src/vs/platform/github/common/githubService.ts", "_acquireClient"],
+        "source_line": 141,
+        "target": ["extensions/copilot/src/util/vs/base/common/lifecycle.ts", "add"],
+        "target_line": 469,
+        "kind": "calls",
+        "expected": false
+      }
+    ]
+  }
+}

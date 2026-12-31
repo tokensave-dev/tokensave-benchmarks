@@ -1,0 +1,284 @@
+{
+  "aspnetcore": {
+    "url": "https://github.com/dotnet/aspnetcore.git",
+    "commit": "a97abb2b2366e70de1f3d824b0cf15580ee2fe81",
+    "paths": [
+      "src/Http",
+      "src/Mvc/Mvc.Core"
+    ],
+    "queries": [
+      {
+        "id": "interface-definition",
+        "tool": "tokensave_search",
+        "args": {"query": "IFormFile", "path_include": ["src/Http/Http.Features/src/IFormFile.cs"], "limit": 10},
+        "grep": "^public interface IFormFile",
+        "grep_paths": ["src/Http/Http.Features/src/IFormFile.cs"],
+        "grep_expected": ["IFormFile\\.cs:9:"],
+        "mcp_expected": ["^src/Http/Http\\.Features/src/IFormFile\\.cs:9(?:-\\d+)?: IFormFile \\(interface\\)"]
+      },
+      {
+        "id": "extension-method-callers",
+        "tool": "tokensave_callers",
+        "args": {"symbol": "EnableRewind", "limit": 60, "max_matches": 20},
+        "grep": "_request\\.EnableRewind\\(",
+        "grep_paths": ["src/Http/Http/src/Features/FormFeature.cs"],
+        "grep_expected": ["FormFeature\\.cs:208:"],
+        "mcp_subject": {"file": "src/Http/Http/src/Internal/BufferingHelper.cs"},
+        "mcp_records": [{"file": "src/Http/Http/src/Features/FormFeature.cs", "name": "InnerReadFormAsync"}]
+      },
+      {
+        "id": "interface-implementations",
+        "tool": "tokensave_type_hierarchy",
+        "args": {"symbol": "IFormFile", "max_depth": 1, "limit": 50},
+        "grep": "^public class FormFile : IFormFile",
+        "grep_paths": ["src/Http/Http/src/FormFile.cs"],
+        "grep_expected": ["FormFile\\.cs:9:"],
+        "mcp_expected": ["implements FormFile \\(class\\) -- src/Http/Http/src/FormFile\\.cs:9\\b"]
+      }
+    ],
+    "symbols": [
+      {"id": "partial-class-main-part", "name": "ParameterBinder", "kind": "class", "file": "src/Mvc/Mvc.Core/src/ModelBinding/ParameterBinder.cs", "line": 15, "expected": true},
+      {"id": "partial-class-other-part", "name": "ParameterBinder", "kind": "class", "file": "src/Mvc/Mvc.Core/src/ModelBinding/ParameterBinder.Log.cs", "line": 11, "expected": true},
+      {"id": "nested-partial-class", "name": "Log", "kind": "inner_class", "file": "src/Mvc/Mvc.Core/src/ModelBinding/ParameterBinder.Log.cs", "line": 13, "expected": true},
+      {"id": "partial-method-without-body", "name": "AttemptingToBindParameter", "kind": "method", "file": "src/Mvc/Mvc.Core/src/ModelBinding/ParameterBinder.Log.cs", "line": 56, "expected": true}
+    ],
+    "edges": [
+      {
+        "id": "partial-class-in-other-file",
+        "source": ["src/Mvc/Mvc.Core/src/ModelBinding/ParameterBinder.cs", "BindModelAsync"],
+        "source_line": 84,
+        "target": ["src/Mvc/Mvc.Core/src/ModelBinding/ParameterBinder.Log.cs", "AttemptingToBindParameterOrProperty"],
+        "target_line": 15,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "static-class-method",
+        "source": ["src/Http/Http/src/Extensions/HttpRequestRewindExtensions.cs", "EnableBuffering"],
+        "source_line": 21,
+        "target": ["src/Http/Http/src/Internal/BufferingHelper.cs", "EnableRewind"],
+        "target_line": 13,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "static-class-method-not-other-overload",
+        "source": ["src/Http/Http/src/Extensions/HttpRequestRewindExtensions.cs", "EnableBuffering"],
+        "source_line": 21,
+        "target": ["src/Http/Http/src/Internal/BufferingHelper.cs", "EnableRewind"],
+        "target_line": 27,
+        "kind": "calls",
+        "expected": false
+      },
+      {
+        "id": "extension-method",
+        "source": ["src/Http/Http/src/Features/FormFeature.cs", "InnerReadFormAsync"],
+        "source_line": 184,
+        "target": ["src/Http/Http/src/Internal/BufferingHelper.cs", "EnableRewind"],
+        "target_line": 13,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "extension-method-other-receiver",
+        "source": ["src/Http/Http/src/Features/FormFeature.cs", "InnerReadFormAsync"],
+        "source_line": 184,
+        "target": ["src/Http/Http/src/Internal/BufferingHelper.cs", "EnableRewind"],
+        "target_line": 27,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "overload-by-named-argument",
+        "source": ["src/Http/Http.Abstractions/src/Extensions/MapExtensions.cs", "Map"],
+        "source_line": 22,
+        "target": ["src/Http/Http.Abstractions/src/Extensions/MapExtensions.cs", "Map"],
+        "target_line": 49,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "overload-by-named-argument-not-other",
+        "source": ["src/Http/Http.Abstractions/src/Extensions/MapExtensions.cs", "Map"],
+        "source_line": 22,
+        "target": ["src/Http/Http.Abstractions/src/Extensions/MapExtensions.cs", "Map"],
+        "target_line": 35,
+        "kind": "calls",
+        "expected": false
+      },
+      {
+        "id": "overload-is-not-recursion",
+        "source": ["src/Http/Http.Abstractions/src/Extensions/MapExtensions.cs", "Map"],
+        "source_line": 22,
+        "target": ["src/Http/Http.Abstractions/src/Extensions/MapExtensions.cs", "Map"],
+        "target_line": 22,
+        "kind": "calls",
+        "expected": false
+      },
+      {
+        "id": "base-class-in-other-project",
+        "source": ["src/Http/Routing/src/DefaultLinkGenerator.cs", "DefaultLinkGenerator"],
+        "source_line": 22,
+        "target": ["src/Http/Routing.Abstractions/src/LinkGenerator.cs", "LinkGenerator"],
+        "target_line": 26,
+        "kind": "extends",
+        "expected": true
+      },
+      {
+        "id": "interface-in-other-project",
+        "source": ["src/Http/Http/src/FormFile.cs", "FormFile"],
+        "source_line": 9,
+        "target": ["src/Http/Http.Features/src/IFormFile.cs", "IFormFile"],
+        "target_line": 9,
+        "kind": "implements",
+        "expected": true
+      }
+    ]
+  },
+  "roslyn": {
+    "url": "https://github.com/dotnet/roslyn.git",
+    "commit": "244bb3e494d376a6e79b555a87354ef3a4ed1138",
+    "paths": [
+      "src/Compilers/Core/Portable",
+      "src/Compilers/CSharp/Portable"
+    ],
+    "queries": [
+      {
+        "id": "method-definition-in-partial-class",
+        "tool": "tokensave_search",
+        "args": {"query": "BindWithExpression", "path_include": ["src/Compilers/CSharp/Portable/Binder/Binder_WithExpression.cs"], "limit": 10},
+        "grep": "BoundExpression BindWithExpression\\(",
+        "grep_paths": ["src/Compilers/CSharp/Portable/Binder/Binder_WithExpression.cs"],
+        "grep_expected": ["Binder_WithExpression\\.cs:15:"],
+        "mcp_expected": ["^src/Compilers/CSharp/Portable/Binder/Binder_WithExpression\\.cs:15(?:-\\d+)?: BindWithExpression \\(method\\)"]
+      },
+      {
+        "id": "extension-method-callers",
+        "tool": "tokensave_callers",
+        "args": {"symbol": "IsValid", "limit": 100, "max_matches": 20},
+        "grep": "!OptimizationLevel\\.IsValid\\(\\)",
+        "grep_paths": ["src/Compilers/CSharp/Portable/CSharpCompilationOptions.cs"],
+        "grep_expected": ["CSharpCompilationOptions\\.cs:783:"],
+        "mcp_subject": {"file": "src/Compilers/Core/Portable/Compilation/OptimizationLevel.cs"},
+        "mcp_records": [{"file": "src/Compilers/CSharp/Portable/CSharpCompilationOptions.cs", "name": "ValidateOptions"}]
+      }
+    ],
+    "symbols": [
+      {"id": "record-struct", "name": "ClosureDebugInfo", "file": "src/Compilers/Core/Portable/CodeGen/ClosureDebugInfo.cs", "line": 16, "expected": true},
+      {"id": "method-in-extension-block", "name": "IsPathFullyQualified", "file": "src/Compilers/Core/Portable/InternalUtilities/PathExtensions.cs", "line": 19, "expected": true},
+      {"id": "local-function", "name": "bindExpressionInternal", "file": "src/Compilers/CSharp/Portable/Binder/Binder_Expressions.cs", "line": 633, "expected": true},
+      {"id": "static-local-function", "name": "isStackallocTargetTyped", "file": "src/Compilers/CSharp/Portable/Binder/Binder_Expressions.cs", "line": 4735, "expected": true},
+      {"id": "local-function-not-its-method", "name": "BindExpressionInternal", "kind": "method", "file": "src/Compilers/CSharp/Portable/Binder/Binder_Expressions.cs", "line": 617, "expected": true}
+    ],
+    "edges": [
+      {
+        "id": "overload-by-argument-count",
+        "source": ["src/Compilers/CSharp/Portable/Binder/Binder_Expressions.cs", "BindExpression"],
+        "source_line": 574,
+        "target": ["src/Compilers/CSharp/Portable/Binder/Binder_Expressions.cs", "BindExpression"],
+        "target_line": 579,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "overload-by-argument-count-not-recursion",
+        "source": ["src/Compilers/CSharp/Portable/Binder/Binder_Expressions.cs", "BindExpression"],
+        "source_line": 574,
+        "target": ["src/Compilers/CSharp/Portable/Binder/Binder_Expressions.cs", "BindExpression"],
+        "target_line": 574,
+        "kind": "calls",
+        "expected": false
+      },
+      {
+        "id": "overload-by-named-argument",
+        "source": ["src/Compilers/CSharp/Portable/Binder/Binder_Expressions.cs", "BindValue"],
+        "source_line": 264,
+        "target": ["src/Compilers/CSharp/Portable/Binder/Binder_Expressions.cs", "BindExpression"],
+        "target_line": 579,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "overload-by-named-argument-not-other",
+        "source": ["src/Compilers/CSharp/Portable/Binder/Binder_Expressions.cs", "BindValue"],
+        "source_line": 264,
+        "target": ["src/Compilers/CSharp/Portable/Binder/Binder_Expressions.cs", "BindExpression"],
+        "target_line": 574,
+        "kind": "calls",
+        "expected": false
+      },
+      {
+        "id": "local-function",
+        "source": ["src/Compilers/CSharp/Portable/Binder/Binder_Expressions.cs", "BindExpressionInternal"],
+        "source_line": 617,
+        "target": ["src/Compilers/CSharp/Portable/Binder/Binder_Expressions.cs", "bindExpressionInternal"],
+        "target_line": 633,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "call-from-local-function",
+        "source": ["src/Compilers/CSharp/Portable/Binder/Binder_Expressions.cs", "bindExpressionInternal"],
+        "source_line": 633,
+        "target": ["src/Compilers/CSharp/Portable/Binder/Binder_WithExpression.cs", "BindWithExpression"],
+        "target_line": 15,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "call-belongs-to-local-function",
+        "source": ["src/Compilers/CSharp/Portable/Binder/Binder_Expressions.cs", "BindExpressionInternal"],
+        "source_line": 617,
+        "target": ["src/Compilers/CSharp/Portable/Binder/Binder_WithExpression.cs", "BindWithExpression"],
+        "target_line": 15,
+        "kind": "calls",
+        "expected": false
+      },
+      {
+        "id": "extension-method-by-receiver",
+        "source": ["src/Compilers/CSharp/Portable/CSharpCompilationOptions.cs", "ValidateOptions"],
+        "source_line": 750,
+        "target": ["src/Compilers/Core/Portable/Compilation/Platform.cs", "IsValid"],
+        "target_line": 47,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "extension-method-by-receiver-not-other",
+        "source": ["src/Compilers/CSharp/Portable/CSharpCompilationOptions.cs", "ValidateOptions"],
+        "source_line": 750,
+        "target": ["src/Compilers/Core/Portable/MetadataReference/MetadataImageKind.cs", "IsValid"],
+        "target_line": 25,
+        "kind": "calls",
+        "expected": false
+      },
+      {
+        "id": "extension-overload-by-argument",
+        "source": ["src/Compilers/CSharp/Portable/SymbolDisplay/SymbolDisplayVisitor.Types.cs", "AddTupleTypeName"],
+        "source_line": 582,
+        "target": ["src/Compilers/Core/Portable/SymbolDisplay/SymbolDisplayExtensions.cs", "IncludesOption"],
+        "target_line": 122,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "extension-overload-by-argument-not-other",
+        "source": ["src/Compilers/CSharp/Portable/SymbolDisplay/SymbolDisplayVisitor.Types.cs", "AddTupleTypeName"],
+        "source_line": 582,
+        "target": ["src/Compilers/Core/Portable/SymbolDisplay/SymbolDisplayExtensions.cs", "IncludesOption"],
+        "target_line": 100,
+        "kind": "calls",
+        "expected": false
+      },
+      {
+        "id": "base-class-in-other-project",
+        "source": ["src/Compilers/CSharp/Portable/CSharpCompilationOptions.cs", "CSharpCompilationOptions"],
+        "source_line": 23,
+        "target": ["src/Compilers/Core/Portable/Compilation/CompilationOptions.cs", "CompilationOptions"],
+        "target_line": 19,
+        "kind": "extends",
+        "expected": true
+      }
+    ]
+  }
+}

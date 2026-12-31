@@ -1,0 +1,441 @@
+{
+  "schema": 3,
+  "language": "rust",
+  "binary": "tokensave-bench 0.1.0",
+  "binary_sha256": "3df6da978a1b9f2a714518fb805553e0f1a05b7e7c487d75d166b3763998456c",
+  "lock_sha256": "5acbd041a5e610cad766954c43c758f70e413af8260e9792af85dd343187cdfc",
+  "build_features": "full",
+  "db_backend": "patched",
+  "extraction_mode": "in-process",
+  "rustc": "1.100.1",
+  "hardware": {
+    "os": "Linux 26.04 Ubuntu",
+    "cpu": "Intel(R) Core(TM) i5-8350U CPU @ 1.70GHz",
+    "logical_cpus": 8
+  },
+  "corpus_sha256": "da8c7bf5aec347f0e8ac989ef4e1f93effb504b7d0b3d4fbf495f4418967432e",
+  "cpu_usage": "balanced",
+  "index_repetitions": 1,
+  "query_warmup": 2,
+  "query_repetitions": 20,
+  "repos": {
+    "helix": {
+      "commit": "a05c151bb6e8e9c65ec390b0ae2afe7a5efd619b",
+      "paths": [],
+      "index": {
+        "seconds": 3.883614934,
+        "peak_process_rss_kib": 164584,
+        "database_bytes": 62611456,
+        "rust_tracked_files": 232,
+        "rust_indexed_files": 232,
+        "rust_missing_files": [],
+        "rust_files_without_nodes": [],
+        "rust_nodes": 12159,
+        "reported_warnings_and_errors": []
+      },
+      "index_trials": [
+        {
+          "seconds": 3.883614934,
+          "peak_process_rss_kib": 164584,
+          "database_bytes": 62611456,
+          "rust_tracked_files": 232,
+          "rust_indexed_files": 232,
+          "rust_missing_files": [],
+          "rust_files_without_nodes": [],
+          "rust_nodes": 12159,
+          "reported_warnings_and_errors": []
+        }
+      ],
+      "edge_sample": {
+        "tp": 0,
+        "fp": 1,
+        "fn": 2,
+        "precision": 0.0,
+        "recall": 0.0
+      },
+      "edge_checks": {
+        "call-reaches-the-function": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            316
+          ]
+        },
+        "call-does-not-reach-the-test": {
+          "expected": false,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            316
+          ]
+        },
+        "path-in-the-test-reaches-the-function": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            316
+          ]
+        }
+      },
+      "symbol_checks": {
+        "function": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "function",
+              "qualified_name": "helix-stdx/src/path.rs::expand_tilde",
+              "file": "helix-stdx/src/path.rs",
+              "line": 42
+            }
+          ]
+        },
+        "test-of-the-same-name": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "function",
+              "qualified_name": "helix-stdx/src/path.rs::tests::expand_tilde",
+              "file": "helix-stdx/src/path.rs",
+              "line": 316
+            }
+          ]
+        }
+      },
+      "queries": [
+        {
+          "id": "all-callers-of-a-function-with-a-test-of-the-same-name",
+          "grep_correct": true,
+          "mcp_correct": false,
+          "grep_samples_ms": [
+            3.8336949999999996,
+            4.119904,
+            4.100115,
+            4.091053,
+            4.038168,
+            4.144133,
+            4.019646,
+            4.174767,
+            3.997603,
+            4.295876,
+            4.162183,
+            4.398152,
+            4.011006,
+            4.154296,
+            4.023536,
+            4.270652,
+            3.9948149999999996,
+            4.04152,
+            3.8674579999999996,
+            4.138565000000001
+          ],
+          "grep_median_ms": 4.095584,
+          "mcp_samples_ms": [],
+          "mcp_median_ms": null,
+          "grep_bytes": 275.0,
+          "mcp_bytes": null,
+          "grep_tokens_est": 68.75,
+          "mcp_tokens_est": null,
+          "mcp_vs_grep_savings_pct": null,
+          "failures": [
+            {
+              "trial": -2,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "unexpected": {
+                    "file": "helix-stdx/src/path.rs",
+                    "name": "expand",
+                    "reference_only": true
+                  }
+                }
+              ]
+            },
+            {
+              "trial": -1,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "unexpected": {
+                    "file": "helix-stdx/src/path.rs",
+                    "name": "expand",
+                    "reference_only": true
+                  }
+                }
+              ]
+            },
+            {
+              "trial": 0,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "unexpected": {
+                    "file": "helix-stdx/src/path.rs",
+                    "name": "expand",
+                    "reference_only": true
+                  }
+                }
+              ]
+            },
+            {
+              "trial": 1,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "unexpected": {
+                    "file": "helix-stdx/src/path.rs",
+                    "name": "expand",
+                    "reference_only": true
+                  }
+                }
+              ]
+            },
+            {
+              "trial": 2,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "unexpected": {
+                    "file": "helix-stdx/src/path.rs",
+                    "name": "expand",
+                    "reference_only": true
+                  }
+                }
+              ]
+            },
+            {
+              "trial": 3,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "unexpected": {
+                    "file": "helix-stdx/src/path.rs",
+                    "name": "expand",
+                    "reference_only": true
+                  }
+                }
+              ]
+            },
+            {
+              "trial": 4,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "unexpected": {
+                    "file": "helix-stdx/src/path.rs",
+                    "name": "expand",
+                    "reference_only": true
+                  }
+                }
+              ]
+            },
+            {
+              "trial": 5,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "unexpected": {
+                    "file": "helix-stdx/src/path.rs",
+                    "name": "expand",
+                    "reference_only": true
+                  }
+                }
+              ]
+            },
+            {
+              "trial": 6,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "unexpected": {
+                    "file": "helix-stdx/src/path.rs",
+                    "name": "expand",
+                    "reference_only": true
+                  }
+                }
+              ]
+            },
+            {
+              "trial": 7,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "unexpected": {
+                    "file": "helix-stdx/src/path.rs",
+                    "name": "expand",
+                    "reference_only": true
+                  }
+                }
+              ]
+            },
+            {
+              "trial": 8,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "unexpected": {
+                    "file": "helix-stdx/src/path.rs",
+                    "name": "expand",
+                    "reference_only": true
+                  }
+                }
+              ]
+            },
+            {
+              "trial": 9,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "unexpected": {
+                    "file": "helix-stdx/src/path.rs",
+                    "name": "expand",
+                    "reference_only": true
+                  }
+                }
+              ]
+            },
+            {
+              "trial": 10,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "unexpected": {
+                    "file": "helix-stdx/src/path.rs",
+                    "name": "expand",
+                    "reference_only": true
+                  }
+                }
+              ]
+            },
+            {
+              "trial": 11,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "unexpected": {
+                    "file": "helix-stdx/src/path.rs",
+                    "name": "expand",
+                    "reference_only": true
+                  }
+                }
+              ]
+            },
+            {
+              "trial": 12,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "unexpected": {
+                    "file": "helix-stdx/src/path.rs",
+                    "name": "expand",
+                    "reference_only": true
+                  }
+                }
+              ]
+            },
+            {
+              "trial": 13,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "unexpected": {
+                    "file": "helix-stdx/src/path.rs",
+                    "name": "expand",
+                    "reference_only": true
+                  }
+                }
+              ]
+            },
+            {
+              "trial": 14,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "unexpected": {
+                    "file": "helix-stdx/src/path.rs",
+                    "name": "expand",
+                    "reference_only": true
+                  }
+                }
+              ]
+            },
+            {
+              "trial": 15,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "unexpected": {
+                    "file": "helix-stdx/src/path.rs",
+                    "name": "expand",
+                    "reference_only": true
+                  }
+                }
+              ]
+            },
+            {
+              "trial": 16,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "unexpected": {
+                    "file": "helix-stdx/src/path.rs",
+                    "name": "expand",
+                    "reference_only": true
+                  }
+                }
+              ]
+            },
+            {
+              "trial": 17,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "unexpected": {
+                    "file": "helix-stdx/src/path.rs",
+                    "name": "expand",
+                    "reference_only": true
+                  }
+                }
+              ]
+            },
+            {
+              "trial": 18,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "unexpected": {
+                    "file": "helix-stdx/src/path.rs",
+                    "name": "expand",
+                    "reference_only": true
+                  }
+                }
+              ]
+            },
+            {
+              "trial": 19,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "unexpected": {
+                    "file": "helix-stdx/src/path.rs",
+                    "name": "expand",
+                    "reference_only": true
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

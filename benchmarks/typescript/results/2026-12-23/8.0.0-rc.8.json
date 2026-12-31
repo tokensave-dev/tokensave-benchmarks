@@ -1,0 +1,611 @@
+{
+  "schema": 3,
+  "language": "typescript",
+  "binary": "tokensave 8.0.0-rc.8",
+  "binary_sha256": "332de0b0c3114fd54bdcadef960e2486693f9b3e1fab6c5e1995f594f5e75cc8",
+  "lock_sha256": "b23b5aad5cd31519fd43dae2fac7a88f4c2c691f3dc5a3d349033c0f6ea0dcdb",
+  "build_features": "full",
+  "db_backend": "patched",
+  "extraction_mode": "subprocess",
+  "rustc": "1.100.1",
+  "hardware": {
+    "os": "Linux 26.04 Ubuntu",
+    "cpu": "Intel(R) Core(TM) i5-8350U CPU @ 1.70GHz",
+    "logical_cpus": 8
+  },
+  "corpus_sha256": "07d8ff09c9d6104508c5aa76379b7abc2ad88b8eb149d61ef29312d688922c32",
+  "cpu_usage": "balanced",
+  "index_repetitions": 3,
+  "query_warmup": 1,
+  "query_repetitions": 5,
+  "repos": {
+    "typescript": {
+      "commit": "9cb19ed126c7a88004cb64ef52b2ecbf26f56b42",
+      "paths": [
+        "packages",
+        "tools"
+      ],
+      "index": {
+        "seconds": 2.630719696,
+        "peak_process_rss_kib": 89788,
+        "database_bytes": 43098112,
+        "typescript_tracked_files": 223,
+        "typescript_indexed_files": 223,
+        "typescript_missing_files": [],
+        "typescript_files_without_nodes": [],
+        "typescript_nodes": 8812,
+        "reported_warnings_and_errors": []
+      },
+      "index_trials": [
+        {
+          "seconds": 2.630719696,
+          "peak_process_rss_kib": 89788,
+          "database_bytes": 43098112,
+          "typescript_tracked_files": 223,
+          "typescript_indexed_files": 223,
+          "typescript_missing_files": [],
+          "typescript_files_without_nodes": [],
+          "typescript_nodes": 8812,
+          "reported_warnings_and_errors": []
+        },
+        {
+          "seconds": 2.614955807,
+          "peak_process_rss_kib": 93080,
+          "database_bytes": 43098112,
+          "typescript_tracked_files": 223,
+          "typescript_indexed_files": 223,
+          "typescript_missing_files": [],
+          "typescript_files_without_nodes": [],
+          "typescript_nodes": 8812,
+          "reported_warnings_and_errors": []
+        },
+        {
+          "seconds": 2.708153557,
+          "peak_process_rss_kib": 93656,
+          "database_bytes": 43098112,
+          "typescript_tracked_files": 223,
+          "typescript_indexed_files": 223,
+          "typescript_missing_files": [],
+          "typescript_files_without_nodes": [],
+          "typescript_nodes": 8812,
+          "reported_warnings_and_errors": []
+        }
+      ],
+      "edge_sample": {
+        "tp": 4,
+        "fp": 2,
+        "fn": 3,
+        "precision": 0.6666666666666666,
+        "recall": 0.5714285714285714
+      },
+      "edge_checks": {
+        "package-export-call": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "package-export-type-import-is-a-use": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "type-import-is-not-a-call": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "relative-import-call": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            31
+          ]
+        },
+        "re-exported-function-call": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": []
+        },
+        "interface-method-call": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [
+            "packages/typescript/src/api/async/types.ts",
+            "packages/typescript/src/api/sync/api.ts"
+          ],
+          "same_file_target_lines": []
+        },
+        "interface-method-not-sibling-module": {
+          "expected": false,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [
+            "packages/typescript/src/api/sync/api.ts"
+          ],
+          "same_file_target_lines": [
+            123
+          ]
+        },
+        "built-in-map-is-not-local-class": {
+          "expected": false,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            162
+          ]
+        },
+        "class-extends-across-files": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            240
+          ]
+        },
+        "class-does-not-extend-grandparent": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "class-implements-interface": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            49
+          ]
+        }
+      },
+      "symbol_checks": {
+        "generated-class": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "class",
+              "qualified_name": "packages/typescript/src/api/node/node.generated.ts::RemoteNode",
+              "file": "packages/typescript/src/api/node/node.generated.ts",
+              "line": 240
+            }
+          ]
+        },
+        "interface": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "interface",
+              "qualified_name": "packages/typescript/src/vscode/extensionApi.ts::TypeScriptSDK",
+              "file": "packages/typescript/src/vscode/extensionApi.ts",
+              "line": 76
+            }
+          ]
+        },
+        "type-guard-function": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "function",
+              "qualified_name": "packages/typescript/src/api/sync/api.ts::isTupleType",
+              "file": "packages/typescript/src/api/sync/api.ts",
+              "line": 9219
+            }
+          ]
+        },
+        "re-export-is-not-a-declaration": {
+          "expected": false,
+          "observed": false,
+          "matches": []
+        }
+      },
+      "queries": [
+        {
+          "id": "exported-function-definition",
+          "grep_correct": true,
+          "mcp_correct": true,
+          "grep_samples_ms": [
+            18.641109999999998,
+            13.01873,
+            13.59281,
+            12.884309,
+            12.529561
+          ],
+          "grep_median_ms": 13.01873,
+          "mcp_samples_ms": [
+            5.089049,
+            5.1831000000000005,
+            6.097717,
+            5.166462999999999,
+            5.007465
+          ],
+          "mcp_median_ms": 5.166462999999999,
+          "grep_bytes": 146.0,
+          "mcp_bytes": 195.0,
+          "grep_tokens_est": 36.5,
+          "mcp_tokens_est": 48.75,
+          "mcp_vs_grep_savings_pct": -33.56164383561644,
+          "failures": []
+        },
+        {
+          "id": "package-export-callers",
+          "grep_correct": true,
+          "mcp_correct": true,
+          "grep_samples_ms": [
+            13.213377999999999,
+            12.857498,
+            13.832540000000002,
+            13.568772999999998,
+            15.508026
+          ],
+          "grep_median_ms": 13.568772999999998,
+          "mcp_samples_ms": [
+            4.528085,
+            4.780328000000001,
+            4.911709999999999,
+            4.317322,
+            4.738639
+          ],
+          "mcp_median_ms": 4.738639,
+          "grep_bytes": 146.0,
+          "mcp_bytes": 2098.0,
+          "grep_tokens_est": 36.5,
+          "mcp_tokens_est": 524.5,
+          "mcp_vs_grep_savings_pct": -1336.986301369863,
+          "failures": []
+        },
+        {
+          "id": "same-name-in-sibling-callees",
+          "grep_correct": true,
+          "mcp_correct": true,
+          "grep_samples_ms": [
+            14.328268,
+            14.528829,
+            13.887284,
+            14.816239,
+            14.147661000000001
+          ],
+          "grep_median_ms": 14.328268,
+          "mcp_samples_ms": [
+            5.454485999999999,
+            5.3932329999999995,
+            5.339715,
+            5.521506,
+            5.4233199999999995
+          ],
+          "mcp_median_ms": 5.4233199999999995,
+          "grep_bytes": 212.0,
+          "mcp_bytes": 2429.0,
+          "grep_tokens_est": 53.0,
+          "mcp_tokens_est": 607.25,
+          "mcp_vs_grep_savings_pct": -1045.754716981132,
+          "failures": []
+        }
+      ]
+    },
+    "vscode": {
+      "commit": "21c0903dad8b20a8617300fe95acf7177f085658",
+      "paths": [
+        "extensions/copilot/src",
+        "src/vs/base",
+        "src/vs/platform"
+      ],
+      "index": {
+        "seconds": 114.029126299,
+        "peak_process_rss_kib": 1657316,
+        "database_bytes": 913653760,
+        "typescript_tracked_files": 6762,
+        "typescript_indexed_files": 6758,
+        "typescript_missing_files": [
+          "extensions/copilot/src/extension/typescriptContext/serverPlugin/.esbuild.ts",
+          "src/vs/platform/agentHost/test/node/agentService.test.ts",
+          "src/vs/platform/agentHost/test/node/copilotAgent.test.ts",
+          "src/vs/platform/agentHost/test/node/copilotAgentSession.test.ts"
+        ],
+        "typescript_files_without_nodes": [],
+        "typescript_nodes": 196531,
+        "reported_warnings_and_errors": []
+      },
+      "index_trials": [
+        {
+          "seconds": 114.029126299,
+          "peak_process_rss_kib": 1657316,
+          "database_bytes": 913653760,
+          "typescript_tracked_files": 6762,
+          "typescript_indexed_files": 6758,
+          "typescript_missing_files": [
+            "extensions/copilot/src/extension/typescriptContext/serverPlugin/.esbuild.ts",
+            "src/vs/platform/agentHost/test/node/agentService.test.ts",
+            "src/vs/platform/agentHost/test/node/copilotAgent.test.ts",
+            "src/vs/platform/agentHost/test/node/copilotAgentSession.test.ts"
+          ],
+          "typescript_files_without_nodes": [],
+          "typescript_nodes": 196531,
+          "reported_warnings_and_errors": []
+        },
+        {
+          "seconds": 110.794456388,
+          "peak_process_rss_kib": 1658452,
+          "database_bytes": 913653760,
+          "typescript_tracked_files": 6762,
+          "typescript_indexed_files": 6758,
+          "typescript_missing_files": [
+            "extensions/copilot/src/extension/typescriptContext/serverPlugin/.esbuild.ts",
+            "src/vs/platform/agentHost/test/node/agentService.test.ts",
+            "src/vs/platform/agentHost/test/node/copilotAgent.test.ts",
+            "src/vs/platform/agentHost/test/node/copilotAgentSession.test.ts"
+          ],
+          "typescript_files_without_nodes": [],
+          "typescript_nodes": 196531,
+          "reported_warnings_and_errors": []
+        },
+        {
+          "seconds": 118.177515808,
+          "peak_process_rss_kib": 1619580,
+          "database_bytes": 913653760,
+          "typescript_tracked_files": 6762,
+          "typescript_indexed_files": 6758,
+          "typescript_missing_files": [
+            "extensions/copilot/src/extension/typescriptContext/serverPlugin/.esbuild.ts",
+            "src/vs/platform/agentHost/test/node/agentService.test.ts",
+            "src/vs/platform/agentHost/test/node/copilotAgent.test.ts",
+            "src/vs/platform/agentHost/test/node/copilotAgentSession.test.ts"
+          ],
+          "typescript_files_without_nodes": [],
+          "typescript_nodes": 196531,
+          "reported_warnings_and_errors": []
+        }
+      ],
+      "edge_sample": {
+        "tp": 3,
+        "fp": 1,
+        "fn": 1,
+        "precision": 0.75,
+        "recall": 0.75
+      },
+      "edge_checks": {
+        "javascript-suffix-import": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            405
+          ]
+        },
+        "javascript-suffix-import-not-second-copy": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [
+            "src/vs/base/common/lifecycle.ts"
+          ],
+          "same_file_target_lines": []
+        },
+        "extension-import": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            407
+          ]
+        },
+        "extension-import-not-first-copy": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [
+            "extensions/copilot/src/util/vs/base/common/lifecycle.ts"
+          ],
+          "same_file_target_lines": []
+        },
+        "typescript-calls-tsx": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            25
+          ]
+        },
+        "local-class-method": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [
+            "extensions/copilot/src/util/vs/base/common/lifecycle.ts"
+          ],
+          "same_file_target_lines": []
+        },
+        "local-class-method-not-second-copy": {
+          "expected": false,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            469
+          ]
+        }
+      },
+      "symbol_checks": {
+        "tsx-component-class": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "class",
+              "qualified_name": "extensions/copilot/src/extension/tools/node/findTextInFilesTool.tsx::FindMatch",
+              "file": "extensions/copilot/src/extension/tools/node/findTextInFilesTool.tsx",
+              "line": 541
+            }
+          ]
+        },
+        "tsx-component-render-method": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "method",
+              "qualified_name": "extensions/copilot/src/extension/tools/node/findTextInFilesTool.tsx::FindMatch::render",
+              "file": "extensions/copilot/src/extension/tools/node/findTextInFilesTool.tsx",
+              "line": 549
+            }
+          ]
+        },
+        "tsx-function": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "function",
+              "qualified_name": "extensions/copilot/src/extension/tools/node/findTextInFilesTool.tsx::isTextSearchMatch",
+              "file": "extensions/copilot/src/extension/tools/node/findTextInFilesTool.tsx",
+              "line": 700
+            }
+          ]
+        },
+        "tsx-arrow-function": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "arrow_function",
+              "qualified_name": "extensions/copilot/src/extension/tools/node/readFileTool.tsx::getReadFileV2Description",
+              "file": "extensions/copilot/src/extension/tools/node/readFileTool.tsx",
+              "line": 44
+            }
+          ]
+        },
+        "same-function-in-second-copy": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "function",
+              "qualified_name": "extensions/copilot/src/util/vs/base/common/lifecycle.ts::toDisposable",
+              "file": "extensions/copilot/src/util/vs/base/common/lifecycle.ts",
+              "line": 407
+            }
+          ]
+        }
+      },
+      "queries": [
+        {
+          "id": "tsx-component-definition",
+          "grep_correct": true,
+          "mcp_correct": true,
+          "grep_samples_ms": [
+            6.789922000000001,
+            8.045378000000001,
+            7.5359110000000005,
+            7.538736,
+            7.299137
+          ],
+          "grep_median_ms": 7.5359110000000005,
+          "mcp_samples_ms": [
+            5.194885,
+            5.159022,
+            5.387676999999999,
+            5.161977,
+            5.850155
+          ],
+          "mcp_median_ms": 5.194885,
+          "grep_bytes": 136.0,
+          "mcp_bytes": 576.0,
+          "grep_tokens_est": 34.0,
+          "mcp_tokens_est": 144.0,
+          "mcp_vs_grep_savings_pct": -323.5294117647059,
+          "failures": []
+        },
+        {
+          "id": "typescript-calls-tsx-callers",
+          "grep_correct": true,
+          "mcp_correct": true,
+          "grep_samples_ms": [
+            7.4552380000000005,
+            7.39758,
+            7.428764,
+            8.057949,
+            7.875640999999999
+          ],
+          "grep_median_ms": 7.4552380000000005,
+          "mcp_samples_ms": [
+            4.545098,
+            4.642826,
+            4.621967000000001,
+            4.92112,
+            4.533562
+          ],
+          "mcp_median_ms": 4.621967000000001,
+          "grep_bytes": 260.0,
+          "mcp_bytes": 2111.0,
+          "grep_tokens_est": 65.0,
+          "mcp_tokens_est": 527.75,
+          "mcp_vs_grep_savings_pct": -711.923076923077,
+          "failures": []
+        },
+        {
+          "id": "duplicate-module-callees",
+          "grep_correct": true,
+          "mcp_correct": true,
+          "grep_samples_ms": [
+            7.89891,
+            7.524078,
+            7.49171,
+            7.912382000000001,
+            7.482159
+          ],
+          "grep_median_ms": 7.524078,
+          "mcp_samples_ms": [
+            6.090199999999999,
+            5.840151,
+            5.495261,
+            5.578907,
+            5.679611
+          ],
+          "mcp_median_ms": 5.679611,
+          "grep_bytes": 412.0,
+          "mcp_bytes": 4184.0,
+          "grep_tokens_est": 103.0,
+          "mcp_tokens_est": 1046.0,
+          "mcp_vs_grep_savings_pct": -915.5339805825242,
+          "failures": []
+        }
+      ]
+    }
+  }
+}

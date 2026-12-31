@@ -151,15 +151,9 @@ pub fn build_queries(ctx: &QueryContext) -> Vec<ToolGroup> {
         "How is logging configured?",
         "How are tests organized?",
     ];
-    let kinds_for_largest = [
-        json!(["function"]),
-        json!(["method"]),
-        json!(["struct"]),
-        json!(["class"]),
-        json!(["module"]),
-    ];
+    let largest_kinds = ["function", "method", "struct", "class", "enum"];
     let file_globs = ["**/*.rs", "**/*.c", "**/*.py", "**/*.js", "**/*.ts"];
-    let rank_kinds = ["calls", "uses", "contains", "type_of", "implements"];
+    let rank_kinds = ["calls", "uses", "contains", "extends", "implements"];
 
     let mut groups: Vec<ToolGroup> = Vec::new();
 
@@ -316,7 +310,7 @@ pub fn build_queries(ctx: &QueryContext) -> Vec<ToolGroup> {
             Query::read(
                 "by_kind",
                 "tokensave_largest",
-                json!({ "kinds": kinds_for_largest[i].clone(), "limit": 20 }),
+                json!({ "node_kind": largest_kinds[i], "limit": 20 }),
             )
         }),
     });
@@ -336,9 +330,9 @@ pub fn build_queries(ctx: &QueryContext) -> Vec<ToolGroup> {
         tool: "tokensave_god_class",
         queries: five(|i| {
             Query::read(
-                "threshold",
+                "by_limit",
                 "tokensave_god_class",
-                json!({ "min_methods": 5 + (i as u32) * 5 }),
+                json!({ "limit": 5 + (i as u32) * 5 }),
             )
         }),
     });
@@ -384,7 +378,7 @@ pub fn build_queries(ctx: &QueryContext) -> Vec<ToolGroup> {
             Query::read(
                 "by_kind",
                 "tokensave_rank",
-                json!({ "kind": rank_kinds[i], "limit": 20 }),
+                json!({ "edge_kind": rank_kinds[i], "limit": 20 }),
             )
         }),
     });

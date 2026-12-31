@@ -4,10 +4,16 @@ Measured on 2026-10-19 using matching debug/full-feature builds: profiles-only b
 
 Workload: 96 deterministic mixed Rust/Python files, 40 generated functions per file, 16 edited files for incremental sync. Three repetitions, alternating case order, two competing hash processes, independent MCP server. CPU policy fixed at performance. Baseline RAM policy explicitly fixed at performance so the candidate performance case compares the new probe against equivalent profile settings. No builds or test suites ran during measurement. All 36 operations completed with matching semantic graph signatures for each operation.
 
-Reproduce after building the baseline and candidate with matching Cargo/toolchain/feature flags:
+Reproduce after building the baseline and candidate with matching Cargo/toolchain/feature flags.
+The recorded run used `cpu_profiles.py`, which `tokensave-bench cpu-profiles` replaces.
+The Rust runner's competing hash load runs in threads, so
+`peer_hashes_per_second` is not comparable with these results. Use a release
+build of the runner. `builds.json` holds `build_features`, `db_backend`,
+`lock_sha256` and `rustc` under `baseline` and `candidate`.
 
 ```bash
-python3 benchmarks/cpu_profiles.py \
+cargo run --release --locked --bin tokensave-bench -- cpu-profiles \
+  --build-metadata builds.json \
   --baseline /tmp/tokensave-profiles-baseline/tokensave \
   --candidate target/debug/tokensave --profile-field memory_usage \
   --baseline-profile performance --files 96 --functions 40 --repeats 3 \

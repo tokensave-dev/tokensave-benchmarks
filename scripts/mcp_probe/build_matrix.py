@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Read /tmp/tokensave_matrix.log (TSV from probe.py) and render a markdown
+"""Read a `tokensave-bench mcp-probe` log (probes.tsv) and render a markdown
 status matrix on stdout. Optionally merge an isolated-probe log so
 post-cascade rows get replaced with their fresh-server results.
 

@@ -1,0 +1,100 @@
+{
+  "git": {
+    "url": "https://github.com/git/git.git",
+    "commit": "effcdde351a5f37d13f21ce6d2af9c61f156cfe6",
+    "queries": [
+      {
+        "id": "static-function-definition",
+        "tool": "tokensave_search",
+        "args": {"query": "get_value", "path_include": ["parse-options.c"], "limit": 10},
+        "grep": "^static enum parse_opt_result get_value\\(",
+        "grep_paths": ["parse-options.c"],
+        "grep_expected": ["parse\\-options\\.c:385:"],
+        "mcp_expected": ["^parse-options\\.c:385(?:-\\d+)?: get_value \\(function\\)"]
+      },
+      {
+        "id": "static-function-callers",
+        "tool": "tokensave_callers",
+        "args": {"symbol": "get_value", "limit": 60, "max_matches": 20},
+        "grep": "return get_value\\(p, found\\.option",
+        "grep_paths": ["parse-options.c"],
+        "grep_expected": ["parse\\-options\\.c:651:"],
+        "mcp_subject": {"file": "parse-options.c"},
+        "mcp_records": [{"file": "parse-options.c", "name": "parse_long_opt"}],
+        "mcp_forbidden": [{"file": "config.c", "name": "git_parse_source"}]
+      },
+      {
+        "id": "header-to-definition-callees",
+        "tool": "tokensave_callees",
+        "args": {"symbol": "check_exist_and_connected", "max_depth": 1, "limit": 40},
+        "grep": "return check_connected\\(the_repository, iterate_ref_map",
+        "grep_paths": ["builtin/fetch.c"],
+        "grep_expected": ["fetch\\.c:1435:"],
+        "mcp_subject": {"file": "builtin/fetch.c"},
+        "mcp_records": [{"file": "connected.c", "name": "check_connected"}]
+      }
+    ],
+    "symbols": [
+      {"id": "static-function", "name": "get_value", "kind": "function", "file": "config.c", "line": 928, "expected": true},
+      {"id": "function-in-header", "name": "oidcpy", "kind": "function", "file": "hash.h", "line": 446, "expected": true},
+      {"id": "function-with-conditional-body", "name": "online_cpus", "kind": "function", "file": "thread-utils.c", "line": 21, "expected": true}
+    ],
+    "edges": [
+      {"id": "static-in-same-file", "source": ["config.c", "git_parse_source"], "source_line": 1075, "target": ["config.c", "get_value"], "target_line": 928, "kind": "calls", "expected": true},
+      {"id": "static-not-in-other-file", "source": ["config.c", "git_parse_source"], "source_line": 1075, "target": ["parse-options.c", "get_value"], "target_line": 385, "kind": "calls", "expected": false},
+      {"id": "static-in-other-file", "source": ["parse-options.c", "parse_long_opt"], "source_line": 618, "target": ["parse-options.c", "get_value"], "target_line": 385, "kind": "calls", "expected": true},
+      {"id": "static-not-in-builtin", "source": ["parse-options.c", "parse_long_opt"], "source_line": 618, "target": ["builtin/config.c", "get_value"], "target_line": 543, "kind": "calls", "expected": false},
+      {"id": "static-process-tree", "source": ["walker.c", "process_object"], "source_line": 126, "target": ["walker.c", "process_tree"], "target_line": 43, "kind": "calls", "expected": true},
+      {"id": "static-process-tree-not-other-file", "source": ["walker.c", "process_object"], "source_line": 126, "target": ["list-objects.c", "process_tree"], "target_line": 149, "kind": "calls", "expected": false},
+      {"id": "header-declaration-to-definition", "source": ["builtin/fetch.c", "check_exist_and_connected"], "source_line": 1399, "target": ["connected.c", "check_connected"], "target_line": 121, "kind": "calls", "expected": true},
+      {"id": "widely-used-function", "source": ["builtin/fetch.c", "close_fetch_head"], "source_line": 1226, "target": ["strbuf.c", "strbuf_release"], "target_line": 77, "kind": "calls", "expected": true},
+      {"id": "same-file-public-function", "source": ["refs.c", "expand_ref"], "source_line": 871, "target": ["refs.c", "refs_resolve_ref_unsafe"], "target_line": 2142, "kind": "calls", "expected": true}
+    ]
+  },
+  "linux": {
+    "url": "https://github.com/torvalds/linux.git",
+    "commit": "e1a93c1918306748a44cba93fdb3acc0cbfc2c68",
+    "paths": [
+      "mm",
+      "lib",
+      "include/linux"
+    ],
+    "queries": [
+      {
+        "id": "kernel-function-definition",
+        "tool": "tokensave_search",
+        "args": {"query": "ksm_madvise", "path_include": ["mm/ksm.c"], "limit": 10},
+        "grep": "^int ksm_madvise\\(",
+        "grep_paths": ["mm/ksm.c"],
+        "grep_expected": ["ksm\\.c:3023:"],
+        "mcp_expected": ["^mm/ksm\\.c:3023(?:-\\d+)?: ksm_madvise \\(function\\)"]
+      },
+      {
+        "id": "kernel-function-callers",
+        "tool": "tokensave_callers",
+        "args": {"symbol": "ksm_madvise", "limit": 20, "max_matches": 20},
+        "grep": "ksm_madvise\\(vma, ",
+        "grep_paths": ["mm/madvise.c"],
+        "grep_expected": ["madvise\\.c:1444:"],
+        "mcp_subject": {"file": "mm/ksm.c"},
+        "mcp_records": [{"file": "mm/mremap.c", "name": "prep_move_vma"}, {"file": "mm/madvise.c", "name": "madvise_vma_behavior"}]
+      }
+    ],
+    "symbols": [
+      {"id": "static-noinline-function", "name": "set_track_prepare", "kind": "function", "file": "mm/kmemleak.c", "line": 663, "expected": true},
+      {"id": "variant-ksm-enabled", "name": "ksm_exit", "kind": "function", "file": "include/linux/ksm.h", "line": 77, "expected": true},
+      {"id": "variant-ksm-disabled", "name": "ksm_exit", "kind": "function", "file": "include/linux/ksm.h", "line": 126, "expected": true},
+      {"id": "variant-percpu-pages", "name": "pcpu_create_chunk", "kind": "function", "file": "mm/percpu-vm.c", "line": 354, "expected": true},
+      {"id": "variant-percpu-contiguous", "name": "pcpu_create_chunk", "kind": "function", "file": "mm/percpu-km.c", "line": 53, "expected": true}
+    ],
+    "edges": [
+      {"id": "header-declaration-to-definition", "source": ["mm/mremap.c", "prep_move_vma"], "source_line": 1115, "target": ["mm/ksm.c", "ksm_madvise"], "target_line": 3023, "kind": "calls", "expected": true},
+      {"id": "call-from-switch", "source": ["mm/madvise.c", "madvise_vma_behavior"], "source_line": 1368, "target": ["mm/ksm.c", "ksm_madvise"], "target_line": 3023, "kind": "calls", "expected": true},
+      {"id": "inline-header-function-to-definition", "source": ["include/linux/ksm.h", "ksm_exit"], "source_line": 77, "target": ["mm/ksm.c", "__ksm_exit"], "target_line": 3105, "kind": "calls", "expected": true},
+      {"id": "static-variant-same-configuration", "source": ["mm/slub.c", "set_track"], "source_line": 1133, "target": ["mm/slub.c", "set_track_prepare"], "target_line": 1100, "kind": "calls", "expected": true},
+      {"id": "static-variant-other-configuration", "source": ["mm/slub.c", "set_track"], "source_line": 1133, "target": ["mm/slub.c", "set_track_prepare"], "target_line": 2082, "kind": "calls", "expected": false},
+      {"id": "static-with-variants-not-other-file", "source": ["mm/slub.c", "set_track"], "source_line": 1133, "target": ["mm/kmemleak.c", "set_track_prepare"], "target_line": 663, "kind": "calls", "expected": false},
+      {"id": "definition-in-included-source-file", "source": ["mm/percpu.c", "pcpu_alloc_noprof"], "source_line": 1734, "target": ["mm/percpu-vm.c", "pcpu_create_chunk"], "target_line": 354, "kind": "calls", "expected": true}
+    ]
+  }
+}

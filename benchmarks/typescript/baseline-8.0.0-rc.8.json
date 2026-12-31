@@ -1,0 +1,28 @@
+{
+  "binary": "tokensave 8.0.0-rc.8",
+  "binary_sha256": "332de0b0c3114fd54bdcadef960e2486693f9b3e1fab6c5e1995f594f5e75cc8",
+  "corpus_sha256": "07d8ff09c9d6104508c5aa76379b7abc2ad88b8eb149d61ef29312d688922c32",
+  "known_misses": {
+    "typescript": {
+      "edges": [
+        "package-export-call",
+        "package-export-type-import-is-a-use",
+        "interface-method-call",
+        "interface-method-not-sibling-module",
+        "built-in-map-is-not-local-class"
+      ]
+    },
+    "vscode": {
+      "missing_files": [
+        "extensions/copilot/src/extension/typescriptContext/serverPlugin/.esbuild.ts",
+        "src/vs/platform/agentHost/test/node/agentService.test.ts",
+        "src/vs/platform/agentHost/test/node/copilotAgent.test.ts",
+        "src/vs/platform/agentHost/test/node/copilotAgentSession.test.ts"
+      ],
+      "edges": [
+        "local-class-method",
+        "local-class-method-not-second-copy"
+      ]
+    }
+  }
+}

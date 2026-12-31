@@ -1,47 +1,63 @@
-# Repos exercised by scripts/mcp_probe/probe.py.
+# Repositories exercised by `tokensave-bench mcp-probe`.
 #
-# Each entry needs a .tokensave/tokensave.db already indexed. The driver
-# spawns `tokensave serve` with cwd=path and talks JSON-RPC over stdio.
+# `path` is a local clone, relative to this file or absolute. `rev` is a full
+# commit SHA or a local tag. The runner clones that commit into a disposable
+# directory and indexes it there, so the clone itself is never modified.
 #
-# Edit paths to match your machine. CI / shared setups should override via
-# the TOKENSAVE_PROBE_REPOS env var (path to an alternative repos.toml).
+# Copy this file and pass the copy with --config to use other clones.
 
+# https://github.com/chromium/chromium, tag 140.0.7339.80
 [[repos]]
 name = "chromium"
-path = "/Volumes/home_ext1/tmp/tokensave-bench-dir/chromium"
+path = "../../target/probe-repos/chromium"
+rev = "670b6f192f4668d2ac2c06bd77ec3e4eeda7d648"
 languages = ["cpp"]
 
+# https://github.com/elastic/elasticsearch, tag v9.1.0
 [[repos]]
 name = "elasticsearch"
-path = "/Volumes/home_ext1/tmp/tokensave-bench-dir/elasticsearch"
+path = "../../target/probe-repos/elasticsearch"
+rev = "00e7d33bf08f1476229d9d1642e2da46cfebdd53"
 languages = ["java"]
 
+# https://github.com/emacs-mirror/emacs, tag emacs-30.1
 [[repos]]
 name = "emacs"
-path = "/Volumes/home_ext1/tmp/tokensave-bench-dir/emacs"
+path = "../../target/probe-repos/emacs"
+rev = "8ac894e2246f25d2a2a97d866b10e6e0b0fede5a"
 languages = ["c"]
 
+# https://github.com/torvalds/linux, tag v6.16
 [[repos]]
 name = "linux"
-path = "/Volumes/home_ext1/tmp/tokensave-bench-dir/linux"
+path = "../../target/probe-repos/linux"
+rev = "038d61fd642278bab63ee8ef722c50d10ab01e8f"
 languages = ["c"]
 
+# https://github.com/nodejs/node, tag v24.4.0
 [[repos]]
 name = "node"
-path = "/Volumes/home_ext1/tmp/tokensave-bench-dir/node"
+path = "../../target/probe-repos/node"
+rev = "5576deccc3250d963a51840f72c8ce06eeb28503"
 languages = ["javascript"]
 
+# https://github.com/paritytech/polkadot-sdk, tag polkadot-stable2506
 [[repos]]
 name = "polkadot"
-path = "/Volumes/home_ext1/Src/0parity/polkadot-sdk"
+path = "../../target/probe-repos/polkadot"
+rev = "6fd693e6d9cfa46cd2acbcb41cd5b0451a62d67c"
 languages = ["rust"]
 
+# https://github.com/scipy/scipy, tag v1.16.0
 [[repos]]
 name = "scipy"
-path = "/Volumes/home_ext1/tmp/tokensave-bench-dir/scipy"
+path = "../../target/probe-repos/scipy"
+rev = "4d3dcc103612a2edaec7069638b7f8d0d75cab8b"
 languages = ["python"]
+
+# https://github.com/cool-japan/scirs, tag v0.1.0
 [[repos]]
 name = "scirs"
-path = "/Volumes/home_ext1/Src/scirs"
+path = "../../target/probe-repos/scirs"
+rev = "3665a2c217d1d7ade06ffc7645e8ae115d0dfcab"
 languages = ["rust"]
-

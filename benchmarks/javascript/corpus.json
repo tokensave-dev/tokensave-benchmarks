@@ -1,0 +1,182 @@
+{
+  "webpack": {
+    "url": "https://github.com/webpack/webpack.git",
+    "commit": "9d255a25500af0f0744be3af100287a9ed051ef2",
+    "paths": [
+      "lib",
+      "examples"
+    ],
+    "queries": [
+      {
+        "id": "arrow-function-definition",
+        "tool": "tokensave_search",
+        "args": {"query": "Dashboard", "path_include": ["examples/reexport-components/pages/Dashboard.js"], "limit": 10},
+        "grep": "^const Dashboard = ",
+        "grep_paths": ["examples/reexport-components/pages/Dashboard.js"],
+        "grep_expected": ["Dashboard\\.js:3:"],
+        "mcp_expected": ["^examples/reexport-components/pages/Dashboard\\.js:3(?:-\\d+)?: Dashboard \\(arrow_function\\)"]
+      },
+      {
+        "id": "destructured-require-callers",
+        "tool": "tokensave_callers",
+        "args": {"symbol": "getNormalizedWebpackOptions", "limit": 40},
+        "grep": "getNormalizedWebpackOptions\\(rawOptions\\)",
+        "grep_paths": ["lib/webpack.js"],
+        "grep_expected": ["webpack\\.js:161:"],
+        "mcp_subject": {"file": "lib/config/normalization.js"},
+        "mcp_records": [{"file": "lib/webpack.js", "name": "createCompiler"}]
+      }
+    ],
+    "symbols": [
+      {"id": "component-default-export", "name": "Button", "file": "examples/reexport-components/components/Button.js", "line": 1, "expected": true},
+      {"id": "component-with-children", "name": "Dialog", "file": "examples/reexport-components/components/Dialog.js", "line": 1, "expected": true},
+      {"id": "component-using-components", "name": "Login", "file": "examples/reexport-components/pages/Login.js", "line": 3, "expected": true},
+      {"id": "class-expression", "name": "NullDependencyTemplate", "file": "lib/dependencies/core/NullDependency.js", "line": 31, "expected": true},
+      {"id": "function-with-computed-import", "name": "loadC", "kind": "function", "file": "examples/code-splitting-harmony/example.js", "line": 7, "expected": true}
+    ],
+    "edges": [
+      {"id": "destructured-require", "source": ["lib/webpack.js", "createCompiler"], "source_line": 160, "target": ["lib/config/normalization.js", "getNormalizedWebpackOptions"], "target_line": 241, "kind": "calls", "expected": true},
+      {
+        "id": "destructured-require-in-method",
+        "source": ["lib/config/WebpackOptionsDefaulter.js", "process"],
+        "source_line": 24,
+        "target": ["lib/config/normalization.js", "getNormalizedWebpackOptions"],
+        "target_line": 241,
+        "kind": "calls",
+        "expected": true
+      },
+      {"id": "destructured-require-in-arrow-function", "source": ["lib/output/CleanPlugin.js", "getDiffToFs"], "source_line": 116, "target": ["lib/fs/fs.js", "join"], "target_line": 597, "kind": "calls", "expected": true},
+      {
+        "id": "local-function",
+        "source": ["lib/optimize/ConcatenatedModule.js", "_generate"],
+        "source_line": 2344,
+        "target": ["lib/optimize/ConcatenatedModule.js", "joinIterableWithComma"],
+        "target_line": 461,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "local-function-not-other-module",
+        "source": ["lib/optimize/ConcatenatedModule.js", "_generate"],
+        "source_line": 2344,
+        "target": ["lib/dependencies/esm/ESMExportInitFragment.js", "joinIterableWithComma"],
+        "target_line": 24,
+        "kind": "calls",
+        "expected": false
+      },
+      {"id": "local-function-named-like-built-in", "source": ["lib/util/cleverMerge.js", "getValueType"], "source_line": 363, "target": ["lib/util/cleverMerge.js", "isArray"], "target_line": 355, "kind": "calls", "expected": true},
+      {
+        "id": "local-function-named-like-built-in-not-other",
+        "source": ["lib/util/cleverMerge.js", "getValueType"],
+        "source_line": 363,
+        "target": ["lib/config/defaults.js", "isArray"],
+        "target_line": 278,
+        "kind": "calls",
+        "expected": false
+      },
+      {
+        "id": "required-base-class",
+        "source": ["lib/dependencies/core/ConstDependency.js", "ConstDependency"],
+        "source_line": 24,
+        "target": ["lib/dependencies/core/NullDependency.js", "NullDependency"],
+        "target_line": 17,
+        "kind": "extends",
+        "expected": true
+      },
+      {
+        "id": "indirect-base-class",
+        "source": ["lib/dependencies/core/ConstDependency.js", "ConstDependency"],
+        "source_line": 24,
+        "target": ["lib/graph/Dependency.js", "Dependency"],
+        "target_line": 228,
+        "kind": "extends",
+        "expected": false
+      },
+      {"id": "named-import", "source": ["examples/harmony/increment.js", "increment"], "source_line": 2, "target": ["examples/harmony/math.js", "add"], "target_line": 1, "kind": "calls", "expected": true},
+      {"id": "named-import-not-other-module", "source": ["examples/harmony/increment.js", "increment"], "source_line": 2, "target": ["examples/harmony-unused/math.js", "add"], "target_line": 1, "kind": "calls", "expected": false},
+      {
+        "id": "dynamic-import",
+        "source": ["examples/module-code-splitting/methods.js", "resetCounter"],
+        "source_line": 1,
+        "target": ["examples/module-code-splitting/counter.js", "reset"],
+        "target_line": 8,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "dynamic-import-not-other-module",
+        "source": ["examples/module-code-splitting/methods.js", "resetCounter"],
+        "source_line": 1,
+        "target": ["examples/module-library/counter.js", "reset"],
+        "target_line": 8,
+        "kind": "calls",
+        "expected": false
+      }
+    ]
+  },
+  "node": {
+    "url": "https://github.com/nodejs/node.git",
+    "commit": "c98ddb89d1ea72c6b2d5bfdaf1af3183125dbe34",
+    "paths": [
+      "lib"
+    ],
+    "queries": [
+      {
+        "id": "function-definition",
+        "tool": "tokensave_search",
+        "args": {"query": "validateTimeout", "path_include": ["lib/internal/dns/utils.js"], "limit": 10},
+        "grep": "^function validateTimeout\\(options\\)",
+        "grep_paths": ["lib/internal/dns/utils.js"],
+        "grep_expected": ["utils\\.js:49:"],
+        "mcp_expected": ["^lib/internal/dns/utils\\.js:49(?:-\\d+)?: validateTimeout \\(function\\)"]
+      },
+      {
+        "id": "module-object-callers",
+        "tool": "tokensave_callers",
+        "args": {"symbol": "getPackageScopeConfig", "limit": 40, "max_matches": 20},
+        "grep": "packageJsonReader\\.getPackageScopeConfig\\(base\\)",
+        "grep_paths": ["lib/internal/modules/esm/resolve.js"],
+        "grep_expected": ["resolve\\.js:584:"],
+        "mcp_subject": {"file": "lib/internal/modules/package_json_reader.js"},
+        "mcp_records": [{"file": "lib/internal/modules/esm/resolve.js", "name": "packageImportsResolve"}]
+      }
+    ],
+    "symbols": [
+      {"id": "async-function", "name": "_copyFile", "kind": "function", "file": "lib/internal/fs/cp/cp.js", "line": 252, "expected": true},
+      {"id": "named-function-expression", "name": "createHook", "file": "lib/async_hooks.js", "line": 172, "expected": true}
+    ],
+    "edges": [
+      {
+        "id": "module-object-call",
+        "source": ["lib/internal/modules/esm/resolve.js", "packageImportsResolve"],
+        "source_line": 578,
+        "target": ["lib/internal/modules/package_json_reader.js", "getPackageScopeConfig"],
+        "target_line": 261,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "destructured-require",
+        "source": ["lib/internal/modules/esm/get_format.js", "warnIfTypelessPackageJsonFile"],
+        "source_line": 157,
+        "target": ["lib/internal/modules/package_json_reader.js", "getPackageScopeConfig"],
+        "target_line": 261,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "local-function",
+        "source": ["lib/internal/modules/esm/resolve.js", "moduleResolve"],
+        "source_line": 727,
+        "target": ["lib/internal/modules/esm/resolve.js", "finalizeResolution"],
+        "target_line": 140,
+        "kind": "calls",
+        "expected": true
+      },
+      {"id": "local-function-same-name", "source": ["lib/internal/fs/cp/cp-sync.js", "onFile"], "source_line": 82, "target": ["lib/internal/fs/cp/cp-sync.js", "copyFile"], "target_line": 100, "kind": "calls", "expected": true},
+      {"id": "local-function-not-public-api", "source": ["lib/internal/fs/cp/cp-sync.js", "onFile"], "source_line": 82, "target": ["lib/fs.js", "copyFile"], "target_line": 3834, "kind": "calls", "expected": false},
+      {"id": "local-helper", "source": ["lib/child_process.js", "spawn"], "source_line": 920, "target": ["lib/child_process.js", "validateTimeout"], "target_line": 1156, "kind": "calls", "expected": true},
+      {"id": "local-helper-not-other-module", "source": ["lib/child_process.js", "spawn"], "source_line": 920, "target": ["lib/internal/dns/utils.js", "validateTimeout"], "target_line": 49, "kind": "calls", "expected": false}
+    ]
+  }
+}

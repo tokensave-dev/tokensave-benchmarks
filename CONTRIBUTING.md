@@ -9,6 +9,11 @@ Thank you for contributing to TokenSave's benchmarking infrastructure.
 - **MCP server, tools, transport, hooks, registry:** [`tokensave-mcp`](https://github.com/tokensave-dev/tokensave-mcp).
 - **CLI front-end UX:** [`tokensave-cli`](https://github.com/tokensave-dev/tokensave-cli).
 
+## Checking the Effect of a Change
+
+[`docs/VALIDATING-CHANGES.md`](docs/VALIDATING-CHANGES.md) says which benchmark fits which change in Core,
+MCP or the CLI, and how to compare two commits.
+
 ## Adding or Updating a Benchmark Suite
 
 1. **Use isolated environments.** Every new Rust benchmark must initialize
@@ -39,6 +44,8 @@ cargo check --all-targets --config .cargo/patched-libsql.toml
 # 3. Run Rust and Python infrastructure tests
 cargo test --tests
 python3 -m unittest discover -s benchmarks/tests -v
-python3 -m unittest discover -s scripts/resolver-precision -v
-python3 -m unittest discover -s scripts -p 'test_*.py' -v
 ```
+
+## Rust coding style
+
+For Rust changes, follow the [Rust style guide in AGENTS.md](AGENTS.md#rust-style-guide). It covers which sources are in scope, which rules take precedence, and what authors and reviewers check.

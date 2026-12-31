@@ -1,0 +1,193 @@
+{
+  "schema": 3,
+  "language": "java",
+  "binary": "tokensave-bench 0.1.0",
+  "binary_sha256": "0b04b9b56a59781cc8d97accd952a3297b2c19ef1b065c0cab04ee95932a951d",
+  "lock_sha256": "5acbd041a5e610cad766954c43c758f70e413af8260e9792af85dd343187cdfc",
+  "build_features": "full",
+  "db_backend": "patched",
+  "extraction_mode": "in-process",
+  "rustc": "1.100.1",
+  "hardware": {
+    "os": "Linux 26.04 Ubuntu",
+    "cpu": "Intel(R) Core(TM) i5-8350U CPU @ 1.70GHz",
+    "logical_cpus": 8
+  },
+  "corpus_sha256": "2f81c782c71a0c8fd4e7d79f32a44c7814fb967afb714ce0c1d1bd6a06893bcf",
+  "cpu_usage": "balanced",
+  "index_repetitions": 1,
+  "query_warmup": 2,
+  "query_repetitions": 20,
+  "repos": {
+    "kafka": {
+      "commit": "9d0410b774e04eec82bcb159b97581b17ffaf2c4",
+      "paths": [],
+      "index": {
+        "seconds": 130.556540583,
+        "peak_process_rss_kib": 1656812,
+        "database_bytes": 1271193600,
+        "java_tracked_files": 6347,
+        "java_indexed_files": 6346,
+        "java_missing_files": [
+          "group-coordinator/src/test/java/org/apache/kafka/coordinator/group/GroupMetadataManagerTest.java"
+        ],
+        "java_files_without_nodes": [],
+        "java_nodes": 282773,
+        "reported_warnings_and_errors": []
+      },
+      "index_trials": [
+        {
+          "seconds": 130.556540583,
+          "peak_process_rss_kib": 1656812,
+          "database_bytes": 1271193600,
+          "java_tracked_files": 6347,
+          "java_indexed_files": 6346,
+          "java_missing_files": [
+            "group-coordinator/src/test/java/org/apache/kafka/coordinator/group/GroupMetadataManagerTest.java"
+          ],
+          "java_files_without_nodes": [],
+          "java_nodes": 282773,
+          "reported_warnings_and_errors": []
+        }
+      ],
+      "edge_sample": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null
+      },
+      "edge_checks": {},
+      "symbol_checks": {
+        "method": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "method",
+              "qualified_name": "clients/src/main/java/org/apache/kafka/common/utils/internals/AbstractIterator.java::AbstractIterator::allDone",
+              "file": "clients/src/main/java/org/apache/kafka/common/utils/internals/AbstractIterator.java",
+              "line": 70
+            }
+          ]
+        }
+      },
+      "queries": [
+        {
+          "id": "callees-with-a-path-filter",
+          "grep_correct": true,
+          "mcp_correct": true,
+          "grep_samples_ms": [
+            3.851028,
+            3.68648,
+            3.679376,
+            3.966646,
+            3.7752100000000004,
+            3.64895,
+            3.877695,
+            3.846191,
+            3.792078,
+            3.8237240000000003,
+            3.93286,
+            3.7743640000000003,
+            3.812369,
+            3.7637069999999997,
+            3.676444,
+            4.1097470000000005,
+            3.9708499999999995,
+            3.9882950000000004,
+            4.031432,
+            4.394781
+          ],
+          "grep_median_ms": 3.8349575000000002,
+          "mcp_samples_ms": [
+            17.165985000000003,
+            11.479750000000001,
+            11.361429,
+            11.487872999999999,
+            11.536818,
+            16.917275999999998,
+            17.273875,
+            11.37618,
+            11.867716,
+            16.422363999999998,
+            11.594917,
+            17.210368,
+            11.241951,
+            15.43354,
+            11.491417,
+            18.643492000000002,
+            12.474924999999999,
+            12.334633,
+            12.511513,
+            12.232788
+          ],
+          "mcp_median_ms": 12.2837105,
+          "grep_bytes": 127.0,
+          "mcp_bytes": 13860.0,
+          "grep_tokens_est": 31.75,
+          "mcp_tokens_est": 3465.0,
+          "mcp_vs_grep_savings_pct": -10813.385826771653,
+          "failures": []
+        },
+        {
+          "id": "callees-without-a-filter",
+          "grep_correct": true,
+          "mcp_correct": true,
+          "grep_samples_ms": [
+            3.918466,
+            4.109025,
+            3.9843179999999996,
+            4.129645,
+            4.179232,
+            4.069189,
+            4.082694,
+            4.250686,
+            4.153312000000001,
+            4.234361,
+            4.066288,
+            4.171199,
+            3.9900949999999997,
+            4.1559550000000005,
+            3.9470499999999995,
+            3.9831320000000003,
+            3.992675,
+            4.102174,
+            4.05631,
+            4.103029
+          ],
+          "grep_median_ms": 4.092434,
+          "mcp_samples_ms": [
+            12.486219,
+            12.833293000000001,
+            12.967647000000001,
+            12.511656,
+            12.581368000000001,
+            12.627170999999999,
+            13.111907,
+            13.082128,
+            13.780393,
+            13.047983,
+            12.825674000000001,
+            13.106428999999999,
+            12.696527000000001,
+            13.019795,
+            12.775853999999999,
+            13.02976,
+            13.299052,
+            12.914686999999999,
+            12.970406,
+            12.526465
+          ],
+          "mcp_median_ms": 12.941167,
+          "grep_bytes": 127.0,
+          "mcp_bytes": 13860.0,
+          "grep_tokens_est": 31.75,
+          "mcp_tokens_est": 3465.0,
+          "mcp_vs_grep_savings_pct": -10813.385826771653,
+          "failures": []
+        }
+      ]
+    }
+  }
+}

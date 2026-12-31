@@ -1,0 +1,21 @@
+{
+  "binary": "tokensave 8.0.0-rc.8",
+  "binary_sha256": "332de0b0c3114fd54bdcadef960e2486693f9b3e1fab6c5e1995f594f5e75cc8",
+  "corpus_sha256": "1b01409aaf4a4604dbf5e460566804701712a2a3b0b49ed92c7d8cb7412dd422",
+  "known_misses": {
+    "rails": {
+      "edges": [
+        "module-method-from-reopened-class",
+        "method-from-superclass"
+      ],
+      "queries": [
+        "singleton-method-callers"
+      ]
+    },
+    "discourse": {
+      "edges": [
+        "instance-method-from-singleton-method"
+      ]
+    }
+  }
+}
